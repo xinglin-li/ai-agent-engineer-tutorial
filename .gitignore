@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data, models and run outputs (downloaded or generated, never committed)
+data/*
+!data/README.md
+models/
+outputs/
+runs/
+mlruns/
+*.db
+*.sqlite
+*.safetensors
+*.bin
+
+# Secrets
+.env
+*.key
