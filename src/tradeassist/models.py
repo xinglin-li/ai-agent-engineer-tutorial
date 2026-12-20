@@ -20,7 +20,7 @@ from pydantic import PrivateAttr, SecretStr
 
 from tradeassist.broker import QUOTES
 
-DEFAULT_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
+DEFAULT_MODEL = "Qwen/Qwen3.5-4B"  # chosen 2026-12-20, docs/model-selection.md
 
 
 class ScriptedChatModel(FakeMessagesListChatModel):

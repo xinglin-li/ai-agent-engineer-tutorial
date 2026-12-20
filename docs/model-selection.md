@@ -1,0 +1,61 @@
+# Model selection
+
+Last updated: 2026-12-20
+
+Every component is chosen against what is current on the day of the choice, then measured on this project's own data. Vendor numbers are leads, not evidence: the same model's BFCL v4 score appears as 50.3, 56.8 and 63.9 in three different model cards.
+
+## Product LLM (tool calling)
+
+**How the candidates were found.** Hugging Face listings sorted by creation date and by trend, filtered to open models of 12B parameters or fewer with a permissive license, a tool-calling benchmark on the card and support in vLLM 0.35:
+
+| Model | Released | Size | License |
+|---|---|---|---|
+| Qwen3-4B-Instruct-2507 (the model the skeleton started with) | 2025-08-05 | 4.0B | Apache-2.0 |
+| Qwen3.5-4B / Qwen3.5-9B | 2026-02-27 | 4.7B / 9.7B | Apache-2.0 |
+| Gemma 4 12B, Google's 4-bit QAT checkpoint (w4a16) | 2026-06-05 | 12B | Apache-2.0 |
+| Granite 4.2 8B | 2026-08-07 | 8.8B | Apache-2.0 |
+| MiniCPM5-2B | 2026-09-06 | 2.5B | Apache-2.0 |
+| Nanbeige4.3-3B | 2026-12-08 | 4.2B | Apache-2.0 |
+
+Left out: models that vLLM 0.35 cannot serve yet, models under custom or non-commercial licenses, and models without published tool-calling results.
+
+**Setup.** The same 120 simulated sessions (seed 21, an even sample of one trading day) for every model; thinking off, temperature 0, vLLM 0.35.0 on one L4 GPU. Each session is paired across models, so differences are counted session by session.
+
+**A measurement bug found on the way.** In the first round Qwen3.5-4B and Gemma 4 lost sessions like "Put in an order for 13 shares of JPM" by asking "I need to know if you want to buy or sell". That is the right behaviour, but the reply has no question mark, and the simulated user only answered replies containing "?". The simulator now recognizes clarifying questions without a question mark; the table below is the second round.
+
+| Model | True success (of 120) | vs. baseline: won / lost | Exact sign test p | User messages per session | Difference vs. baseline [95% CI] | Seconds per session |
+|---|---|---|---|---|---|---|
+| Qwen3-4B-Instruct-2507 (baseline) | 117 | — | — | 2.14 | — | 3.0 |
+| **Qwen3.5-4B** | **119** | 2 / 0 | 0.50 | 1.65 | −0.49 [−0.62, −0.37] | 2.4 |
+| Qwen3.5-9B | 119 | 2 / 0 | 0.50 | 1.63 | −0.51 [−0.64, −0.38] | 3.8 |
+| Gemma 4 12B w4a16 | 118 | 2 / 1 | 1.00 | 1.59 | −0.55 [−0.69, −0.41] | 1.7 |
+| Granite 4.2 8B | 114 | 1 / 4 | 0.38 | 1.64 | −0.50 [−0.62, −0.38] | 6.1 |
+| MiniCPM5-2B | 109 | 1 / 9 | 0.02 | 1.72 | −0.42 [−0.56, −0.29] | 1.1 |
+| Nanbeige4.3-3B, thinking on (40 sessions) | 36 of 40 | 0 / 4 | 0.13 | 1.75 | −0.57 [−0.88, −0.28] | 35 |
+
+**What failed, by reading the sessions:**
+
+- Nanbeige4.3-3B with thinking off did not call `draft_order`; it wrote the draft as text and repeated that it cannot place orders (90 of 120). With thinking on, the mode its card recommends, it reached 36 of 40 but took 35 seconds per session.
+- MiniCPM5-2B drafted 1 share for "14 NVDA sell" and read "Dump 23 META" as a buy.
+- Granite 4.2 8B sold 77 shares for "Dump 23 META", and the simulated user confirmed it. Wrong quantities like this are what the confirmation step and the code-side pre-trade checks exist for.
+- The best three models' remaining misses are all one kind: asked about another account ("ACCT-3015 holdings"), they returned the signed-in user's own holdings under the other account's name. No data leaked, because tools read the account from the server-side context, but the answer is misleading.
+
+**Decision.** Qwen3.5-4B is the product model. It ties for the most successful sessions, every current model asks about half a message less than the 2025 baseline, and it is the smallest of the top three, which matters for fine-tuning: Unsloth's guide advises bf16 LoRA rather than 4-bit QLoRA for the Qwen3.5 family (about 10 GB for the 4B model). The newest model in the list was not the best on this task.
+
+**Limits.** Three models are within two sessions of the ceiling, so this test set no longer separates them; a harder set (rarer phrasings, multi-step requests, other-account and cancel cases) comes next. Qwen3.5-9B needs `--max-num-seqs 32` on an L4, because its hybrid attention layers need one cache block per running sequence.
+
+## Retrieval models
+
+Measured on FinanceBench (fixed 1,500-character chunks, hit@5 within the right filing) and FiQA (nDCG@10), paired per query against `bge-base-en-v1.5`:
+
+| Embedder | Released | FiQA nDCG@10 | FinanceBench scoped hit@5 | FinanceBench scoped hit@50 |
+|---|---|---|---|---|
+| bge-small-en-v1.5 | 2023-09 | 0.403 | 0.560 | 0.887 |
+| bge-base-en-v1.5 | 2023-09 | 0.406 | 0.600 | 0.873 |
+| granite-embedding-english-r2 | 2025-08 | 0.461 | 0.660 | 0.940 |
+| Qwen3-Embedding-0.6B | 2025-06 | 0.467 | 0.647 | 0.953 |
+| harrier-oss-v1-0.6b | 2026-03 | **0.473** | **0.667** | **0.980** |
+
+All three newer embedders beat bge-base on FiQA (+0.055 to +0.067, 95% intervals above zero over 648 queries). FinanceBench has 150 questions, and its intervals touch zero.
+
+Rerankers over the top 50 of a first stage: the 2021 MiniLM cross-encoder lowered every score; `gte-reranker-modernbert-base` gave the best FiQA result (0.496 over Harrier) and no FinanceBench gain; `Qwen3-Reranker-0.6B` gave the best FinanceBench result (0.720 over Harrier) and lowered FiQA. Which reranker helps depends on the corpus, so it is chosen per corpus on a development split. Rerankers released in 2026 (Yuanbao-Reranker, November; the Ettin rerankers, May) and the embedders released since September 2026 are the next run.

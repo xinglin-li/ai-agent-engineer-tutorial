@@ -58,7 +58,7 @@ Long-term memory adds four things to the write gate, conflict handling and expir
 
 | Model | Start | Data | Ships when |
 |---|---|---|---|
-| Tool-calling LLM | Qwen3-4B, QLoRA | Curated traces, code-graded answers, user-edited drafts; SFT, DPO, GRPO | No worse than the previous version on the 640-item test set and in online simulation, paired; every slice's worst seed passes the gate |
+| Tool-calling LLM | Qwen3.5-4B (chosen 2026-12-20, [model-selection.md](model-selection.md)), bf16 LoRA; a 4-bit QLoRA run measures what quantized training costs | Curated traces, code-graded answers, user-edited drafts; SFT, DPO, GRPO | No worse than the previous version on the 640-item test set and in online simulation, paired; every slice's worst seed passes the gate |
 | Quantized LLM | The model above | — | AWQ or FP8 on vLLM; the paired quality drop is within tolerance and latency and memory actually improve |
 | NLI hallucination checker | DeBERTa-v3 | RAGTruth training split plus domain labels | Beats four off-the-shelf checkers on the test split; calibrated; fast enough for the second layer |
 | Retrieval embeddings | A small open embedding model | FinanceBench and FiQA training pairs plus generated question–passage pairs | Higher recall@10 and nDCG than the base model, paired per query |

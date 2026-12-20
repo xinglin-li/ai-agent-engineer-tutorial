@@ -6,10 +6,10 @@ A hands-on simulation of an AI agent engineer's production work, built around on
 
 ## What makes it a simulation, not a tutorial
 
-- **A running product.** A LangGraph agent with tools, a knowledge base over real SEC filings, long-term memory, guardrails and full tracing, served by open models on vLLM.
+- **A running product.** A LangGraph agent with tools, a knowledge base over real SEC filings, long-term memory, guardrails and full tracing, served by open models on vLLM. How each model was chosen, and against what: [docs/model-selection.md](docs/model-selection.md).
 - **Simulated users and live traffic.** Hundreds of synthetic users with their own goals, holdings and habits, over several simulated trading days. The simulator knows whether each session truly succeeded; the product only sees noisy implicit signals (edits, retries, thumbs, hand-offs), as in real life. That makes it possible to check whether online metrics can be trusted.
 - **Planted failures with sealed answers.** Problems are injected on a schedule (a parser that garbles tables after a filing update, a prompt change that drops a ticker, a judge that drifts, poisoned memory, a provider outage) and the cause stays hidden until you have investigated it.
-- **Models you actually train.** Every stage ends with a model that ships into the product and is evaluated with paired comparisons across seeds: the tool-calling LLM (SFT, DPO, GRPO with QLoRA), its quantized deployment, an NLI hallucination checker, a retrieval embedding model, a reranker, a router and a guard classifier.
+- **Models you actually train.** Every stage ends with a model that ships into the product and is evaluated with paired comparisons across seeds: the tool-calling LLM (SFT, DPO, GRPO with LoRA), its quantized deployment, an NLI hallucination checker, a retrieval embedding model, a reranker, a router and a guard classifier.
 
 ## What you practice
 
