@@ -36,9 +36,18 @@ class ScriptedChatModel(FakeMessagesListChatModel):
         return self
 
 
-def vllm_chat_model(base_url: str, model: str = DEFAULT_MODEL, temperature: float = 0.0) -> ChatOpenAI:
-    """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'."""
-    return ChatOpenAI(base_url=base_url, model=model, temperature=temperature, api_key=SecretStr("EMPTY"))
+def vllm_chat_model(
+    base_url: str, model: str = DEFAULT_MODEL, temperature: float = 0.0, thinking: bool | None = None
+) -> ChatOpenAI:
+    """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'.
+
+    `thinking` switches a hybrid-reasoning model's thinking mode through its chat template (Qwen3.5 thinks
+    by default); None leaves the template's default.
+    """
+    extra = None if thinking is None else {"chat_template_kwargs": {"enable_thinking": thinking}}
+    return ChatOpenAI(
+        base_url=base_url, model=model, temperature=temperature, api_key=SecretStr("EMPTY"), extra_body=extra
+    )
 
 
 ORDER_WORDS = re.compile(r"\b(buy|sell|get|grab|dump|order|purchase)\b", re.IGNORECASE)

@@ -62,3 +62,11 @@ def test_bad_draft_becomes_error_message() -> None:
 def test_context_open_checks_the_grant() -> None:
     with pytest.raises(PermissionError):
         Context.open(demo_broker(), "northbrook", "u-bob", "ACCT-1001")
+
+
+def test_vllm_chat_model_can_turn_thinking_off() -> None:
+    from tradeassist.models import vllm_chat_model
+
+    off = vllm_chat_model("http://localhost:8000/v1", model="Qwen/Qwen3.5-4B", thinking=False)
+    assert off.extra_body == {"chat_template_kwargs": {"enable_thinking": False}}
+    assert vllm_chat_model("http://localhost:8000/v1").extra_body is None
