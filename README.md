@@ -23,6 +23,7 @@ A hands-on simulation of an AI agent engineer's production work, built around on
 | Attribution and optimization | Decomposing a metric change into mix and rate, stage-by-stage funnels, counterfactual replay, error taxonomies, Pareto choices under cost and latency |
 | Training and serving | QLoRA memory math, LoRA rank, packing, SFT, DPO, GRPO with a verifiable reward, quantization (AWQ, FP8) on vLLM |
 | Safety | Prompt injection through documents and MCP tools, least privilege, human confirmation for side effects |
+| Tenants and identity | Grants checked server-side, checkpoint keys built from tenant, user and account, per-tenant documents, quotas and policy, identity on every trace, deletion requests that reach every copy |
 | Reliability | Checkpoints and resume, idempotency keys, retries, step budgets, model fallback |
 
 The full plan and the coverage checklist are in [docs/ROADMAP.md](docs/ROADMAP.md).
