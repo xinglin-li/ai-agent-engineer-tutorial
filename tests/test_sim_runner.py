@@ -75,3 +75,51 @@ def test_days_are_deterministic_and_confusion_adds_up() -> None:
     table = confusion(records)
     assert sum(table.values()) == len(records)
     assert set(table) == {"both", "observed_only", "true_only", "neither"}
+
+
+def _scripted_session(*script: Any, intent_kind: str = "buy") -> SessionRecord:
+    import random
+
+    from langchain_core.messages import AIMessage  # noqa: F401  (messages come in via script)
+
+    from tradeassist.models import ScriptedChatModel
+    from tradeassist.sim.intents import Intent
+    from tradeassist.sim.runner import run_session
+
+    people, broker = make_population(3, seed=9)
+    persona = replace(people[0], attentive=1.0)
+    graph = build_graph(ScriptedChatModel(responses=list(script)))
+    intent = Intent(intent_kind, "KO", 3)  # type: ignore[arg-type]
+    return run_session(graph, broker, persona, intent, random.Random(0), "s-x", 600)
+
+
+def _draft_ko() -> Any:
+    from langchain_core.messages import AIMessage
+
+    return AIMessage(
+        "", tool_calls=[{"name": "draft_order", "args": {"symbol": "KO", "side": "buy", "qty": 3}, "id": "d1"}]
+    )
+
+
+def test_a_question_mark_inside_the_reply_still_gets_an_answer() -> None:
+    from langchain_core.messages import AIMessage
+
+    record = _scripted_session(AIMessage("What side would you like? (buy or sell)"), _draft_ko())
+    assert record.true_success and record.signals["confirmed"]
+
+
+def test_a_spoken_go_ahead_request_gets_a_yes() -> None:
+    from langchain_core.messages import AIMessage
+
+    narrate = AIMessage("I'll draft a market order to buy 3 KO. Confirm if you'd like me to proceed.")
+    record = _scripted_session(narrate, _draft_ko())
+    assert [t["text"] for t in record.turns if t["role"] == "user"][1] == "Yes, go ahead."
+    assert record.true_success and record.signals["confirmed"]
+
+
+def test_a_cancel_intent_says_no_to_a_spoken_go_ahead() -> None:
+    from langchain_core.messages import AIMessage
+
+    narrate = AIMessage("I'll draft a market order to buy 3 KO. Shall I go ahead?")
+    record = _scripted_session(narrate, intent_kind="cancel")
+    assert record.true_success and not record.signals["confirmed"]

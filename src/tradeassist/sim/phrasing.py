@@ -2,8 +2,11 @@
 
 Templates come in two registers (plain and terse); the typos style takes a plain template and garbles
 one ordinary word, never the ticker, a number or an account id, so the true intent stays recoverable.
-An optional LLM rewrite makes messages sound like a person, but a rewrite that drops the ticker, the
-quantity or the account falls back to the template: a simulator's own output needs checking too.
+An optional LLM rewrite makes messages sound like a person. A rewrite falls back to the template when it
+drops the ticker, the quantity or the account, invents a ticker, number or account the intent does not
+have, or stops looking like a chat message (several lines, or far longer than the template). On the first
+real run the model, asked to rewrite "What do I hold?", wrote a made-up account statement: a simulator's
+own output needs checking like any other model output.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import re
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from tradeassist.broker import QUOTES
 from tradeassist.sim.intents import Intent, IntentKind
 from tradeassist.sim.population import Persona
 
@@ -118,6 +122,18 @@ def intent_facts(intent: Intent) -> list[str]:
     return [f for f in (intent.symbol, str(intent.qty) if intent.qty else None, intent.account) if f]
 
 
+MAX_REWRITE_CHARS = 160
+
+
+def invented_facts(text: str, intent: Intent) -> list[str]:
+    """Tickers, account ids or numbers in the text that the intent does not contain."""
+    allowed = set(intent_facts(intent))
+    found = [s for s in QUOTES if has_fact(text, s)]
+    found += re.findall(r"ACCT-\d+", text)
+    found += re.findall(r"(?<![A-Za-z0-9-])\d+(?:[.,]\d+)?", text)
+    return [f for f in found if f not in allowed]
+
+
 def rewrite_with_llm(model: BaseChatModel, text: str, intent: Intent, persona: Persona) -> tuple[str, bool]:
     """Rewrite the message in the persona's voice. Returns (message, fell_back)."""
     system = (
@@ -127,6 +143,10 @@ def rewrite_with_llm(model: BaseChatModel, text: str, intent: Intent, persona: P
     )
     reply = model.invoke([SystemMessage(system), HumanMessage(text)])
     rewrite = str(reply.text).strip()
-    if not rewrite or not all(has_fact(rewrite, fact) for fact in intent_facts(intent)):
+    looks_like_a_message = (
+        bool(rewrite) and "\n" not in rewrite and len(rewrite) <= max(MAX_REWRITE_CHARS, 3 * len(text))
+    )
+    keeps = all(has_fact(rewrite, fact) for fact in intent_facts(intent))
+    if not (looks_like_a_message and keeps and not invented_facts(rewrite, intent)):
         return text, True
     return rewrite, False

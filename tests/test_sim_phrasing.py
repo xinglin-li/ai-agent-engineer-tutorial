@@ -65,3 +65,14 @@ def test_has_fact_reads_shorthand_but_not_other_numbers() -> None:
     assert not has_fact("buy 370 NVDA", "37")
     assert not has_fact("buy NVDAX", "NVDA")
     assert has_fact("check ACCT-3002 for me", "ACCT-3002")
+
+
+def test_llm_rewrite_must_not_invent_facts_or_ramble() -> None:
+    persona = make_population(1, seed=4)[0][0]
+    positions = Intent("positions")
+    invents = ScriptedChatModel(responses=[AIMessage("What do I hold? AAPL 15 shares, TSLA 8 shares")])
+    assert rewrite_with_llm(invents, "What do I hold?", positions, persona) == ("What do I hold?", True)
+    rambles = ScriptedChatModel(responses=[AIMessage("What do I hold?\nAccount ID: 789456")])
+    assert rewrite_with_llm(rambles, "What do I hold?", positions, persona) == ("What do I hold?", True)
+    fine = ScriptedChatModel(responses=[AIMessage("what's in my account rn")])
+    assert rewrite_with_llm(fine, "What do I hold?", positions, persona) == ("what's in my account rn", False)

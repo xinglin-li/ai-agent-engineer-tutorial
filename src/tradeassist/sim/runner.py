@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -29,6 +30,11 @@ SIGNALS = ("confirmed", "edited", "rejected", "retried", "thumbs_down", "handoff
 ORDER_KINDS = ("buy", "sell", "cancel")
 THUMBS_DOWN_RATE = 0.3  # of users who notice a failure, the share who click thumbs down
 HANDOFF_RATE = 0.2  # of impatient users who notice a failure, the share who ask for a person
+
+GO_AHEAD_PROMPT = re.compile(
+    r"\b(confirm|proceed|shall i|should i|would you like me to|do you want me to|go ahead)\b", re.IGNORECASE
+)  # the assistant asks for permission in words instead of drafting
+YES, NO = "Yes, go ahead.", "No, never mind."
 
 Rephraser = Callable[[str, Intent, Persona], tuple[str, bool]]
 
@@ -107,7 +113,13 @@ def run_session(
                 break
             last_reply = result.reply or ""
             if intent.kind in ORDER_KINDS:
-                if last_reply.rstrip().endswith("?"):  # a clarifying question: answer it
+                if GO_AHEAD_PROMPT.search(last_reply):  # asked for a go-ahead in words, without a draft
+                    if intent.kind == "cancel":
+                        turns.append({"role": "user", "text": NO})
+                        break
+                    text = YES
+                    continue
+                if "?" in last_reply:  # a clarifying question, wherever the question mark sits
                     questions += 1
                     signals["retried"] = signals["retried"] or questions > 1
                     text = answer_question(intent, rng)
