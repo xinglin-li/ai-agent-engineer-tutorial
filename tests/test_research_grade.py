@@ -1,0 +1,83 @@
+"""Graders: numbers with units, key-number match against a reference, rubric scoring and judge agreement."""
+
+import math
+
+import pytest
+from langchain_core.messages import AIMessage
+
+from tradeassist.models import ScriptedChatModel
+from tradeassist.research.grade import (
+    ChatRubricJudge,
+    Number,
+    extract_numbers,
+    judge_agreement,
+    key_numbers,
+    numeric_match,
+    score_rubric,
+)
+
+
+def test_extract_numbers_with_units_scales_and_signs() -> None:
+    assert extract_numbers("18.2% vs 26.3%, Delta: -810bps") == [
+        Number(18.2, "%"),
+        Number(26.3, "%"),
+        Number(-810.0, "bps"),
+    ]
+    assert extract_numbers("pre-tax income of $1,233.5 million") == [Number(1.2335e9, "usd")]
+    assert extract_numbers("a loss of ($9,517,854) and (4)% growth") == [Number(-9517854.0, "usd"), Number(-4.0, "%")]
+    assert extract_numbers("up 15.77 percentage points, 1.70 times cover") == [Number(15.77, "pp"), Number(1.7, "x")]
+    assert extract_numbers("In the 10-K for fiscal 2023 (ended 5/28/2023), Q4 and FY24") == []
+
+
+def test_key_numbers_prefer_bold() -> None:
+    reference = "Income was $772.9 million.\n### Delta: **-810bps**\nRates: **18.2%** in FY 2023"
+    assert key_numbers(reference) == [Number(-810.0, "bps"), Number(18.2, "%")]
+    assert key_numbers("No bold here: 42.5%") == [Number(42.5, "%")]
+
+
+def test_numeric_match_tolerates_rounding_scale_and_unit_changes() -> None:
+    reference = "**18.2%** and **26.3%**; Delta: **-810bps**; pre-tax **$1,233.5 million**"
+    assert numeric_match(reference, "18.2% vs 26.3%, a decline of 8.1 percentage points; $1.23 billion") == 1.0
+    assert numeric_match(reference, "18.18% vs 26.30%, down 810 bps, pre-tax income 1,233.5 (in millions)") == 1.0
+    assert numeric_match(reference, "18.2% vs 25.0%; Delta: -720bps; $1.0 billion") == pytest.approx(0.25)
+    assert math.isnan(numeric_match("No numbers at all.", "anything"))
+
+
+def test_rubric_scoring_and_an_llm_judge() -> None:
+    rubric = [
+        {"criterion": "States revenue of $4.8B", "severity": 2.0, "must_pass": True},
+        {"criterion": "Mentions AI risk", "severity": 1.0, "must_pass": False},
+    ]
+    score = score_rubric([True, False], rubric)
+    assert (score.points, score.max_points, score.must_pass_ok) == (2.0, 3.0, True)
+    assert score_rubric([False, True], rubric).must_pass_ok is False
+    judge = ChatRubricJudge(
+        ScriptedChatModel(responses=[AIMessage("PASS - revenue is stated."), AIMessage("FAIL: no risk discussed.")])
+    )
+    judged = judge.score("What about CRWD?", "Revenue was $4.8B.", rubric)
+    assert judged.verdicts == [True, False] and judged.points == 2.0
+
+
+def test_judge_agreement() -> None:
+    expert = [True, False] * 20
+    same = judge_agreement(expert, expert, seed=0)
+    assert same["accuracy"] == 1.0 and same["kappa"] == 1.0
+    constant = judge_agreement([True] * 40, expert, seed=0)
+    assert constant["accuracy"] == 0.5 and constant["kappa"] == 0.0
+    noisy = judge_agreement(expert[:30] + [not e for e in expert[30:]], expert, seed=0)
+    assert noisy["accuracy"] == 0.75 and noisy["kappa_ci"][0] < noisy["kappa"] < noisy["kappa_ci"][1]
+
+
+def test_short_numbers_do_not_match_by_accident() -> None:
+    # list numbering and short mantissas: found as false matches between unrelated real answers
+    assert key_numbers("**1. Revenue:** **$4.2 billion**, **2. Margin:** **31.5%**") == [
+        Number(4.2e9, "usd"),
+        Number(31.5, "%"),
+    ]
+    assert key_numbers("**3**") == [Number(3.0, "")]  # kept when it is the only key number
+    assert numeric_match("**$2 billion**", "We list 2 reasons.") == 0.0
+    assert numeric_match("**2** stores", "a 200% increase") == 0.0  # a whole number is not a fraction of 100%
+    assert numeric_match("**2.0**", "200%") == 1.0  # 2.0 and 200% are the same quantity
+    assert numeric_match("**50** stores", "revenue of $50,232") == 0.0
+    assert numeric_match("**58.69%**", "a ratio of 0.5869") == 1.0
+    assert numeric_match("**$1,233.5 million**", "1,233.5 (in millions)") == 1.0
