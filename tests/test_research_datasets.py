@@ -65,7 +65,7 @@ def test_snorkel_records(tmp_path: Path) -> None:
         [
             {
                 "id": 0,
-                "model": "claude-opus-4-20250514",
+                "model": "gemini-2.5-pro",
                 "user_query": "Here is the question : How big is X?",
                 "system_prompt": "",
                 "company": "at_t",
@@ -81,7 +81,7 @@ def test_snorkel_records(tmp_path: Path) -> None:
     ).to_parquet(tmp_path / "train.parquet")
     (record,) = load_snorkel(tmp_path / "train.parquet")
     assert record.question == "How big is X?" and record.correct is True and record.complete is False
-    assert record.model == "claude-opus-4-20250514" and record.filing_url.endswith("/t.htm")
+    assert record.model == "gemini-2.5-pro" and record.filing_url.endswith("/t.htm")
 
 
 def test_decontamination_flags_paraphrases_not_unrelated_questions() -> None:
