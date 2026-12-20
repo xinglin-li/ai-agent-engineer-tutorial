@@ -1,0 +1,59 @@
+"""Filing HTML parser: body sections (not the table of contents), tables as markdown, inline XBRL text."""
+
+from tradeassist.research.filing_parse import parse_filing_html
+
+FILLER = "Revenue grew because of strong demand across regions and products. " * 12
+HTML = f"""<html><body>
+<div style="display:none"><ix:header><ix:hidden>dei:EntityName Secret</ix:hidden></ix:header></div>
+<p>TABLE OF CONTENTS</p>
+<table><tr><td>Item 1.</td><td>Business</td><td>3</td></tr>
+<tr><td>Item 1A.</td><td>Risk Factors</td><td>9</td></tr>
+<tr><td>Item 7.</td><td>Management's Discussion and Analysis</td><td>20</td></tr></table>
+<p><b>Item 1. Business</b></p><p>We make widgets. {FILLER}</p>
+<table><tr><td><b>Item 1A.</b></td><td><b>Risk Factors</b></td></tr></table>
+<p>Competition is intense. {FILLER}</p>
+<p>Item 7. Management's Discussion and Analysis</p>
+<p>Net sales by segment were as follows:</p>
+<p>Test Corp | 2025 Form 10-K | 21</p>
+<table>
+<tr><th>Segment</th><th>2025</th><th>2024</th></tr>
+<tr><td>Americas</td><td>$<ix:nonFraction name="us-gaap:Revenues">1,234</ix:nonFraction></td><td>$1,100</td></tr>
+<tr><td>Europe</td><td>$900</td><td>$850</td></tr>
+</table>
+<p>{FILLER}</p>
+</body></html>"""
+
+
+def test_sections_come_from_the_body_not_the_table_of_contents() -> None:
+    parsed = parse_filing_html(HTML, "10-K")
+    items = [s.item for s in parsed.sections]
+    assert items == ["1", "1A", "7"]
+    for s in parsed.sections:
+        assert parsed.text[s.start : s.end].lstrip().lower().startswith(f"item {s.item.lower()}")
+    business = parsed.sections[0]
+    assert "We make widgets" in parsed.text[business.start : business.end]
+    assert "Risk Factors" in parsed.sections[1].title
+
+
+def test_tables_become_markdown_with_a_caption_and_hidden_xbrl_is_dropped() -> None:
+    parsed = parse_filing_html(HTML, "10-K")
+    data = [t for t in parsed.tables if "Americas" in t.markdown]
+    assert len(data) == 1
+    table = data[0]
+    assert "| Segment | 2025 | 2024 |" in table.markdown
+    assert "| Americas | $1,234 | $1,100 |" in table.markdown
+    assert table.caption == "Net sales by segment were as follows:"
+    assert parsed.text[table.start : table.end] == table.markdown
+    assert "Secret" not in parsed.text
+
+
+def test_a_header_without_a_row_label_lines_up_with_the_data_columns() -> None:
+    html = """<p>Net sales by category (dollars in millions):</p><table>
+    <tr><td></td><td>2026</td><td>Change</td><td>2025</td></tr>
+    <tr><td>iPhone</td><td>$</td><td>254,098</td><td>21</td><td>%</td><td>$</td><td>209,586</td></tr>
+    <tr><td>Mac</td><td>37,929</td><td>13</td><td>%</td><td>33,708</td></tr></table>"""
+    table = parse_filing_html(html, "10-K").tables[0]
+    lines = table.markdown.splitlines()
+    assert lines[0] == "|  | 2026 | Change | 2025 |"
+    assert lines[2] == "| iPhone | $254,098 | 21% | $209,586 |"
+    assert lines[3] == "| Mac | 37,929 | 13% | 33,708 |"
