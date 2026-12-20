@@ -21,12 +21,19 @@ class BM25Index:
         self.chunks = chunks
         self.filter_mode = filter_mode
         self._tenants = np.array([c.tenant for c in chunks])
+        self._docs = np.array([c.doc_name for c in chunks])
         corpus = bm25s.tokenize([c.text for c in chunks], stopwords="en", show_progress=False)
         self._model = bm25s.BM25()
         self._model.index(corpus, show_progress=False)
 
-    def search(self, query: str, tenant: str, k: int = 10) -> list[tuple[Chunk, float]]:
-        mask = ((self._tenants == "public") | (self._tenants == tenant)).astype(np.float32)
+    def search(
+        self, query: str, tenant: str, k: int = 10, doc_names: set[str] | None = None
+    ) -> list[tuple[Chunk, float]]:
+        """Top k chunks the tenant may read, optionally only from the named documents (metadata scoping)."""
+        allowed = (self._tenants == "public") | (self._tenants == tenant)
+        if doc_names is not None:
+            allowed &= np.isin(self._docs, list(doc_names))
+        mask = allowed.astype(np.float32)
         allowed = int(mask.sum())
         if allowed == 0:
             return []

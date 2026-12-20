@@ -44,5 +44,5 @@ strict = true
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["bm25s", "bm25s.*", "pdfplumber", "pdfplumber.*"]
+module = ["bm25s", "bm25s.*", "pdfplumber", "pdfplumber.*", "sentence_transformers", "sentence_transformers.*"]
 ignore_missing_imports = true
