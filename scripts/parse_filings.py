@@ -34,7 +34,9 @@ def main() -> None:
     parser.add_argument("--parsers", nargs="+", choices=PARSERS, default=list(PARSERS))
     args = parser.parse_args()
     pdfs = sorted((Path(args.raw) / "financebench" / "pdfs").glob("*.pdf"))
-    jobs = [(str(p), name) for name in args.parsers for p in pdfs if not cache_path(Path(args.out), name, p.stem).exists()]
+    jobs = [
+        (str(p), name) for name in args.parsers for p in pdfs if not cache_path(Path(args.out), name, p.stem).exists()
+    ]
     print(f"{len(jobs)} documents to parse with {args.workers} workers", flush=True)
     totals: dict[str, list[float]] = {name: [0.0, 0.0] for name in PARSERS}
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
