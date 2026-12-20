@@ -1,12 +1,13 @@
 # Roadmap
 
-TradeAssist is a brokerage trading assistant. The model drafts orders; the user confirms; deterministic code runs pre-trade checks and places the order. The model has no place-order tool. It also answers research questions from filings, with citations.
+TradeAssist is a financial research assistant with a brokerage side. Research comes first: a question about a company goes in; the agent searches SEC filings, reads them, looks up reported XBRL values and calculates; an answer with sources comes out, as of a given date. On the brokerage side the model drafts orders, the user confirms, and deterministic code runs pre-trade checks and places the order; the model has no place-order tool.
 
 ## 1. The product
 
 - **Orchestration**: a LangGraph state graph: understand the request → look up the account or the filings → draft → `interrupt` for the user's confirmation → code executes with risk rules → reply. Checkpoints in SQLite, so a run can resume after a crash.
 - **Tools**: in-process LangChain tools for the account (positions, quote, buying power, draft order, cancel draft). Two MCP servers stand in for services owned by other teams: filings search and market data. A tool goes through MCP only when it crosses a process, team or trust boundary.
-- **Knowledge base**: real 10-K and 10-Q filings; vector and BM25 indexes; hybrid retrieval and reranking.
+- **Research tools**: filing search, parse a filing into a storage key, retrieve from stored filings, reported XBRL values, a calculator and submit, on the public finance-agent tool schema so public tasks run unchanged. Everything is point in time: filings after the task's date do not exist for the agent.
+- **Knowledge base**: real 10-K, 10-Q and proxy filings of 84 companies and their XBRL facts in one DuckDB file; exact search (numpy) fused with BM25, filters applied before scoring, reranking; no vector database at this size (about 670k chunks).
 - **Memory**: a LangGraph store namespaced by tenant and user; a write gate (user-confirmed facts only), conflict handling (add, update, delete, no-op), expiry, deletion requests (section 2).
 - **Models**: an open model on vLLM serves the product; a cascade escalates to a vendor model when deterministic checks fail.
 - **Guardrails**: input (injection, personal data) and output (promises, unsourced numbers, streamed text), plus the four-layer check.
@@ -58,7 +59,7 @@ Long-term memory adds four things to the write gate, conflict handling and expir
 
 | Model | Start | Data | Ships when |
 |---|---|---|---|
-| Tool-calling LLM | Qwen3.5-4B (chosen 2026-12-20, [model-selection.md](model-selection.md)), bf16 LoRA; a 4-bit QLoRA run measures what quantized training costs | Curated traces, code-graded answers, user-edited drafts; SFT, DPO, GRPO | No worse than the previous version on the 640-item test set and in online simulation, paired; every slice's worst seed passes the gate |
+| Tool-calling LLM | Qwen3.5-4B (chosen 2026-12-20, [model-selection.md](model-selection.md)), bf16 LoRA; a 4-bit QLoRA run measures what quantized training costs | The teacher's research trajectories (Muse Glimmer 1.5, open weights) on public finance-agent tasks and XBRL questions, graded by code and a judge; user-edited drafts; SFT, DPO, GRPO | No worse than the previous version on the 640-item test set and in online simulation, paired; every slice's worst seed passes the gate |
 | Quantized LLM | The model above | — | AWQ or FP8 on vLLM; the paired quality drop is within tolerance and latency and memory actually improve |
 | NLI hallucination checker | DeBERTa-v3 | RAGTruth training split plus domain labels | Beats four off-the-shelf checkers on the test split; calibrated; fast enough for the second layer |
 | Retrieval embeddings | A small open embedding model | FinanceBench and FiQA training pairs plus generated question–passage pairs | Higher recall@10 and nDCG than the base model, paired per query |

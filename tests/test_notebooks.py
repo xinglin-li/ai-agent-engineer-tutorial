@@ -98,3 +98,21 @@ def test_fifth_notebook_covers_the_lesson() -> None:
         "efSearch",
     ]:
         assert needle in text, needle
+
+
+def test_sixth_notebook_covers_the_lesson() -> None:
+    path = Path("notebooks/06_research_baseline.ipynb")
+    assert path in NOTEBOOKS
+    text = "\n".join(_source(c) for c in _cells(path))
+    for needle in [
+        "build_research_graph",
+        "run_tasks",
+        "decontaminate",
+        "judge_agreement",
+        "numeric_match",
+        "paired(",
+        "gemma-4-31B",
+        "Muse-Glimmer",
+        "read_only=True",
+    ]:
+        assert needle in text, needle

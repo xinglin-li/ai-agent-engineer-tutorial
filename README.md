@@ -1,6 +1,6 @@
 # tradeassist-sim
 
-A hands-on simulation of an AI agent engineer's production work, built around one realistic product: **TradeAssist**, a brokerage trading assistant that drafts orders for the user to confirm and answers research questions from filings.
+A hands-on simulation of an AI agent engineer's production work, built around one realistic product: **TradeAssist**, a financial research assistant that answers questions about companies from SEC filings and reported financials, with sources, and drafts orders for the user to confirm.
 
 > Status: under construction. The roadmap below is the plan; each part lands with its notebook, tests and real numbers.
 
@@ -50,6 +50,7 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 03 | Building the knowledge base: two parsers, three chunkers, is the answer in it and in one piece; per-tenant search | [03_knowledge_base.ipynb](notebooks/03_knowledge_base.ipynb) |
 | 04 | Retrieval: BM25, embeddings, fusion and rerankers on FinanceBench and FiQA, paired; scoping by metadata; fine-tuning the embedding model | [04_retrieval.ipynb](notebooks/04_retrieval.ipynb) |
 | 05 | Vector indexes: exact against HNSW, IVF and IVF-PQ (FAISS, USearch), the recall–latency–memory trade-off, and filtered search for a small tenant | [05_vector_indexes.ipynb](notebooks/05_vector_indexes.ipynb) |
+| 06 | Research baseline: the student (Qwen3.5-4B) against the teacher (Muse Glimmer 1.5) on public finance-agent tasks and questions generated from XBRL facts; a judge from a third model family, checked against expert labels first | [06_research_baseline.ipynb](notebooks/06_research_baseline.ipynb) |
 
 ## Data and licenses
 
