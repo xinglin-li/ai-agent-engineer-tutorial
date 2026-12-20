@@ -3,7 +3,8 @@
 import json
 import operator
 from datetime import date
-from typing import Annotated, Any, TypedDict
+from pathlib import Path
+from typing import Annotated, Any, TypedDict, cast
 
 import pytest
 from langchain_core.messages import AIMessage, AnyMessage, ToolMessage
@@ -218,3 +219,109 @@ def test_balance_sheet_facts_are_found_too() -> None:
         and data["periods"][0]["value"] == 150e9
         and data["periods"][0]["start"] is None
     )
+
+
+def test_commas_separate_list_items_and_call_arguments() -> None:
+    # review finding: thousands separators were stripped inside lists and calls
+    assert safe_eval("sum([1,234,567])") == 802
+    assert safe_eval("min([5,100])") == 5
+    assert safe_eval("max(10,500)") == 500
+    assert safe_eval("(1,233.5 + 766.5) * 2") == pytest.approx(4000.0)
+
+
+def test_calculator_refuses_runaway_work() -> None:
+    import time
+
+    for bad in ("[0]*3000000", "((9**100)**100)**100", "1+" * 5000 + "1", "1" * 2000):
+        started = time.monotonic()
+        with pytest.raises(CalcError):
+            safe_eval(bad)
+        assert time.monotonic() - started < 1.0, bad
+
+
+def test_another_tenants_filing_cannot_be_parsed_or_read() -> None:
+    # review finding: filing_by_url and document_text had no tenant filter
+    ctx = _ctx(date(2025, 12, 31))
+    body = "Item 7. Note\n" + "Harbor's private view on margins. " * 20
+    note = FilingRef("0000320193", "AAPL", "NOTE", "note-1", date(2025, 3, 1), None, "n.htm", "https://notes/harbor-1")
+    ctx.store.add_filing(note, ParsedFiling(body, [Section("7", "Item 7. Note", 0, len(body))], []), tenant="harbor")
+    reply = _replies(_run([("parse_html_page", {"url": "https://notes/harbor-1", "key": "x"})], ctx))[0]
+    assert "not available" in reply.lower() and "Harbor" not in reply
+
+    seen: list[str] = []
+
+    def reader(prompt: str) -> str:
+        seen.append(prompt)
+        return "ok"
+
+    rctx = _ctx(date(2025, 12, 31), mode="reader", reader=reader)
+    rctx.store.add_filing(note, ParsedFiling(body, [Section("7", "Item 7. Note", 0, len(body))], []), tenant="harbor")
+    out = _replies(_run([("retrieve_information", {"prompt": "Margins? {{x}}"})], rctx, docs={"x": "note-1"}))[0]
+    assert not seen and "private view" not in out
+
+
+def test_online_mode_needs_a_writable_corpus(tmp_path: Path) -> None:
+    # review finding: a read-only store made every online fetch fail with a database error
+    path = tmp_path / "c.duckdb"
+    CorpusStore(path).con.close()
+
+    class FakeEdgar:
+        def get(self, url: str) -> bytes:
+            return b"<html><body><p>Item 7. MD&A</p></body></html>"
+
+        def filing_for_url(self, url: str) -> FilingRef:
+            return FilingRef("1", "AAA", "10-K", "a-9", date(2024, 2, 1), None, "a.htm", url)
+
+    ctx = ResearchContext(
+        tenant="t",
+        as_of=date(2025, 1, 1),
+        store=CorpusStore(path, read_only=True),
+        embedder=FakeEmbedder(8),
+        edgar=cast(Any, FakeEdgar()),
+    )
+    reply = _replies(_run([("parse_html_page", {"url": "https://sec/new.htm", "key": "k"})], ctx))[0]
+    assert "writable" in reply
+
+
+def test_facts_tool_reports_what_the_latest_filing_shows() -> None:
+    # review finding: the tool gave first-reported values while generated references use the latest filing's values
+    ctx = _ctx(date(2025, 12, 31))
+    ctx.store.add_facts(
+        "0000320193",
+        "AAPL",
+        {
+            "facts": {
+                "us-gaap": {
+                    "Revenues": {
+                        "label": "Revenues",
+                        "units": {
+                            "USD": [
+                                {
+                                    "start": "2023-10-01",
+                                    "end": "2024-09-28",
+                                    "val": 391e9,
+                                    "accn": "acc-2024",
+                                    "fy": 2024,
+                                    "fp": "FY",
+                                    "form": "10-K",
+                                    "filed": "2024-11-01",
+                                },
+                                {
+                                    "start": "2023-10-01",
+                                    "end": "2024-09-28",
+                                    "val": 390e9,
+                                    "accn": "acc-2025",
+                                    "fy": 2025,
+                                    "fp": "FY",
+                                    "form": "10-K",
+                                    "filed": "2025-10-31",
+                                },
+                            ]
+                        },
+                    }
+                }
+            }
+        },
+    )
+    data = json.loads(_replies(_run([("get_financial_fact", {"ticker": "AAPL", "concept": "Revenues"})], ctx))[0])
+    assert data["periods"][0]["value"] == 390e9 and data["periods"][0]["filed"] == "2025-10-31"

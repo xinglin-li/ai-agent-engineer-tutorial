@@ -3,6 +3,8 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from tradeassist.research.edgar import FilingRef
 from tradeassist.research.filing_parse import ParsedFiling, Section, Table
 from tradeassist.research.store import CorpusStore, chunk_filing
@@ -121,3 +123,17 @@ def test_read_only_connections_share_one_file(tmp_path: Path) -> None:
     writer.con.close()
     readers = [CorpusStore(path, read_only=True) for _ in range(2)]
     assert all(r.has_filing("a-2025") for r in readers)
+
+
+def test_a_failed_write_leaves_no_half_stored_filing(monkeypatch: pytest.MonkeyPatch) -> None:
+    # review finding: the filings row was written before the chunks, so a crash left a filing the build skipped forever
+    store = CorpusStore()
+
+    def boom(*args: object, **kwargs: object) -> object:
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr("pandas.DataFrame", boom)  # fails while the chunks are written
+    with pytest.raises(RuntimeError):
+        store.add_filing(_ref("a-2025", date(2025, 2, 1)), _parsed("Text. " * 400))
+    monkeypatch.undo()
+    assert not store.has_filing("a-2025") and store.document_text("a-2025") is None and store.chunks() == []

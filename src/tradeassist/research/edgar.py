@@ -139,7 +139,9 @@ class EdgarClient:
             except HttpStatus as exc:
                 if exc.status not in RETRY_STATUSES:
                     raise
-                self.sleep(min(60.0, 2.0**attempt))
+            except (TimeoutError, ConnectionError, urllib.error.URLError):
+                pass  # a timeout, reset or DNS hiccup: wait and try again
+            self.sleep(min(60.0, 2.0**attempt))
         self._wait_turn()
         return self.transport(url, headers)  # last attempt: let the error through
 

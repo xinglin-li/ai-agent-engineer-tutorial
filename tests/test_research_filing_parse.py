@@ -78,3 +78,29 @@ def test_10q_items_are_keyed_by_part() -> None:
     parsed = parse_filing_html(html, "10-Q")
     assert [s.item for s in parsed.sections] == ["I-1", "I-2", "II-1", "II-1A"]
     assert parsed.sections[2].title == "Part II, Item 1. Legal Proceedings"
+
+
+def test_a_short_body_item_beats_its_table_of_contents_line() -> None:
+    # review finding: the last TOC entry's span ran to the first body heading and won over a short body item
+    body = "Text of the section goes on for a while. " * 12
+    cover = "Cover page text about the registrant and its securities. " * 12
+    html = (
+        "<p>Item 1. Business</p><p>Item 7. Management's Discussion</p><p>Item 16. Form 10-K Summary</p>"
+        f"<p>{cover}</p><p>Item 1. Business</p><p>{body}</p><p>Item 7. Management's Discussion</p><p>{body}</p>"
+        "<p>Item 16. Form 10-K Summary</p><p>None.</p>"
+    )
+    parsed = parse_filing_html(html, "10-K")
+    sixteen = next(s for s in parsed.sections if s.item == "16")
+    assert "Cover page" not in parsed.text[sixteen.start : sixteen.end]
+    assert parsed.text[sixteen.start : sixteen.end].strip().endswith("None.")
+    assert [s.item for s in parsed.sections] == ["1", "7", "16"]
+
+
+def test_nested_tables_keep_the_outer_cells() -> None:
+    # review finding: inner rows and cells overwrote the outer ones
+    html = """<p>Results:</p><table>
+    <tr><td>Segment</td><td>2025</td><td>2024</td></tr>
+    <tr><td>Revenue <table><tr><td>(note 3)</td></tr></table></td><td>$5</td><td>$4</td></tr>
+    <tr><td>Cost</td><td>$3</td><td>$2</td></tr></table>"""
+    table = parse_filing_html(html, "10-K").tables[0]
+    assert "| Revenue (note 3) | $5 | $4 |" in table.markdown and "| Cost | $3 | $2 |" in table.markdown

@@ -49,8 +49,11 @@ class ResearchContext:
     top_k: int = 6
     vector_cache: dict[str, np.ndarray] = field(default_factory=dict)  # embeddings per accession; share it across tasks
 
-    def index_for(self, accessions: list[str]) -> ResearchIndex:
+    def index_for(self, accessions: list[str]) -> ResearchIndex | None:
+        """An index over the tenant-visible chunks of these filings; None when there are none."""
         chunks: list[ResearchChunk] = self.store.chunks(accessions=accessions, tenant=self.tenant)
+        if not chunks:
+            return None
         missing = sorted({c.accession for c in chunks} - set(self.vector_cache))
         for acc in missing:
             texts = [c.text for c in chunks if c.accession == acc]
@@ -104,8 +107,10 @@ def parse_html_page(url: str, key: str, runtime: ToolRuntime[ResearchContext]) -
     """Fetch a filing by URL, parse it to plain text and save it in this conversation's data storage under `key`.
     Returns the document length and its sections with character ranges, for use with retrieve_information."""
     ctx = runtime.context
-    ref = ctx.store.filing_by_url(url)
+    ref = ctx.store.filing_by_url(url, tenant=ctx.tenant)
     if ref is None and ctx.edgar is not None:  # online mode: fetch, parse and keep a filing the corpus lacks
+        if ctx.store.read_only:
+            raise ToolException("online mode needs a writable corpus; this one is open read-only")
         try:
             html = ctx.edgar.get(url).decode("utf-8", "replace")
         except Exception as err:  # network or HTTP failure: tell the model, do not crash the run
@@ -115,7 +120,7 @@ def parse_html_page(url: str, key: str, runtime: ToolRuntime[ResearchContext]) -
             ctx.store.add_filing(ref, parse_filing_html(html, ref.form))
     if ref is None or ref.filed > ctx.as_of:
         raise ToolException(f"{url} is not available in the corpus (as of {ctx.as_of.isoformat()})")
-    text = ctx.store.document_text(ref.accession) or ""
+    text = ctx.store.document_text(ref.accession, tenant=ctx.tenant) or ""
     merged: dict[str, dict[str, int]] = {}
     for c in ctx.store.chunks(accessions=[ref.accession], tenant=ctx.tenant):
         span = merged.setdefault(c.section, {"start": c.start, "end": c.end})
@@ -157,12 +162,17 @@ def retrieve_information(
         ranges = {r["key"]: (int(r["start"]), int(r["end"])) for r in input_character_ranges or []}
         filled = prompt
         for k in keys:
-            text = ctx.store.document_text(stored[k]) or ""
+            text = ctx.store.document_text(stored[k], tenant=ctx.tenant)
+            if text is None:
+                raise ToolException(f"the document saved as {k!r} is not available")
             lo, hi = ranges.get(k, (0, len(text)))
             filled = filled.replace("{{" + k + "}}", text[lo:hi][:READER_MAX_CHARS])
         return str(ctx.reader(filled))
     query = KEY.sub(" ", prompt).strip()
-    hits = ctx.index_for(accessions).search(query, tenant=ctx.tenant, as_of=ctx.as_of, k=ctx.top_k)
+    index = ctx.index_for(accessions)
+    if index is None:
+        return "No passages are available for these documents."
+    hits = index.search(query, tenant=ctx.tenant, as_of=ctx.as_of, k=ctx.top_k)
     if not hits:
         return "No matching passages."
     urls = {f.accession: f.url for f in ctx.store.filings(tenant=ctx.tenant) if f.accession in accessions}
@@ -177,17 +187,17 @@ def retrieve_information(
 @tool
 def get_financial_fact(ticker: str, concept: str, runtime: ToolRuntime[ResearchContext], annual: bool = True) -> str:
     """Look up a reported XBRL financial value for a company, by tag (e.g. 'Revenues', 'NetIncomeLoss') or by a
-    phrase (e.g. 'net income'). Returns recent periods as first reported by the current date, with filing
+    phrase (e.g. 'net income'). Returns recent periods as the latest filing by the current date reports them, with filing
     dates and accession numbers; annual=False gives quarterly values."""
     ctx = runtime.context
     matches = ctx.store.find_concepts(ticker, concept)
     if not matches:
         raise ToolException(f"no XBRL concept matching {concept!r} for {ticker}")
     for tag, label in matches:
-        # durations first (income and cash-flow items), then dates (balance-sheet items)
-        periods = ctx.store.series(ticker, tag, annual=annual, as_of=ctx.as_of) or ctx.store.series(
-            ticker, tag, instant=True, as_of=ctx.as_of
-        )
+        # as the latest filing by the current date shows them; durations (income, cash flow), then dates (balance sheet)
+        periods = ctx.store.series(
+            ticker, tag, annual=annual, as_of=ctx.as_of, first_reported=False
+        ) or ctx.store.series(ticker, tag, instant=True, as_of=ctx.as_of, first_reported=False)
         if periods:
             return json.dumps(
                 {

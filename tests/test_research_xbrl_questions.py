@@ -87,3 +87,16 @@ def test_split_by_company_keeps_companies_apart() -> None:
     train_cos = {c for t in train for c in t.tickers}
     test_cos = {c for t in test for c in t.tickers}
     assert train and test and not train_cos & test_cos
+
+
+def test_growth_needs_consecutive_years() -> None:
+    # review finding: FY2023 against FY2021 was labelled year-over-year growth
+    store = CorpusStore()
+    revenue = [
+        _fy("2021-01-01", "2021-12-31", 100e6, "2022-02-01", "X-22"),
+        _fy("2023-01-01", "2023-12-31", 150e6, "2024-02-01", "X-24"),
+    ]
+    store.add_facts("9", "GAP", {"facts": {"us-gaap": {"Revenues": {"label": "Revenue", "units": {"USD": revenue}}}}})
+    tasks = generate(store, ["GAP"], date(2024, 6, 30))
+    assert not any(t.qtype in ("xbrl-yoy", "xbrl-compare") for t in tasks)
+    assert any(t.qtype == "xbrl-lookup" for t in tasks)

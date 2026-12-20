@@ -162,64 +162,72 @@ class CorpusStore:
     def __init__(self, path: Path | str = ":memory:", read_only: bool = False) -> None:
         """read_only=True opens a built corpus for reading; open one per thread when running tasks in parallel."""
         self.con = duckdb.connect(str(path), read_only=read_only)
+        self.read_only = read_only
         if not read_only:
             self.con.execute(SCHEMA)
 
     def add_filing(self, ref: FilingRef, parsed: ParsedFiling, tenant: str = "public") -> int:
+        """Store a filing, its text and its chunks in one transaction. The filings row goes in last, so a
+        build that is interrupted never leaves a filing marked stored without its chunks."""
         chunks = chunk_filing(ref, parsed, tenant)
-        self.con.execute("DELETE FROM chunks WHERE accession = ?", [ref.accession])
-        self.con.execute("DELETE FROM filings WHERE accession = ?", [ref.accession])
-        self.con.execute("DELETE FROM documents WHERE accession = ?", [ref.accession])
-        self.con.execute("INSERT INTO documents VALUES (?, ?)", [ref.accession, parsed.text])
-        self.con.execute(
-            "INSERT INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        frame = pd.DataFrame(
             [
-                ref.accession,
-                ref.cik,
-                ref.ticker,
-                ref.form,
-                ref.filed,
-                ref.report_date,
-                ref.primary_doc,
-                ref.url,
-                tenant,
+                (
+                    c.chunk_id,
+                    c.accession,
+                    c.ticker,
+                    c.form,
+                    c.filed,
+                    c.section,
+                    c.is_table,
+                    c.start,
+                    c.end,
+                    c.text,
+                    c.tenant,
+                )
+                for c in chunks
+            ],
+            columns=[
+                "chunk_id",
+                "accession",
+                "ticker",
+                "form",
+                "filed",
+                "section",
+                "is_table",
+                "start_pos",
+                "end_pos",
+                "text",
+                "tenant",
             ],
         )
-        if chunks:
-            frame = pd.DataFrame(
+        self.con.execute("BEGIN TRANSACTION")
+        try:
+            for table in ("filings", "chunks", "documents"):
+                self.con.execute(f"DELETE FROM {table} WHERE accession = ?", [ref.accession])
+            self.con.execute("INSERT INTO documents VALUES (?, ?)", [ref.accession, parsed.text])
+            if chunks:
+                self.con.register("new_chunks", frame)
+                self.con.execute("INSERT INTO chunks SELECT * FROM new_chunks")
+                self.con.unregister("new_chunks")
+            self.con.execute(
+                "INSERT INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
-                    (
-                        c.chunk_id,
-                        c.accession,
-                        c.ticker,
-                        c.form,
-                        c.filed,
-                        c.section,
-                        c.is_table,
-                        c.start,
-                        c.end,
-                        c.text,
-                        c.tenant,
-                    )
-                    for c in chunks
-                ],
-                columns=[
-                    "chunk_id",
-                    "accession",
-                    "ticker",
-                    "form",
-                    "filed",
-                    "section",
-                    "is_table",
-                    "start_pos",
-                    "end_pos",
-                    "text",
-                    "tenant",
+                    ref.accession,
+                    ref.cik,
+                    ref.ticker,
+                    ref.form,
+                    ref.filed,
+                    ref.report_date,
+                    ref.primary_doc,
+                    ref.url,
+                    tenant,
                 ],
             )
-            self.con.register("new_chunks", frame)
-            self.con.execute("INSERT INTO chunks SELECT * FROM new_chunks")
-            self.con.unregister("new_chunks")
+            self.con.execute("COMMIT")
+        except BaseException:
+            self.con.execute("ROLLBACK")
+            raise
         return len(chunks)
 
     def add_facts(self, cik: str, ticker: str, companyfacts: dict[str, Any]) -> int:
@@ -330,14 +338,19 @@ class CorpusStore:
     def has_filing(self, accession: str) -> bool:
         return self.con.execute("SELECT 1 FROM filings WHERE accession = ?", [accession]).fetchone() is not None
 
-    def document_text(self, accession: str) -> str | None:
-        row = self.con.execute("SELECT text FROM documents WHERE accession = ?", [accession]).fetchone()
+    def document_text(self, accession: str, tenant: str = "public") -> str | None:
+        """A filing's full text, if the tenant may read it (public filings, or the tenant's own)."""
+        row = self.con.execute(
+            "SELECT d.text FROM documents d JOIN filings f USING (accession) WHERE d.accession = ? AND f.tenant IN ('public', ?)",
+            [accession, tenant],
+        ).fetchone()
         return None if row is None else str(row[0])
 
-    def filing_by_url(self, url: str) -> FilingRef | None:
+    def filing_by_url(self, url: str, tenant: str = "public") -> FilingRef | None:
         row = self.con.execute(
-            "SELECT cik, ticker, form, accession, filed, report_date, primary_doc, url FROM filings WHERE url = ?",
-            [url],
+            "SELECT cik, ticker, form, accession, filed, report_date, primary_doc, url FROM filings"
+            " WHERE url = ? AND tenant IN ('public', ?)",
+            [url, tenant],
         ).fetchone()
         return None if row is None else FilingRef(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7])
 

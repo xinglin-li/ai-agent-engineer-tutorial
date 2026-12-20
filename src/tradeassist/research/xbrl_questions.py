@@ -62,7 +62,10 @@ def _instant(store: CorpusStore, ticker: str, tag: str, end: date, as_of: date) 
 
 
 def _growth(values: list[Fact]) -> float | None:
+    """Growth of the latest period over the one before, only when that one ends about a year earlier."""
     if len(values) < 2 or values[1].value == 0:
+        return None
+    if not 345 <= (values[0].end - values[1].end).days <= 385:  # a missing year is not year-over-year
         return None
     return (values[0].value / values[1].value - 1) * 100
 

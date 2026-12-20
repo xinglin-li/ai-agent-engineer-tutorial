@@ -92,3 +92,11 @@ def test_correctness_judge_reads_the_evidence() -> None:
     judge = ChatCorrectnessJudge(model)
     assert judge.judge("How big is X?", ["[1] X was 4.6% of interest expense."], "4.6%") is True
     assert judge.judge("How big is X?", ["[1] X was 4.6%."], "5.1%") is False
+
+
+def test_explicit_opposite_signs_do_not_match() -> None:
+    # review finding: magnitudes alone let a wrong-direction answer score
+    assert numeric_match("Delta: **-5.00%**", "rose by +5.00%") == 0.0
+    assert numeric_match("Delta: **+5.00%**", "changed by -5.00%") == 0.0
+    assert numeric_match("Delta: **-5.00%**", "fell 5.00%") == 1.0  # direction in words: left to the judge
+    assert numeric_match("**-810bps**", "Delta: -810bps") == 1.0

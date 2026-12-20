@@ -85,11 +85,12 @@ class _Collector(HTMLParser):
                 self._flush_line()
                 self.rows = []
             return
-        if self.table_depth:
+        if self.table_depth == 1:  # a nested table's rows and cells become text in the outer cell
             if tag == "tr":
                 self.row = []
             elif tag in ("td", "th"):
                 self.cell = []
+        if self.table_depth:
             return
         if tag in BLOCK_TAGS:
             self._flush_line()
@@ -104,18 +105,21 @@ class _Collector(HTMLParser):
         if self.skip_depth:
             return
         if self.table_depth:
-            if tag in ("td", "th") and self.cell is not None and self.row is not None:
+            if tag == "table":
+                self.table_depth -= 1
+                if self.table_depth == 0:
+                    self.tables.append(self.rows)
+                    self.parts.append(f"\x00TABLE{len(self.tables) - 1}\x00")
+            elif self.table_depth > 1:
+                if tag in ("td", "th", "tr") and self.cell is not None:
+                    self.cell.append(" ")
+            elif tag in ("td", "th") and self.cell is not None and self.row is not None:
                 self.row.append(_clean("".join(self.cell)))
                 self.cell = None
             elif tag == "tr" and self.row is not None:
                 if any(self.row):
                     self.rows.append(self.row)
                 self.row = None
-            elif tag == "table":
-                self.table_depth -= 1
-                if self.table_depth == 0:
-                    self.tables.append(self.rows)
-                    self.parts.append(f"\x00TABLE{len(self.tables) - 1}\x00")
             return
         if tag in BLOCK_TAGS:
             self._flush_line()
@@ -215,9 +219,22 @@ def _sections(text: str, form: str) -> list[Section]:
         (start, item, title, (candidates[i + 1][0] if i + 1 < len(candidates) else len(text)) - start)
         for i, (start, item, title) in enumerate(candidates)
     ]
+    # The body starts at the first Item's longest heading; table-of-contents lines come before it. After that
+    # point each Item takes its longest heading (page headers repeat titles), or its last one if all are short
+    # ("Item 16. Form 10-K Summary / None.").
+    long_spans = [s for s in spans if s[3] >= MIN_SECTION_CHARS]
+    if not long_spans:
+        return []
+    first = min(long_spans, key=lambda s: (_order(s[1]), -s[3]))
+    first_item = first[1]
+    body_start = max((s for s in long_spans if s[1] == first_item), key=lambda s: s[3])[0]
     best: dict[str, tuple[int, str, int]] = {}
     for start, item, title, length in spans:
-        if length >= MIN_SECTION_CHARS and (item not in best or length > best[item][2]):
+        if start < body_start:
+            continue
+        current = best.get(item)
+        is_long = length >= MIN_SECTION_CHARS
+        if current is None or (is_long and length > current[2]) or (not is_long and current[2] < MIN_SECTION_CHARS):
             best[item] = (start, title, length)
     chosen = sorted((start, item, title) for item, (start, title, _) in best.items())
     sections = []
@@ -225,3 +242,11 @@ def _sections(text: str, form: str) -> list[Section]:
         end = chosen[i + 1][0] if i + 1 < len(chosen) else len(text)
         sections.append(Section(item, title, start, end))
     return sections
+
+
+def _order(item: str) -> tuple[int, int, str]:
+    """Document order of an Item key: "1" < "1A" < "2"; for 10-Q keys, Part I before Part II."""
+    part, _, rest = item.rpartition("-")
+    match = re.match(r"(\d+)([A-D]?)", rest)
+    number, letter = (int(match.group(1)), match.group(2)) if match else (99, "")
+    return ({"I": 1, "II": 2, "III": 3, "IV": 4}.get(part, 0), number, letter)

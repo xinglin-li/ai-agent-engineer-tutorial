@@ -35,6 +35,8 @@ FUNCTIONS: dict[str, Callable[..., Any]] = {
     "exp": math.exp,
 }
 MAX_EXPONENT = 100
+MAX_LENGTH = 500  # characters; a model has no need for longer arithmetic
+MAX_NODES = 400
 THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
 
 
@@ -46,9 +48,11 @@ def _eval(node: ast.AST) -> Any:
     if isinstance(node, ast.Expression):
         return _eval(node.body)
     if isinstance(node, ast.Constant) and isinstance(node.value, int | float) and not isinstance(node.value, bool):
-        return node.value
+        return float(node.value)  # floats overflow with an error instead of growing million-digit integers
     if isinstance(node, ast.BinOp) and type(node.op) in BIN_OPS:
         left, right = _eval(node.left), _eval(node.right)
+        if isinstance(left, list) or isinstance(right, list):
+            raise CalcError("lists are allowed only as function arguments")
         if isinstance(node.op, ast.Pow) and abs(right) > MAX_EXPONENT:
             raise CalcError("exponent too large")
         return BIN_OPS[type(node.op)](left, right)
@@ -66,16 +70,41 @@ def _eval(node: ast.AST) -> Any:
     raise CalcError(f"not allowed: {type(node).__name__}")
 
 
+def _strip_thousands(text: str) -> str:
+    """Drop thousands separators ("1,233.5"), except inside a list or a call's arguments, where a comma
+    separates items: sum([1,234,567]) is three numbers."""
+    out: list[str] = []
+    stack: list[str] = []  # "group", "call" or "list" for each open bracket
+    for i, ch in enumerate(text):
+        if ch == "(":
+            before = text[:i].rstrip()
+            stack.append("call" if before and (before[-1].isalnum() or before[-1] == "_") else "group")
+        elif ch == "[":
+            stack.append("list")
+        elif ch in ")]" and stack:
+            stack.pop()
+        elif ch == "," and (not stack or stack[-1] == "group") and THOUSANDS.match(text, i):
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def safe_eval(expression: str) -> float:
-    text = THOUSANDS.sub("", expression.strip())
+    if len(expression) > MAX_LENGTH:
+        raise CalcError(f"expression longer than {MAX_LENGTH} characters")
+    text = _strip_thousands(expression.strip())
     try:
         tree = ast.parse(text, mode="eval")
-    except SyntaxError as err:
-        raise CalcError(f"cannot parse: {err.msg}") from err
+    except (SyntaxError, RecursionError, MemoryError) as err:
+        raise CalcError(f"cannot parse: {getattr(err, 'msg', type(err).__name__)}") from err
+    if sum(1 for _ in ast.walk(tree)) > MAX_NODES:
+        raise CalcError("expression too large")
     try:
         value = _eval(tree)
-    except (ArithmeticError, TypeError, ValueError) as err:
-        raise CalcError(str(err)) from err
-    if isinstance(value, list) or not math.isfinite(float(value)):
-        raise CalcError("the result must be a single finite number")
+        if isinstance(value, list | complex) or not math.isfinite(float(value)):
+            raise CalcError("the result must be a single finite number")
+    except (ArithmeticError, TypeError, ValueError, RecursionError) as err:
+        if isinstance(err, CalcError):
+            raise
+        raise CalcError(str(err) or type(err).__name__) from err
     return float(value)

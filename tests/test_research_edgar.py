@@ -118,3 +118,21 @@ def test_filing_for_url_recovers_the_metadata(tmp_path: Path) -> None:
     ref = client.filing_for_url("https://www.sec.gov/Archives/edgar/data/12345/000001234524000001/test-2023.htm")
     assert ref is not None and ref.ticker == "TEST" and ref.accession == "0000012345-24-000001" and ref.form == "10-K"
     assert client.filing_for_url("https://example.com/not-edgar.htm") is None
+
+
+def test_network_errors_are_retried(tmp_path: Path) -> None:
+    # review finding: timeouts and connection resets were not retried
+    url = "https://www.sec.gov/Archives/y.htm"
+    calls: list[str] = []
+
+    def flaky(u: str, headers: dict[str, str]) -> bytes:
+        calls.append(u)
+        if len(calls) == 1:
+            raise TimeoutError("timed out")
+        if len(calls) == 2:
+            raise ConnectionResetError("reset")
+        return b"ok"
+
+    slept: list[float] = []
+    client = EdgarClient(tmp_path, transport=flaky, sleep=slept.append)
+    assert client.get(url) == b"ok" and len(calls) == 3 and len(slept) >= 2

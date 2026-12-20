@@ -5,7 +5,8 @@ must contain (all numbers when nothing numeric is bolded). A number matches with
 (1% by default, enough for rounding to two decimals) after units are made comparable: % and percentage
 points share a scale, basis points are divided by 100, million/billion/thousand scale amounts, and an
 amount written without a scale word may stand for thousands, millions or billions (filings print tables
-"in millions"). Signs are compared by magnitude, because "a decline of 810 bps" carries its sign in words.
+"in millions"). Signs are compared by magnitude, because "a decline of 810 bps" carries its sign in words, unless both
+sides write a sign: "-5.00%" never matches "+5.00%".
 
 Rubrics. Each criterion carries a severity and may be must-pass; a judge model returns PASS or FAIL per
 criterion. The judge must never be the model that produced the training data (the teacher).
@@ -29,7 +30,7 @@ from langchain_core.messages import HumanMessage
 NUMBER = re.compile(
     r"""(?<![\w./])
     (?P<open>\()?\s*
-    (?P<sign>[-\u2212\u2013])?\s*
+    (?P<sign>[-\u2212\u2013+])?\s*
     (?P<cur>\$)?\s*
     (?P<sign2>[-\u2212])?
     (?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)
@@ -60,6 +61,7 @@ class Number:
     scaled: bool = field(default=False, compare=False)  # a scale word (million, billion...) was applied
     digits: int = field(default=0, compare=False)  # significant digits as written: "1,233.5" has 5, "2" has 1
     decimal: bool = field(default=False, compare=False)  # written with a decimal point
+    signed: int = field(default=0, compare=False)  # -1 or +1 when a sign (or accounting brackets) is written, else 0
 
 
 def _unit(raw: str) -> tuple[str, float]:
@@ -88,12 +90,14 @@ def extract_numbers(text: str) -> list[Number]:
         if is_year and 1900 <= value <= 2100:
             continue
         # "($9,517,854)" and "(4)%" are accounting negatives; a lone bracket is just punctuation
-        negative = bool(m.group("sign") or m.group("sign2")) or bool(m.group("open") and m.group("close"))
+        minus = m.group("sign") in ("-", "\u2212", "\u2013") or bool(m.group("sign2"))
+        negative = minus or bool(m.group("open") and m.group("close"))
+        signed = -1 if negative else (1 if m.group("sign") == "+" else 0)
         if m.group("cur") and unit == "":
             unit = "usd"
         value *= scale
         digits = len(raw.replace(",", "").replace(".", "").lstrip("0").rstrip("0" if "." not in raw else "")) or 1
-        out.append(Number(-value if negative else value, unit, scale != 1.0, digits, "." in raw))
+        out.append(Number(-value if negative else value, unit, scale != 1.0, digits, "." in raw, signed))
     return out
 
 
@@ -121,6 +125,8 @@ def _pct(n: Number) -> float:
 
 
 def _matches(key: Number, got: Number, tol: float) -> bool:
+    if key.signed and got.signed and key.signed != got.signed:
+        return False  # both wrote a sign, and they differ
     key_pct, got_pct = key.unit in PCT_UNITS, got.unit in PCT_UNITS
     if key_pct and got_pct:
         return _close(abs(_pct(key)), abs(_pct(got)), tol)
