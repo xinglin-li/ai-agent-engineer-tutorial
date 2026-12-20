@@ -181,3 +181,40 @@ def test_calculator_and_submit() -> None:
     assert out["final"] == "Done."
     assert _replies(out)[0].startswith("-0.06")
     assert operator.contains(_replies(out)[1].lower(), "submitted")
+
+
+def test_balance_sheet_facts_are_found_too() -> None:
+    ctx = _ctx(date(2025, 12, 31))
+    ctx.store.add_facts(
+        "0000320193",
+        "AAPL",
+        {
+            "facts": {
+                "us-gaap": {
+                    "AssetsCurrent": {
+                        "label": "Assets, Current",
+                        "units": {
+                            "USD": [
+                                {
+                                    "end": "2025-09-27",
+                                    "val": 150e9,
+                                    "accn": "acc-2025",
+                                    "fy": 2025,
+                                    "fp": "FY",
+                                    "form": "10-K",
+                                    "filed": "2025-10-31",
+                                },
+                            ]
+                        },
+                    }
+                }
+            }
+        },
+    )
+    reply = _replies(_run([("get_financial_fact", {"ticker": "AAPL", "concept": "current assets"})], ctx))[0]
+    data = json.loads(reply)
+    assert (
+        data["concept"] == "AssetsCurrent"
+        and data["periods"][0]["value"] == 150e9
+        and data["periods"][0]["start"] is None
+    )

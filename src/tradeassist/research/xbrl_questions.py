@@ -1,0 +1,181 @@
+"""Research questions generated from XBRL facts, with answers computed in code.
+
+Five families: a reported value (lookup), year-over-year growth (yoy), a margin from one period (margin),
+a balance-sheet ratio at the fiscal year end (ratio), and which of two companies grew faster (compare).
+Answers use what was filed by the question's as-of date, as the latest filing shows it: a growth rate uses
+the prior-year comparative printed in the latest annual report, restated if it changed, because that is
+the number an analyst reading the filing would use. Key results are bolded, as in the public reference
+answers, so `grade.numeric_match` grades them.
+
+Revenue is reported under different tags across companies and years; per company the generator uses the
+one tag with the most recent annual value, and never mixes tags across periods.
+"""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Sequence
+from datetime import date
+
+from tradeassist.research.datasets import ResearchTask
+from tradeassist.research.store import CorpusStore, Fact
+
+REVENUE = (
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "Revenues",
+    "SalesRevenueNet",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+)
+NET_INCOME = ("NetIncomeLoss", "ProfitLoss")
+FAMILIES = ("lookup", "yoy", "margin", "ratio", "compare")
+
+
+def _money(value: float) -> str:
+    if abs(value) >= 1e9:
+        return f"${value / 1e9:,.2f} billion"
+    return f"${value / 1e6:,.1f} million"
+
+
+def _day(d: date) -> str:
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def _annual(store: CorpusStore, ticker: str, tags: Sequence[str], as_of: date) -> tuple[str, list[Fact]] | None:
+    """The tag with the most recent annual value, and its annual values as the latest filing shows them."""
+    best: tuple[str, list[Fact]] | None = None
+    for tag in tags:
+        values = store.series(ticker, tag, annual=True, as_of=as_of, first_reported=False, limit=4)
+        if values and (best is None or values[0].end > best[1][0].end):
+            best = (tag, values)
+    return best
+
+
+def _instant(store: CorpusStore, ticker: str, tag: str, end: date, as_of: date) -> Fact | None:
+    return next(
+        (
+            f
+            for f in store.series(ticker, tag, instant=True, as_of=as_of, first_reported=False, limit=12)
+            if f.end == end
+        ),
+        None,
+    )
+
+
+def _growth(values: list[Fact]) -> float | None:
+    if len(values) < 2 or values[1].value == 0:
+        return None
+    return (values[0].value / values[1].value - 1) * 100
+
+
+def _company(store: CorpusStore, ticker: str, as_of: date, families: Sequence[str]) -> list[ResearchTask]:
+    revenue = _annual(store, ticker, REVENUE, as_of)
+    if revenue is None:
+        return []
+    tag, values = revenue
+    latest = values[0]
+    end = latest.end
+    fy = f"the fiscal year ended {_day(end)}"
+    source = f"(XBRL {tag}, filing {latest.accession})"
+
+    def task(family: str, question: str, expected: str) -> ResearchTask:
+        return ResearchTask(
+            f"xbrl:{family}:{ticker}:{end.isoformat()}",
+            "xbrl",
+            question,
+            as_of,
+            expected,
+            f"xbrl-{family}",
+            tickers=(ticker,),
+        )
+
+    out = []
+    if "lookup" in families:
+        out.append(
+            task(
+                "lookup",
+                f"What was {ticker}'s total revenue for {fy}?",
+                f"{ticker} reported revenue of **{_money(latest.value)}** for {fy} {source}.",
+            )
+        )
+    growth = _growth(values)
+    if "yoy" in families and growth is not None:
+        prior = values[1]
+        out.append(
+            task(
+                "yoy",
+                f"By what percentage did {ticker}'s revenue change in {fy}, compared with the prior fiscal year?",
+                f"Revenue changed by **{growth:.2f}%**, from {_money(prior.value)} to {_money(latest.value)} {source}.",
+            )
+        )
+    if "margin" in families:
+        income = _annual(store, ticker, NET_INCOME, as_of)
+        match = next((f for f in income[1] if f.end == end), None) if income else None
+        if match is not None and latest.value:
+            margin = match.value / latest.value * 100
+            out.append(
+                task(
+                    "margin",
+                    f"What was {ticker}'s net profit margin for {fy}?",
+                    f"Net margin was **{margin:.2f}%**: net income {_money(match.value)} over revenue {_money(latest.value)}.",
+                )
+            )
+    if "ratio" in families:
+        assets = _instant(store, ticker, "AssetsCurrent", end, as_of)
+        liabilities = _instant(store, ticker, "LiabilitiesCurrent", end, as_of)
+        if assets and liabilities and liabilities.value:
+            ratio = assets.value / liabilities.value
+            out.append(
+                task(
+                    "ratio",
+                    f"What was {ticker}'s current ratio at the end of {fy}?",
+                    f"The current ratio was **{ratio:.2f}**: current assets {_money(assets.value)} over current liabilities {_money(liabilities.value)}.",
+                )
+            )
+    return out
+
+
+def generate(
+    store: CorpusStore,
+    tickers: Sequence[str],
+    as_of: date,
+    families: Sequence[str] = FAMILIES,
+    seed: int = 0,
+) -> list[ResearchTask]:
+    tasks = [t for ticker in tickers for t in _company(store, ticker, as_of, families)]
+    if "compare" in families:
+        growth: dict[str, float] = {}
+        for ticker in tickers:
+            revenue = _annual(store, ticker, REVENUE, as_of)
+            g = _growth(revenue[1]) if revenue else None
+            if g is not None:
+                growth[ticker] = g
+        names = sorted(growth)
+        random.Random(seed).shuffle(names)
+        for a, b in zip(names[::2], names[1::2], strict=False):
+            if round(growth[a], 2) == round(growth[b], 2):
+                continue
+            winner = a if growth[a] > growth[b] else b
+            tasks.append(
+                ResearchTask(
+                    task_id=f"xbrl:compare:{a}:{b}:{as_of.isoformat()}",
+                    source="xbrl",
+                    question=f"As of {_day(as_of)}, which company grew revenue faster in its most recent fiscal year: {a} or {b}?",
+                    as_of=as_of,
+                    expected=f"{winner} grew faster: {a} **{growth[a]:.2f}%**, {b} **{growth[b]:.2f}%**.",
+                    qtype="xbrl-compare",
+                    tickers=(a, b),
+                )
+            )
+    return tasks
+
+
+def split_by_company(
+    tasks: Sequence[ResearchTask], test_share: float = 0.3, seed: int = 0
+) -> tuple[list[ResearchTask], list[ResearchTask]]:
+    """Train and test sets with no company in common; a comparison spanning both sides is dropped."""
+    companies = sorted({c for t in tasks for c in t.tickers})
+    random.Random(seed).shuffle(companies)
+    test_cos = set(companies[: max(1, round(len(companies) * test_share))])
+    train = [t for t in tasks if not set(t.tickers) & test_cos]
+    test = [t for t in tasks if set(t.tickers) <= test_cos]
+    return train, test

@@ -39,6 +39,7 @@ class ResearchTask:
     qtype: str
     rubric: list[dict[str, Any]] | None = None
     difficulty: float | None = None
+    tickers: tuple[str, ...] = ()  # companies the task is about, for splits by company
 
 
 @dataclass(frozen=True)

@@ -184,7 +184,10 @@ def get_financial_fact(ticker: str, concept: str, runtime: ToolRuntime[ResearchC
     if not matches:
         raise ToolException(f"no XBRL concept matching {concept!r} for {ticker}")
     for tag, label in matches:
-        periods = ctx.store.series(ticker, tag, annual=annual, as_of=ctx.as_of)
+        # durations first (income and cash-flow items), then dates (balance-sheet items)
+        periods = ctx.store.series(ticker, tag, annual=annual, as_of=ctx.as_of) or ctx.store.series(
+            ticker, tag, instant=True, as_of=ctx.as_of
+        )
         if periods:
             return json.dumps(
                 {

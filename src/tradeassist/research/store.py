@@ -352,22 +352,37 @@ class CorpusStore:
         return [(c, lbl) for c, lbl in ranked if score(c, lbl)[:2] != (0, 0)][:limit]
 
     def series(
-        self, ticker: str, concept: str, annual: bool = True, as_of: date | None = None, limit: int = 6
+        self,
+        ticker: str,
+        concept: str,
+        annual: bool = True,
+        as_of: date | None = None,
+        limit: int = 6,
+        first_reported: bool = True,
+        instant: bool = False,
     ) -> list[Fact]:
-        """The concept's values per period, as first reported by `as_of`, newest period first."""
+        """The concept's value per period filed by `as_of`, newest period first.
+
+        first_reported=True gives what was first filed for each period; False gives the latest filing's value
+        (a later report's comparative, restated if it changed). instant=True gives balance-sheet values
+        (a date, no start); otherwise annual or quarterly durations.
+        """
+        order = "filed, accession" if first_reported else "filed DESC, accession DESC"
         sql = (
             "SELECT ticker, concept, unit, value, period_start, period_end, fy, fp, form, filed, accession FROM ("
-            " SELECT *, row_number() OVER (PARTITION BY period_start, period_end, unit ORDER BY filed, accession) AS rn"
+            f" SELECT *, row_number() OVER (PARTITION BY period_start, period_end, unit ORDER BY {order}) AS rn"
             " FROM facts WHERE ticker = ? AND concept = ?"
         )
         args: list[Any] = [ticker.upper(), concept]
         if as_of is not None:
             sql += " AND filed <= ?"
             args.append(as_of)
-        if annual:
+        if instant:
+            sql += " AND period_start IS NULL"
+        elif annual:
             sql += " AND period_start IS NOT NULL AND date_diff('day', period_start, period_end) BETWEEN 340 AND 380"
         else:
-            sql += " AND (period_start IS NULL OR date_diff('day', period_start, period_end) < 120)"
+            sql += " AND period_start IS NOT NULL AND date_diff('day', period_start, period_end) < 120"
         sql += ") WHERE rn = 1 ORDER BY period_end DESC LIMIT ?"
         args.append(limit)
         rows = self.con.execute(sql, args).fetchall()
