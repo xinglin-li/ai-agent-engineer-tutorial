@@ -42,3 +42,19 @@ def test_notebooks_are_saved_without_outputs() -> None:
             if cell["cell_type"] == "code":
                 assert cell.get("outputs") == [], path.name
                 assert cell.get("execution_count") is None, path.name
+
+
+def test_second_notebook_covers_the_lesson() -> None:
+    path = Path("notebooks/02_a_day_of_traffic.ipynb")
+    assert path in NOTEBOOKS
+    text = "\n".join(_source(c) for c in _cells(path))
+    for needle in [
+        "make_population",
+        "run_day",
+        "confusion",
+        "observed_success",
+        "true_success",
+        "rewrite_with_llm",
+        "RuleAgentModel",
+    ]:
+        assert needle in text, needle

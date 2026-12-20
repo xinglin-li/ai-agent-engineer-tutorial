@@ -46,6 +46,7 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | # | Lesson | Notebook |
 |---|---|---|
 | 01 | First conversation: answer, draft, confirm, execute; read the traces | [01_first_conversation.ipynb](notebooks/01_first_conversation.ipynb) |
+| 02 | A day of traffic: simulated users with hidden intents; observed success against true success | [02_a_day_of_traffic.ipynb](notebooks/02_a_day_of_traffic.ipynb) |
 
 ## Data and licenses
 
