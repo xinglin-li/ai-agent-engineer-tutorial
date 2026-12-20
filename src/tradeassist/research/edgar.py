@@ -167,8 +167,10 @@ class EdgarClient:
         forms: list[str] | None = None,
         start: date | None = None,
         end: date | None = None,
+        cik: str | None = None,
     ) -> list[FilingRef]:
-        cik = self.cik_for(ticker)
+        """A company's filings, newest first. Pass `cik` for companies no longer in the SEC ticker table."""
+        cik = f"{int(cik):010d}" if cik else self.cik_for(ticker)
         data = self.get_json(SUBMISSIONS_URL.format(name=f"CIK{cik}.json"))
         pages = [data["filings"]["recent"]]
         pages += [self.get_json(SUBMISSIONS_URL.format(name=f["name"])) for f in data["filings"].get("files", [])]

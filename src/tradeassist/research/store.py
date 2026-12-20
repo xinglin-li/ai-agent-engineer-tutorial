@@ -325,6 +325,9 @@ class CorpusStore:
         rows = self.con.execute(sql + " ORDER BY filed DESC, accession, start_pos", args).fetchall()
         return [ResearchChunk(r[0], r[1], r[2], r[3], r[4], r[5], bool(r[6]), r[7], r[8], r[9], r[10]) for r in rows]
 
+    def has_filing(self, accession: str) -> bool:
+        return self.con.execute("SELECT 1 FROM filings WHERE accession = ?", [accession]).fetchone() is not None
+
     def document_text(self, accession: str) -> str | None:
         row = self.con.execute("SELECT text FROM documents WHERE accession = ?", [accession]).fetchone()
         return None if row is None else str(row[0])

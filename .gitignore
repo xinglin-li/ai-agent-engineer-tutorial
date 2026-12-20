@@ -15,6 +15,7 @@ dist/
 
 # Data, models and run outputs (downloaded or generated, never committed)
 data/*
+!data/research_companies.txt
 !data/README.md
 models/
 outputs/
