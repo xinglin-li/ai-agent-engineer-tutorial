@@ -73,3 +73,23 @@ def test_sentence_transformer_embedder_uses_prompt_names() -> None:
     emb.encode(["a document"])
     assert model.calls[0]["prompt_name"] == "web_search_query" and model.calls[0]["texts"] == ["what is capex"]
     assert "prompt_name" not in model.calls[1]
+
+
+def test_sentence_transformer_embedder_uses_a_document_prompt() -> None:
+    from tradeassist.rag.dense import SentenceTransformerEmbedder
+
+    class Model:
+        def __init__(self) -> None:
+            self.calls: list[dict[str, object]] = []
+
+        def encode(self, texts: list[str], **kwargs: object) -> np.ndarray:
+            self.calls.append(dict(kwargs))
+            return np.ones((len(texts), 4), dtype=np.float32) / 2
+
+    model = Model()
+    emb = SentenceTransformerEmbedder(
+        "m", query_prompt_name="SearchQuery", document_prompt_name="Document", model=model
+    )
+    emb.encode(["q"], is_query=True)
+    emb.encode(["d"])
+    assert model.calls[0]["prompt_name"] == "SearchQuery" and model.calls[1]["prompt_name"] == "Document"

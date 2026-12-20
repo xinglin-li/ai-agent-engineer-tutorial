@@ -47,6 +47,7 @@ class SentenceTransformerEmbedder:
         batch_size: int = 64,
         model: Any = None,
         query_prompt_name: str | None = None,
+        document_prompt_name: str | None = None,
         model_kwargs: dict[str, Any] | None = None,
     ) -> None:
         if model is None:
@@ -56,6 +57,7 @@ class SentenceTransformerEmbedder:
         self.model = model
         self.query_prefix = query_prefix
         self.query_prompt_name = query_prompt_name
+        self.document_prompt_name = document_prompt_name  # e.g. EmbeddingGemma-2's "Document"
         self.batch_size = batch_size
 
     def encode(self, texts: list[str], *, is_query: bool = False) -> np.ndarray:
@@ -64,6 +66,8 @@ class SentenceTransformerEmbedder:
             texts = [self.query_prefix + t for t in texts]
             if self.query_prompt_name:
                 extra["prompt_name"] = self.query_prompt_name
+        elif self.document_prompt_name:
+            extra["prompt_name"] = self.document_prompt_name
         vectors = self.model.encode(
             texts, batch_size=self.batch_size, normalize_embeddings=True, show_progress_bar=False, **extra
         )
