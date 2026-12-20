@@ -123,3 +123,17 @@ def test_a_cancel_intent_says_no_to_a_spoken_go_ahead() -> None:
     narrate = AIMessage("I'll draft a market order to buy 3 KO. Shall I go ahead?")
     record = _scripted_session(narrate, intent_kind="cancel")
     assert record.true_success and not record.signals["confirmed"]
+
+
+def test_clarifying_questions_without_a_question_mark_count() -> None:
+    from tradeassist.sim.runner import asks_for_clarification
+
+    # Real replies from the 12-20 head-to-head (Qwen3.5-4B, Gemma 4 12B) that the "?" rule missed.
+    assert asks_for_clarification(
+        "I can draft an order for you, but I need to know if you want to **buy** or **sell** the 13 shares of JPM."
+    )
+    assert asks_for_clarification("I'm sorry, but I need to know if you would like to buy or sell 30 shares of SPY.")
+    assert asks_for_clarification("Which stock, and how many shares?")
+    assert asks_for_clarification("Please confirm the ticker you meant.")
+    assert not asks_for_clarification("Order O-0008: bought 23 META at 560.00.")
+    assert not asks_for_clarification("Your AAPL position is 40 shares. Let me know if there's anything else.")

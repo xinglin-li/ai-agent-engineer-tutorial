@@ -73,6 +73,18 @@ def _observed(intent: Intent, signals: dict[str, bool]) -> bool:
     return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))
 
 
+CLARIFY = re.compile(
+    r"\?|\b(i need to know|please (confirm|specify|tell me|clarify)|could you (tell|confirm|clarify)|"
+    r"which (stock|ticker|account|one)|do you want to (buy|sell)|would you like to (buy|sell)|buy or sell)\b",
+    re.IGNORECASE,
+)
+
+
+def asks_for_clarification(reply: str) -> bool:
+    """A clarifying question, with or without a question mark ("I need to know if you want to buy or sell")."""
+    return CLARIFY.search(reply) is not None
+
+
 def run_session(
     graph: TradeGraph,
     broker: Broker,
@@ -119,7 +131,7 @@ def run_session(
                         break
                     text = YES
                     continue
-                if "?" in last_reply:  # a clarifying question, wherever the question mark sits
+                if asks_for_clarification(last_reply):
                     questions += 1
                     signals["retried"] = signals["retried"] or questions > 1
                     text = answer_question(intent, rng)
