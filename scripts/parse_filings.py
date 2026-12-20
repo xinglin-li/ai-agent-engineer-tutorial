@@ -1,6 +1,6 @@
 """Parse every downloaded filing with both parsers, in parallel, caching one JSONL per document and parser.
 
-    python scripts/parse_filings.py --raw data/raw --out data/processed --workers 16
+    python scripts/parse_filings.py --raw data/raw --out data/processed --workers 16 [--parsers pypdf]
 
 Already-parsed documents are skipped. About 12,000 pages: pypdf takes minutes, pdfplumber longer.
 """
@@ -31,9 +31,10 @@ def main() -> None:
     parser.add_argument("--raw", default=os.environ.get("TRADEASSIST_DATA", "data/raw"))
     parser.add_argument("--out", default="data/processed")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
+    parser.add_argument("--parsers", nargs="+", choices=PARSERS, default=list(PARSERS))
     args = parser.parse_args()
     pdfs = sorted((Path(args.raw) / "financebench" / "pdfs").glob("*.pdf"))
-    jobs = [(str(p), name) for name in PARSERS for p in pdfs if not cache_path(Path(args.out), name, p.stem).exists()]
+    jobs = [(str(p), name) for name in args.parsers for p in pdfs if not cache_path(Path(args.out), name, p.stem).exists()]
     print(f"{len(jobs)} documents to parse with {args.workers} workers", flush=True)
     totals: dict[str, list[float]] = {name: [0.0, 0.0] for name in PARSERS}
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
