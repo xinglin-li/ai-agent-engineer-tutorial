@@ -24,6 +24,22 @@ DraftStatus = Literal["draft", "cancelled", "filled", "rejected"]
 
 MAX_ORDER_NOTIONAL = 50_000.0
 
+# Fixed demo prices. The simulated population trades all twelve; demo_broker uses the first five.
+QUOTES: dict[str, float] = {
+    "AAPL": 200.0,
+    "MSFT": 420.0,
+    "NVDA": 130.0,
+    "SPY": 600.0,
+    "TSLA": 250.0,
+    "AMZN": 210.0,
+    "GOOGL": 175.0,
+    "META": 560.0,
+    "KO": 62.0,
+    "JPM": 230.0,
+    "XOM": 115.0,
+    "AMD": 150.0,
+}
+
 
 @dataclass
 class Position:
@@ -209,5 +225,5 @@ def demo_broker() -> Broker:
             "ACCT-2002", "harbor", ("u-erin", "u-carol"), 40_000.0, {"TSLA": Position("TSLA", 30, 200.0)}
         ),
     }
-    quotes = {"AAPL": 200.0, "MSFT": 420.0, "NVDA": 130.0, "SPY": 600.0, "TSLA": 250.0}
+    quotes = {s: QUOTES[s] for s in ("AAPL", "MSFT", "NVDA", "SPY", "TSLA")}
     return Broker(accounts, quotes)
