@@ -47,6 +47,7 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 |---|---|---|
 | 01 | First conversation: answer, draft, confirm, execute; read the traces | [01_first_conversation.ipynb](notebooks/01_first_conversation.ipynb) |
 | 02 | A day of traffic: simulated users with hidden intents; observed success against true success | [02_a_day_of_traffic.ipynb](notebooks/02_a_day_of_traffic.ipynb) |
+| 03 | Building the knowledge base: two parsers, three chunkers, is the answer in it and in one piece; per-tenant search | [03_knowledge_base.ipynb](notebooks/03_knowledge_base.ipynb) |
 
 ## Data and licenses
 

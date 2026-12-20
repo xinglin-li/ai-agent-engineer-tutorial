@@ -31,3 +31,14 @@ def test_public_filings_are_visible_to_everyone() -> None:
     index = BM25Index([FILING, *tenant_notes("harbor", ["AMD"], seed=1)])
     for tenant in ("harbor", "northbrook"):
         assert index.search("property plant equipment 1,577", tenant, k=3)[0][0] == FILING
+
+
+def test_filtering_after_top_k_loses_results() -> None:
+    harbor = tenant_notes("harbor", ["3M", "AMD", "Boeing"], seed=1)
+    north = tenant_notes("northbrook", ["3M"], seed=1)
+    chunks = [FILING, *harbor, *north]
+    query = "Harbor Advisory house view thesis risk"
+    inside = BM25Index(chunks).search(query, "northbrook", k=3)
+    after = BM25Index(chunks, filter_mode="after").search(query, "northbrook", k=3)
+    assert len(after) < len(inside)  # harbor's notes took the top slots, then got dropped
+    assert all(c.tenant in ("public", "northbrook") for c, _ in after)

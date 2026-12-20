@@ -58,3 +58,11 @@ def test_second_notebook_covers_the_lesson() -> None:
         "RuleAgentModel",
     ]:
         assert needle in text, needle
+
+
+def test_third_notebook_covers_the_lesson() -> None:
+    path = Path("notebooks/03_knowledge_base.ipynb")
+    assert path in NOTEBOOKS
+    text = "\n".join(_source(c) for c in _cells(path))
+    for needle in ["load_questions", "coverage_rows", "CHUNKERS", "BM25Index", "filter_mode", "tenant_notes"]:
+        assert needle in text, needle
