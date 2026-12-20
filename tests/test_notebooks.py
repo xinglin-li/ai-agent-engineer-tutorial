@@ -66,3 +66,19 @@ def test_third_notebook_covers_the_lesson() -> None:
     text = "\n".join(_source(c) for c in _cells(path))
     for needle in ["load_questions", "coverage_rows", "CHUNKERS", "BM25Index", "filter_mode", "tenant_notes"]:
         assert needle in text, needle
+
+
+def test_fourth_notebook_covers_the_lesson() -> None:
+    path = Path("notebooks/04_retrieval.ipynb")
+    assert path in NOTEBOOKS
+    text = "\n".join(_source(c) for c in _cells(path))
+    for needle in [
+        "BM25Index",
+        "DenseIndex",
+        "rrf(",
+        "CrossEncoderScorer",
+        "paired(",
+        "MultipleNegativesRankingLoss",
+        "0.236",
+    ]:
+        assert needle in text, needle
