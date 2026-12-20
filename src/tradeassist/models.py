@@ -37,14 +37,21 @@ class ScriptedChatModel(FakeMessagesListChatModel):
 
 
 def vllm_chat_model(
-    base_url: str, model: str = DEFAULT_MODEL, temperature: float = 0.0, thinking: bool | None = None
+    base_url: str,
+    model: str = DEFAULT_MODEL,
+    temperature: float = 0.0,
+    thinking: bool | None = None,
+    template_kwargs: dict[str, Any] | None = None,
 ) -> ChatOpenAI:
     """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'.
 
     `thinking` switches a hybrid-reasoning model's thinking mode through its chat template (Qwen3.5 thinks
-    by default); None leaves the template's default.
+    by default); None leaves the template's default. `template_kwargs` passes other chat-template switches,
+    such as Muse Glimmer's reasoning_effort.
     """
-    extra = None if thinking is None else {"chat_template_kwargs": {"enable_thinking": thinking}}
+    kwargs: dict[str, Any] = {} if thinking is None else {"enable_thinking": thinking}
+    kwargs |= template_kwargs or {}
+    extra = {"chat_template_kwargs": kwargs} if kwargs else None
     return ChatOpenAI(
         base_url=base_url, model=model, temperature=temperature, api_key=SecretStr("EMPTY"), extra_body=extra
     )

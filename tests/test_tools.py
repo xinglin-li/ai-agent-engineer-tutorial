@@ -70,3 +70,12 @@ def test_vllm_chat_model_can_turn_thinking_off() -> None:
     off = vllm_chat_model("http://localhost:8000/v1", model="Qwen/Qwen3.5-4B", thinking=False)
     assert off.extra_body == {"chat_template_kwargs": {"enable_thinking": False}}
     assert vllm_chat_model("http://localhost:8000/v1").extra_body is None
+
+
+def test_vllm_chat_model_passes_chat_template_kwargs() -> None:
+    from tradeassist.models import vllm_chat_model
+
+    muse = vllm_chat_model("http://x/v1", model="m", template_kwargs={"reasoning_effort": "low"})
+    assert muse.extra_body == {"chat_template_kwargs": {"reasoning_effort": "low"}}
+    both = vllm_chat_model("http://x/v1", model="m", thinking=False, template_kwargs={"tool_format": "json"})
+    assert both.extra_body == {"chat_template_kwargs": {"enable_thinking": False, "tool_format": "json"}}
