@@ -17,6 +17,8 @@ BLOCK_TAGS = {"p", "div", "br", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", 
 SKIP_TAGS = {"script", "style", "head", "title", "ix:header"}
 ITEM = re.compile(r"^\s*item\s+(\d{1,2}[a-d]?)\s*[.:\-—]?\s*(.*)$", re.IGNORECASE)
 MIN_SECTION_CHARS = 300
+ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\ufeff]")
+PART = re.compile(r"^\s*part\s+(iv|i{1,3})\b", re.IGNORECASE)
 PAGE_FOOTER = re.compile(r"(\|\s*\d{1,3}\s*$)|(^\s*(page\s*)?\d{1,3}\s*$)|(form\s+10-[kq]\b)", re.IGNORECASE)
 
 
@@ -44,6 +46,7 @@ class ParsedFiling:
 
 
 def _clean(text: str) -> str:
+    text = ZERO_WIDTH.sub("", text)  # filings pad empty cells with zero-width spaces
     return re.sub(r"[ \t\r\f\v\u00a0\u2009\u202f]+", " ", text).strip()
 
 
@@ -192,12 +195,21 @@ def parse_filing_html(html: str, form: str) -> ParsedFiling:
 def _sections(text: str, form: str) -> list[Section]:
     if not form.upper().startswith(("10-K", "10-Q")):
         return []
+    # A 10-Q repeats item numbers across its two parts (Part I Item 1 is the financial statements,
+    # Part II Item 1 legal proceedings), so 10-Q items are keyed by part.
+    by_part = form.upper().startswith("10-Q")
     candidates: list[tuple[int, str, str]] = []
-    offset = 0
+    offset, part = 0, ""
     for line in text.split("\n"):
+        part_match = PART.match(line)
+        if part_match:
+            part = part_match.group(1).upper()
         match = ITEM.match(line)
         if match and not line.lstrip().startswith("|"):
-            candidates.append((offset, match.group(1).upper(), line.strip()))
+            item, title = match.group(1).upper(), line.strip()
+            if by_part and part:
+                item, title = f"{part}-{item}", f"Part {part}, {title}"
+            candidates.append((offset, item, title))
         offset += len(line) + 1
     spans = [
         (start, item, title, (candidates[i + 1][0] if i + 1 < len(candidates) else len(text)) - start)

@@ -57,3 +57,24 @@ def test_a_header_without_a_row_label_lines_up_with_the_data_columns() -> None:
     assert lines[0] == "|  | 2026 | Change | 2025 |"
     assert lines[2] == "| iPhone | $254,098 | 21% | $209,586 |"
     assert lines[3] == "| Mac | 37,929 | 13% | 33,708 |"
+
+
+def test_zero_width_spaces_are_empty_cells() -> None:
+    html = """<p>Income taxes:</p><table>
+    <tr><td>\u200b</td><td>Fiscal 2023</td><td>\u200b</td><td>Fiscal 2022</td></tr>
+    <tr><td>Effective tax rate</td><td>18.2</td><td>%\u200b</td><td>26.3 %</td></tr></table>"""
+    table = parse_filing_html(html, "10-K").tables[0]
+    assert "\u200b" not in table.markdown
+    assert table.markdown.splitlines()[0] == "|  | Fiscal 2023 | Fiscal 2022 |"
+    assert table.markdown.splitlines()[2] == "| Effective tax rate | 18.2% | 26.3 % |"
+
+
+def test_10q_items_are_keyed_by_part() -> None:
+    body = "Text of the section goes on for a while. " * 12
+    html = f"""<p>PART I — FINANCIAL INFORMATION</p><p>Item 1. Financial Statements</p><p>{body}</p>
+    <p>Item 2. Management's Discussion and Analysis</p><p>{body}</p>
+    <p>PART II — OTHER INFORMATION</p><p>Item 1. Legal Proceedings</p><p>{body}</p>
+    <p>Item 1A. Risk Factors</p><p>{body}</p>"""
+    parsed = parse_filing_html(html, "10-Q")
+    assert [s.item for s in parsed.sections] == ["I-1", "I-2", "II-1", "II-1A"]
+    assert parsed.sections[2].title == "Part II, Item 1. Legal Proceedings"
