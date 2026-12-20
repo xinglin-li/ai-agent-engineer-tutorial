@@ -1,0 +1,53 @@
+"""Research graph: agent and tools loop until the answer is submitted; a step limit ends runaway runs."""
+
+from datetime import date
+
+from langchain_core.messages import AIMessage
+
+from tradeassist.models import ScriptedChatModel
+from tradeassist.rag.dense import FakeEmbedder
+from tradeassist.research.edgar import FilingRef
+from tradeassist.research.filing_parse import ParsedFiling, Section
+from tradeassist.research.graph import build_research_graph, run_task
+from tradeassist.research.store import CorpusStore
+from tradeassist.research.tools import ResearchContext
+
+
+def _ctx() -> ResearchContext:
+    store = CorpusStore()
+    body = (
+        "Item 7. MD&A\n" + "The effective tax rate for fiscal 2023 was 18.2%, compared with 26.3% in fiscal 2022. " * 5
+    )
+    ref = FilingRef("1", "LW", "10-K", "acc-1", date(2023, 7, 25), date(2023, 5, 28), "lw.htm", "https://sec/lw.htm")
+    store.add_filing(ref, ParsedFiling(body, [Section("7", "Item 7. MD&A", 0, len(body))], []))
+    return ResearchContext(tenant="t", as_of=date(2025, 4, 7), store=store, embedder=FakeEmbedder(64))
+
+
+def _call(name: str, args: dict[str, object], i: int) -> AIMessage:
+    return AIMessage("", tool_calls=[{"name": name, "args": args, "id": f"c{i}"}])
+
+
+def test_search_parse_retrieve_submit() -> None:
+    model = ScriptedChatModel(
+        responses=[
+            _call("sec_filing_search", {"ticker": "LW", "form_types": ["10-K"]}, 1),
+            _call("parse_html_page", {"url": "https://sec/lw.htm", "key": "lw_10k"}, 2),
+            _call("retrieve_information", {"prompt": "Effective tax rate 2023 and 2022? {{lw_10k}}"}, 3),
+            _call("submit_final_result", {"final_result": "18.2% vs 26.3%. Delta: -810bps"}, 4),
+        ]
+    )
+    result = run_task(build_research_graph(model), _ctx(), "What was LW's effective tax rate change?")
+    assert result.final == "18.2% vs 26.3%. Delta: -810bps"
+    assert result.tool_calls == 4 and result.error is None
+
+
+def test_a_model_that_never_submits_hits_the_step_limit() -> None:
+    model = ScriptedChatModel(responses=[_call("calculate", {"expression": "1+1"}, i) for i in range(60)])
+    result = run_task(build_research_graph(model), _ctx(), "Loop forever", max_steps=5)
+    assert result.final is None and result.error == "step_limit" and result.tool_calls <= 5
+
+
+def test_a_plain_text_answer_without_submit_is_flagged() -> None:
+    model = ScriptedChatModel(responses=[AIMessage("The rate fell by 810bps.")])
+    result = run_task(build_research_graph(model), _ctx(), "Rate change?")
+    assert result.final is None and result.error == "no_submit" and result.text == "The rate fell by 810bps."
