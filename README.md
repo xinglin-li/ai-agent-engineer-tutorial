@@ -31,6 +31,21 @@ The full plan and the coverage checklist are in [docs/ROADMAP.md](docs/ROADMAP.m
 
 LangGraph, LangChain and deepagents for the agent; MCP for tools that cross a service boundary; vLLM for open models; OpenTelemetry instrumentation with MLflow for traces; a home-built evaluation harness; TRL and PEFT for training. Notebooks run on Google Colab.
 
+## Quickstart
+
+Run the tests on any machine, no GPU or model needed (a scripted model stands in):
+
+```
+uv sync
+uv run pytest
+```
+
+Run it with a real model on Google Colab: put a copy of this repository in `MyDrive/tradeassist-sim`, open a notebook below with an L4 GPU, and run all cells.
+
+| # | Lesson | Notebook |
+|---|---|---|
+| 01 | First conversation: answer, draft, confirm, execute; read the traces | [01_first_conversation.ipynb](notebooks/01_first_conversation.ipynb) |
+
 ## Data and licenses
 
 Datasets are downloaded by scripts and never committed; see [data/README.md](data/README.md) for each source and its license. Training data comes only from open-weight models whose licenses allow it, code graders and human labels; vendor APIs are used for evaluation only.

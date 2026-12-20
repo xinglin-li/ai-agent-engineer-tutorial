@@ -1,0 +1,44 @@
+"""Notebooks stay valid: every code cell parses once shell (!) and magic (%) lines are removed."""
+
+import ast
+import json
+from pathlib import Path
+
+NOTEBOOKS = sorted(Path("notebooks").glob("*.ipynb"))
+
+
+def _cells(path: Path) -> list[dict[str, object]]:
+    cells: list[dict[str, object]] = json.loads(path.read_text(encoding="utf-8"))["cells"]
+    return cells
+
+
+def _source(cell: dict[str, object]) -> str:
+    source = cell["source"]
+    return "".join(source) if isinstance(source, list) else str(source)
+
+
+def test_there_is_a_first_conversation_notebook() -> None:
+    assert Path("notebooks/01_first_conversation.ipynb") in NOTEBOOKS
+
+
+def test_notebook_code_cells_parse() -> None:
+    for path in NOTEBOOKS:
+        for i, cell in enumerate(_cells(path)):
+            if cell["cell_type"] != "code":
+                continue
+            code = "\n".join(line for line in _source(cell).splitlines() if not line.lstrip().startswith(("!", "%")))
+            ast.parse(code, filename=f"{path.name} cell {i}")
+
+
+def test_first_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/01_first_conversation.ipynb")))
+    for needle in ["enable_tracing", "interrupt", "confirm(", "span_tree", "vllm serve", "tool-call-parser"]:
+        assert needle in text, needle
+
+
+def test_notebooks_are_saved_without_outputs() -> None:
+    for path in NOTEBOOKS:
+        for cell in _cells(path):
+            if cell["cell_type"] == "code":
+                assert cell.get("outputs") == [], path.name
+                assert cell.get("execution_count") is None, path.name
