@@ -13,7 +13,7 @@ import json
 from dataclasses import asdict, dataclass
 
 from langchain.tools import ToolRuntime, tool
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import BaseTool, ToolException
 from langgraph.types import Command
 
@@ -60,9 +60,22 @@ def get_buying_power(runtime: ToolRuntime[Context]) -> str:
     return json.dumps({"buying_power": ctx.broker.buying_power(ctx.account_id)})
 
 
+ONE_DRAFT_AT_A_TIME = "only one order can be drafted at a time; ask the user which order to draft first"
+
+
+def _drafts_requested(runtime: ToolRuntime[Context]) -> int:
+    """How many draft_order calls the model's latest message makes."""
+    for message in reversed(runtime.state.get("messages", [])):
+        if isinstance(message, AIMessage):
+            return sum(call["name"] == "draft_order" for call in message.tool_calls)
+    return 0
+
+
 @tool
 def draft_order(symbol: str, side: Side, qty: int, runtime: ToolRuntime[Context]) -> Command[None]:
-    """Draft a market order for the user to review. It is not sent until the user confirms."""
+    """Draft one market order for the user to review. It is not sent until the user confirms."""
+    if _drafts_requested(runtime) > 1:
+        raise ToolException(ONE_DRAFT_AT_A_TIME)  # the user confirms one draft at a time
     ctx = runtime.context
     try:
         draft = ctx.broker.create_draft(ctx.account_id, symbol, side, qty)

@@ -1,8 +1,11 @@
 """The fake brokerage: demo data, draft validation, pre-trade checks and idempotent execution."""
 
+import threading
+import time
+
 import pytest
 
-from tradeassist.broker import demo_broker
+from tradeassist.broker import DraftOrder, OrderResult, demo_broker
 
 
 def test_demo_accounts_and_quotes() -> None:
@@ -85,3 +88,24 @@ def test_authorize_users_and_tenants() -> None:
     for tenant, user, account in denied:
         with pytest.raises(PermissionError, match="no access to this account"):
             broker.authorize(tenant, user, account)
+
+
+def test_concurrent_confirms_fill_once() -> None:
+    broker = demo_broker()
+    draft = broker.create_draft("ACCT-1001", "NVDA", "buy", 10)
+    real_fill = broker._fill
+
+    def slow_fill(d: DraftOrder) -> OrderResult:
+        time.sleep(0.05)  # widen the window between the checks and the fill
+        return real_fill(d)
+
+    broker._fill = slow_fill  # type: ignore[method-assign,assignment]
+    threads = [
+        threading.Thread(target=broker.execute, args=("ACCT-1001", draft.draft_id, "same-key")) for _ in range(8)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert {p.symbol: p.qty for p in broker.positions("ACCT-1001")}["NVDA"] == 10
+    assert broker.buying_power("ACCT-1001") == 23_700

@@ -2,12 +2,13 @@
 
 from typing import Any
 
+import pytest
 from langchain_core.messages import AIMessage
 
 from tradeassist.broker import Broker, demo_broker
 from tradeassist.graph import TradeGraph, build_graph
 from tradeassist.models import ScriptedChatModel
-from tradeassist.session import confirm, send, thread_key
+from tradeassist.session import STEP_LIMIT_REPLY, confirm, send, thread_key
 from tradeassist.tools import Context
 
 CONV = "c1"
@@ -115,3 +116,33 @@ def test_an_advisor_keeps_clients_apart() -> None:
     assert send(graph, for_dan, CONV, "Sell 10 SPY").pending is not None
     assert confirm(graph, for_erin, CONV, approved=True).reply == "Nothing to confirm."
     assert confirm(graph, for_dan, CONV, approved=True).reply == "Order O-0001: sold 10 SPY at 600.00."
+
+
+def test_two_drafts_in_one_turn_are_refused() -> None:
+    two = AIMessage(
+        "",
+        tool_calls=[
+            {"name": "draft_order", "args": {"symbol": "NVDA", "side": "buy", "qty": 10}, "id": "d-1"},
+            {"name": "draft_order", "args": {"symbol": "MSFT", "side": "sell", "qty": 5}, "id": "d-2"},
+        ],
+    )
+    graph, ctx, broker = _setup(two, AIMessage("Which order should I draft first?"), AIMessage("Sure."))
+    result = send(graph, ctx, CONV, "Buy 10 NVDA and sell 5 MSFT")
+    assert result.reply == "Which order should I draft first?"
+    assert result.pending is None
+    with pytest.raises(ValueError):
+        broker.get_draft("ACCT-1001", "D-0001")  # nothing was drafted
+    assert send(graph, ctx, CONV, "The NVDA one.").reply == "Sure."  # the conversation still works
+
+
+def test_a_tool_loop_ends_with_a_reply() -> None:
+    # A model stuck calling a tool: distinct messages, as a real model would send (each gets its own id).
+    loop = [
+        AIMessage("", tool_calls=[{"name": "get_quote", "args": {"symbol": "AAPL"}, "id": f"q-{i}"}]) for i in range(30)
+    ]
+    graph, ctx, _ = _setup(*loop)
+    result = send(graph, ctx, CONV, "Quote AAPL")
+    assert result.reply == STEP_LIMIT_REPLY
+    assert result.pending is None
+    state = graph.get_state({"configurable": {"thread_id": thread_key(ctx, CONV)}})
+    assert state.next == ()

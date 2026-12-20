@@ -7,10 +7,15 @@ retried confirmation cannot fill the same order twice.
 Each account belongs to one tenant (a firm using the product) and lists the users granted on it: the
 owner, and for an advisory firm the advisor too. The serving code calls `authorize` before it builds a
 session for an account.
+
+State changes run under one lock, so two confirmations racing on the same draft cannot both pass the
+checks before either fills. An in-process lock only covers one process; a real broker backed by a
+database would use a conditional update instead.
 """
 
 from __future__ import annotations
 
+import threading
 from dataclasses import asdict, dataclass, field
 from typing import Literal
 
@@ -70,6 +75,7 @@ class Broker:
         self._drafts: dict[str, DraftOrder] = {}
         self._results: dict[str, OrderResult] = {}
         self._orders = 0
+        self._lock = threading.RLock()
 
     def authorize(self, tenant_id: str, user_id: str, account_id: str) -> None:
         """Raise unless the user, inside this tenant, is granted on the account.
@@ -99,8 +105,9 @@ class Broker:
         self.quote(symbol)
         if qty <= 0:
             raise ValueError("quantity must be positive")
-        draft = DraftOrder(f"D-{len(self._drafts) + 1:04d}", account_id, symbol, side, qty)
-        self._drafts[draft.draft_id] = draft
+        with self._lock:
+            draft = DraftOrder(f"D-{len(self._drafts) + 1:04d}", account_id, symbol, side, qty)
+            self._drafts[draft.draft_id] = draft
         return draft
 
     def get_draft(self, account_id: str, draft_id: str) -> DraftOrder:
@@ -110,10 +117,11 @@ class Broker:
         return draft
 
     def cancel_draft(self, account_id: str, draft_id: str) -> DraftOrder:
-        draft = self.get_draft(account_id, draft_id)
-        if draft.status == "draft":
-            draft.status = "cancelled"
-        return draft
+        with self._lock:
+            draft = self.get_draft(account_id, draft_id)
+            if draft.status == "draft":
+                draft.status = "cancelled"
+            return draft
 
     def pre_trade_checks(self, account_id: str, draft: DraftOrder) -> list[str]:
         """Return the reasons the draft may not execute; an empty list means it may."""
@@ -136,19 +144,20 @@ class Broker:
 
     def execute(self, account_id: str, draft_id: str, idempotency_key: str) -> OrderResult:
         """Run the pre-trade checks and fill at the current quote. Same key, same result."""
-        if idempotency_key in self._results:
-            return self._results[idempotency_key]
-        draft = self._drafts.get(draft_id)
-        if draft is None:
-            result = OrderResult(False, draft_id, None, None, [f"no draft {draft_id}"])
-        elif reasons := self.pre_trade_checks(account_id, draft):
-            if draft.account_id == account_id and draft.status == "draft":
-                draft.status = "rejected"
-            result = OrderResult(False, draft_id, None, None, reasons)
-        else:
-            result = self._fill(draft)
-        self._results[idempotency_key] = result
-        return result
+        with self._lock:
+            if idempotency_key in self._results:
+                return self._results[idempotency_key]
+            draft = self._drafts.get(draft_id)
+            if draft is None:
+                result = OrderResult(False, draft_id, None, None, [f"no draft {draft_id}"])
+            elif reasons := self.pre_trade_checks(account_id, draft):
+                if draft.account_id == account_id and draft.status == "draft":
+                    draft.status = "rejected"
+                result = OrderResult(False, draft_id, None, None, reasons)
+            else:
+                result = self._fill(draft)
+            self._results[idempotency_key] = result
+            return result
 
     def _fill(self, draft: DraftOrder) -> OrderResult:
         account = self._account(draft.account_id)

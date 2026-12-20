@@ -6,7 +6,8 @@ so their history and drafts are out of reach, and an advisor acting for two clie
 histories even with the same conversation id.
 
 A new message while a draft is waiting cancels that draft first, so a draft can never be confirmed
-against a conversation that has moved on.
+against a conversation that has moved on. A turn that hits the step limit (a model stuck calling tools)
+is closed with a fixed reply instead of an error, and the thread stays usable.
 """
 
 from __future__ import annotations
@@ -14,8 +15,9 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
+from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
 from tradeassist.graph import TradeGraph
@@ -23,6 +25,7 @@ from tradeassist.tools import Context
 from tradeassist.tracing import turn_span
 
 RECURSION_LIMIT = 12  # graph steps per turn; a runaway tool loop stops here
+STEP_LIMIT_REPLY = "Sorry, I could not finish that request. Please try again or rephrase it."
 
 
 @dataclass
@@ -58,12 +61,25 @@ def _result(graph: TradeGraph, config: RunnableConfig) -> TurnResult:
     return TurnResult(None, None)
 
 
+def _close_stuck_turn(graph: TradeGraph, config: RunnableConfig) -> None:
+    """Answer any unanswered tool calls, then end the turn with a fixed reply."""
+    messages = graph.get_state(config).values.get("messages", [])
+    patch: list[AnyMessage] = []
+    if messages and isinstance(messages[-1], AIMessage):
+        patch += [ToolMessage("Stopped: step limit reached.", tool_call_id=c["id"]) for c in messages[-1].tool_calls]
+    patch.append(AIMessage(STEP_LIMIT_REPLY))
+    graph.update_state(config, {"messages": patch}, as_node="agent")
+
+
 def send(graph: TradeGraph, ctx: Context, conversation_id: str, text: str) -> TurnResult:
     config = _config(ctx, conversation_id)
     with turn_span(ctx, thread_key(ctx, conversation_id), {"message": text}) as record:
         if _pending(graph, config) is not None:
             graph.invoke(Command(resume={"approved": False}), config, context=ctx)
-        graph.invoke({"messages": [HumanMessage(text)]}, config, context=ctx)
+        try:
+            graph.invoke({"messages": [HumanMessage(text)]}, config, context=ctx)
+        except GraphRecursionError:
+            _close_stuck_turn(graph, config)
         result = _result(graph, config)
         record(asdict(result))
     return result
