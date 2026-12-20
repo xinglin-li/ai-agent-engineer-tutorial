@@ -159,9 +159,11 @@ def _date(value: Any) -> date | None:
 
 
 class CorpusStore:
-    def __init__(self, path: Path | str = ":memory:") -> None:
-        self.con = duckdb.connect(str(path))
-        self.con.execute(SCHEMA)
+    def __init__(self, path: Path | str = ":memory:", read_only: bool = False) -> None:
+        """read_only=True opens a built corpus for reading; open one per thread when running tasks in parallel."""
+        self.con = duckdb.connect(str(path), read_only=read_only)
+        if not read_only:
+            self.con.execute(SCHEMA)
 
     def add_filing(self, ref: FilingRef, parsed: ParsedFiling, tenant: str = "public") -> int:
         chunks = chunk_filing(ref, parsed, tenant)

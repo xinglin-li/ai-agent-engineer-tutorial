@@ -47,18 +47,18 @@ class ResearchContext:
     reader: Any = None  # callable(prompt) -> str, for "reader" mode
     mode: Literal["rag", "reader"] = "rag"
     top_k: int = 6
-    _vectors: dict[str, np.ndarray] = field(default_factory=dict)  # embeddings per accession, built on first use
+    vector_cache: dict[str, np.ndarray] = field(default_factory=dict)  # embeddings per accession; share it across tasks
 
     def index_for(self, accessions: list[str]) -> ResearchIndex:
         chunks: list[ResearchChunk] = self.store.chunks(accessions=accessions, tenant=self.tenant)
-        missing = sorted({c.accession for c in chunks} - set(self._vectors))
+        missing = sorted({c.accession for c in chunks} - set(self.vector_cache))
         for acc in missing:
             texts = [c.text for c in chunks if c.accession == acc]
-            self._vectors[acc] = self.embedder.encode(texts)
+            self.vector_cache[acc] = self.embedder.encode(texts)
         offsets = dict.fromkeys(accessions, 0)
         rows = []
         for c in chunks:
-            rows.append(self._vectors[c.accession][offsets[c.accession]])
+            rows.append(self.vector_cache[c.accession][offsets[c.accession]])
             offsets[c.accession] += 1
         return ResearchIndex(chunks, self.embedder, vectors=np.asarray(rows))
 

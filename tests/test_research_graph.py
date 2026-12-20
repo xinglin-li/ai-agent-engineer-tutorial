@@ -51,3 +51,24 @@ def test_a_plain_text_answer_without_submit_is_flagged() -> None:
     model = ScriptedChatModel(responses=[AIMessage("The rate fell by 810bps.")])
     result = run_task(build_research_graph(model), _ctx(), "Rate change?")
     assert result.final is None and result.error == "no_submit" and result.text == "The rate fell by 810bps."
+
+
+class _Broken(ScriptedChatModel):
+    def invoke(self, *args: object, **kwargs: object) -> AIMessage:
+        raise ValueError("maximum context length is 8192 tokens")
+
+
+def test_model_errors_are_recorded_not_raised() -> None:
+    result = run_task(build_research_graph(_Broken(responses=[])), _ctx(), "Anything")
+    assert result.final is None and result.error is not None and result.error.startswith("model_error: ValueError")
+
+
+def test_tool_names_are_recorded() -> None:
+    model = ScriptedChatModel(
+        responses=[
+            _call("calculate", {"expression": "1+1"}, 1),
+            _call("submit_final_result", {"final_result": "2"}, 2),
+        ]
+    )
+    result = run_task(build_research_graph(model), _ctx(), "1+1?")
+    assert result.tools == ["calculate", "submit_final_result"]

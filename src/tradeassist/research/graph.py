@@ -8,7 +8,7 @@ spirit. A step budget ends runs that never submit; a plain-text reply without su
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -52,6 +52,8 @@ class ResearchResult:
     steps: int
     error: str | None
     text: str | None = None  # the last assistant text, kept when the model answered without submitting
+    tools: list[str] = field(default_factory=list)  # tool names in call order
+    tokens: int = 0  # prompt plus completion tokens over all model calls, when the server reports them
 
 
 def build_research_graph(model: BaseChatModel, checkpointer: Any = None) -> Any:
@@ -82,6 +84,7 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
     state: ResearchState = {"messages": [HumanMessage(question)], "docs": {}, "final": None}
     messages: list[AnyMessage] = []
     final: str | None = None
+    error: str | None = None
     try:
         for update in graph.stream(
             state, context=ctx, config={"recursion_limit": 2 * max_steps + 1}, stream_mode="values"
@@ -89,12 +92,22 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
             messages = update["messages"]
             final = update.get("final")
     except GraphRecursionError:
-        return ResearchResult(None, _tool_calls(messages), _steps(messages), "step_limit")
-    if final:
-        return ResearchResult(final, _tool_calls(messages), _steps(messages), None)
+        error = "step_limit"
+    except Exception as err:  # a model or server failure (context overflow, timeout) ends this task, not the batch
+        error = f"model_error: {type(err).__name__}: {str(err)[:200]}"
+    if error is None and not final:
+        error = "no_submit"
     last = messages[-1] if messages else None
-    text = str(last.content) if isinstance(last, AIMessage) else None
-    return ResearchResult(None, _tool_calls(messages), _steps(messages), "no_submit", text)
+    text = str(last.content) if isinstance(last, AIMessage) and error == "no_submit" else None
+    return ResearchResult(
+        final if error is None else None,
+        _tool_calls(messages),
+        _steps(messages),
+        error,
+        text,
+        [str(m.name) for m in messages if isinstance(m, ToolMessage)],
+        sum(_tokens(m) for m in messages if isinstance(m, AIMessage)),
+    )
 
 
 def _tool_calls(messages: list[AnyMessage]) -> int:
@@ -103,3 +116,8 @@ def _tool_calls(messages: list[AnyMessage]) -> int:
 
 def _steps(messages: list[AnyMessage]) -> int:
     return sum(isinstance(m, AIMessage) for m in messages)
+
+
+def _tokens(message: AIMessage) -> int:
+    usage = message.usage_metadata
+    return int(usage["total_tokens"]) if usage else 0

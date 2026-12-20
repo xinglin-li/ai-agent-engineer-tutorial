@@ -1,6 +1,7 @@
 """Corpus store: point-in-time filings and facts, section-aware chunks, tables split with their header, tenants."""
 
 from datetime import date
+from pathlib import Path
 
 from tradeassist.research.edgar import FilingRef
 from tradeassist.research.filing_parse import ParsedFiling, Section, Table
@@ -111,3 +112,12 @@ def test_documents_urls_and_concept_labels() -> None:
     store.add_facts("0000000001", "AAA", facts)
     assert [c for c, _ in store.find_concepts("AAA", "net income")][:1] == ["NetIncomeLoss"]
     assert [c for c, _ in store.find_concepts("AAA", "Revenues")][:1] == ["Revenues"]
+
+
+def test_read_only_connections_share_one_file(tmp_path: Path) -> None:
+    path = tmp_path / "corpus.duckdb"
+    writer = CorpusStore(path)
+    writer.add_filing(_ref("a-2025", date(2025, 2, 1)), _parsed("Text. " * 40))
+    writer.con.close()
+    readers = [CorpusStore(path, read_only=True) for _ in range(2)]
+    assert all(r.has_filing("a-2025") for r in readers)

@@ -81,3 +81,14 @@ def test_short_numbers_do_not_match_by_accident() -> None:
     assert numeric_match("**50** stores", "revenue of $50,232") == 0.0
     assert numeric_match("**58.69%**", "a ratio of 0.5869") == 1.0
     assert numeric_match("**$1,233.5 million**", "1,233.5 (in millions)") == 1.0
+
+
+def test_correctness_judge_reads_the_evidence() -> None:
+    from tradeassist.research.grade import ChatCorrectnessJudge
+
+    model = ScriptedChatModel(
+        responses=[AIMessage("CORRECT. The 4.6% matches the filing."), AIMessage("Incorrect: wrong year.")]
+    )
+    judge = ChatCorrectnessJudge(model)
+    assert judge.judge("How big is X?", ["[1] X was 4.6% of interest expense."], "4.6%") is True
+    assert judge.judge("How big is X?", ["[1] X was 4.6%."], "5.1%") is False

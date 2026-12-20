@@ -200,6 +200,32 @@ class ChatRubricJudge:
         return score_rubric(verdicts, rubric)
 
 
+CORRECTNESS_PROMPT = """You check an answer to a financial research question against passages from the company's filing.
+Question: {question}
+
+Filing passages:
+{evidence}
+
+Answer:
+{answer}
+
+Is the answer's main conclusion correct according to the filing? Small rounding differences are fine; a wrong
+number, period or direction is not. Reply CORRECT or INCORRECT first, then one sentence of reason."""
+CORRECTNESS = re.compile(r"^\W*(CORRECT|INCORRECT)\b", re.IGNORECASE)
+
+
+class ChatCorrectnessJudge:
+    """Grades an answer that has no reference answer, from filing passages; calibrate it on expert labels first."""
+
+    def __init__(self, model: BaseChatModel) -> None:
+        self.model = model
+
+    def judge(self, question: str, evidence: Sequence[str], answer: str) -> bool:
+        prompt = CORRECTNESS_PROMPT.format(question=question, evidence="\n\n".join(evidence), answer=answer)
+        match = CORRECTNESS.match(str(self.model.invoke([HumanMessage(prompt)]).content))
+        return bool(match and match.group(1).upper() == "CORRECT")
+
+
 def _kappa(pred: np.ndarray, expert: np.ndarray) -> float:
     po = float(np.mean(pred == expert))
     pe = float(np.mean(pred) * np.mean(expert) + np.mean(~pred) * np.mean(~expert))
