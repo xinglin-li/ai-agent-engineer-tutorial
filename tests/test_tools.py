@@ -1,0 +1,58 @@
+"""In-process tools: identity comes from the runtime context, drafts land in graph state."""
+
+import json
+from typing import Annotated, Any, TypedDict
+
+from langchain_core.messages import AIMessage, AnyMessage, ToolMessage
+from langchain_core.utils.function_calling import convert_to_openai_tool
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import add_messages
+from langgraph.prebuilt import ToolNode
+
+from tradeassist.broker import demo_broker
+from tradeassist.tools import ALL_TOOLS, Context
+
+
+class _State(TypedDict):
+    messages: Annotated[list[AnyMessage], add_messages]
+    draft: dict[str, object] | None
+
+
+def _run(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    graph = StateGraph(_State, context_schema=Context)
+    graph.add_node("tools", ToolNode(ALL_TOOLS, handle_tool_errors=True))
+    graph.add_edge(START, "tools")
+    graph.add_edge("tools", END)
+    call = AIMessage("", tool_calls=[{"name": name, "args": args, "id": "call-1"}])
+    result: dict[str, Any] = graph.compile().invoke(
+        {"messages": [call], "draft": None}, context=Context("ACCT-1001", demo_broker())
+    )
+    return result
+
+
+def test_no_tool_exposes_an_account_argument() -> None:
+    for tool in ALL_TOOLS:
+        schema = json.dumps(convert_to_openai_tool(tool)).lower()  # exactly what the model is sent
+        assert "account" not in schema, tool.name
+        assert "runtime" not in schema, tool.name
+
+
+def test_tools_run_through_toolnode() -> None:
+    result = _run("get_positions", {})
+    reply = result["messages"][-1]
+    assert isinstance(reply, ToolMessage)
+    assert "AAPL" in reply.content
+
+
+def test_draft_order_updates_state() -> None:
+    result = _run("draft_order", {"symbol": "NVDA", "side": "buy", "qty": 10})
+    assert result["draft"]["draft_id"] == "D-0001"
+    assert "Awaiting the user's confirmation." in result["messages"][-1].content
+
+
+def test_bad_draft_becomes_error_message() -> None:
+    result = _run("draft_order", {"symbol": "NVDA", "side": "buy", "qty": 0})
+    reply = result["messages"][-1]
+    assert reply.status == "error"
+    assert "quantity must be positive" in reply.content
+    assert result["draft"] is None
