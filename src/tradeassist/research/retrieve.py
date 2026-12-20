@@ -53,7 +53,7 @@ class ResearchIndex:
             mask &= np.isin(self._accessions, list(accessions))
         if as_of is not None:
             mask &= self._filed <= np.datetime64(as_of)
-        return mask
+        return np.asarray(mask, dtype=bool)
 
     def search(
         self,
