@@ -69,3 +69,19 @@ def test_cross_account_and_cancelled() -> None:
     broker.cancel_draft("ACCT-1001", cancelled.draft_id)
     result = broker.execute("ACCT-1001", cancelled.draft_id, idempotency_key="k2")
     assert result.reasons == ["draft is cancelled"]
+
+
+def test_authorize_users_and_tenants() -> None:
+    broker = demo_broker()
+    broker.authorize("northbrook", "u-alice", "ACCT-1001")
+    broker.authorize("harbor", "u-carol", "ACCT-2001")  # an advisor with grants on two client accounts
+    broker.authorize("harbor", "u-carol", "ACCT-2002")
+    denied = [
+        ("northbrook", "u-bob", "ACCT-1001"),  # another user's account
+        ("harbor", "u-alice", "ACCT-1001"),  # the account lives in another tenant
+        ("harbor", "u-dan", "ACCT-2002"),  # a client of the same advisor
+        ("northbrook", "u-alice", "ACCT-9999"),  # no such account: same answer, so existence does not leak
+    ]
+    for tenant, user, account in denied:
+        with pytest.raises(PermissionError, match="no access to this account"):
+            broker.authorize(tenant, user, account)

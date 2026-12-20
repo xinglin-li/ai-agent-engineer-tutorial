@@ -2,12 +2,25 @@
 
 MLflow's LangChain integration covers LangGraph. Its spans follow the OpenTelemetry model, so the
 same traces can later be exported over OTLP to any backend.
+
+Each turn is wrapped in a root span that records who asked: the tenant as a tag, and the user and the
+conversation in MLflow's standard user and session fields, so traces can be filtered per user or per
+conversation. The identity comes from the session's context, not from anything the model wrote.
 """
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Callable, Iterator
+from typing import TYPE_CHECKING, Any
+
 import mlflow
 from mlflow.entities import Span
+
+if TYPE_CHECKING:
+    from tradeassist.tools import Context
+
+_enabled = False
 
 
 def enable_tracing(tracking_uri: str, experiment: str = "tradeassist", artifact_location: str | None = None) -> None:
@@ -20,6 +33,31 @@ def enable_tracing(tracking_uri: str, experiment: str = "tradeassist", artifact_
         mlflow.create_experiment(experiment, artifact_location=artifact_location)
     mlflow.set_experiment(experiment)
     mlflow.langchain.autolog()
+    global _enabled
+    _enabled = True
+
+
+def disable_tracing() -> None:
+    global _enabled
+    _enabled = False
+    mlflow.langchain.autolog(disable=True)
+
+
+@contextlib.contextmanager
+def turn_span(
+    ctx: Context, session_id: str, inputs: dict[str, Any], name: str = "turn"
+) -> Iterator[Callable[[dict[str, Any]], None]]:
+    """A root span for one turn, carrying the tenant, the user and the conversation.
+
+    Yields a function that records the turn's outputs. Both are no-ops when tracing is off.
+    """
+    if not _enabled:
+        yield lambda outputs: None
+        return
+    with mlflow.start_span(name, span_type="AGENT") as span:
+        span.set_inputs(inputs)
+        mlflow.update_current_trace(tags={"tenant": ctx.tenant_id}, user=ctx.user_id, session_id=session_id)
+        yield span.set_outputs
 
 
 def span_tree(trace_id: str) -> list[str]:

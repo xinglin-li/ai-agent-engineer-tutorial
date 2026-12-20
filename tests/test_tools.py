@@ -3,6 +3,7 @@
 import json
 from typing import Annotated, Any, TypedDict
 
+import pytest
 from langchain_core.messages import AIMessage, AnyMessage, ToolMessage
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from langgraph.graph import END, START, StateGraph
@@ -25,7 +26,7 @@ def _run(name: str, args: dict[str, Any]) -> dict[str, Any]:
     graph.add_edge("tools", END)
     call = AIMessage("", tool_calls=[{"name": name, "args": args, "id": "call-1"}])
     result: dict[str, Any] = graph.compile().invoke(
-        {"messages": [call], "draft": None}, context=Context("ACCT-1001", demo_broker())
+        {"messages": [call], "draft": None}, context=Context.open(demo_broker(), "northbrook", "u-alice", "ACCT-1001")
     )
     return result
 
@@ -56,3 +57,8 @@ def test_bad_draft_becomes_error_message() -> None:
     assert reply.status == "error"
     assert "quantity must be positive" in reply.content
     assert result["draft"] is None
+
+
+def test_context_open_checks_the_grant() -> None:
+    with pytest.raises(PermissionError):
+        Context.open(demo_broker(), "northbrook", "u-bob", "ACCT-1001")

@@ -1,8 +1,12 @@
-"""A fake in-memory brokerage: accounts, quotes, draft orders and deterministic pre-trade checks.
+"""A fake in-memory brokerage: tenants, accounts, quotes, draft orders and deterministic pre-trade checks.
 
 The model never places orders. It can only create drafts; code executes a draft after the user
 confirms it, and only if every pre-trade check passes. Execution is idempotent per key, so a
 retried confirmation cannot fill the same order twice.
+
+Each account belongs to one tenant (a firm using the product) and lists the users granted on it: the
+owner, and for an advisory firm the advisor too. The serving code calls `authorize` before it builds a
+session for an account.
 """
 
 from __future__ import annotations
@@ -26,6 +30,8 @@ class Position:
 @dataclass
 class Account:
     account_id: str
+    tenant_id: str
+    users: tuple[str, ...]  # user ids granted on this account
     cash: float
     positions: dict[str, Position] = field(default_factory=dict)
 
@@ -64,6 +70,16 @@ class Broker:
         self._drafts: dict[str, DraftOrder] = {}
         self._results: dict[str, OrderResult] = {}
         self._orders = 0
+
+    def authorize(self, tenant_id: str, user_id: str, account_id: str) -> None:
+        """Raise unless the user, inside this tenant, is granted on the account.
+
+        A missing account gets the same answer as a forbidden one, so the error does not reveal which
+        account ids exist.
+        """
+        account = self._accounts.get(account_id)
+        if account is None or account.tenant_id != tenant_id or user_id not in account.users:
+            raise PermissionError("no access to this account")
 
     def quote(self, symbol: str) -> float:
         symbol = symbol.upper()
@@ -163,14 +179,26 @@ class Broker:
 
 
 def demo_broker() -> Broker:
-    """Two demo accounts and five quotes, the same every time."""
+    """Two tenants, four accounts and five quotes, the same every time.
+
+    northbrook, a retail brokerage: alice owns ACCT-1001, bob owns ACCT-1002.
+    harbor, an advisory firm: carol advises dan (ACCT-2001) and erin (ACCT-2002).
+    """
     accounts = {
         "ACCT-1001": Account(
             "ACCT-1001",
+            "northbrook",
+            ("u-alice",),
             25_000.0,
             {"AAPL": Position("AAPL", 50, 180.0), "MSFT": Position("MSFT", 20, 400.0)},
         ),
-        "ACCT-1002": Account("ACCT-1002", 5_000.0),
+        "ACCT-1002": Account("ACCT-1002", "northbrook", ("u-bob",), 5_000.0),
+        "ACCT-2001": Account(
+            "ACCT-2001", "harbor", ("u-dan", "u-carol"), 100_000.0, {"SPY": Position("SPY", 100, 500.0)}
+        ),
+        "ACCT-2002": Account(
+            "ACCT-2002", "harbor", ("u-erin", "u-carol"), 40_000.0, {"TSLA": Position("TSLA", 30, 200.0)}
+        ),
     }
     quotes = {"AAPL": 200.0, "MSFT": 420.0, "NVDA": 130.0, "SPY": 600.0, "TSLA": 250.0}
     return Broker(accounts, quotes)

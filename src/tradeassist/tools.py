@@ -1,8 +1,9 @@
 """In-process tools for the trading assistant.
 
-Every tool reads the account from the runtime context that the serving code sets for the
-authenticated user. No tool takes an account argument, so the model cannot act on another
-account however it is prompted. The only write the model can make is a draft; placing an order
+Every tool reads the account from the runtime context. The serving code builds that context with
+`Context.open` after checking that the signed-in user, inside their tenant, is granted on the account
+picked in the app. No tool takes an account argument, so the model cannot act on another account
+however it is prompted. The only write the model can make is a draft; placing an order
 happens in code after the user confirms (see graph.py).
 """
 
@@ -19,12 +20,20 @@ from langgraph.types import Command
 from tradeassist.broker import Broker, Side
 
 
-@dataclass
+@dataclass(frozen=True)
 class Context:
-    """Set by the serving code per request, never by the model."""
+    """Who is asking and for which account. Set by the serving code per request, never by the model."""
 
+    tenant_id: str
+    user_id: str
     account_id: str
     broker: Broker
+
+    @classmethod
+    def open(cls, broker: Broker, tenant_id: str, user_id: str, account_id: str) -> Context:
+        """Check the grant, then build the context. Raises PermissionError."""
+        broker.authorize(tenant_id, user_id, account_id)
+        return cls(tenant_id, user_id, account_id, broker)
 
 
 @tool

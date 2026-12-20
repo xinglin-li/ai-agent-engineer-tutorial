@@ -1,4 +1,9 @@
-"""One conversation thread: send a message, then confirm or reject a pending draft.
+"""One conversation: send a message, then confirm or reject a pending draft.
+
+The checkpoint key of a conversation is built here from the session's identity, never taken from the
+client: tenant, user, account, then the client's conversation id. Another user's key cannot be formed,
+so their history and drafts are out of reach, and an advisor acting for two clients gets two separate
+histories even with the same conversation id.
 
 A new message while a draft is waiting cancels that draft first, so a draft can never be confirmed
 against a conversation that has moved on.
@@ -6,7 +11,7 @@ against a conversation that has moved on.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -15,6 +20,7 @@ from langgraph.types import Command
 
 from tradeassist.graph import TradeGraph
 from tradeassist.tools import Context
+from tradeassist.tracing import turn_span
 
 RECURSION_LIMIT = 12  # graph steps per turn; a runaway tool loop stops here
 
@@ -25,8 +31,12 @@ class TurnResult:
     pending: dict[str, Any] | None
 
 
-def _config(thread_id: str) -> RunnableConfig:
-    return {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
+def thread_key(ctx: Context, conversation_id: str) -> str:
+    return f"{ctx.tenant_id}:{ctx.user_id}:{ctx.account_id}:{conversation_id}"
+
+
+def _config(ctx: Context, conversation_id: str) -> RunnableConfig:
+    return {"configurable": {"thread_id": thread_key(ctx, conversation_id)}, "recursion_limit": RECURSION_LIMIT}
 
 
 def _pending(graph: TradeGraph, config: RunnableConfig) -> dict[str, Any] | None:
@@ -48,17 +58,23 @@ def _result(graph: TradeGraph, config: RunnableConfig) -> TurnResult:
     return TurnResult(None, None)
 
 
-def send(graph: TradeGraph, thread_id: str, text: str, ctx: Context) -> TurnResult:
-    config = _config(thread_id)
-    if _pending(graph, config) is not None:
-        graph.invoke(Command(resume={"approved": False}), config, context=ctx)
-    graph.invoke({"messages": [HumanMessage(text)]}, config, context=ctx)
-    return _result(graph, config)
+def send(graph: TradeGraph, ctx: Context, conversation_id: str, text: str) -> TurnResult:
+    config = _config(ctx, conversation_id)
+    with turn_span(ctx, thread_key(ctx, conversation_id), {"message": text}) as record:
+        if _pending(graph, config) is not None:
+            graph.invoke(Command(resume={"approved": False}), config, context=ctx)
+        graph.invoke({"messages": [HumanMessage(text)]}, config, context=ctx)
+        result = _result(graph, config)
+        record(asdict(result))
+    return result
 
 
-def confirm(graph: TradeGraph, thread_id: str, approved: bool, ctx: Context) -> TurnResult:
-    config = _config(thread_id)
+def confirm(graph: TradeGraph, ctx: Context, conversation_id: str, approved: bool) -> TurnResult:
+    config = _config(ctx, conversation_id)
     if _pending(graph, config) is None:
         return TurnResult("Nothing to confirm.", None)
-    graph.invoke(Command(resume={"approved": approved}), config, context=ctx)
-    return _result(graph, config)
+    with turn_span(ctx, thread_key(ctx, conversation_id), {"approved": approved}) as record:
+        graph.invoke(Command(resume={"approved": approved}), config, context=ctx)
+        result = _result(graph, config)
+        record(asdict(result))
+    return result
