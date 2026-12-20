@@ -8,11 +8,13 @@ authors = [{ name = "Xinglin Li" }]
 requires-python = ">=3.11"
 dependencies = [
     "bm25s==0.3.17",
+    "duckdb==2.0.1",
     "langchain==1.7.0",
     "langchain-core==1.9.5",
     "langchain-openai==1.8.11",
     "langgraph==1.3.5",
     "mlflow==3.18.2",
+    "pandas==3.1.2",
     "pdfplumber==0.11.11",
     "pydantic==2.14.4",
     "pypdf==7.4.2",
