@@ -40,3 +40,20 @@ def test_load_fiqa(tmp_path: Path) -> None:
     assert [d.chunk_id for d in docs] == ["d1", "d2"] and docs[1].text == "T\nan ETF"
     assert queries == {"q1": "how are dividends taxed"}  # only queries that have labels in this split
     assert qrels == {"q1": {"d1": 1}}
+
+
+def test_answer_targets_keep_extractive_numbers_only() -> None:
+    from tradeassist.rag.benchmarks import answer_hit_at_k, answer_numbers, answer_targets
+    from tradeassist.rag.parse import Page
+
+    assert answer_numbers("$1577.00") == {"1577"}
+    assert answer_numbers("It rose 12.5% in FY2022 to $3,410 million") == {"12.5", "3410"}  # the year is dropped
+    q = Question("q1", "3M", "D", "10k", "2018", "capex?", "$1577.00", (Evidence("D", 1, "e", "p"),))
+    computed = Question("q2", "3M", "D", "10k", "2018", "ratio?", "0.66", (Evidence("D", 1, "e", "p"),))
+    parsed = {"D": [Page("D", 0, "cover"), Page("D", 1, "Purchases of PP&E (1,577) (1,373)")]}
+    assert answer_targets([q, computed], parsed) == {"q1": {"1577"}}  # 0.66 is computed, not on the page
+    assert answer_hit_at_k(["nothing here", "capex was 1,577 million"], {"1577"}, 2) == 1.0
+    assert answer_hit_at_k(["nothing here", "capex was 1,577 million"], {"1577"}, 1) == 0.0
+    assert answer_hit_at_k(["15770 units"], {"1577"}, 1) == 0.0
+    assert answer_hit_at_k(["EPS of $8.70 per share"], {"8.7"}, 1) == 1.0
+    assert answer_hit_at_k(["EPS of $8.75 per share"], {"8.7"}, 1) == 0.0

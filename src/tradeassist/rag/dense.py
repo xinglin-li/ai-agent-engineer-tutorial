@@ -37,22 +37,35 @@ class FakeEmbedder:
 
 
 class SentenceTransformerEmbedder:
-    """A sentence-transformers model. BGE models want an instruction in front of short queries."""
+    """A sentence-transformers model. BGE v1.5 wants an instruction prefix on short queries; newer models
+    (Qwen3-Embedding, Harrier) ship named prompts and take `query_prompt_name` instead."""
 
-    def __init__(self, model_name: str, query_prefix: str = "", batch_size: int = 64, model: Any = None) -> None:
+    def __init__(
+        self,
+        model_name: str,
+        query_prefix: str = "",
+        batch_size: int = 64,
+        model: Any = None,
+        query_prompt_name: str | None = None,
+        model_kwargs: dict[str, Any] | None = None,
+    ) -> None:
         if model is None:
             from sentence_transformers import SentenceTransformer
 
-            model = SentenceTransformer(model_name)
+            model = SentenceTransformer(model_name, model_kwargs=model_kwargs or {})
         self.model = model
         self.query_prefix = query_prefix
+        self.query_prompt_name = query_prompt_name
         self.batch_size = batch_size
 
     def encode(self, texts: list[str], *, is_query: bool = False) -> np.ndarray:
+        extra: dict[str, Any] = {}
         if is_query:
             texts = [self.query_prefix + t for t in texts]
+            if self.query_prompt_name:
+                extra["prompt_name"] = self.query_prompt_name
         vectors = self.model.encode(
-            texts, batch_size=self.batch_size, normalize_embeddings=True, show_progress_bar=False
+            texts, batch_size=self.batch_size, normalize_embeddings=True, show_progress_bar=False, **extra
         )
         return np.asarray(vectors, dtype=np.float32)
 

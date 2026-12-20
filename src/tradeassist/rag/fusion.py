@@ -33,11 +33,18 @@ def rerank(query: str, candidates: list[Chunk], scorer: Scorer, top_n: int) -> l
 class CrossEncoderScorer:
     """A sentence-transformers cross-encoder as a Scorer (Colab)."""
 
-    def __init__(self, model_name: str, batch_size: int = 32, max_length: int = 512, model: Any = None) -> None:
+    def __init__(
+        self,
+        model_name: str,
+        batch_size: int = 32,
+        max_length: int = 512,
+        model: Any = None,
+        model_kwargs: dict[str, Any] | None = None,
+    ) -> None:
         if model is None:
             from sentence_transformers import CrossEncoder
 
-            model = CrossEncoder(model_name, max_length=max_length)
+            model = CrossEncoder(model_name, max_length=max_length, model_kwargs=model_kwargs or {})
         self.model = model
         self.batch_size = batch_size
 

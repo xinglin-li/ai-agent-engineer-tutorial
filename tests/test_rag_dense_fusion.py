@@ -54,3 +54,22 @@ def test_rerank_orders_by_the_scorer_and_keeps_top_n() -> None:
 
     ranked = rerank("q", CHUNKS, scorer, top_n=2)
     assert [c.chunk_id for c, _ in ranked] == ["p1", "h1"]
+
+
+def test_sentence_transformer_embedder_uses_prompt_names() -> None:
+    from tradeassist.rag.dense import SentenceTransformerEmbedder
+
+    class Model:
+        def __init__(self) -> None:
+            self.calls: list[dict[str, object]] = []
+
+        def encode(self, texts: list[str], **kwargs: object) -> np.ndarray:
+            self.calls.append({"texts": texts, **kwargs})
+            return np.ones((len(texts), 4), dtype=np.float32) / 2
+
+    model = Model()
+    emb = SentenceTransformerEmbedder("m", query_prompt_name="web_search_query", model=model)
+    emb.encode(["what is capex"], is_query=True)
+    emb.encode(["a document"])
+    assert model.calls[0]["prompt_name"] == "web_search_query" and model.calls[0]["texts"] == ["what is capex"]
+    assert "prompt_name" not in model.calls[1]
