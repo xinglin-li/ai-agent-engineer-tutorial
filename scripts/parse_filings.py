@@ -43,9 +43,9 @@ def main() -> None:
             totals[name][0] += pages
             totals[name][1] += seconds
             print(f"{i}/{len(jobs)} {name:10} {doc} {pages} pages {seconds:.0f}s", flush=True)
-    for name, (pages, seconds) in totals.items():
-        if pages:
-            print(f"{name}: {pages:.0f} pages, {seconds / pages:.2f} s per page of worker time")
+    for name, (page_total, second_total) in totals.items():
+        if page_total:
+            print(f"{name}: {page_total:.0f} pages, {second_total / page_total:.2f} s per page of worker time")
 
 
 if __name__ == "__main__":
