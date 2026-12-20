@@ -6,7 +6,7 @@ import pytest
 pytest.importorskip("faiss", reason="install the optional [ann] extra")
 pytest.importorskip("usearch", reason="install the optional [ann] extra")
 
-from tradeassist.rag.ann import (  # noqa: E402
+from tradeassist.rag.ann import (
     ann_recall,
     faiss_flat,
     faiss_hnsw,
