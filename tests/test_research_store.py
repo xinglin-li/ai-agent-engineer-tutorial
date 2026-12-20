@@ -86,3 +86,28 @@ def test_tenant_notes_stay_in_their_tenant() -> None:
     assert {c.accession for c in store.chunks(tickers=["AAA"], tenant="northbrook")} == {"pub"}
     store.add_filing(_ref("pub", date(2025, 2, 1)), _parsed("Public filing text, reparsed. " * 30))
     assert len({c.accession for c in store.chunks(tickers=["AAA"], tenant="northbrook")}) == 1  # re-adding replaces
+
+
+def test_documents_urls_and_concept_labels() -> None:
+    store = CorpusStore()
+    ref = _ref("a-2025", date(2025, 2, 1))
+    parsed = _parsed("Net sales rose. " * 40)
+    store.add_filing(ref, parsed)
+    assert store.document_text("a-2025") == parsed.text
+    found = store.filing_by_url(ref.url)
+    assert found is not None and found.accession == "a-2025"
+    facts = {
+        "facts": {
+            "us-gaap": {
+                "Revenues": {"label": "Revenues", "description": "Amount of revenue.", "units": {"USD": []}},
+                "NetIncomeLoss": {
+                    "label": "Net Income (Loss) Attributable to Parent",
+                    "description": "Profit.",
+                    "units": {"USD": []},
+                },
+            }
+        }
+    }
+    store.add_facts("0000000001", "AAA", facts)
+    assert [c for c, _ in store.find_concepts("AAA", "net income")][:1] == ["NetIncomeLoss"]
+    assert [c for c, _ in store.find_concepts("AAA", "Revenues")][:1] == ["Revenues"]

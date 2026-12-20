@@ -106,3 +106,15 @@ def test_filings_by_ticker_filters_forms_and_dates(tmp_path: Path) -> None:
     assert first.url == "https://www.sec.gov/Archives/edgar/data/12345/000001234525000002/test-2024.htm"
     every = client.filings("TEST")
     assert len(every) == 4 and every[-1].filed == date(2019, 2, 1)  # older page included
+
+
+def test_filing_for_url_recovers_the_metadata(tmp_path: Path) -> None:
+    responses: dict[str, list[bytes | int]] = {
+        "https://www.sec.gov/files/company_tickers.json": [json.dumps(TICKERS).encode()],
+        "https://data.sec.gov/submissions/CIK0000012345.json": [json.dumps(SUBMISSIONS).encode()],
+        "https://data.sec.gov/submissions/CIK0000012345-submissions-001.json": [json.dumps(OLDER).encode()],
+    }
+    client, _, _ = _client(tmp_path, responses)
+    ref = client.filing_for_url("https://www.sec.gov/Archives/edgar/data/12345/000001234524000001/test-2023.htm")
+    assert ref is not None and ref.ticker == "TEST" and ref.accession == "0000012345-24-000001" and ref.form == "10-K"
+    assert client.filing_for_url("https://example.com/not-edgar.htm") is None

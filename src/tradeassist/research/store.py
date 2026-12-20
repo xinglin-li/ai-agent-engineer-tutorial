@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE TABLE IF NOT EXISTS facts (
     cik VARCHAR, ticker VARCHAR, taxonomy VARCHAR, concept VARCHAR, unit VARCHAR, value DOUBLE, period_start DATE,
     period_end DATE, fy INTEGER, fp VARCHAR, form VARCHAR, filed DATE, accession VARCHAR, frame VARCHAR);
+CREATE TABLE IF NOT EXISTS documents (accession VARCHAR PRIMARY KEY, text VARCHAR);
+CREATE TABLE IF NOT EXISTS concepts (cik VARCHAR, ticker VARCHAR, taxonomy VARCHAR, concept VARCHAR, label VARCHAR, description VARCHAR);
 """
 
 
@@ -165,6 +167,8 @@ class CorpusStore:
         chunks = chunk_filing(ref, parsed, tenant)
         self.con.execute("DELETE FROM chunks WHERE accession = ?", [ref.accession])
         self.con.execute("DELETE FROM filings WHERE accession = ?", [ref.accession])
+        self.con.execute("DELETE FROM documents WHERE accession = ?", [ref.accession])
+        self.con.execute("INSERT INTO documents VALUES (?, ?)", [ref.accession, parsed.text])
         self.con.execute(
             "INSERT INTO filings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
@@ -240,6 +244,14 @@ class CorpusStore:
             for e in entries
         ]
         self.con.execute("DELETE FROM facts WHERE cik = ?", [cik])
+        self.con.execute("DELETE FROM concepts WHERE cik = ?", [cik])
+        labels = [
+            (cik, ticker.upper(), taxonomy, concept, body.get("label") or "", body.get("description") or "")
+            for taxonomy, concepts in companyfacts.get("facts", {}).items()
+            for concept, body in concepts.items()
+        ]
+        if labels:
+            self.con.executemany("INSERT INTO concepts VALUES (?, ?, ?, ?, ?, ?)", labels)
         if rows:
             frame = pd.DataFrame(
                 rows,
@@ -312,6 +324,54 @@ class CorpusStore:
             args.append(as_of)
         rows = self.con.execute(sql + " ORDER BY filed DESC, accession, start_pos", args).fetchall()
         return [ResearchChunk(r[0], r[1], r[2], r[3], r[4], r[5], bool(r[6]), r[7], r[8], r[9], r[10]) for r in rows]
+
+    def document_text(self, accession: str) -> str | None:
+        row = self.con.execute("SELECT text FROM documents WHERE accession = ?", [accession]).fetchone()
+        return None if row is None else str(row[0])
+
+    def filing_by_url(self, url: str) -> FilingRef | None:
+        row = self.con.execute(
+            "SELECT cik, ticker, form, accession, filed, report_date, primary_doc, url FROM filings WHERE url = ?",
+            [url],
+        ).fetchone()
+        return None if row is None else FilingRef(row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7])
+
+    def find_concepts(self, ticker: str, query: str, limit: int = 8) -> list[tuple[str, str]]:
+        """XBRL concepts of a company matching a tag or a phrase: exact tag first, then most query words in the label."""
+        rows = self.con.execute(
+            "SELECT DISTINCT concept, label FROM concepts WHERE ticker = ?", [ticker.upper()]
+        ).fetchall()
+        words = [w for w in query.lower().replace("_", " ").split() if w]
+
+        def score(concept: str, label: str) -> tuple[int, int, int]:
+            exact = int(concept.lower() == query.lower().replace(" ", ""))
+            hay = (concept + " " + label).lower()
+            return exact, sum(w in hay for w in words), -len(label)
+
+        ranked = sorted(rows, key=lambda r: score(r[0], r[1]), reverse=True)
+        return [(c, lbl) for c, lbl in ranked if score(c, lbl)[:2] != (0, 0)][:limit]
+
+    def series(
+        self, ticker: str, concept: str, annual: bool = True, as_of: date | None = None, limit: int = 6
+    ) -> list[Fact]:
+        """The concept's values per period, as first reported by `as_of`, newest period first."""
+        sql = (
+            "SELECT ticker, concept, unit, value, period_start, period_end, fy, fp, form, filed, accession FROM ("
+            " SELECT *, row_number() OVER (PARTITION BY period_start, period_end, unit ORDER BY filed, accession) AS rn"
+            " FROM facts WHERE ticker = ? AND concept = ?"
+        )
+        args: list[Any] = [ticker.upper(), concept]
+        if as_of is not None:
+            sql += " AND filed <= ?"
+            args.append(as_of)
+        if annual:
+            sql += " AND period_start IS NOT NULL AND date_diff('day', period_start, period_end) BETWEEN 340 AND 380"
+        else:
+            sql += " AND (period_start IS NULL OR date_diff('day', period_start, period_end) < 120)"
+        sql += ") WHERE rn = 1 ORDER BY period_end DESC LIMIT ?"
+        args.append(limit)
+        rows = self.con.execute(sql, args).fetchall()
+        return [Fact(r[0], r[1], r[2], float(r[3]), _date(r[4]), r[5], r[6], r[7], r[8], r[9], r[10]) for r in rows]
 
     def fact(
         self,

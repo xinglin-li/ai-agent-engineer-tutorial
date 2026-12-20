@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -28,6 +29,7 @@ SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
 FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{doc}"
 RETRY_STATUSES = {429, 500, 502, 503, 504}
+ARCHIVE_PATH = re.compile(r"/Archives/edgar/data/(\d+)/(\d{18})/")
 
 
 class MissingContact(RuntimeError):
@@ -106,6 +108,7 @@ class EdgarClient:
         self.retries = retries
         self._last = -1e9
         self._tickers: dict[str, str] | None = None
+        self._ciks: dict[str, str] = {}
 
     def _cache_path(self, url: str) -> Path:
         return self.cache_dir / hashlib.sha256(url.encode()).hexdigest()[:32]
@@ -144,13 +147,19 @@ class EdgarClient:
         return json.loads(self.get(url))
 
     def cik_for(self, ticker: str) -> str:
+        try:
+            return self._load_tickers()[ticker.upper()]
+        except KeyError as exc:
+            raise KeyError(f"unknown ticker {ticker!r}") from exc
+
+    def _load_tickers(self) -> dict[str, str]:
+        """Ticker → zero-padded CIK, and CIK → the company's first listed (main) ticker."""
         if self._tickers is None:
             table = self.get_json(TICKERS_URL)
             self._tickers = {row["ticker"].upper(): f"{int(row['cik_str']):010d}" for row in table.values()}
-        try:
-            return self._tickers[ticker.upper()]
-        except KeyError as exc:
-            raise KeyError(f"unknown ticker {ticker!r}") from exc
+            for row in table.values():
+                self._ciks.setdefault(f"{int(row['cik_str']):010d}", row["ticker"].upper())
+        return self._tickers
 
     def filings(
         self,
@@ -189,6 +198,21 @@ class EdgarClient:
                     )
                 )
         return sorted(out, key=lambda f: (f.filed, f.accession), reverse=True)
+
+    def filing_for_url(self, url: str) -> FilingRef | None:
+        """The filing an EDGAR archive URL belongs to, or None if the URL is not an EDGAR filing document."""
+        match = ARCHIVE_PATH.search(url)
+        if match is None:
+            return None
+        self._load_tickers()
+        ticker = self._ciks.get(f"{int(match.group(1)):010d}")
+        if ticker is None:
+            return None
+        accession = match.group(2)
+        for ref in self.filings(ticker):
+            if ref.accession.replace("-", "") == accession:
+                return ref
+        return None
 
     def companyfacts(self, cik: str) -> dict[str, Any]:
         facts: dict[str, Any] = self.get_json(FACTS_URL.format(cik=cik))
