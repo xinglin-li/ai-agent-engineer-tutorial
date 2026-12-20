@@ -49,6 +49,7 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 02 | A day of traffic: simulated users with hidden intents; observed success against true success | [02_a_day_of_traffic.ipynb](notebooks/02_a_day_of_traffic.ipynb) |
 | 03 | Building the knowledge base: two parsers, three chunkers, is the answer in it and in one piece; per-tenant search | [03_knowledge_base.ipynb](notebooks/03_knowledge_base.ipynb) |
 | 04 | Retrieval: BM25, embeddings, fusion and rerankers on FinanceBench and FiQA, paired; scoping by metadata; fine-tuning the embedding model | [04_retrieval.ipynb](notebooks/04_retrieval.ipynb) |
+| 05 | Vector indexes: exact against HNSW, IVF and IVF-PQ (FAISS, USearch), the recall–latency–memory trade-off, and filtered search for a small tenant | [05_vector_indexes.ipynb](notebooks/05_vector_indexes.ipynb) |
 
 ## Data and licenses
 

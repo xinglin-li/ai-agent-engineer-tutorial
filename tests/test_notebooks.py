@@ -82,3 +82,19 @@ def test_fourth_notebook_covers_the_lesson() -> None:
         "0.236",
     ]:
         assert needle in text, needle
+
+
+def test_fifth_notebook_covers_the_lesson() -> None:
+    path = Path("notebooks/05_vector_indexes.ipynb")
+    assert path in NOTEBOOKS
+    text = "\n".join(_source(c) for c in _cells(path))
+    for needle in [
+        "faiss_hnsw",
+        "faiss_ivfpq",
+        "usearch_hnsw",
+        "ann_recall",
+        "filtered_search",
+        "partition",
+        "efSearch",
+    ]:
+        assert needle in text, needle
