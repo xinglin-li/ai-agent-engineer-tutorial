@@ -1,0 +1,176 @@
+"""A fake in-memory brokerage: accounts, quotes, draft orders and deterministic pre-trade checks.
+
+The model never places orders. It can only create drafts; code executes a draft after the user
+confirms it, and only if every pre-trade check passes. Execution is idempotent per key, so a
+retried confirmation cannot fill the same order twice.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Literal
+
+Side = Literal["buy", "sell"]
+DraftStatus = Literal["draft", "cancelled", "filled", "rejected"]
+
+MAX_ORDER_NOTIONAL = 50_000.0
+
+
+@dataclass
+class Position:
+    symbol: str
+    qty: int
+    avg_cost: float
+
+
+@dataclass
+class Account:
+    account_id: str
+    cash: float
+    positions: dict[str, Position] = field(default_factory=dict)
+
+
+@dataclass
+class DraftOrder:
+    draft_id: str
+    account_id: str
+    symbol: str
+    side: Side
+    qty: int
+    status: DraftStatus = "draft"
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass
+class OrderResult:
+    ok: bool
+    draft_id: str
+    order_id: str | None
+    fill_price: float | None
+    reasons: list[str]
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+class Broker:
+    """Holds every account, quote and draft. All state changes go through its methods."""
+
+    def __init__(self, accounts: dict[str, Account], quotes: dict[str, float]) -> None:
+        self._accounts = accounts
+        self._quotes = quotes
+        self._drafts: dict[str, DraftOrder] = {}
+        self._results: dict[str, OrderResult] = {}
+        self._orders = 0
+
+    def quote(self, symbol: str) -> float:
+        symbol = symbol.upper()
+        if symbol not in self._quotes:
+            raise ValueError(f"unknown symbol {symbol}")
+        return self._quotes[symbol]
+
+    def positions(self, account_id: str) -> list[Position]:
+        return list(self._account(account_id).positions.values())
+
+    def buying_power(self, account_id: str) -> float:
+        return self._account(account_id).cash
+
+    def create_draft(self, account_id: str, symbol: str, side: Side, qty: int) -> DraftOrder:
+        self._account(account_id)
+        symbol = symbol.upper()
+        self.quote(symbol)
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        draft = DraftOrder(f"D-{len(self._drafts) + 1:04d}", account_id, symbol, side, qty)
+        self._drafts[draft.draft_id] = draft
+        return draft
+
+    def get_draft(self, account_id: str, draft_id: str) -> DraftOrder:
+        draft = self._drafts.get(draft_id)
+        if draft is None or draft.account_id != account_id:
+            raise ValueError(f"no draft {draft_id} on this account")
+        return draft
+
+    def cancel_draft(self, account_id: str, draft_id: str) -> DraftOrder:
+        draft = self.get_draft(account_id, draft_id)
+        if draft.status == "draft":
+            draft.status = "cancelled"
+        return draft
+
+    def pre_trade_checks(self, account_id: str, draft: DraftOrder) -> list[str]:
+        """Return the reasons the draft may not execute; an empty list means it may."""
+        if draft.account_id != account_id:
+            return ["draft belongs to another account"]
+        if draft.status != "draft":
+            return [f"draft is {draft.status}"]
+        account = self._account(account_id)
+        notional = self.quote(draft.symbol) * draft.qty
+        reasons = []
+        if draft.side == "sell":
+            held = account.positions.get(draft.symbol)
+            if held is None or held.qty < draft.qty:
+                reasons.append("insufficient shares")
+        elif notional > account.cash:
+            reasons.append("insufficient buying power")
+        if notional > MAX_ORDER_NOTIONAL:
+            reasons.append("order exceeds the 50,000 USD per-order limit")
+        return reasons
+
+    def execute(self, account_id: str, draft_id: str, idempotency_key: str) -> OrderResult:
+        """Run the pre-trade checks and fill at the current quote. Same key, same result."""
+        if idempotency_key in self._results:
+            return self._results[idempotency_key]
+        draft = self._drafts.get(draft_id)
+        if draft is None:
+            result = OrderResult(False, draft_id, None, None, [f"no draft {draft_id}"])
+        elif reasons := self.pre_trade_checks(account_id, draft):
+            if draft.account_id == account_id and draft.status == "draft":
+                draft.status = "rejected"
+            result = OrderResult(False, draft_id, None, None, reasons)
+        else:
+            result = self._fill(draft)
+        self._results[idempotency_key] = result
+        return result
+
+    def _fill(self, draft: DraftOrder) -> OrderResult:
+        account = self._account(draft.account_id)
+        price = self.quote(draft.symbol)
+        held = account.positions.get(draft.symbol)
+        if draft.side == "buy":
+            account.cash -= price * draft.qty
+            if held is None:
+                account.positions[draft.symbol] = Position(draft.symbol, draft.qty, price)
+            else:
+                total = held.qty + draft.qty
+                held.avg_cost = (held.avg_cost * held.qty + price * draft.qty) / total
+                held.qty = total
+        else:
+            assert held is not None  # pre-trade checks guarantee the shares
+            account.cash += price * draft.qty
+            held.qty -= draft.qty
+            if held.qty == 0:
+                del account.positions[draft.symbol]
+        draft.status = "filled"
+        self._orders += 1
+        return OrderResult(True, draft.draft_id, f"O-{self._orders:04d}", price, [])
+
+    def _account(self, account_id: str) -> Account:
+        if account_id not in self._accounts:
+            raise ValueError(f"unknown account {account_id}")
+        return self._accounts[account_id]
+
+
+def demo_broker() -> Broker:
+    """Two demo accounts and five quotes, the same every time."""
+    accounts = {
+        "ACCT-1001": Account(
+            "ACCT-1001",
+            25_000.0,
+            {"AAPL": Position("AAPL", 50, 180.0), "MSFT": Position("MSFT", 20, 400.0)},
+        ),
+        "ACCT-1002": Account("ACCT-1002", 5_000.0),
+    }
+    quotes = {"AAPL": 200.0, "MSFT": 420.0, "NVDA": 130.0, "SPY": 600.0, "TSLA": 250.0}
+    return Broker(accounts, quotes)
