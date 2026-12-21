@@ -116,3 +116,19 @@ def test_sixth_notebook_covers_the_lesson() -> None:
         "read_only=True",
     ]:
         assert needle in text, needle
+
+
+def test_seventh_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/07_teacher_data.ipynb")))
+    for needle in [
+        "06-heldout-nemotron-ids.json",
+        "decontaminate",
+        "select_sft",
+        "sft_example",
+        "07-sft.jsonl",
+        "07-retrieval-pairs.jsonl",
+        "07-student-runs.jsonl",
+        "numeric_match",
+        "reasoning_effort",
+    ]:
+        assert needle in text, needle
