@@ -77,5 +77,6 @@ Unlike the 2025 rerankers, every 2026 reranker raised both corpora. Yuanbao-Rera
 three columns; the 1B Ettin model is the best small option on FiQA. The paired intervals, the 2025 Qwen3-Reranker-4B
 baseline and the 4B model over the top 50 did not run: the Colab session ended first. Embedders: Harrier-270m in
 bfloat16 reached 0.394 on FiQA (in float16 it scored zero); EmbeddingGemma-2 needs sentence-transformers 6 and did
-not load; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA, far below its card, which points at how it was called
-(prompt or pooling) rather than at the model, and is being checked before any conclusion.
+not load; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA. That was a selection error, not a calling error: its
+card describes a CLIP-style image and video encoder and lists documents as out of scope, so it is dropped from text
+retrieval (it fits a later lesson that searches page images).
