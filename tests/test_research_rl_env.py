@@ -31,8 +31,8 @@ def test_the_environment_offers_the_same_tools_with_the_same_parameters() -> Non
         assert set(parameters) == set(schema["properties"])
         required = {n for n, p in parameters.items() if p.default is inspect.Parameter.empty}
         assert required == set(schema.get("required", []))
-        doc = methods[tool.name].__doc__ or ""
-        assert all(f"            {name}: " in doc for name in parameters)  # TRL builds the schema from "Args:"
+        doc = inspect.getdoc(methods[tool.name]) or ""  # dedented: Python 3.13 strips the indentation, 3.12 keeps it
+        assert all(f"\n    {name}: " in doc for name in parameters)  # TRL builds the schema from "Args:"
 
 
 def test_an_episode_reads_a_filing_and_is_rewarded_for_the_right_submission() -> None:

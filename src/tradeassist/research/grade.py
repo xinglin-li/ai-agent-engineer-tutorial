@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -188,6 +188,14 @@ Criterion: {criterion}
 
 Does the answer satisfy the criterion? Reply PASS or FAIL first, then one sentence of reason."""
 VERDICT = re.compile(r"^\W*(PASS|FAIL)\b", re.IGNORECASE)
+MAX_ANSWER_CHARS = 12_000  # the longest answer of the 30B teacher was 11,406 characters
+
+
+def shown_to_judge(answer: str) -> str:
+    """A model stuck in a loop can write an answer longer than the judge's context; the judge reads the start."""
+    if len(answer) <= MAX_ANSWER_CHARS:
+        return answer
+    return f"{answer[:MAX_ANSWER_CHARS]}\n[answer cut here: it goes on for {len(answer) - MAX_ANSWER_CHARS:,} more characters]"
 
 
 class ChatRubricJudge:
@@ -198,6 +206,7 @@ class ChatRubricJudge:
 
     def score(self, question: str, answer: str, rubric: Sequence[dict[str, Any]]) -> RubricScore:
         verdicts = []
+        answer = shown_to_judge(answer)
         for c in rubric:
             prompt = JUDGE_PROMPT.format(question=question, answer=answer, criterion=c["criterion"])
             reply = str(self.model.invoke([HumanMessage(prompt)]).content)
@@ -217,19 +226,37 @@ Answer:
 
 Is the answer's main conclusion correct according to the filing? Small rounding differences are fine; a wrong
 number, period or direction is not. Reply CORRECT or INCORRECT first, then one sentence of reason."""
+EXCERPTS_PROMPT = """You check an answer to a financial research question against passages from the company's filing.
+The passages are excerpts: they were picked by a search and may miss part of what the answer uses.
+Question: {question}
+
+Filing passages:
+{evidence}
+
+Answer:
+{answer}
+
+Is the answer's main conclusion correct? Compare every number, period and direction that the passages cover; small
+rounding differences are fine. A statement the passages do not cover is not an error by itself: judge it by whether it
+fits the passages and the question. Reply CORRECT or INCORRECT first, then one sentence of reason."""
 CORRECTNESS = re.compile(r"^\W*(CORRECT|INCORRECT)\b", re.IGNORECASE)
 
 
 class ChatCorrectnessJudge:
     """Grades an answer that has no reference answer, from filing passages; calibrate it on expert labels first."""
 
-    def __init__(self, model: BaseChatModel) -> None:
-        self.model = model
+    def __init__(self, model: BaseChatModel, prompt: str = CORRECTNESS_PROMPT) -> None:
+        self.model, self.prompt = model, prompt
+
+    def read(self, question: str, evidence: Sequence[str], answer: str) -> tuple[bool, str]:
+        """The verdict and the judge's own words; an unparseable reply counts as INCORRECT."""
+        text = self.prompt.format(question=question, evidence="\n\n".join(evidence), answer=shown_to_judge(answer))
+        reply = str(self.model.invoke([HumanMessage(text)]).content)
+        match = CORRECTNESS.match(reply)
+        return bool(match and match.group(1).upper() == "CORRECT"), reply
 
     def judge(self, question: str, evidence: Sequence[str], answer: str) -> bool:
-        prompt = CORRECTNESS_PROMPT.format(question=question, evidence="\n\n".join(evidence), answer=answer)
-        match = CORRECTNESS.match(str(self.model.invoke([HumanMessage(prompt)]).content))
-        return bool(match and match.group(1).upper() == "CORRECT")
+        return self.read(question, evidence, answer)[0]
 
 
 def _kappa(pred: np.ndarray, expert: np.ndarray) -> float:
@@ -252,4 +279,28 @@ def judge_agreement(pred: Sequence[bool], expert: Sequence[bool], n_boot: int = 
         "kappa_ci": (float(np.nanquantile(kappas, 0.025)), float(np.nanquantile(kappas, 0.975))),
         "judge_pass_rate": float(np.mean(p)),
         "expert_pass_rate": float(np.mean(e)),
+    }
+
+
+def choose_judge(
+    verdicts: Mapping[str, Sequence[bool]], expert: Sequence[bool], groups: Sequence[str], seed: int = 0
+) -> dict[str, Any]:
+    """Pick the judge setup with the highest kappa on half of the groups and report it on the other half.
+
+    A group is a filing: answers about one filing stay on one side, so the reported agreement is on filings that had no
+    part in the choice."""
+    names = sorted(set(groups))
+    order = np.random.default_rng(seed).permutation(len(names))
+    dev = {names[i] for i in order[: len(names) // 2]}
+    on_dev = np.array([g in dev for g in groups])
+    e = np.asarray(expert, dtype=bool)
+    scores = {k: judge_agreement(list(np.asarray(v, dtype=bool)[on_dev]), list(e[on_dev])) for k, v in verdicts.items()}
+    chosen = max(scores, key=lambda k: float(np.nan_to_num(scores[k]["kappa"], nan=-1.0)))
+    test = judge_agreement(list(np.asarray(verdicts[chosen], dtype=bool)[~on_dev]), list(e[~on_dev]))
+    return {
+        "chosen": chosen,
+        "dev": scores,
+        "test": test,
+        "dev_groups": sorted(dev),
+        "test_groups": sorted(set(names) - dev),
     }

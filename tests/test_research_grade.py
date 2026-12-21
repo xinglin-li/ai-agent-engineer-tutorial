@@ -1,6 +1,7 @@
 """Graders: numbers with units, key-number match against a reference, rubric scoring and judge agreement."""
 
 import math
+from typing import Any
 
 import pytest
 from langchain_core.messages import AIMessage
@@ -100,3 +101,36 @@ def test_explicit_opposite_signs_do_not_match() -> None:
     assert numeric_match("Delta: **+5.00%**", "changed by -5.00%") == 0.0
     assert numeric_match("Delta: **-5.00%**", "fell 5.00%") == 1.0  # direction in words: left to the judge
     assert numeric_match("**-810bps**", "Delta: -810bps") == 1.0
+
+
+def test_a_runaway_answer_is_cut_before_it_reaches_the_judge() -> None:
+    """A student once repeated itself for 59,000 characters, which overflowed the judge's context and stopped grading."""
+    from tradeassist.research.grade import MAX_ANSWER_CHARS, ChatCorrectnessJudge, ChatRubricJudge
+
+    seen: list[str] = []
+
+    class Spy(ScriptedChatModel):
+        def _generate(self, messages: Any, stop: Any = None, run_manager: Any = None, **kwargs: Any) -> Any:
+            seen.append(str(messages[0].content))
+            return super()._generate(messages, stop, run_manager, **kwargs)
+
+    answer = "Revenue was $5.9B. " * 3_000
+    model = Spy(responses=[AIMessage("FAIL: it repeats itself"), AIMessage("INCORRECT: it repeats itself")])
+    ChatRubricJudge(model).score("q", answer, [{"criterion": "c", "severity": 1, "must_pass": True}])
+    ok, reply = ChatCorrectnessJudge(model).read("q", ["[1] p"], answer)
+    assert not ok and reply.startswith("INCORRECT")
+    assert all(len(s) < MAX_ANSWER_CHARS + 1_500 and "cut here" in s for s in seen) and len(seen) == 2
+
+
+def test_judge_variants_are_chosen_on_one_half_and_reported_on_the_other() -> None:
+    from tradeassist.research.grade import choose_judge
+
+    expert = [i % 2 == 0 for i in range(80)]
+    groups = [f"filing-{i // 4}" for i in range(80)]
+    good = [not e if i % 10 == 0 else e for i, e in enumerate(expert)]
+    result = choose_judge({"always yes": [True] * 80, "good": good}, expert, groups, seed=1)
+    assert result["chosen"] == "good"
+    dev, test = set(result["dev_groups"]), set(result["test_groups"])
+    assert not dev & test and dev | test == set(groups) and len(dev) == len(test)
+    assert result["dev"]["good"]["kappa"] > result["dev"]["always yes"]["kappa"]
+    assert result["test"]["n"] == sum(g in test for g in groups) and result["test"]["kappa"] > 0.5
