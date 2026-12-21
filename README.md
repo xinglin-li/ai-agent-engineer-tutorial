@@ -51,6 +51,19 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 04 | Retrieval: BM25, embeddings, fusion and rerankers on FinanceBench and FiQA, paired; scoping by metadata; fine-tuning the embedding model | [04_retrieval.ipynb](notebooks/04_retrieval.ipynb) |
 | 05 | Vector indexes: exact against HNSW, IVF and IVF-PQ (FAISS, USearch), the recall–latency–memory trade-off, and filtered search for a small tenant | [05_vector_indexes.ipynb](notebooks/05_vector_indexes.ipynb) |
 | 06 | Research baseline: the student (Qwen3.5-4B) against the teacher (Muse Glimmer 1.5) on public finance-agent tasks and questions generated from XBRL facts; a judge from a third model family, checked against expert labels first | [06_research_baseline.ipynb](notebooks/06_research_baseline.ipynb) |
+| 07 | Training data from the teacher: rejection sampling on 1,512 graded research tasks, with the evaluation sets held out; retrieval pairs, router messages and injection attacks written for this product | [07_teacher_data.ipynb](notebooks/07_teacher_data.ipynb) |
+| 08 | Three small classifiers on UltraBERT: a hallucination checker (RAGTruth without its GPT responses), an injection guard and a router, each against the best public model at the same operating point | [08_classifiers.ipynb](notebooks/08_classifiers.ipynb) |
+| 09 | Retrieval fine-tuning: hard negatives filtered by a large reranker, a fine-tuned embedder, and a small reranker distilled from the large one; paired on unseen companies, FinanceBench and FiQA | [09_retrieval_finetune.ipynb](notebooks/09_retrieval_finetune.ipynb) |
+| 10 | Fine-tuning the student with LoRA on the teacher's graded runs; paired against its untrained self and the teacher on held-out tasks | [10_student_sft.ipynb](notebooks/10_student_sft.ipynb) |
+| 11 | Checking the instruments: a groundedness checker against human span labels, an LLM judge against the code grade, a reward model on pairs | [11_judges.ipynb](notebooks/11_judges.ipynb) |
+
+## Model versions and traces
+
+Every trained model keeps its recipe and gets a version, as a production team would keep it:
+
+- **Recipe beside the weights.** Training writes `recipe.json` into the model folder: the base model and the exact Hugging Face commit it started from, each data file with its SHA-256 and row count (and the manifest of the run that generated it), the code commit, the notebook and a hash of its cells, every hyperparameter and the seed, the GPU and library versions, and the held-out results. Runs that only generate data or evaluate write a manifest of the same kind.
+- **A registry with numbered versions.** `python scripts/register_models.py --registry DATA/registry PATH...` stores each folder in an MLflow model registry: parameters, metrics and files under a logged model, and a new version of its registered name (`tradeassist-student`, `tradeassist-guard`, ...), aliased `candidate`. The same recipe is never registered twice.
+- **Traces that name their models.** A `Deployment` lists the model version behind each role (chat, embedder, reranker, guard, checker, router, judge). With `enable_tracing(..., deployment=...)`, every trace is tagged `model.<role> = name@version`, chat-model spans and the tool spans that use a model carry its name, version, base model and base revision, and all traces link to the deployment's application version in MLflow.
 
 ## Data and licenses
 

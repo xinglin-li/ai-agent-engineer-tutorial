@@ -20,12 +20,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import mlflow
+from mlflow.entities import Metric, Param
 
 RECIPE_SCHEMA = "tradeassist-recipe/1"
 REQUIRED = (
@@ -120,7 +122,8 @@ def register_model_dir(
 ) -> ModelRef:
     """Store a trained model folder (weights plus recipe.json) in the registry; returns its version.
 
-    The process's tracking URI is switched to `tracking_uri` while registering and restored afterwards.
+    Everything goes through a client bound to `tracking_uri`; the process's own MLflow settings (tracking URI, active
+    run, active experiment) are left as they were.
     """
     recipe = load_recipe(model_dir)
     name = recipe["name"]
@@ -128,27 +131,10 @@ def register_model_dir(
     for mv in client.search_model_versions(f"name='{name}'"):
         if mv.tags.get("recipe_id") == recipe["recipe_id"]:
             return _ref(recipe, mv.version)
-    previous = mlflow.get_tracking_uri()
-    mlflow.set_tracking_uri(tracking_uri)
-    try:
-        return _register(recipe, model_dir, client, experiment, artifact_location, alias)
-    finally:
-        mlflow.set_tracking_uri(previous)
-
-
-def _register(
-    recipe: dict[str, Any],
-    model_dir: Path,
-    client: mlflow.MlflowClient,
-    experiment: str,
-    artifact_location: str | None,
-    alias: str,
-) -> ModelRef:
-    name = recipe["name"]
-    exp = mlflow.get_experiment_by_name(experiment)
-    exp_id = exp.experiment_id if exp else mlflow.create_experiment(experiment, artifact_location=artifact_location)
+    exp = client.get_experiment_by_name(experiment)
+    exp_id = exp.experiment_id if exp else client.create_experiment(experiment, artifact_location=artifact_location)
     params = {"base_model": recipe["base_model"], "base_revision": recipe["base_revision"], "seed": recipe["seed"]}
-    params |= _flat(recipe["hyperparameters"])
+    params = {k: str(v)[:6000] for k, v in (params | _flat(recipe["hyperparameters"])).items()}
     tags = {
         "recipe_id": recipe["recipe_id"],
         "task": recipe["task"],
@@ -158,22 +144,36 @@ def _register(
         "data": json.dumps(recipe["data"])[:5000],
         "libraries": json.dumps(recipe["libraries"])[:5000],
     }
-    model = mlflow.initialize_logged_model(
-        name=name,
-        params={k: str(v)[:6000] for k, v in params.items()},
-        tags=tags,
-        model_type=recipe["role"],
-        experiment_id=exp_id,
-    )
     metrics = {k: float(v) for k, v in _flat(recipe["metrics"]).items() if isinstance(v, int | float)}
-    if metrics:
-        mlflow.log_metrics(metrics, model_id=model.model_id)
-    client.log_model_artifacts(model.model_id, str(model_dir))
-    mlflow.finalize_logged_model(model.model_id, "READY")
-    mv = mlflow.register_model(
-        f"models:/{model.model_id}",
-        name,
-        tags={k: tags[k] for k in ("recipe_id", "code_commit", "notebook")} | {"base_model": recipe["base_model"]},
+    # The training record is a run; the model is a logged model produced by that run, with the files.
+    run = client.create_run(exp_id, run_name=f"{name}-{recipe['recipe_id']}", tags=tags)
+    run_id = run.info.run_id
+    try:
+        client.log_batch(run_id, params=[Param(k, v) for k, v in params.items()])
+        model = client.create_logged_model(
+            exp_id, name=name, source_run_id=run_id, tags=tags, params=params, model_type=recipe["role"]
+        )
+        now = int(time.time() * 1000)
+        client.log_batch(run_id, metrics=[Metric(k, v, now, 0, model_id=model.model_id) for k, v in metrics.items()])
+        client.log_model_artifacts(model.model_id, str(model_dir))
+        client.finalize_logged_model(model.model_id, "READY")
+    except Exception:
+        client.set_terminated(run_id, status="FAILED")
+        raise
+    client.set_terminated(run_id)
+    try:
+        client.get_registered_model(name)
+    except mlflow.exceptions.MlflowException:
+        client.create_registered_model(name)
+    version_tags = {k: tags[k] for k in ("recipe_id", "code_commit", "notebook")} | {
+        "base_model": recipe["base_model"],
+        "base_revision": recipe["base_revision"],
+        "model_id": model.model_id,  # the logged model with the params, metrics and files
+    }
+    # The source is the files' own location: a "models:/" URI would be resolved through the process's global tracking
+    # URI, not this client's, and look in the wrong store.
+    mv = client.create_model_version(
+        name, source=model.artifact_location, run_id=run_id, tags=version_tags, model_id=model.model_id
     )
     client.set_registered_model_alias(name, alias, mv.version)
     return _ref(recipe, str(mv.version))

@@ -69,7 +69,7 @@ def test_registering_gives_versions_and_does_not_duplicate(tmp_path: Path) -> No
     assert str(latest.version) == "2" and latest.tags["recipe_id"] == load_recipe(_model_dir(tmp_path, seed=1)).get(
         "recipe_id"
     )
-    model = client.get_logged_model(latest.source.split("/")[-1])
+    model = client.get_logged_model(latest.tags["model_id"])
     assert model.params["learning_rate"] == "3e-05" and model.params["base_model"] == "dmis-lab/UltraBERT-150M"
     assert {m.key for m in model.metrics} >= {"auroc"}
     files = {f.path for f in client.list_logged_model_artifacts(model.model_id)}
