@@ -2,7 +2,15 @@
 
 from decimal import Decimal
 
-from tradeassist.rag.tables import Row, evidence_rows, flatten_html_tables, numbers, page_score, row_kept
+from tradeassist.rag.tables import (
+    Row,
+    drop_page_number,
+    evidence_rows,
+    flatten_html_tables,
+    numbers,
+    page_score,
+    row_kept,
+)
 
 # FinanceBench's evidence text has one table cell per line (3M's 2018 cash-flow statement, shortened).
 EVIDENCE = (
@@ -24,6 +32,31 @@ def test_numbers_read_money_negatives_and_percents() -> None:
     ]
     assert numbers("(Millions) PP&E — $") == []
     assert numbers("1,577.00") == [Decimal("1577")]
+
+
+def test_a_dash_before_a_space_is_a_separator_not_a_minus() -> None:
+    # Docling joins two header levels with " - "; the year must stay positive
+    assert numbers("| For the Years Ended December 31, - 2019 |") == [Decimal(31), Decimal(2019)]
+    assert numbers("-$7 and -$ 7 and - 7") == [Decimal(-7), Decimal(-7), Decimal(7)]
+    assert numbers("F-5") == [Decimal(5)]
+
+
+def test_a_bare_page_number_on_the_first_or_last_line_is_dropped() -> None:
+    page = "60\nTotal net revenues\n6,489\n7,500\nThe accompanying notes are an integral part.\nF-5\n"
+    assert (
+        drop_page_number(page) == "\nTotal net revenues\n6,489\n7,500\nThe accompanying notes are an integral part.\n"
+    )
+    # without dropping it, the last page number would join the last row as one more value
+    assert evidence_rows("Diluted\n771\n766\n58") == [Row("diluted", (Decimal(771), Decimal(766)))]
+    assert drop_page_number("Net sales\n34,229") == "Net sales\n34,229"  # four digits: a value, not a page
+
+
+def test_with_the_page_index_a_page_number_under_a_running_header_is_dropped_too() -> None:
+    page = "Table of Contents\n62\nADOBE SYSTEMS INCORPORATED\nTotal\n504,299\n507\n"
+    assert drop_page_number(page, page=61).splitlines()[:3] == ["Table of Contents", "", "ADOBE SYSTEMS INCORPORATED"]
+    assert drop_page_number(page, page=61).splitlines()[-1] == "507"  # far from page 62: a value
+    assert drop_page_number(page).splitlines()[1] == "62"  # without the index only the first and last lines count
+    assert evidence_rows("Total\n771\n766\nSee notes.\nF-5", page=68) == [Row("total", (Decimal(771), Decimal(766)))]
 
 
 def test_evidence_rows_rebuild_label_and_values() -> None:
