@@ -166,3 +166,18 @@ def test_eighth_notebook_covers_the_lesson() -> None:
         "08-results.json",
     ]:
         assert needle in text, needle
+
+
+def test_ninth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/09_retrieval_finetune.ipynb")))
+    for needle in [
+        "07-retrieval-pairs.jsonl",
+        "mine_hard_negatives",
+        "Yuanbao-Reranker-4B",
+        "CachedMultipleNegativesRankingLoss",
+        "MarginMSELoss",
+        "UltraBERT-150M",
+        "paired(",
+        "09-results.json",
+    ]:
+        assert needle in text, needle
