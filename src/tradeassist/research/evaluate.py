@@ -51,6 +51,7 @@ class RunRecord:
     tools: list[str] = field(default_factory=list)
     tokens: int = 0
     seconds: float = 0.0
+    messages: list[dict[str, Any]] = field(default_factory=list)  # the whole conversation, chat format
 
 
 class SerialEmbedder:
@@ -91,6 +92,7 @@ def run_tasks(
             result.tools,
             result.tokens,
             round(time.monotonic() - began, 2),
+            result.messages,
         )
         if on_done:
             on_done(record)

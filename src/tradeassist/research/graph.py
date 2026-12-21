@@ -12,7 +12,14 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    AnyMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+    convert_to_openai_messages,
+)
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -54,6 +61,7 @@ class ResearchResult:
     text: str | None = None  # the last assistant text, kept when the model answered without submitting
     tools: list[str] = field(default_factory=list)  # tool names in call order
     tokens: int = 0  # prompt plus completion tokens over all model calls, when the server reports them
+    messages: list[dict[str, Any]] = field(default_factory=list)  # the conversation in OpenAI chat format
 
 
 def build_research_graph(model: BaseChatModel, checkpointer: Any = None) -> Any:
@@ -107,7 +115,14 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
         text,
         [str(m.name) for m in messages if isinstance(m, ToolMessage)],
         sum(_tokens(m) for m in messages if isinstance(m, AIMessage)),
+        _chat(ctx, messages),
     )
+
+
+def _chat(ctx: ResearchContext, messages: list[AnyMessage]) -> list[dict[str, Any]]:
+    """The run as the model saw it, system prompt first, for training data and audits."""
+    system = SystemMessage(SYSTEM_PROMPT.format(as_of=ctx.as_of.isoformat()))
+    return list(convert_to_openai_messages([system, *messages]))
 
 
 def _tool_calls(messages: list[AnyMessage]) -> int:
