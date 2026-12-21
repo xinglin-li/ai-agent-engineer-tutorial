@@ -181,3 +181,17 @@ def test_ninth_notebook_covers_the_lesson() -> None:
         "09-results.json",
     ]:
         assert needle in text, needle
+
+
+def test_eleventh_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/11_judges.ipynb")))
+    for needle in [
+        "granite-guardian-4.1-8b",
+        "GUARDIAN_JUDGE_NOTHINK",
+        "documents=",
+        "Kreflux-AI/Kreflux-Reward-9B",
+        "judge_agreement",
+        "longer answer wins",
+        "11-judge-scores.jsonl",
+    ]:
+        assert needle in text, needle
