@@ -80,7 +80,8 @@ def sec_filing_search(
 ) -> str:
     """Search SEC EDGAR for a company's filings by stock ticker. Returns filing metadata, newest first: filing_url,
     form, filing date and report date (not the filing text). Narrow it with form_types (e.g. ['10-K']),
-    start_date and end_date (YYYY-MM-DD)."""
+    start_date and end_date (YYYY-MM-DD). Both filter by filing date, and a 10-K is filed one to three months after
+    its fiscal year ends."""
     ctx = runtime.context
     try:
         found = ctx.store.filings(
@@ -200,7 +201,9 @@ def get_financial_fact(ticker: str, concept: str, runtime: ToolRuntime[ResearchC
     ctx = runtime.context
     matches = ctx.store.find_concepts(ticker, concept)
     if not matches:
-        raise ToolException(f"no XBRL concept matching {concept!r} for {ticker}")
+        similar = ctx.store.similar_concepts(ticker, concept)
+        hint = f"; tags this company reports with a similar name: {similar}" if similar else ""
+        raise ToolException(f"no XBRL concept matching {concept!r} for {ticker}{hint}")
     for tag, label in matches:
         # as the latest filing by the current date shows them; durations (income, cash flow), then dates (balance sheet)
         periods = ctx.store.series(

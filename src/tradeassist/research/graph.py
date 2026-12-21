@@ -47,7 +47,9 @@ decimal places without rounding intermediate steps, and list the sources (filing
 When you have the answer, call submit_final_result with it; nothing else reaches the user."""
 
 
-HARNESS_VERSION = "2"  # 1: no repeat note, no reminder, and retrieve_information without a key only stated the rule
+HARNESS_VERSION = "2"
+# Version 1 had no repeat note and no reminder; retrieve_information without a key only stated the rule; calculate
+# refused round(x, 2); an unknown fact name got no suggestions; the search tool did not say its dates are filing dates.
 REPEAT_NOTE = (
     "Note: you have made this exact call {n} times and the result does not change. Use what you have, change the "
     "arguments, or submit your answer.\n"

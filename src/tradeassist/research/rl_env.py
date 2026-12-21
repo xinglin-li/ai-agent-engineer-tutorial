@@ -98,7 +98,8 @@ class ResearchEnv:
         end_date: str | None = None,
     ) -> str:
         """Search SEC EDGAR for a company's filings by stock ticker. Returns filing metadata, newest first: filing_url,
-        form, filing date and report date (not the filing text).
+        form, filing date and report date (not the filing text). The dates filter by filing date, and a 10-K is filed
+        one to three months after its fiscal year ends.
 
         Args:
             ticker: The stock ticker.

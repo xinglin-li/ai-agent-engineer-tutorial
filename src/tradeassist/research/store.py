@@ -11,6 +11,7 @@ date and section, so a chunk read alone still says where it came from.
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass
 from datetime import date
@@ -381,6 +382,25 @@ class CorpusStore:
 
         ranked = sorted(rows, key=lambda r: score(r[0], r[1]), reverse=True)
         return [(c, lbl) for c, lbl in ranked if score(c, lbl)[:2] != (0, 0)][:limit]
+
+    def similar_concepts(self, ticker: str, query: str, limit: int = 6) -> list[str]:
+        """The company's tags that share a word stem with a tag or phrase that matched nothing, best first: tags that
+        begin with one of the words, then the most words in common, then the shortest."""
+        rows = self.con.execute("SELECT DISTINCT concept FROM concepts WHERE ticker = ?", [ticker.upper()]).fetchall()
+        generic = {"total", "net", "of", "and", "the", "for", "from", "before"}
+
+        def stems(text: str) -> list[str]:
+            words = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+", text)
+            return [w.lower().removesuffix("s") for w in words]
+
+        wanted = set(stems(query)) - generic
+        scored = []
+        for (tag,) in rows:
+            have = stems(tag)
+            common = len(wanted & set(have))
+            if common:
+                scored.append((have[0] not in wanted, -common, len(tag), tag))
+        return [tag for *_, tag in sorted(scored)[:limit]]
 
     def series(
         self,

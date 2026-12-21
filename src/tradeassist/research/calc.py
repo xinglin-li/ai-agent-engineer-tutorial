@@ -24,9 +24,18 @@ BIN_OPS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Pow: operator.pow,
 }
 UNARY_OPS: dict[type[ast.unaryop], Callable[[Any], Any]] = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+
+def _round(value: float, digits: float = 0) -> float:
+    """round(x) and round(x, 2): every constant arrives as a float, and Python's round wants an int for the digits."""
+    if digits != int(digits):
+        raise CalcError("round needs a whole number of digits")
+    return round(value, int(digits))
+
+
 FUNCTIONS: dict[str, Callable[..., Any]] = {
     "abs": abs,
-    "round": round,
+    "round": _round,
     "min": min,
     "max": max,
     "sum": sum,

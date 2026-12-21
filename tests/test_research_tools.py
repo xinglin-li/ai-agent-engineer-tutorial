@@ -181,10 +181,29 @@ def test_financial_facts_are_first_reported_as_of_the_date() -> None:
     assert data["concept"] == "Revenues" and [p["value"] for p in data["periods"]] == [391e9]
 
 
+def test_an_unknown_fact_name_suggests_the_companys_own_tags() -> None:
+    # "Revenues", "TotalAssets" and "NetSales" were guessed again and again; many companies report under other tags
+    ctx = _ctx(date(2025, 12, 31))
+    ctx.store.con.execute("DELETE FROM concepts")
+    for tag in ("CostOfRevenue", "RevenueFromContractWithCustomerExcludingAssessedTax", "Assets", "NetIncomeLoss"):
+        ctx.store.con.execute("INSERT INTO concepts VALUES ('0000320193', 'AAPL', 'us-gaap', ?, ?, 'x')", [tag, tag])
+    reply = _replies(_run([("get_financial_fact", {"ticker": "AAPL", "concept": "Revenues"})], ctx))[0]
+    assert reply.startswith("Error") and reply.index("RevenueFromContract") < reply.index("CostOfRevenue")
+    assert "NetIncomeLoss" not in reply
+    assert "'Assets'" in _replies(_run([("get_financial_fact", {"ticker": "AAPL", "concept": "TotalAssets"})], ctx))[0]
+
+
+def test_search_says_that_its_dates_are_filing_dates() -> None:
+    search = next(t for t in RESEARCH_TOOLS if t.name == "sec_filing_search")
+    text = " ".join(search.description.split())
+    assert "Both filter by filing date" in text and "after its fiscal year ends" in text
+
+
 def test_calculator_and_submit() -> None:
     assert safe_eval("(772.9 + 460.6) / 2") == pytest.approx(616.75)
     assert safe_eval("1,233.5 * 2") == pytest.approx(2467.0)
     assert safe_eval("round((18.2 - 26.3) * 100)") == -810
+    assert safe_eval("round(-507285000 / 4767699000 * 100, 2)") == -10.64  # two decimals, as the prompt asks
     for bad in ("__import__('os')", "a.b", "open('x')", "2 ** 10000", "[x for x in range(9)]"):
         with pytest.raises(CalcError):
             safe_eval(bad)
