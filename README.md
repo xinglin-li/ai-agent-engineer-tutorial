@@ -56,6 +56,7 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 09 | Retrieval fine-tuning: hard negatives filtered by a large reranker, a fine-tuned embedder, and a small reranker distilled from the large one; paired on unseen companies, FinanceBench and FiQA | [09_retrieval_finetune.ipynb](notebooks/09_retrieval_finetune.ipynb) |
 | 10 | Fine-tuning the student with LoRA on the teacher's graded runs; paired against its untrained self and the teacher on held-out tasks | [10_student_sft.ipynb](notebooks/10_student_sft.ipynb) |
 | 11 | Checking the instruments: a groundedness checker against human span labels, an LLM judge against the code grade, a reward model on pairs | [11_judges.ipynb](notebooks/11_judges.ipynb) |
+| 12 | Parsing tables: pypdf and pdfplumber against Docling, granite-docling-v2 and PaddleOCR-VL-1.8 on 168 filing pages; rows and values kept, paired, and what a re-parse would cost | [12_parsing_tables.ipynb](notebooks/12_parsing_tables.ipynb) |
 
 ## Model versions and traces
 
