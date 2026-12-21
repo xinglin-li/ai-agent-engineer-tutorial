@@ -130,5 +130,6 @@ def test_seventh_notebook_covers_the_lesson() -> None:
         "07-student-runs.jsonl",
         "numeric_match",
         "reasoning_effort",
+        "07-router-messages.jsonl",
     ]:
         assert needle in text, needle
