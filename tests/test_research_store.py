@@ -1,5 +1,6 @@
 """Corpus store: point-in-time filings and facts, section-aware chunks, tables split with their header, tenants."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -123,6 +124,22 @@ def test_read_only_connections_share_one_file(tmp_path: Path) -> None:
     writer.con.close()
     readers = [CorpusStore(path, read_only=True) for _ in range(2)]
     assert all(r.has_filing("a-2025") for r in readers)
+
+
+def test_one_read_only_store_serves_parallel_tool_calls(tmp_path: Path) -> None:
+    # the agent graph runs the tool calls of one turn in threads; four real runs failed with "connection is busy"
+    path = tmp_path / "corpus.duckdb"
+    writer = CorpusStore(path)
+    for year in range(2015, 2025):
+        writer.add_filing(_ref(f"a-{year}", date(year, 2, 1)), _parsed(f"Text of {year}. " * 400))
+    writer.con.close()
+    store = CorpusStore(path, read_only=True)
+
+    def read(i: int) -> int:
+        return len(store.filings("AAA")) + len(store.chunks(accessions=[f"a-{2015 + i % 10}"])[0].text[:1])
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        assert set(pool.map(read, range(400))) == {11}
 
 
 def test_a_failed_write_leaves_no_half_stored_filing(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -4,10 +4,16 @@ The system prompt follows the public finance-agent harness (answer as of a given
 show calculations, cite sources, submit through the tool), so results on public tasks are comparable in
 spirit. A step budget ends runs that never submit; a plain-text reply without submitting is recorded as
 "no_submit" rather than counted as an answer.
+
+Two things in the harness keep a run from dying for reasons that have nothing to do with the question; both come from
+reading the failures of a 4B student (version 1 of this harness, 305 tasks). An exact repeat of an earlier call gets its
+result with a note in front, because at temperature 0 the same reply leads to the same call until the budget is gone.
+And a model that answers in plain text is reminded, once, to submit.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Annotated, Any, TypedDict
 
@@ -24,7 +30,9 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
+from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.runtime import Runtime
+from langgraph.types import Command
 
 from tradeassist.research.tools import RESEARCH_TOOLS, ResearchContext
 from tradeassist.tracing import task_span
@@ -39,6 +47,16 @@ decimal places without rounding intermediate steps, and list the sources (filing
 When you have the answer, call submit_final_result with it; nothing else reaches the user."""
 
 
+HARNESS_VERSION = "2"  # 1: no repeat note, no reminder, and retrieve_information without a key only stated the rule
+REPEAT_NOTE = (
+    "Note: you have made this exact call {n} times and the result does not change. Use what you have, change the "
+    "arguments, or submit your answer.\n"
+)
+SUBMIT_REMINDER = (
+    "Your answer reaches the user only through submit_final_result. Call it now with your complete final answer."
+)
+
+
 def _merge_docs(old: dict[str, str] | None, new: dict[str, str] | None) -> dict[str, str]:
     return {**(old or {}), **(new or {})}
 
@@ -51,6 +69,7 @@ class ResearchState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     docs: Annotated[dict[str, str], _merge_docs]
     final: Annotated[str | None, _keep_final]
+    reminded: bool
 
 
 @dataclass(frozen=True)
@@ -65,6 +84,26 @@ class ResearchResult:
     messages: list[dict[str, Any]] = field(default_factory=list)  # the conversation in OpenAI chat format
 
 
+def _note_repeats(
+    request: ToolCallRequest, execute: Callable[[ToolCallRequest], ToolMessage | Command[Any]]
+) -> ToolMessage | Command[Any]:
+    """Run the tool call; when the run has made the same call before, say so in front of the result."""
+    result = execute(request)
+    call = request.tool_call
+    n = sum(
+        c["name"] == call["name"] and c["args"] == call["args"]
+        for m in request.state["messages"]
+        if isinstance(m, AIMessage)
+        for c in m.tool_calls
+    )
+    if n > 1:
+        update = result.update if isinstance(result, Command) else None
+        for message in (update or {}).get("messages", []) if isinstance(update, dict) else [result]:
+            if isinstance(message, ToolMessage):
+                message.content = REPEAT_NOTE.format(n=n) + str(message.content)
+    return result
+
+
 def build_research_graph(model: BaseChatModel, checkpointer: Any = None) -> Any:
     bound = model.bind_tools(RESEARCH_TOOLS)
 
@@ -74,28 +113,35 @@ def build_research_graph(model: BaseChatModel, checkpointer: Any = None) -> Any:
 
     def after_agent(state: ResearchState) -> str:
         last = state["messages"][-1]
-        return "tools" if isinstance(last, AIMessage) and last.tool_calls else END
+        if isinstance(last, AIMessage) and last.tool_calls:
+            return "tools"
+        return END if state.get("reminded") else "remind"
+
+    def remind(state: ResearchState) -> dict[str, Any]:
+        return {"messages": [HumanMessage(SUBMIT_REMINDER)], "reminded": True}
 
     def after_tools(state: ResearchState) -> str:
         return END if state.get("final") else "agent"
 
     graph = StateGraph(ResearchState, context_schema=ResearchContext)
     graph.add_node("agent", agent)
-    graph.add_node("tools", ToolNode(RESEARCH_TOOLS, handle_tool_errors=True))
+    graph.add_node("tools", ToolNode(RESEARCH_TOOLS, handle_tool_errors=True, wrap_tool_call=_note_repeats))
+    graph.add_node("remind", remind)
     graph.add_edge(START, "agent")
-    graph.add_conditional_edges("agent", after_agent, ["tools", END])
+    graph.add_conditional_edges("agent", after_agent, ["tools", "remind", END])
+    graph.add_edge("remind", "agent")
     graph.add_conditional_edges("tools", after_tools, ["agent", END])
     return graph.compile(checkpointer=checkpointer)
 
 
 def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 24) -> ResearchResult:
     """Run one task. Each agent step and each tool step counts towards `max_steps` agent turns."""
-    state: ResearchState = {"messages": [HumanMessage(question)], "docs": {}, "final": None}
+    state: ResearchState = {"messages": [HumanMessage(question)], "docs": {}, "final": None, "reminded": False}
     messages: list[AnyMessage] = []
     final: str | None = None
     error: str | None = None
     inputs = {"question": question, "as_of": ctx.as_of.isoformat()}
-    with task_span("research task", inputs, tags={"tenant": ctx.tenant}) as record:
+    with task_span("research task", inputs, tags={"tenant": ctx.tenant, "harness": HARNESS_VERSION}) as record:
         try:
             for update in graph.stream(
                 state, context=ctx, config={"recursion_limit": 2 * max_steps + 1}, stream_mode="values"

@@ -144,6 +144,17 @@ def test_retrieve_in_rag_mode_returns_sourced_passages() -> None:
     assert "other" in unknown and "aapl_10k" in unknown
 
 
+def test_retrieve_without_a_key_reads_the_only_document_or_says_which_ones_there_are() -> None:
+    # error analysis of 305 runs: 106 of 171 runs that hit the step limit were repeating a call without {{key}}
+    ctx = _ctx(date(2025, 12, 31))
+    ask = [("retrieve_information", {"prompt": "What was the effective tax rate?"})]
+    assert "15.5%" in _replies(_run(ask, ctx, docs={"aapl_10k": "acc-2025"}))[0]
+    several = _replies(_run(ask, ctx, docs={"b": "acc-2025", "a": "acc-2024"}))[0]
+    assert several.startswith("Error") and "['a', 'b']" in several and "{{a}}" in several  # names them, shows how
+    none = _replies(_run(ask, ctx))[0]
+    assert none.startswith("Error") and "parse_html_page" in none
+
+
 def test_retrieve_in_reader_mode_sends_the_selected_range() -> None:
     seen: list[str] = []
 
@@ -158,6 +169,8 @@ def test_retrieve_in_reader_mode_sends_the_selected_range() -> None:
     reply = _replies(_run([("retrieve_information", args)], ctx, docs={"k": "acc-2025"}))[0]
     assert reply == "reader answer"
     assert seen and "The effective tax rate for 2025" in seen[0] and "Net sales" not in seen[0]
+    _run([("retrieve_information", {**args, "prompt": "Rate?"})], ctx, docs={"k": "acc-2025"})
+    assert "The effective tax rate for 2025" in seen[1]  # the only document is sent without being named
 
 
 def test_financial_facts_are_first_reported_as_of_the_date() -> None:

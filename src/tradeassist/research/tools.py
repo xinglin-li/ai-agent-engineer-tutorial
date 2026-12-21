@@ -150,8 +150,16 @@ def retrieve_information(
     ctx = runtime.context
     stored: dict[str, str] = runtime.state.get("docs", {}) or {}
     keys = KEY.findall(prompt)
-    if not keys:
-        raise ToolException("the prompt must name a stored document as {{key}}")
+    if not keys and len(stored) == 1:  # one saved document leaves nothing to guess
+        keys = list(stored)
+        prompt = f"{prompt} {{{{{keys[0]}}}}}"
+    if not keys and not stored:
+        raise ToolException("no document is saved yet; save one first with parse_html_page(url, key)")
+    if not keys:  # say what can be named and how: the bare rule left small models repeating the same call
+        example = "{{" + min(stored) + "}}"
+        raise ToolException(
+            f"add the key of a saved document to the prompt, such as {example}; saved keys: {sorted(stored)}"
+        )
     unknown = [k for k in keys if k not in stored]
     if unknown:
         raise ToolException(f"unknown key(s) {unknown}; saved keys: {sorted(stored)}")

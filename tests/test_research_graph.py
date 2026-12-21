@@ -47,10 +47,46 @@ def test_a_model_that_never_submits_hits_the_step_limit() -> None:
     assert result.final is None and result.error == "step_limit" and result.tool_calls <= 5
 
 
-def test_a_plain_text_answer_without_submit_is_flagged() -> None:
-    model = ScriptedChatModel(responses=[AIMessage("The rate fell by 810bps.")])
+def test_a_plain_text_answer_is_reminded_once_to_submit() -> None:
+    model = ScriptedChatModel(
+        responses=[AIMessage("The rate fell by 810bps."), _call("submit_final_result", {"final_result": "-810bps"}, 1)]
+    )
+    result = run_task(build_research_graph(model), _ctx(), "Rate change?")
+    assert result.final == "-810bps" and result.error is None
+    assert [m["role"] for m in result.messages] == ["system", "user", "assistant", "user", "assistant", "tool"]
+
+
+def test_a_model_that_ignores_the_reminder_is_flagged() -> None:
+    model = ScriptedChatModel(responses=[AIMessage("It fell."), AIMessage("The rate fell by 810bps."), AIMessage("x")])
     result = run_task(build_research_graph(model), _ctx(), "Rate change?")
     assert result.final is None and result.error == "no_submit" and result.text == "The rate fell by 810bps."
+    assert result.steps == 2  # one reminder, not a loop
+
+
+def test_an_exact_repeat_of_a_call_is_pointed_out() -> None:
+    search = {"ticker": "LW", "form_types": ["10-K"]}
+    model = ScriptedChatModel(
+        responses=[
+            _call("sec_filing_search", search, 1),
+            _call("sec_filing_search", search, 2),
+            _call("sec_filing_search", {"ticker": "LW"}, 3),
+            _call("parse_html_page", {"url": "https://sec/lw.htm", "key": "a"}, 4),
+            _call("parse_html_page", {"url": "https://sec/lw.htm", "key": "a"}, 5),
+            _call("submit_final_result", {"final_result": "done"}, 6),
+        ]
+    )
+    result = run_task(build_research_graph(model), _ctx(), "Find the 10-K")
+    replies = [m["content"] for m in result.messages if m["role"] == "tool"]
+    assert result.final == "done"
+    assert [r.startswith("Note: you have made this exact call 2 times") for r in replies] == [
+        False,
+        True,
+        False,  # other arguments
+        False,
+        True,
+        False,
+    ]
+    assert replies[1].endswith(replies[0])  # the result is still there, after the note
 
 
 class _Broken(ScriptedChatModel):

@@ -11,6 +11,7 @@ date and section, so a chunk read alone still says where it came from.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -160,11 +161,23 @@ def _date(value: Any) -> date | None:
 
 class CorpusStore:
     def __init__(self, path: Path | str = ":memory:", read_only: bool = False) -> None:
-        """read_only=True opens a built corpus for reading; open one per thread when running tasks in parallel."""
-        self.con = duckdb.connect(str(path), read_only=read_only)
+        """read_only=True opens a built corpus for reading; threads can share it."""
+        self._con = duckdb.connect(str(path), read_only=read_only)
+        self._thread = threading.local()
         self.read_only = read_only
         if not read_only:
             self.con.execute(SCHEMA)
+
+    @property
+    def con(self) -> duckdb.DuckDBPyConnection:
+        """The connection; on a read-only store every thread gets its own cursor, because the tool calls of one agent
+        turn run in parallel and a DuckDB connection refuses a second caller. Writes keep one connection."""
+        if not self.read_only:
+            return self._con
+        if not hasattr(self._thread, "con"):
+            self._thread.con = self._con.cursor()
+        cursor: duckdb.DuckDBPyConnection = self._thread.con
+        return cursor
 
     def add_filing(self, ref: FilingRef, parsed: ParsedFiling, tenant: str = "public") -> int:
         """Store a filing, its text and its chunks in one transaction. The filings row goes in last, so a

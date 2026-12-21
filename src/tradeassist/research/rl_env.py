@@ -29,6 +29,7 @@ from langgraph.types import Command
 
 from tradeassist.research import tools as research_tools
 from tradeassist.research.grade import numeric_match
+from tradeassist.research.graph import REPEAT_NOTE
 from tradeassist.research.tools import ResearchContext
 
 SUBMITTED = "Final result submitted."
@@ -64,8 +65,11 @@ class ResearchEnv:
         return {"calls": len(self._calls), "repeated_calls": repeated, "submitted": float(self._final is not None)}
 
     async def _call(self, tool: BaseTool, **arguments: Any) -> str:
-        self._calls.append(json.dumps([tool.name, arguments], sort_keys=True, default=str))
-        return await asyncio.to_thread(self._run, tool, arguments)  # retrieval and DuckDB block; run them side by side
+        call = json.dumps([tool.name, arguments], sort_keys=True, default=str)
+        self._calls.append(call)
+        n = self._calls.count(call)
+        reply = await asyncio.to_thread(self._run, tool, arguments)  # retrieval and DuckDB block; run them side by side
+        return REPEAT_NOTE.format(n=n) + reply if n > 1 else reply  # as in the agent graph
 
     def _run(self, tool: BaseTool, arguments: dict[str, Any]) -> str:
         runtime = SimpleNamespace(context=self._context, state={"docs": self._docs}, tool_call_id="rl")

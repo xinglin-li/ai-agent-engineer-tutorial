@@ -57,9 +57,10 @@ def test_errors_come_back_as_text_and_repeats_are_counted_but_not_punished() -> 
     async def run() -> None:
         env = _env(_store())
         env.reset(**ROW)
-        first = await env.retrieve_information("no key named")
+        first = await env.retrieve_information("nothing saved yet")
         assert first.startswith("Error: ToolException(") and "Please fix your mistakes." in first
-        assert await env.retrieve_information("no key named") == first
+        again = await env.retrieve_information("nothing saved yet")
+        assert again.startswith("Note: you have made this exact call 2 times") and again.endswith(first)
         await env.submit_final_result("The effective tax rate was 15.5%.")
         assert env._stats()["repeated_calls"] == 1
         assert env.get_reward() == 1.0
