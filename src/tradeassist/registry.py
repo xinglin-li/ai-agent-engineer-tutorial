@@ -153,7 +153,7 @@ def _register(
         "recipe_id": recipe["recipe_id"],
         "task": recipe["task"],
         "code_commit": recipe["code_commit"],
-        "notebook": recipe["notebook"],
+        "notebook": recipe["notebook"] if isinstance(recipe["notebook"], str) else json.dumps(recipe["notebook"]),
         "hardware": recipe["hardware"],
         "data": json.dumps(recipe["data"])[:5000],
         "libraries": json.dumps(recipe["libraries"])[:5000],
