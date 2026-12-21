@@ -27,6 +27,7 @@ from langgraph.prebuilt import ToolNode
 from langgraph.runtime import Runtime
 
 from tradeassist.research.tools import RESEARCH_TOOLS, ResearchContext
+from tradeassist.tracing import task_span
 
 SYSTEM_PROMPT = """You are a financial research agent. Answer the question using the tools provided.
 You cannot ask the user for clarification; answer only from the information you find.
@@ -93,16 +94,19 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
     messages: list[AnyMessage] = []
     final: str | None = None
     error: str | None = None
-    try:
-        for update in graph.stream(
-            state, context=ctx, config={"recursion_limit": 2 * max_steps + 1}, stream_mode="values"
-        ):
-            messages = update["messages"]
-            final = update.get("final")
-    except GraphRecursionError:
-        error = "step_limit"
-    except Exception as err:  # a model or server failure (context overflow, timeout) ends this task, not the batch
-        error = f"model_error: {type(err).__name__}: {str(err)[:200]}"
+    inputs = {"question": question, "as_of": ctx.as_of.isoformat()}
+    with task_span("research task", inputs, tags={"tenant": ctx.tenant}) as record:
+        try:
+            for update in graph.stream(
+                state, context=ctx, config={"recursion_limit": 2 * max_steps + 1}, stream_mode="values"
+            ):
+                messages = update["messages"]
+                final = update.get("final")
+        except GraphRecursionError:
+            error = "step_limit"
+        except Exception as err:  # a model or server failure (context overflow, timeout) ends this task, not the batch
+            error = f"model_error: {type(err).__name__}: {str(err)[:200]}"
+        record({"final": final, "error": error})
     if error is None and not final:
         error = "no_submit"
     last = messages[-1] if messages else None
