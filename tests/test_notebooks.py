@@ -134,3 +134,18 @@ def test_seventh_notebook_covers_the_lesson() -> None:
         "07-injection-texts.jsonl",
     ]:
         assert needle in text, needle
+
+
+def test_tenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/10_student_sft.ipynb")))
+    for needle in [
+        "07-sft.jsonl",
+        "LoraConfig",
+        "logits_to_keep",
+        "SparseLogitsTrainer",
+        "merge_and_unload",
+        "06-qwen3.5-4b.jsonl",
+        "paired(",
+        "share of teacher gap closed",
+    ]:
+        assert needle in text, needle
