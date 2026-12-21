@@ -149,3 +149,20 @@ def test_tenth_notebook_covers_the_lesson() -> None:
         "share of teacher gap closed",
     ]:
         assert needle in text, needle
+
+
+def test_eighth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/08_classifiers.ipynb")))
+    for needle in [
+        "OPENAI_MODELS",
+        "ragtruth_rows",
+        "lettucedect-ultrabert-380m",
+        "07-injection-texts.jsonl",
+        "HELD_STYLES",
+        "threshold_at_fpr",
+        "Galvanize-3",
+        "07-router-messages.jsonl",
+        "keyword_route",
+        "08-results.json",
+    ]:
+        assert needle in text, needle
