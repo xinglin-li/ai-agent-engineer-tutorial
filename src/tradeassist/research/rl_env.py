@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from types import SimpleNamespace
@@ -38,6 +39,7 @@ class ResearchEnv:
 
     def __init__(self, context_for: Callable[[date], ResearchContext]) -> None:
         self._context_for = context_for
+        self._lock = threading.Lock()  # one turn can call several tools; they share this episode's database connection
         self._start(None, "")
 
     def _start(self, context: ResearchContext | None, expected: str) -> None:
@@ -71,7 +73,8 @@ class ResearchEnv:
         if tool.name != "calculate":
             arguments = {**arguments, "runtime": runtime}
         try:
-            result = function(**arguments)
+            with self._lock:
+                result = function(**arguments)
         except Exception as err:  # the agent graph answers a failed call with this text too, and the run goes on
             return TOOL_CALL_ERROR_TEMPLATE.format(error=repr(err))
         if not isinstance(result, Command):
