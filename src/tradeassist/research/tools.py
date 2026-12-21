@@ -164,9 +164,10 @@ def retrieve_information(
     ctx = runtime.context
     stored: dict[str, str] = runtime.state.get("docs", {}) or {}
     keys = KEY.findall(prompt)
-    if not keys and len(stored) == 1:  # one saved document leaves nothing to guess
-        keys = list(stored)
-        prompt = f"{prompt} {{{{{keys[0]}}}}}"
+    if not keys:  # named in the other parameter, or the only saved document: nothing to guess
+        ranged = [str(r["key"]) for r in input_character_ranges or [] if isinstance(r, dict) and r.get("key") in stored]
+        keys = list(dict.fromkeys(ranged)) or (list(stored) if len(stored) == 1 else [])
+        prompt = " ".join([prompt, *("{{" + k + "}}" for k in keys)])
     if not keys and not stored:
         raise ToolException("no document is saved yet; save one first with parse_html_page(url, key)")
     if not keys:  # say what can be named and how: the bare rule left small models repeating the same call

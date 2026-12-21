@@ -151,6 +151,9 @@ def test_retrieve_without_a_key_reads_the_only_document_or_says_which_ones_there
     assert "15.5%" in _replies(_run(ask, ctx, docs={"aapl_10k": "acc-2025"}))[0]
     several = _replies(_run(ask, ctx, docs={"b": "acc-2025", "a": "acc-2024"}))[0]
     assert several.startswith("Error") and "['a', 'b']" in several and "{{a}}" in several  # names them, shows how
+    ranges = [{"key": "a", "start": 0, "end": 10**6}]  # named in the tool's other parameter: 1,622 of 2,495 errors
+    named = [("retrieve_information", {"prompt": "What was the tax rate?", "input_character_ranges": ranges})]
+    assert "filed 2024-11-01" in _replies(_run(named, ctx, docs={"b": "acc-2025", "a": "acc-2024"}))[0]
     none = _replies(_run(ask, ctx))[0]
     assert none.startswith("Error") and "parse_html_page" in none
 
