@@ -58,4 +58,24 @@ Measured on FinanceBench (fixed 1,500-character chunks, hit@5 within the right f
 
 All three newer embedders beat bge-base on FiQA (+0.055 to +0.067, 95% intervals above zero over 648 queries). FinanceBench has 150 questions, and its intervals touch zero.
 
-Rerankers over the top 50 of a first stage: the 2021 MiniLM cross-encoder lowered every score; `gte-reranker-modernbert-base` gave the best FiQA result (0.496 over Harrier) and no FinanceBench gain; `Qwen3-Reranker-0.6B` gave the best FinanceBench result (0.720 over Harrier) and lowered FiQA. Which reranker helps depends on the corpus, so it is chosen per corpus on a development split. Rerankers released in 2026 (Yuanbao-Reranker, November; the Ettin rerankers, May) and the embedders released since September 2026 are the next run.
+Rerankers over the top 50 of a first stage: the 2021 MiniLM cross-encoder lowered every score; `gte-reranker-modernbert-base` gave the best FiQA result (0.496 over Harrier) and no FinanceBench gain; `Qwen3-Reranker-0.6B` gave the best FinanceBench result (0.720 over Harrier) and lowered FiQA. Which reranker helps depends on the corpus, so it is chosen per corpus on a development split. Rerankers released in 2026 are in the second run below.
+
+Second run (2026-12-20, L4), the models released in 2026, all over Harrier-0.6B. FinanceBench answer@5 asks whether a
+number from the reference answer is printed in the top five passages; only 30 questions have such a number, so its
+differences are noisy.
+
+| Reranker over Harrier-0.6B | Released | Depth | FiQA nDCG@10 | FinanceBench scoped hit@5 | FinanceBench answer@5 (n=30) |
+|---|---|---|---|---|---|
+| none (Harrier-0.6B alone) | 2026-03 | — | 0.473 | 0.667 | 0.700 |
+| ettin-reranker-400m-v1 | 2026-05 | 50 | 0.510 | 0.773 | 0.633 |
+| ettin-reranker-1b-v1 | 2026-05 | 50 | 0.514 | 0.787 | 0.633 |
+| Yuanbao-Reranker-0.6B | 2026-11 | 50 | 0.498 | 0.787 | 0.800 |
+| Yuanbao-Reranker-0.6B | 2026-11 | 20 | 0.494 | 0.740 | 0.767 |
+| Yuanbao-Reranker-4B | 2026-11 | 20 | **0.542** | **0.793** | **0.867** |
+
+Unlike the 2025 rerankers, every 2026 reranker raised both corpora. Yuanbao-Reranker-4B over the top 20 leads on all
+three columns; the 1B Ettin model is the best small option on FiQA. The paired intervals, the 2025 Qwen3-Reranker-4B
+baseline and the 4B model over the top 50 did not run: the Colab session ended first. Embedders: Harrier-270m in
+bfloat16 reached 0.394 on FiQA (in float16 it scored zero); EmbeddingGemma-2 needs sentence-transformers 6 and did
+not load; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA, far below its card, which points at how it was called
+(prompt or pooling) rather than at the model, and is being checked before any conclusion.
