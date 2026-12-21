@@ -70,6 +70,17 @@ def _day(value: str | None) -> date | None:
     return date.fromisoformat(value) if value else None
 
 
+def _what_exists(ctx: ResearchContext, ticker: str) -> str:
+    """The reply to a search without results: which forms there are, so the next search is not another guess."""
+    dates: dict[str, list[date]] = {}
+    for f in ctx.store.filings(ticker, as_of=ctx.as_of, tenant=ctx.tenant):
+        dates.setdefault(f.form, []).append(f.filed)
+    if not dates:
+        return f"No filings match. There are no filings for {ticker.upper()}."
+    forms = ", ".join(f"{form} ({len(d)}, filed {min(d)} to {max(d)})" for form, d in sorted(dates.items()))
+    return f"No filings match. For {ticker.upper()} there are: {forms}."
+
+
 @tool
 def sec_filing_search(
     ticker: str,
@@ -89,6 +100,8 @@ def sec_filing_search(
         )
     except ValueError as err:
         raise ToolException(str(err)) from err
+    if not found:
+        return _what_exists(ctx, ticker)
     return json.dumps(
         [
             {

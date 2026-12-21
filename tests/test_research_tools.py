@@ -193,6 +193,15 @@ def test_an_unknown_fact_name_suggests_the_companys_own_tags() -> None:
     assert "'Assets'" in _replies(_run([("get_financial_fact", {"ticker": "AAPL", "concept": "TotalAssets"})], ctx))[0]
 
 
+def test_an_empty_search_says_what_the_corpus_has_as_of_the_date() -> None:
+    # "[]" sent runs through every form type in turn, looking for 8-Ks the corpus does not hold
+    ctx = _ctx(date(2025, 4, 7))
+    reply = _replies(_run([("sec_filing_search", {"ticker": "AAPL", "form_types": ["8-K"]})], ctx))[0]
+    assert reply == "No filings match. For AAPL there are: 10-K (1, filed 2024-11-01 to 2024-11-01)."
+    unknown = _replies(_run([("sec_filing_search", {"ticker": "ZZZZ"})], ctx))[0]
+    assert unknown == "No filings match. There are no filings for ZZZZ."
+
+
 def test_search_says_that_its_dates_are_filing_dates() -> None:
     search = next(t for t in RESEARCH_TOOLS if t.name == "sec_filing_search")
     text = " ".join(search.description.split())

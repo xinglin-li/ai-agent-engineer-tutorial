@@ -49,7 +49,8 @@ When you have the answer, call submit_final_result with it; nothing else reaches
 
 HARNESS_VERSION = "2"
 # Version 1 had no repeat note and no reminder; retrieve_information without a key only stated the rule; calculate
-# refused round(x, 2); an unknown fact name got no suggestions; the search tool did not say its dates are filing dates.
+# refused round(x, 2); an unknown fact name got no suggestions; the search tool did not say its dates are filing dates
+# and answered a search without results with an empty list.
 REPEAT_NOTE = (
     "Note: you have made this exact call {n} times and the result does not change. Use what you have, change the "
     "arguments, or submit your answer.\n"
