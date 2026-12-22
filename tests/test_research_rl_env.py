@@ -3,12 +3,20 @@
 import asyncio
 import inspect
 from datetime import date
+from typing import Any
 
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from test_research_tools import _store
 
 from tradeassist.rag.dense import FakeEmbedder
-from tradeassist.research.rl_env import SUBMITTED, ResearchEnv, research_env_factory, signal_tasks
+from tradeassist.research.rl_env import (
+    SERVING_TOOLS,
+    SUBMITTED,
+    ResearchEnv,
+    ServingEpisodes,
+    research_env_factory,
+    signal_tasks,
+)
 from tradeassist.research.store import CorpusStore
 from tradeassist.research.tools import RESEARCH_TOOLS, ResearchContext
 
@@ -92,3 +100,36 @@ def test_only_tasks_with_mixed_results_carry_a_signal() -> None:
     }
     assert signal_tasks(attempts) == ["half", "rare"]
     assert date.fromisoformat(ROW["as_of"]) == date(2025, 12, 1)
+
+
+class _Trainer:
+    """The parts of TRL's GRPOTrainer (1.20) that `ServingEpisodes` relies on."""
+
+    def __init__(self) -> None:
+        self.max_completion_length = 100
+        self._env_tools: dict[str | None, list[Any]] = {None: [ResearchEnv.calculate]}
+
+    def _get_tool_suffix_ids(self, tool_messages: list[dict[str, Any]]) -> list[int]:
+        return [7] * len(tool_messages)
+
+
+class _ServingTrainer(ServingEpisodes, _Trainer):
+    pass
+
+
+def test_training_shows_the_model_the_tool_descriptions_it_is_served_with() -> None:
+    assert _ServingTrainer()._env_tools == {None: SERVING_TOOLS}
+    assert [convert_to_openai_tool(t) for t in RESEARCH_TOOLS] == SERVING_TOOLS
+
+
+def test_an_accepted_submission_ends_the_training_episode() -> None:
+    trainer = _ServingTrainer()
+
+    def suffix(name: str, content: str) -> list[int]:
+        return trainer._get_tool_suffix_ids([{"role": "tool", "name": name, "content": content}])
+
+    assert suffix("calculate", "9.0") == [7]
+    assert suffix("submit_final_result", "Error: ToolException('empty')") == [7]  # a refused submission goes on
+    # TRL ends an episode, without adding the tool result, when the result would not fit the completion limit
+    assert len(suffix("submit_final_result", SUBMITTED)) > trainer.max_completion_length
+    assert len(suffix("submit_final_result", f"Note: twice.\n{SUBMITTED}")) > trainer.max_completion_length

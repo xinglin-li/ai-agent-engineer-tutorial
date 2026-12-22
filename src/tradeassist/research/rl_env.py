@@ -8,6 +8,10 @@ The reward is the code grade and nothing else: 1 when an answer was submitted an
 reference, 0 otherwise. Repeated calls and running out of turns are counted for monitoring but not penalized, because a
 penalty would be one more thing the policy could optimize instead of the answer.
 
+The tools alone do not make an episode the same as a served run. `ServingEpisodes` adds the rest: the tool descriptions
+the served model reads, and an end at the submission. Without them (and with a completion limit that cut long but correct
+runs) the same model on the same tasks submitted 75% of its training episodes, against 100% when served.
+
 GRPO learns from differences inside a group of attempts at the same task. A task the model always solves, or never
 solves, gives every attempt the same reward and no gradient; `signal_tasks` keeps the ones in between.
 """
@@ -24,15 +28,18 @@ from typing import Any
 
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from langgraph.prebuilt.tool_node import TOOL_CALL_ERROR_TEMPLATE
 from langgraph.types import Command
 
 from tradeassist.research import tools as research_tools
 from tradeassist.research.grade import numeric_match
 from tradeassist.research.graph import REPEAT_NOTE
-from tradeassist.research.tools import ResearchContext
+from tradeassist.research.tools import RESEARCH_TOOLS, ResearchContext
 
 SUBMITTED = "Final result submitted."
+# what the agent graph sends the model
+SERVING_TOOLS: list[dict[str, Any]] = [convert_to_openai_tool(tool) for tool in RESEARCH_TOOLS]
 
 
 class ResearchEnv:
@@ -167,6 +174,31 @@ class ResearchEnv:
             final_result: The final answer.
         """
         return await self._call(research_tools.submit_final_result, final_result=final_result)
+
+
+class ServingEpisodes:
+    """Mixed into TRL's GRPOTrainer: `class Trainer(ServingEpisodes, GRPOTrainer)`. Written for TRL 1.20, whose two
+    private names it uses; `environment_factory` has no public setting for either.
+
+    - TRL describes the tools from the environment's method signatures and docstrings. The words differ from the ones the
+      model was fine-tuned with and is served with, so the served descriptions replace them. The methods still run.
+    - TRL goes on until the model stops calling tools. The agent graph ends at the submission, and so do the fine-tuning
+      examples, so the model never learned what to do afterwards and keeps calling. An accepted submission ends the
+      episode the way TRL ends one whose next tool result does not fit: the sample leaves the loop as it stands.
+    """
+
+    max_completion_length: int
+    _env_tools: dict[str | None, list[Any]]
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._env_tools = dict.fromkeys(self._env_tools, SERVING_TOOLS)
+
+    def _get_tool_suffix_ids(self, tool_messages: list[dict[str, Any]]) -> list[int]:
+        if any(m["name"] == "submit_final_result" and SUBMITTED in str(m["content"]) for m in tool_messages):
+            return [0] * (self.max_completion_length + 1)
+        suffix: list[int] = super()._get_tool_suffix_ids(tool_messages)  # type: ignore[misc]
+        return suffix
 
 
 def research_env_factory(context_for: Callable[[date], ResearchContext]) -> Callable[[], ResearchEnv]:
