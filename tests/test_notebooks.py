@@ -149,7 +149,9 @@ def test_tenth_notebook_covers_the_lesson() -> None:
         "paired(",
         "share of teacher gap closed",
         'save_strategy="steps"',
-        'CopyCheckpoints("10-checkpoint")',
+        'CopyCheckpoints(f"10-checkpoint-{DATA_VERSION}")',
+        "with_answer_keys",
+        "07-sft-v2.jsonl",
         "resume_from_checkpoint",
         "set_seed(0)",
     ]:
@@ -211,7 +213,22 @@ def test_thirteenth_notebook_covers_the_lesson() -> None:
         "environment_factory",
         'save_strategy="steps"',
         'CopyCheckpoints("13-checkpoint")',
+        "with_answer_keys",
         "resume_from_checkpoint",
         "13-results.json",
+    ]:
+        assert needle in text, needle
+
+
+def test_fourteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/14_answer_keys.ipynb")))
+    for needle in [
+        "extract_key",
+        "REFERENCE_PROMPT",
+        "14-answer-keys.jsonl",
+        "14-judge-verdicts.jsonl",
+        "07-sft-v2.jsonl",
+        "judge_agreement",
+        "pool.key.where(pool.has_key, pool.old)",
     ]:
         assert needle in text, needle

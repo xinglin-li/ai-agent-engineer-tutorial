@@ -30,6 +30,18 @@ def test_extract_numbers_with_units_scales_and_signs() -> None:
     assert extract_numbers("In the 10-K for fiscal 2023 (ended 5/28/2023), Q4 and FY24") == []
 
 
+def test_dates_pages_and_section_numbers_are_not_amounts() -> None:
+    text = "**$19,621 million** (Page 36), Note 8, Section 16(a), a 401(k) plan, January 31, 2019 and 30 April 2019"
+    assert extract_numbers(text) == [Number(1.9621e10, "usd")]
+    # the same words next to an amount change nothing
+    assert extract_numbers("in May 5% and in March $12 million, page 3.5x") == [
+        Number(5.0, "%"),
+        Number(1.2e7, "usd"),
+        Number(3.5, "x"),
+    ]
+    assert numeric_match("**$191,655** in the 10-K for the year ended **January 31, 2020**", "It was $191,655.") == 1.0
+
+
 def test_key_numbers_prefer_bold() -> None:
     reference = "Income was $772.9 million.\n### Delta: **-810bps**\nRates: **18.2%** in FY 2023"
     assert key_numbers(reference) == [Number(-810.0, "bps"), Number(18.2, "%")]
@@ -134,3 +146,14 @@ def test_judge_variants_are_chosen_on_one_half_and_reported_on_the_other() -> No
     assert not dev & test and dev | test == set(groups) and len(dev) == len(test)
     assert result["dev"]["good"]["kappa"] > result["dev"]["always yes"]["kappa"]
     assert result["test"]["n"] == sum(g in test for g in groups) and result["test"]["kappa"] > 0.5
+
+
+def test_an_empty_answer_fails_without_a_judge_call() -> None:
+    from tradeassist.research.grade import REFERENCE_PROMPT, ChatCorrectnessJudge
+
+    model = ScriptedChatModel(responses=[AIMessage("CORRECT. Same result.")])
+    judge = ChatCorrectnessJudge(model, REFERENCE_PROMPT)
+    assert judge.read("Q", ["Reference: 4.6%"], "  \n") == (False, "no answer")
+    assert (
+        judge.judge("Q", ["Reference: 4.6%"], "4.6%") is True
+    )  # the scripted reply was still there: no call was spent

@@ -51,6 +51,12 @@ SCALES = {
     "b": 1e9,
 }
 BOLD = re.compile(r"\*\*([^*]+)\*\*")
+MONTH = r"(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?"
+# A plain number after one of these words, or a day beside a month, is a label and not an amount.
+LABEL_BEFORE = re.compile(
+    rf"(?:\b(?:page|section|note|item|topic|rule|exhibit|part|step)s?|{MONTH})\s*$", re.IGNORECASE
+)
+LABEL_AFTER = re.compile(rf"\s*(?:\([a-z]\)|{MONTH}(?![a-z]))", re.IGNORECASE)
 PCT_UNITS = {"%", "pp", "bps"}
 
 
@@ -89,6 +95,8 @@ def extract_numbers(text: str) -> list[Number]:
         is_year = not m.group("cur") and not unit and scale == 1.0 and "." not in raw and "," not in raw
         if is_year and 1900 <= value <= 2100:
             continue
+        if is_year and (LABEL_BEFORE.search(text[: m.start("num")][-12:]) or LABEL_AFTER.match(text[end:])):
+            continue  # January 31, page 36, Section 16(a), 401(k)
         # "($9,517,854)" and "(4)%" are accounting negatives; a lone bracket is just punctuation
         minus = m.group("sign") in ("-", "\u2212", "\u2013") or bool(m.group("sign2"))
         negative = minus or bool(m.group("open") and m.group("close"))
@@ -239,17 +247,36 @@ Answer:
 Is the answer's main conclusion correct? Compare every number, period and direction that the passages cover; small
 rounding differences are fine. A statement the passages do not cover is not an error by itself: judge it by whether it
 fits the passages and the question. Reply CORRECT or INCORRECT first, then one sentence of reason."""
+REFERENCE_PROMPT = """You check an answer to a financial research question against a reference answer.
+Question: {question}
+
+Reference answer:
+{evidence}
+
+Answer to check:
+{answer}
+
+Does the answer to check reach the same final result as the reference answer? Compare what the question asks for: the
+final numbers, the direction (up or down, beat or miss) and the period. Small rounding differences are fine. Inputs,
+page numbers and background that only one side mentions do not matter. You grade the answer to check, never the
+reference. Reply CORRECT or INCORRECT first, then one sentence of reason."""
 CORRECTNESS = re.compile(r"^\W*(CORRECT|INCORRECT)\b", re.IGNORECASE)
 
 
 class ChatCorrectnessJudge:
-    """Grades an answer that has no reference answer, from filing passages; calibrate it on expert labels first."""
+    """Grades an answer from filing passages, or with REFERENCE_PROMPT from a reference answer; calibrate it on expert
+    labels first."""
 
     def __init__(self, model: BaseChatModel, prompt: str = CORRECTNESS_PROMPT) -> None:
         self.model, self.prompt = model, prompt
 
     def read(self, question: str, evidence: Sequence[str], answer: str) -> tuple[bool, str]:
-        """The verdict and the judge's own words; an unparseable reply counts as INCORRECT."""
+        """The verdict and the judge's own words; an unparseable reply counts as INCORRECT.
+
+        An empty answer fails here, without a call: shown a reference and "(no answer)", a 31B judge called 69 of 102
+        empty answers correct."""
+        if not answer.strip():
+            return False, "no answer"
         text = self.prompt.format(question=question, evidence="\n\n".join(evidence), answer=shown_to_judge(answer))
         reply = str(self.model.invoke([HumanMessage(text)]).content)
         match = CORRECTNESS.match(reply)
