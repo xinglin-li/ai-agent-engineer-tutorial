@@ -199,7 +199,8 @@ def test_eleventh_notebook_covers_the_lesson() -> None:
         "documents=",
         "Kreflux-AI/Kreflux-Reward-9B",
         "judge_agreement",
-        "longer answer wins",
+        "wrong_is_longer",
+        "14-judge-verdicts.jsonl",
         "11-judge-scores.jsonl",
     ]:
         assert needle in text, needle
