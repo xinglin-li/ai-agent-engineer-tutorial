@@ -132,6 +132,7 @@ def test_seventh_notebook_covers_the_lesson() -> None:
         "reasoning_effort",
         "07-router-messages.jsonl",
         "07-injection-texts.jsonl",
+        "keep_answered",
     ]:
         assert needle in text, needle
 
@@ -158,6 +159,7 @@ def test_eighth_notebook_covers_the_lesson() -> None:
         "ragtruth_rows",
         "lettucedect-ultrabert-380m",
         "07-injection-texts.jsonl",
+        "attack_texts",
         "HELD_STYLES",
         "threshold_at_fpr",
         "Galvanize-3",
