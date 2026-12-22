@@ -57,6 +57,7 @@ LABEL_BEFORE = re.compile(
     rf"(?:\b(?:page|section|note|item|topic|rule|exhibit|part|step)s?|{MONTH})\s*$", re.IGNORECASE
 )
 LABEL_AFTER = re.compile(rf"\s*(?:\([a-z]\)|{MONTH}(?![a-z]))", re.IGNORECASE)
+WEB_ADDRESS = re.compile(r"https?://\S+", re.IGNORECASE)  # axp-20241231.htm is not $20,241,231
 PCT_UNITS = {"%", "pp", "bps"}
 
 
@@ -85,6 +86,7 @@ def _unit(raw: str) -> tuple[str, float]:
 
 def extract_numbers(text: str) -> list[Number]:
     out = []
+    text = WEB_ADDRESS.sub(" ", text)
     for m in NUMBER.finditer(text):
         end = m.end("num")
         if text[end : end + 1] == "/" or re.match(r"-[A-Za-z]", text[end : end + 2]):

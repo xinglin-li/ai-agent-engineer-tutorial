@@ -42,6 +42,15 @@ def test_dates_pages_and_section_numbers_are_not_amounts() -> None:
     assert numeric_match("**$191,655** in the 10-K for the year ended **January 31, 2020**", "It was $191,655.") == 1.0
 
 
+def test_digits_inside_web_addresses_are_not_amounts() -> None:
+    # The date in the file name read as 20,241,231 and passed for $20,105,753, 0.7% away.
+    answer = "Total severance: $20,400,000.\nhttps://www.sec.gov/Archives/edgar/data/4962/000000496225000016/axp-20241231.htm"
+    assert numeric_match("**$20,105,753**", answer) == 0.0
+    assert [
+        n.value for n in extract_numbers("Net sales $5,161 million (https://www.sec.gov/a/pep-20220319.htm), up 9%")
+    ] == [5.161e9, 9.0]
+
+
 def test_key_numbers_prefer_bold() -> None:
     reference = "Income was $772.9 million.\n### Delta: **-810bps**\nRates: **18.2%** in FY 2023"
     assert key_numbers(reference) == [Number(-810.0, "bps"), Number(18.2, "%")]
