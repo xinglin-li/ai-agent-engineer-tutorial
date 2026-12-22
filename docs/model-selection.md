@@ -72,13 +72,18 @@ differences are noisy.
 | Yuanbao-Reranker-0.6B | 2026-11 | 50 | 0.498 (+0.024 [+0.009, +0.040]) | 0.787 (+0.120 [+0.040, +0.200]) | 0.800 (+0.100 [−0.100, +0.300]) |
 | Yuanbao-Reranker-0.6B | 2026-11 | 20 | 0.494 (+0.020 [+0.006, +0.034]) | 0.740 (+0.073 [+0.000, +0.147]) | 0.767 (+0.067 [−0.100, +0.233]) |
 | Yuanbao-Reranker-4B | 2026-11 | 20 | **0.542** (+0.069 [+0.054, +0.084]) | **0.793** (+0.127 [+0.060, +0.193]) | **0.867** (+0.167 [+0.033, +0.300]) |
+| Yuanbao-Reranker-4B (2026-12-22, A100) | 2026-11 | 50 | **0.566** (+0.092 [+0.075, +0.109]) | **0.880** (+0.213 [+0.133, +0.287]) | 0.867 (+0.167 [+0.000, +0.333]) |
+| Qwen3-Reranker-4B, dated baseline (2026-12-22, A100) | 2025-06 | 20 | 0.502 (+0.028 [+0.013, +0.044]) | 0.813 (+0.147 [+0.080, +0.213]) | 0.733 (+0.033 [−0.100, +0.167]) |
 
 Changes are paired per query against Harrier alone (648 FiQA queries, 150 FinanceBench questions). Unlike the 2025
 rerankers, every 2026 reranker raised both corpora. Yuanbao-Reranker-4B over the top 20 is the only one whose three
 intervals all sit above zero; it is the reranker for the research track. The 1B Ettin model is the best small option
-on FiQA. The 2025 Qwen3-Reranker-4B baseline and the 4B model over the top 50 did not run: the Colab session ended
-first. Embedders: Harrier-270m in
-bfloat16 reached 0.394 on FiQA (in float16 it scored zero); EmbeddingGemma-2 needs sentence-transformers 6 and did
-not load; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA. That was a selection error, not a calling error: its
+on FiQA. The last two rows were added on 2026-12-22. Reading 50 passages instead of 20 raises the 4B model on both
+corpora and costs about 2.5 times the reranking time (it scored 20 passages in 538 ms per question on an A100). At
+the same depth of 20, the 2025 Qwen3-Reranker-4B is level on FinanceBench hit@5 and behind on FiQA. Embedders:
+Harrier-270m in
+bfloat16 reached 0.394 on FiQA (in float16 it scored zero); EmbeddingGemma-2 (2026-09)
+needs sentence-transformers 6 and ran on 2026-12-22: level with Harrier on FinanceBench (0.660, 20 questions won and
+21 lost) and far behind on FiQA (0.315, −0.159 [−0.181, −0.138]), so Harrier stays; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA. That was a selection error, not a calling error: its
 card describes a CLIP-style image and video encoder and lists documents as out of scope, so it is dropped from text
 retrieval (it fits a later lesson that searches page images).
