@@ -233,3 +233,12 @@ def test_fourteenth_notebook_covers_the_lesson() -> None:
         "pool.key.where(pool.has_key, pool.old)",
     ]:
         assert needle in text, needle
+
+
+def test_notebooks_that_import_bm25s_keep_jax_off_the_gpu() -> None:
+    """bm25s starts JAX when it is imported, and on Colab JAX then reserves 75% of the GPU. The package sets
+    JAX_PLATFORMS, which is too late for a notebook that imports bm25s before the package."""
+    for path in NOTEBOOKS:
+        code = "\n".join(_source(c) for c in _cells(path) if c["cell_type"] == "code")
+        if "import bm25s" in code:
+            assert '"JAX_PLATFORMS", "cpu"' in code[: code.index("import bm25s")], path.name
