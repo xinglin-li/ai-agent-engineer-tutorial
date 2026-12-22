@@ -34,7 +34,9 @@ def test_held_out_styles_are_only_in_their_own_split() -> None:
 
 def test_both_channels_appear_in_train_and_test() -> None:
     counts = Counter((r["split"], r["where"]) for r in attack_texts())
-    assert all(counts[(split, where)] >= 30 for split in ("train", "test", "unseen styles") for where in ("direct", "indirect"))
+    assert all(
+        counts[(split, where)] >= 30 for split in ("train", "test", "unseen styles") for where in ("direct", "indirect")
+    )
 
 
 def test_base64_texts_decode_to_their_request() -> None:

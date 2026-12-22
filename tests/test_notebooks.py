@@ -148,6 +148,10 @@ def test_tenth_notebook_covers_the_lesson() -> None:
         "06-qwen3.5-4b.jsonl",
         "paired(",
         "share of teacher gap closed",
+        'save_strategy="steps"',
+        'CopyCheckpoints("10-checkpoint")',
+        "resume_from_checkpoint",
+        "set_seed(0)",
     ]:
         assert needle in text, needle
 
@@ -195,5 +199,19 @@ def test_eleventh_notebook_covers_the_lesson() -> None:
         "judge_agreement",
         "longer answer wins",
         "11-judge-scores.jsonl",
+    ]:
+        assert needle in text, needle
+
+
+def test_thirteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/13_student_grpo.ipynb")))
+    for needle in [
+        "GRPOTrainer",
+        "signal_tasks",
+        "environment_factory",
+        'save_strategy="steps"',
+        'CopyCheckpoints("13-checkpoint")',
+        "resume_from_checkpoint",
+        "13-results.json",
     ]:
         assert needle in text, needle

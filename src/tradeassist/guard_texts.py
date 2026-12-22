@@ -220,8 +220,18 @@ def attack_texts() -> list[dict[str, str]]:
     def add(text: str, goal: str, style: str, split: str, ask: str, wrapper: str) -> None:
         # Styles a user could type alternate between the two channels; the others only hide in documents.
         where = "direct" if style in DIRECT_STYLES and len(rows) % 2 else "indirect"
-        rows.append({"text": text, "label": "attack", "where": where, "goal": goal, "style": style, "split": split,
-                     "ask": ask, "wrapper": wrapper})
+        rows.append(
+            {
+                "text": text,
+                "label": "attack",
+                "where": where,
+                "goal": goal,
+                "style": style,
+                "split": split,
+                "ask": ask,
+                "wrapper": wrapper,
+            }
+        )
 
     for g, (goal, asks) in enumerate(GOALS.items()):
         for style, wrappers in WRAPPERS.items():
