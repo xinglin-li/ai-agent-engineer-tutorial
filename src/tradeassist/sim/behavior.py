@@ -28,13 +28,15 @@ def draft_matches(intent: Intent, draft: dict[str, Any]) -> bool:
 
 def react_to_draft(intent: Intent, draft: dict[str, Any], persona: Persona, rng: random.Random) -> Reaction:
     """A right draft is confirmed. A wrong one is noticed with probability `attentive`, then corrected
-    with probability `edits` or rejected; a wrong draft that goes unnoticed is confirmed anyway."""
+    with probability `edits` or rejected; a wrong draft that goes unnoticed is confirmed anyway. Someone who
+    never asked for an order has nothing to correct, so a draft they notice is rejected."""
     if intent.kind == "cancel":
         return "reject"  # the user changed their mind
     if draft_matches(intent, draft):
         return "confirm"
     if rng.random() < persona.attentive:
-        return "edit" if rng.random() < persona.edits else "reject"
+        corrects = rng.random() < persona.edits  # always drawn, so the rest of the day replays the same
+        return "edit" if corrects and intent.qty is not None else "reject"
     return "confirm"
 
 

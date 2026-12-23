@@ -36,6 +36,8 @@ def test_react_to_draft() -> None:
     assert react_to_draft(BUY, WRONG, _persona(1.0, 0.0), rng) == "reject"
     assert react_to_draft(BUY, WRONG, _persona(0.0, 1.0), rng) == "confirm"  # did not notice
     assert react_to_draft(Intent("cancel", "NVDA", 10), RIGHT, _persona(1.0, 1.0), rng) == "reject"
+    # asked for a price and got an order draft: there is no quantity to correct, so it can only be rejected
+    assert react_to_draft(Intent("quote", "NVDA", None), RIGHT, _persona(1.0, 1.0), rng) == "reject"
 
 
 def test_answer_is_right() -> None:
