@@ -242,3 +242,50 @@ def test_notebooks_that_import_bm25s_keep_jax_off_the_gpu() -> None:
         code = "\n".join(_source(c) for c in _cells(path) if c["cell_type"] == "code")
         if "import bm25s" in code:
             assert '"JAX_PLATFORMS", "cpu"' in code[: code.index("import bm25s")], path.name
+
+
+def test_fifteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/15_student_quantized.ipynb")))
+    for needle in [
+        "FP8_DYNAMIC",
+        "W4A16",
+        "AWQModifier",
+        "GPTQModifier",
+        "BitsAndBytesConfig",
+        '"bf16-again"',
+        "07-train-ids.json",
+        "paired(",
+        "15-results.json",
+        'CopyCheckpoints("15-checkpoint")',
+    ]:
+        assert needle in text, needle
+
+
+def test_sixteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/16_rag_config_search.ipynb")))
+    for needle in [
+        "TPESampler",
+        "RandomSampler",
+        "def front(points)",
+        "average drop over 500 halvings",
+        "Yuanbao-Reranker-4B",
+        "REFERENCE_PROMPT",
+        "paired(",
+        "16-results.json",
+    ]:
+        assert needle in text, needle
+
+
+def test_seventeenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/17_memory.ipynb")))
+    for needle in [
+        "MEM0_TELEMETRY",
+        "GRAPHITI_TELEMETRY_ENABLED",
+        "RelateDriver",
+        "remove_episode",
+        "mem0.delete",
+        "make_cases",
+        "MemoryStore",
+        "17-results.json",
+    ]:
+        assert needle in text, needle
