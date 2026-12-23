@@ -98,7 +98,7 @@ def run_session(
     max_turns: int = 4,
     opening: str | None = None,
 ) -> SessionRecord:
-    began = time.monotonic()
+    began = time.perf_counter()
     ctx = Context.open(broker, persona.tenant_id, persona.user_id, persona.account_id)
     signals: dict[str, bool] = dict.fromkeys(SIGNALS, False)
     turns: list[dict[str, Any]] = []
@@ -165,7 +165,7 @@ def run_session(
         true_success=true_success,
         observed_success=_observed(intent, signals),
         error=error,
-        seconds=round(time.monotonic() - began, 3),
+        seconds=round(time.perf_counter() - began, 3),
     )
 
 

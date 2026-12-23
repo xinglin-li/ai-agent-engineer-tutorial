@@ -37,7 +37,7 @@ class Gateway:
         self.upstream, self.per_minute, self.burst, self.timeout_s = upstream, per_minute, burst, timeout_s
         self.calls: list[Call] = []
         self._lock = threading.Lock()
-        self._began = self._filled = time.monotonic()
+        self._began = self._filled = time.perf_counter()
         self._tokens = float(burst)
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
@@ -55,7 +55,7 @@ class Gateway:
         if self.per_minute is None:
             return 0.0
         with self._lock:
-            now = time.monotonic()
+            now = time.perf_counter()
             self._tokens = min(float(self.burst), self._tokens + (now - self._filled) * self.per_minute / 60)
             self._filled = now
             if self._tokens >= 1:
@@ -81,7 +81,7 @@ class Gateway:
                 pass
 
             def do_POST(self) -> None:
-                start = time.monotonic()
+                start = time.perf_counter()
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 wait = gate._wait_s()
                 headers = {}
@@ -91,7 +91,7 @@ class Gateway:
                     status, data = 429, json.dumps({"error": error | {"code": "rate_limit_exceeded"}}).encode()
                 else:
                     status, data = gate._forward(self.path, body)
-                call = _describe(start - gate._began, status, time.monotonic() - start, data)
+                call = _describe(start - gate._began, status, time.perf_counter() - start, data)
                 with gate._lock:
                     gate.calls.append(call)
                 self.send_response(status)

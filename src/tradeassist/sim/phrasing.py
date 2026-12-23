@@ -75,7 +75,7 @@ TERSE["cancel"] = TERSE["buy"]
 ANSWERS = ["{Q} shares of {S}, {side}.", "I want to {side} {Q} {S}.", "{side} {Q} {S}, please."]
 
 
-def _fill(template: str, intent: Intent) -> str:
+def fill(template: str, intent: Intent) -> str:
     return template.format(S=intent.symbol or "", Q=intent.qty or "", A=intent.account or "")
 
 
@@ -94,7 +94,7 @@ def _typo(text: str, rng: random.Random) -> str:
 
 def first_message(intent: Intent, persona: Persona, rng: random.Random) -> str:
     templates = TERSE if persona.style == "terse" else PLAIN
-    text = _fill(rng.choice(templates[intent.kind]), intent)
+    text = fill(rng.choice(templates[intent.kind]), intent)
     return _typo(text, rng) if persona.style == "typos" else text
 
 

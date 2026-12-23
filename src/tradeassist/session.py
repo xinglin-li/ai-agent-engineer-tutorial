@@ -13,14 +13,14 @@ is closed with a fixed reply instead of an error, and the thread stays usable.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
-from tradeassist.graph import TradeGraph
+from tradeassist.graph import BY_CODE, TradeGraph
 from tradeassist.tools import Context
 from tradeassist.tracing import turn_span
 
@@ -34,7 +34,18 @@ class TurnResult:
     pending: dict[str, Any] | None
 
 
-def thread_key(ctx: Context, conversation_id: str) -> str:
+class Owner(Protocol):
+    """Whose conversation it is: a request's Context, or a simulated Persona."""
+
+    @property
+    def tenant_id(self) -> str: ...
+    @property
+    def user_id(self) -> str: ...
+    @property
+    def account_id(self) -> str: ...
+
+
+def thread_key(ctx: Owner, conversation_id: str) -> str:
     return f"{ctx.tenant_id}:{ctx.user_id}:{ctx.account_id}:{conversation_id}"
 
 
@@ -67,7 +78,7 @@ def _close_stuck_turn(graph: TradeGraph, config: RunnableConfig) -> None:
     patch: list[AnyMessage] = []
     if messages and isinstance(messages[-1], AIMessage):
         patch += [ToolMessage("Stopped: step limit reached.", tool_call_id=c["id"]) for c in messages[-1].tool_calls]
-    patch.append(AIMessage(STEP_LIMIT_REPLY))
+    patch.append(AIMessage(STEP_LIMIT_REPLY, response_metadata=BY_CODE))
     graph.update_state(config, {"messages": patch}, as_node="agent")
 
 

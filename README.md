@@ -65,6 +65,8 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 18 | Trimming old tool results: the runs repeated with a shorter context, graded, and the prompt cache it breaks | [18_trimmed_context.ipynb](notebooks/18_trimmed_context.ipynb) |
 | 19 | The judge changed, the product did not: 600 unchanged answers graded again by a smaller judge and by a shortened prompt | [19_judge_swap.ipynb](notebooks/19_judge_swap.ipynb) |
 | 20 | The fine-tuned student takes orders, and two incident drills: a vendor's rate limit with and without a backup, and a changed tool-call format | [20_student_in_product.ipynb](notebooks/20_student_in_product.ipynb) |
+| 21 | One server, two jobs: research requests carry the LoRA adapter, trading requests use the base model; the adapter checked against the merged weights, and trading speed while research runs | [21_adapter_per_request.ipynb](notebooks/21_adapter_per_request.ipynb) |
+| 22 | The student trained again with the product's own successful sessions mixed in, and a release check that covers research and the product | [22_student_mixed_data.ipynb](notebooks/22_student_mixed_data.ipynb) |
 
 ## Model versions and traces
 

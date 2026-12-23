@@ -41,6 +41,7 @@ class State(TypedDict):
 
 
 TradeGraph = CompiledStateGraph[State, Context, State, State]
+BY_CODE = {"written_by": "code"}  # response metadata of replies the model did not write; never sent to a model
 
 
 def _pending_draft(state: State) -> dict[str, Any] | None:
@@ -76,7 +77,7 @@ def build_graph(model: BaseChatModel, checkpointer: BaseCheckpointSaver[Any] | N
             text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."
         else:
             text = f"Order not placed: {'; '.join(result.reasons)}."
-        return {"messages": [AIMessage(text)], "draft": None, "order": result.to_dict()}
+        return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None, "order": result.to_dict()}
 
     def reject(state: State, runtime: Runtime[Context]) -> dict[str, Any]:
         draft = _pending_draft(state)
@@ -84,7 +85,7 @@ def build_graph(model: BaseChatModel, checkpointer: BaseCheckpointSaver[Any] | N
         ctx = runtime.context
         ctx.broker.cancel_draft(ctx.account_id, draft["draft_id"])
         text = f"Draft {draft['draft_id']} cancelled. Nothing was sent."
-        return {"messages": [AIMessage(text)], "draft": None}
+        return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None}
 
     graph = StateGraph(State, context_schema=Context)
     graph.add_node("agent", agent)

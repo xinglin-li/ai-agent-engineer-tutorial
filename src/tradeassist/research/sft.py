@@ -28,7 +28,8 @@ def tool_schemas() -> list[dict[str, Any]]:
     return [convert_to_openai_tool(t) for t in RESEARCH_TOOLS]
 
 
-def _clean(message: dict[str, Any]) -> dict[str, Any]:
+def clean_message(message: dict[str, Any]) -> dict[str, Any]:
+    """A chat message as the chat template reads it: tool arguments as a dict, no reasoning text."""
     out = {k: v for k, v in message.items() if k != "reasoning_content"}
     if out.get("tool_calls"):
         calls = []
@@ -42,7 +43,7 @@ def _clean(message: dict[str, Any]) -> dict[str, Any]:
 
 
 def sft_example(record: RunRecord) -> dict[str, Any]:
-    return {"messages": [_clean(m) for m in record.messages], "tools": tool_schemas()}
+    return {"messages": [clean_message(m) for m in record.messages], "tools": tool_schemas()}
 
 
 def select_sft(
