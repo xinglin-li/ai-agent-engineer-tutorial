@@ -6,6 +6,7 @@ Usage (on a GPU with 24 GB or more free):
 Code grades the numbers and cannot see that a right number stands for the wrong thing. The judge covers that. Only the
 NVIDIA tasks are read, because the reference of an XBRL question holds nothing but its result. Same judge, prompt and
 settings as notebook 14, so the verdicts can sit in one table. Each line of FILE names the judge and its revision.
+`--judge` puts another model in the same seat, for example a smaller one on a smaller GPU.
 """
 
 from __future__ import annotations
@@ -44,11 +45,14 @@ def judge_file(
         return list(ex.map(read, runs))
 
 
-def serve(log: Path, timeout_s: float = 1500) -> subprocess.Popen[bytes]:
+def serve_command(judge: str = JUDGE, memory: float = 0.90) -> list[str]:
     limits = ["--limit-mm-per-prompt", json.dumps({"image": 0, "video": 0, "audio": 0})]
-    command = ["vllm", "serve", JUDGE, "--max-model-len", "16384", "--gpu-memory-utilization", "0.90", *limits]
+    return ["vllm", "serve", judge, "--max-model-len", "16384", "--gpu-memory-utilization", f"{memory:.2f}", *limits]
+
+
+def serve(log: Path, judge: str = JUDGE, memory: float = 0.90, timeout_s: float = 1500) -> subprocess.Popen[bytes]:
     with open(log, "wb") as out:
-        server = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT)
+        server = subprocess.Popen(serve_command(judge, memory), stdout=out, stderr=subprocess.STDOUT)
     start = time.time()
     while True:
         try:
@@ -67,6 +71,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--judge", default=JUDGE)
+    parser.add_argument("--memory", type=float, default=0.90, help="share of the GPU the server may take")
+    parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("runs", nargs="+", metavar="NAME=FILE")
     args = parser.parse_args()
     files = {name: Path(path) for name, _, path in (r.partition("=") for r in args.runs)}
@@ -74,14 +81,16 @@ def main() -> int:
         parser.error(f"no such file: {', '.join(missing)}")
     source = args.data / "raw" / "finance-agents" / "nemotron-rl-finance" / "train.jsonl"
     tasks = {t.task_id: t for t in load_nemotron_rl(source, difficulty="all")}
-    server = serve(args.out.with_suffix(".vllm.log"))
+    server = serve(args.out.with_suffix(".vllm.log"), args.judge, args.memory)
     try:
-        revision = Path(snapshot_download(JUDGE, allow_patterns=["config.json"])).name
-        judge = ChatCorrectnessJudge(vllm_chat_model(f"{URL}/v1", model=JUDGE, thinking=False), REFERENCE_PROMPT)
+        revision = Path(snapshot_download(args.judge, allow_patterns=["config.json"])).name
+        judge = ChatCorrectnessJudge(vllm_chat_model(f"{URL}/v1", model=args.judge, thinking=False), REFERENCE_PROMPT)
         with open(args.out, "w", encoding="utf-8", newline="\n") as f:
             for name, path in files.items():
-                rows = judge_file(judge, tasks, path)
-                f.writelines(json.dumps({"run": name, **row, "model": f"{JUDGE}@{revision}"}) + "\n" for row in rows)
+                rows = judge_file(judge, tasks, path, args.workers)
+                f.writelines(
+                    json.dumps({"run": name, **row, "model": f"{args.judge}@{revision}"}) + "\n" for row in rows
+                )
                 print(f"{name}: {len(rows)} answers, {sum(r['judge'] for r in rows)} accepted")
     finally:
         server.terminate()

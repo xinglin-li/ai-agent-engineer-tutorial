@@ -68,8 +68,8 @@ def test_a_failing_model_is_recorded_and_the_day_goes_on() -> None:
 
 
 def test_days_are_deterministic_and_confusion_adds_up() -> None:
-    a = [r.to_dict() for r in _day(0.3, lambda p: p, seed=5, limit=60)]
-    b = [r.to_dict() for r in _day(0.3, lambda p: p, seed=5, limit=60)]
+    a = _day(0.3, lambda p: p, seed=5, limit=60)
+    b = _day(0.3, lambda p: p, seed=5, limit=60)  # equal in everything but the time a session took
     assert a == b
     records = _day(0.3, lambda p: p, seed=5, limit=60)
     table = confusion(records)

@@ -289,3 +289,44 @@ def test_seventeenth_notebook_covers_the_lesson() -> None:
         "17-results.json",
     ]:
         assert needle in text, needle
+
+
+def test_eighteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/18_trimmed_context.ipynb")))
+    for needle in [
+        "trim_tool_results",
+        '"last3-keep300": (3, 300)',
+        "vllm:prefix_cache_hits_total",
+        "billed as",
+        "15-bf16.jsonl",
+        "paired(",
+        "18-results.json",
+    ]:
+        assert needle in text, needle
+
+
+def test_nineteenth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/19_judge_swap.ipynb")))
+    for needle in [
+        "15-judge-heldout.jsonl",
+        "12B again",
+        "SHORT_PROMPT",
+        "judge_agreement",
+        "with_answer_keys",
+        "19-results.json",
+    ]:
+        assert needle in text, needle
+
+
+def test_twentieth_notebook_covers_the_lesson() -> None:
+    text = "\n".join(_source(c) for c in _cells(Path("notebooks/20_student_in_product.ipynb")))
+    for needle in [
+        "Gateway(",
+        "with_backup(",
+        '"hermes"',
+        "asks_for_clarification",
+        "student-w4a16",
+        "paired(",
+        "20-results.json",
+    ]:
+        assert needle in text, needle

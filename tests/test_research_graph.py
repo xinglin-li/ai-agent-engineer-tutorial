@@ -2,13 +2,13 @@
 
 from datetime import date
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 
 from tradeassist.models import ScriptedChatModel
 from tradeassist.rag.dense import FakeEmbedder
 from tradeassist.research.edgar import FilingRef
 from tradeassist.research.filing_parse import ParsedFiling, Section
-from tradeassist.research.graph import build_research_graph, run_task
+from tradeassist.research.graph import TRIMMED, build_research_graph, run_task, trim_tool_results
 from tradeassist.research.store import CorpusStore
 from tradeassist.research.tools import ResearchContext
 
@@ -64,7 +64,7 @@ def test_a_model_that_ignores_the_reminder_is_flagged() -> None:
 
 
 def test_an_exact_repeat_of_a_call_is_pointed_out() -> None:
-    search = {"ticker": "LW", "form_types": ["10-K"]}
+    search: dict[str, object] = {"ticker": "LW", "form_types": ["10-K"]}
     model = ScriptedChatModel(
         responses=[
             _call("sec_filing_search", search, 1),
@@ -108,3 +108,52 @@ def test_tool_names_are_recorded() -> None:
     )
     result = run_task(build_research_graph(model), _ctx(), "1+1?")
     assert result.tools == ["calculate", "submit_final_result"]
+
+
+def _conversation() -> list[AnyMessage]:
+    results = [ToolMessage(f"result {i} " + "x" * 400, tool_call_id=f"c{i}", name="calculate") for i in range(4)]
+    out: list[AnyMessage] = [HumanMessage("Q")]
+    for i, r in enumerate(results):
+        args: dict[str, object] = {"expression": str(i)}
+        out += [_call("calculate", args, i), r]
+    return out
+
+
+def test_trimming_cuts_only_the_older_tool_results() -> None:
+    before = _conversation()
+    after = trim_tool_results(before, last=2, keep=8)
+    tools = [str(m.content) for m in after if isinstance(m, ToolMessage)]
+    assert tools[0] == "result 0\n" + TRIMMED and tools[1] == "result 1\n" + TRIMMED
+    assert tools[2:] == [str(m.content) for m in before if isinstance(m, ToolMessage)][2:]
+    assert [type(m) for m in after] == [type(m) for m in before]  # every call keeps its answer
+    assert "x" * 400 in str(before[2].content)  # the stored conversation is untouched
+    dropped = trim_tool_results(before, last=1)
+    assert [str(m.content) for m in dropped if isinstance(m, ToolMessage)][:3] == [TRIMMED] * 3
+
+
+def test_trimming_never_makes_a_result_longer() -> None:
+    short: list[AnyMessage] = [HumanMessage("Q"), _call("calculate", {"expression": "1+1"}, 1)]
+    short += [ToolMessage("2", tool_call_id="c1"), _call("calculate", {"expression": "2+2"}, 2)]
+    short += [ToolMessage("4", tool_call_id="c2")]
+    assert trim_tool_results(short, last=1) == short
+
+
+def test_the_model_sees_the_view_and_the_record_keeps_everything() -> None:
+    seen: list[list[AnyMessage]] = []
+
+    def view(messages: list[AnyMessage]) -> list[AnyMessage]:
+        seen.append(trim_tool_results(messages, last=0))
+        return seen[-1]
+
+    long = "The effective tax rate 2023? {{lw_10k}}"
+    model = ScriptedChatModel(
+        responses=[
+            _call("parse_html_page", {"url": "https://sec/lw.htm", "key": "lw_10k"}, 1),
+            _call("retrieve_information", {"prompt": long}, 2),
+            _call("submit_final_result", {"final_result": "18.2%"}, 3),
+        ]
+    )
+    result = run_task(build_research_graph(model, view=view), _ctx(), "Q")
+    assert result.final == "18.2%" and len(seen) == 3
+    assert str(seen[-1][-1].content) == TRIMMED
+    assert any("18.2%" in str(m["content"]) for m in result.messages if m["role"] == "tool")

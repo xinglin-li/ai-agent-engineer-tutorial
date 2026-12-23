@@ -3,6 +3,7 @@
 import json
 import threading
 from datetime import date
+from typing import Any
 
 from langchain_core.messages import AIMessage
 
@@ -78,7 +79,7 @@ def test_tool_schemas_hide_the_injected_runtime() -> None:
     assert all("runtime" not in p.get("properties", {}) for p in schemas.values())
 
 
-def _record(task_id: str, steps: int, answer: str = "done", messages: list[dict] | None = None) -> RunRecord:
+def _record(task_id: str, steps: int, answer: str = "done", messages: list[dict[str, Any]] | None = None) -> RunRecord:
     convo = messages or [
         {"role": "system", "content": "s"},
         {"role": "user", "content": "q"},

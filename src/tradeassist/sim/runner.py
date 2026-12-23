@@ -11,8 +11,9 @@ from __future__ import annotations
 import json
 import random
 import re
+import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +53,7 @@ class SessionRecord:
     observed_success: bool
     error: str | None = None
     rewrite_fallback: bool | None = None
+    seconds: float = field(default=0.0, compare=False)  # wall-clock time of the session's model and tool work
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -96,6 +98,7 @@ def run_session(
     max_turns: int = 4,
     opening: str | None = None,
 ) -> SessionRecord:
+    began = time.monotonic()
     ctx = Context.open(broker, persona.tenant_id, persona.user_id, persona.account_id)
     signals: dict[str, bool] = dict.fromkeys(SIGNALS, False)
     turns: list[dict[str, Any]] = []
@@ -162,6 +165,7 @@ def run_session(
         true_success=true_success,
         observed_success=_observed(intent, signals),
         error=error,
+        seconds=round(time.monotonic() - began, 3),
     )
 
 

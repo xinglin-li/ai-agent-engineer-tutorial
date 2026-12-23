@@ -16,6 +16,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
+from openai import APIConnectionError, InternalServerError, RateLimitError
 from pydantic import PrivateAttr, SecretStr
 
 from tradeassist.broker import QUOTES
@@ -42,19 +43,71 @@ def vllm_chat_model(
     temperature: float = 0.0,
     thinking: bool | None = None,
     template_kwargs: dict[str, Any] | None = None,
+    max_retries: int = 2,
 ) -> ChatOpenAI:
     """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'.
 
     `thinking` switches a hybrid-reasoning model's thinking mode through its chat template (Qwen3.5 thinks
     by default); None leaves the template's default. `template_kwargs` passes other chat-template switches,
-    such as Muse Glimmer's reasoning_effort.
+    such as Muse Glimmer's reasoning_effort. `max_retries` counts the client's own retries, with a growing wait, after a
+    429, a 5xx or a lost connection.
     """
     kwargs: dict[str, Any] = {} if thinking is None else {"enable_thinking": thinking}
     kwargs |= template_kwargs or {}
     extra = {"chat_template_kwargs": kwargs} if kwargs else None
     return ChatOpenAI(
-        base_url=base_url, model=model, temperature=temperature, api_key=SecretStr("EMPTY"), extra_body=extra
+        base_url=base_url,
+        model=model,
+        temperature=temperature,
+        api_key=SecretStr("EMPTY"),
+        extra_body=extra,
+        max_retries=max_retries,
     )
+
+
+VENDOR_FAILURES = (RateLimitError, APIConnectionError, InternalServerError)  # a timeout is a connection error here
+
+
+class BackupChatModel(BaseChatModel):
+    """Asks `first`; when the vendor fails (rate limit, 5xx, no connection), asks `backup` instead.
+
+    A refusal or a bad answer is not a vendor failure and is returned as it is. Give `first` few or no retries, or the
+    user waits through them before the backup gets its turn.
+    """
+
+    first: BaseChatModel
+    backup: BaseChatModel
+
+    @property
+    def _llm_type(self) -> str:
+        return "backup"
+
+    def bind_tools(
+        self,
+        tools: Sequence[dict[str, Any] | type | Callable[..., Any] | BaseTool],
+        *,
+        tool_choice: str | None = None,
+        **kwargs: Any,
+    ) -> Runnable[LanguageModelInput, AIMessage]:
+        options = kwargs if tool_choice is None else kwargs | {"tool_choice": tool_choice}
+        spare = self.backup.bind_tools(tools, **options)
+        return self.first.bind_tools(tools, **options).with_fallbacks([spare], exceptions_to_handle=VENDOR_FAILURES)
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: list[str] | None = None,
+        run_manager: CallbackManagerForLLMRun | None = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        try:
+            return self.first._generate(messages, stop, run_manager, **kwargs)
+        except VENDOR_FAILURES:
+            return self.backup._generate(messages, stop, run_manager, **kwargs)
+
+
+def with_backup(first: BaseChatModel, backup: BaseChatModel) -> BackupChatModel:
+    return BackupChatModel(first=first, backup=backup)
 
 
 ORDER_WORDS = re.compile(r"\b(buy|sell|get|grab|dump|order|purchase)\b", re.IGNORECASE)

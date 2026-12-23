@@ -59,6 +59,12 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 12 | Parsing tables: pypdf and pdfplumber against Docling, granite-docling-v2 and PaddleOCR-VL-1.8 on 168 filing pages; rows and values kept, paired, and what a re-parse would cost | [12_parsing_tables.ipynb](notebooks/12_parsing_tables.ipynb) |
 | 13 | Reinforcement learning: the fine-tuned student practices research tasks with the real tools; the code grade is the only reward (GRPO), and only tasks solved in some attempts but not all are used | [13_student_grpo.ipynb](notebooks/13_student_grpo.ipynb) |
 | 14 | Repairing the grade: half of the answers the code grade had failed were right; a judge model copies the final values out of each reference once, code grades against that key, and the training data gets a second version. Runs after 07, before 10 and 13 | [14_answer_keys.ipynb](notebooks/14_answer_keys.ipynb) |
+| 15 | Four bits, twice: training in 4-bit (QLoRA) and serving in FP8 and W4A16, paired on 640 questions, with the unchanged model run twice to show the noise | [15_student_quantized.ipynb](notebooks/15_student_quantized.ipynb) |
+| 16 | Searching 520 RAG configurations: a Pareto front of evidence found against seconds, half the companies held back for the winner, and whether more evidence gives more right answers | [16_rag_config_search.ipynb](notebooks/16_rag_config_search.ipynb) |
+| 17 | Long-term memory: the project's own store with write rules against Mem0 and Graphiti, on conversations whose truth is known, with deletion requests and planted text | [17_memory.ipynb](notebooks/17_memory.ipynb) |
+| 18 | Trimming old tool results: the runs repeated with a shorter context, graded, and the prompt cache it breaks | [18_trimmed_context.ipynb](notebooks/18_trimmed_context.ipynb) |
+| 19 | The judge changed, the product did not: 600 unchanged answers graded again by a smaller judge and by a shortened prompt | [19_judge_swap.ipynb](notebooks/19_judge_swap.ipynb) |
+| 20 | The fine-tuned student takes orders, and two incident drills: a vendor's rate limit with and without a backup, and a changed tool-call format | [20_student_in_product.ipynb](notebooks/20_student_in_product.ipynb) |
 
 ## Model versions and traces
 

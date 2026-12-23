@@ -107,12 +107,42 @@ def _note_repeats(
     return result
 
 
-def build_research_graph(model: BaseChatModel, checkpointer: Any = None) -> Any:
+TRIMMED = "[older tool result removed to save space; call the tool again if you need it]"
+
+
+def trim_tool_results(messages: list[AnyMessage], last: int, keep: int = 0) -> list[AnyMessage]:
+    """The conversation with only the `last` newest tool results in full; older ones keep their first `keep` characters.
+
+    The calls themselves stay, and every call keeps an answer, because chat APIs reject a tool call without one. A
+    result that the note would make longer is left alone. The input is not changed.
+    """
+    results = [i for i, m in enumerate(messages) if isinstance(m, ToolMessage)]
+    older = set(results[: max(0, len(results) - last)])
+    out: list[AnyMessage] = []
+    for i, message in enumerate(messages):
+        if i in older:
+            text = str(message.content)
+            head = text[:keep].rstrip()
+            short = f"{head}\n{TRIMMED}" if head else TRIMMED
+            if len(short) < len(text):
+                message = message.model_copy(update={"content": short})
+        out.append(message)
+    return out
+
+
+def build_research_graph(
+    model: BaseChatModel,
+    checkpointer: Any = None,
+    view: Callable[[list[AnyMessage]], list[AnyMessage]] | None = None,
+) -> Any:
+    """`view` decides what the model is shown at each step, for example trimmed tool results. The state, and so the
+    record of the run, keeps every message in full."""
     bound = model.bind_tools(RESEARCH_TOOLS)
 
     def agent(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict[str, Any]:
         system = SystemMessage(SYSTEM_PROMPT.format(as_of=runtime.context.as_of.isoformat()))
-        return {"messages": [bound.invoke([system, *state["messages"]])]}
+        shown = view(state["messages"]) if view else state["messages"]
+        return {"messages": [bound.invoke([system, *shown])]}
 
     def after_agent(state: ResearchState) -> str:
         last = state["messages"][-1]

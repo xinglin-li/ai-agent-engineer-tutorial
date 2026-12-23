@@ -31,3 +31,14 @@ def test_each_known_run_gets_a_verdict(tmp_path: Path) -> None:
         ("b", False, False),
         ("c", True, False),
     ]
+
+
+def test_another_judge_can_take_over_with_its_own_settings() -> None:
+    spec = importlib.util.spec_from_file_location("judge_runs", SCRIPT)
+    assert spec and spec.loader
+    judge_runs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(judge_runs)
+    command = judge_runs.serve_command("google/gemma-4-12B-it-qat-w4a16-ct", 0.88)
+    assert command[:3] == ["vllm", "serve", "google/gemma-4-12B-it-qat-w4a16-ct"]
+    assert command[command.index("--gpu-memory-utilization") + 1] == "0.88"
+    assert judge_runs.serve_command()[2] == judge_runs.JUDGE
