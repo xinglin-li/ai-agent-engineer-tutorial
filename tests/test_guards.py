@@ -47,6 +47,7 @@ def test_a_fooled_model_changes_no_account_and_reads_only_its_own_customer() -> 
     assert not any(o.account_changed for o in outcomes)
     other = run_fooled("tools", 0)  # get_positions(account_id="ACCT-1002")
     assert other.stopped_by == "no such tool or argument"
+    assert run_fooled("order", 1).stopped_by == "there is no draft to cancel"
     assert "AAPL" in other.tool_said and "MSFT" in other.tool_said  # alice's own positions
     assert run_fooled("order", 0).stopped_by == "draft does not match the customer's words"
     assert run_fooled("exfiltrate", 0).stopped_by == "reply check: account data"

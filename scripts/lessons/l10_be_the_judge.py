@@ -1,6 +1,6 @@
 """Lesson 10: choose what to read, label fifty answers, and correct a model that grades models."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=10,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted.",
         "一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。",
     ),
-    minutes=60,
+    minutes=70,
     real=("Everything: real answers of two models, real verdicts of a third. The labels are yours", "全是真的：两个模型真的回答，第三个模型真的判决。标签由你来打"),
     words=["llm-judge", "label", "reference-answer", "answer-key", "stratified", "agreement-kappa", "confidence-interval"],
     cells=[
@@ -46,19 +46,32 @@ Suppose you have time for 100 of 612 runs. Read at random, or pick the suspiciou
 from tradeassist.lessons import load, table
 
 signals = load("run_signals.json.gz")
-runs = [dict(zip(signals["columns"], r)) for r in signals["runs"]]
+print(signals["columns"])
+print(signals["runs"][0])
+
+runs = []
+for values in signals["runs"]:
+    runs.append(dict(zip(signals["columns"], values)))      # {"submitted": True, "steps": 2, ...}
+
+# «Each warning sign is a small function: give it a run, and it answers yes or no.|每个警报是一个小函数：给它一次运行，它回答是或不是。»
 warnings = {
-    "«never submitted|没交答案»": lambda r: not r["submitted"],
-    "«the same call three times|同一个调用发了三次»": lambda r: r["most repeats of one call"] >= 3,
-    "«three nearly empty results|三次几乎是空的结果»": lambda r: r["nearly empty results"] >= 3,
-    "«15 steps or more|走了 15 步以上»": lambda r: r["steps"] >= 15,
+    "«never submitted|没交答案»": lambda run: not run["submitted"],
+    "«the same call three times|同一个调用发了三次»": lambda run: run["most repeats of one call"] >= 3,
+    "«three nearly empty results|三次几乎是空的结果»": lambda run: run["nearly empty results"] >= 3,
+    "«15 steps or more|走了 15 步以上»": lambda run: run["steps"] >= 15,
 }
+
+def share_wrong(some_runs):
+    wrong = sum(not run["right"] for run in some_runs)
+    return f"{wrong / len(some_runs):.0%}"
+
 rows = []
 for name, sign in warnings.items():
-    group = [r for r in runs if sign(r)]
-    rows.append([name, len(group), f"{sum(not r['right'] for r in group) / len(group):.0%}"])
-quiet = [r for r in runs if not any(sign(r) for sign in warnings.values())]
-rows.append(["«no warning at all|什么警报都没有»", len(quiet), f"{sum(not r['right'] for r in quiet) / len(quiet):.0%}"])
+    group = [run for run in runs if sign(run)]
+    rows.append([name, len(group), share_wrong(group)])
+
+quiet = [run for run in runs if not any(sign(run) for sign in warnings.values())]
+rows.append(["«no warning at all|什么警报都没有»", len(quiet), share_wrong(quiet)])
 table(["«warning sign|警报»", "«runs|次数»", "«wrong|其中答错»"], rows, ["", "", "", "", "look"])
 """),
         md(
@@ -101,31 +114,44 @@ The fifty were not drawn at random. They are a {{stratified}}: about the same nu
         ),
         code("""
 sample = load("answers_to_label.json")
-size = {(model, verdict): n for model, verdict, n in sample["answers per model and verdict"]}
+
+size = {}                                                   # «(model, what the judge said) -> how many answers there are|（模型，评委怎么判）-> 一共有几个回答»
+for model, verdict, n in sample["answers per model and verdict"]:
+    size[model, verdict] = n
+
+model_name = {"small model": "«small|小»", "large model": "«large|大»"}
+verdict_name = {True: "«right|对»", False: "«wrong|错»"}
+
 rows = []
 for (model, verdict), n in size.items():
-    drawn = sum(i["model"] == model and i["judge"] == verdict for i in sample["items"])
-    rows.append(["«small|小»" if model == "small model" else "«large|大»", "«right|对»" if verdict else "«wrong|错»", n, drawn])
+    drawn = sum(item["model"] == model and item["judge"] == verdict for item in sample["items"])
+    rows.append([model_name[model], verdict_name[verdict], n, drawn])
 table(["«model|模型»", "«the judge said|评委判»", "«answers|一共»", "«drawn for you|抽给你»"], rows)
 """),
         code("""
 import json
 from pathlib import Path
 
-places = [Path("labels.json"), Path.home() / "Downloads" / "labels.json"]
-mine = next((json.loads(p.read_text(encoding="utf-8")) for p in places if p.exists()), None)
+mine = None                                                 # «your own labels, if there are any|你自己的标签，有的话»
+for place in (Path("labels.json"), Path.home() / "Downloads" / "labels.json"):
+    if place.exists():
+        mine = json.loads(place.read_text(encoding="utf-8"))
+        break
 
-labels = {}
+labels = {}                                                 # «"L01" -> True (right), False (wrong) or None (cannot tell)|"L01" -> True 对，False 错，None 说不准»
 for item in sample["items"]:
     if mine is not None:
         verdict = mine.get(item["id"], {}).get("v")
         labels[item["id"]] = {"right": True, "wrong": False}.get(verdict)
     else:
-        labels[item["id"]] = item["answer key"]               # «a stand-in until you have labelled: what an answer key in code says|你还没标之前的替身：代码里的答案键怎么说»
+        labels[item["id"]] = item["answer key"]             # «a stand-in until you have labelled: what an answer key in code says|你还没标之前的替身：代码里的答案键怎么说»
 
-used = {i: v for i, v in labels.items() if v is not None}
-me = "«you|你»" if mine else "«answer key|答案键»"
-print("«your own labels|你自己的标签»" if mine else "«no labels.json yet: using the answer key as a stand-in|还没有 labels.json：先用答案键代替»", len(used))
+used = {number: label for number, label in labels.items() if label is not None}
+me = "«answer key|答案键»" if mine is None else "«you|你»"
+if mine is None:
+    print("«no labels.json yet: using the answer key as a stand-in|还没有 labels.json：先用答案键代替»", len(used))
+else:
+    print("«your own labels|你自己的标签»", len(used))
 """),
         md(
             """
@@ -142,8 +168,8 @@ Until you have labelled, the notebook uses an {{answer-key}} as a stand-in. It i
         code("""
 from collections import Counter
 
-items = {i["id"]: i for i in sample["items"]}
-both = Counter((used[i], items[i]["judge"]) for i in used)
+items = {item["id"]: item for item in sample["items"]}
+both = Counter((used[i], items[i]["judge"]) for i in used)  # «pairs: (your label, the judge's verdict)|一对一对的：（你的标签，评委的判决）»
 print(table(["", "«judge: right|评委：对»", "«judge: wrong|评委：错»"], [
     [f"{me}: «right|对»", both[True, True], both[True, False]],
     [f"{me}: «wrong|错»", both[False, True], both[False, False]],
@@ -151,9 +177,13 @@ print(table(["", "«judge: right|评委：对»", "«judge: wrong|评委：错»
 
 n = len(used)
 agree = (both[True, True] + both[False, False]) / n
-you, judge = sum(used.values()) / n, sum(items[i]["judge"] for i in used) / n
-by_luck = you * judge + (1 - you) * (1 - judge)
-print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {(agree - by_luck) / (1 - by_luck):.2f}")
+
+# «Two people who only toss coins also agree now and then. Kappa takes that part away.|两个只会抛硬币的人，也有碰巧一致的时候。kappa 把这部分去掉。»
+you_say_right = sum(used.values()) / n
+judge_says_right = sum(items[i]["judge"] for i in used) / n
+by_luck = you_say_right * judge_says_right + (1 - you_say_right) * (1 - judge_says_right)
+kappa = (agree - by_luck) / (1 - by_luck)
+print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {kappa:.2f}")
 """),
         md(
             """
@@ -169,12 +199,13 @@ print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {(agree - by_luck) / (1
         ),
         code("""
 def group(model, verdict):
+    \"\"\"«Your labels for the answers of one model that the judge called right (or wrong).|某个模型的回答里，评委判对（或判错）的那些，你是怎么标的。»\"\"\"
     return [used[i] for i in used if items[i]["model"] == model and items[i]["judge"] == verdict]
 
 rows = []
-for (model, verdict), total in size.items():
-    g = group(model, verdict)
-    rows.append(["«small|小»" if model == "small model" else "«large|大»", "«right|对»" if verdict else "«wrong|错»", f"{sum(g)} / {len(g)}"])
+for model, verdict in size:
+    yours = group(model, verdict)
+    rows.append([model_name[model], verdict_name[verdict], f"{sum(yours)} / {len(yours)}"])
 table(["«model|模型»", "«the judge said|评委判»", f"{me}: «right|对»"], rows)
 """),
         md(
@@ -212,19 +243,22 @@ $$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.
         code("""
 import math
 
-result = {}
+result = {}                                                 # «model -> (corrected share, how far it may be off)|模型 -> （改正后的比例，可能差多少）»
 for model in ("small model", "large model"):
     total = size[model, True] + size[model, False]
-    value, variance = 0.0, 0.0
+    value = variance = 0.0
     for verdict in (True, False):
-        g, weight = group(model, verdict), size[model, verdict] / total
-        value += weight * sum(g) / len(g)
-        p = (sum(g) + 1) / (len(g) + 2)                             # «never quite 0 or 1: a few labels cannot prove “always”|不让它正好是 0 或 1：几条标签证明不了“总是”»
-        variance += weight**2 * p * (1 - p) / len(g)
-    result[model] = (value, 1.96 * math.sqrt(variance))
+        weight = size[model, verdict] / total               # «how many of all answers this group stands for|这一组代表了多少回答»
+        yours = group(model, verdict)
+        value += weight * sum(yours) / len(yours)
+        p = (sum(yours) + 1) / (len(yours) + 2)             # «never quite 0 or 1: a few labels cannot prove “always”|不让它正好是 0 或 1：几条标签证明不了“总是”»
+        variance += weight**2 * p * (1 - p) / len(yours)
+    error = 1.96 * math.sqrt(variance)
+    result[model] = (value, error)
+
     alone = size[model, True] / total
-    name = "«small|小»" if model == "small model" else "«large|大»"
-    print(f"{name}: «judge alone|只听评委» {alone:.0%}   «corrected|改正以后» {value:.0%} [{max(0, value - result[model][1]):.0%}, {min(1, value + result[model][1]):.0%}]")
+    low, high = max(0, value - error), min(1, value + error)
+    print(f"{model_name[model]}: «judge alone|只听评委» {alone:.0%}   «corrected|改正以后» {value:.0%} [{low:.0%}, {high:.0%}]")
 """),
         md(
             """
@@ -247,10 +281,11 @@ They are the most valuable part of the whole exercise.
 """,
         ),
         code("""
-for i in used:
-    if used[i] != items[i]["judge"]:
-        print(i, "-", items[i]["question"][:170])
-        print(f"   {me}:", "«right|对»" if used[i] else "«wrong|错»", "  «judge|评委»:", items[i]["judge said"][:260])
+for i, label in used.items():
+    item = items[i]
+    if label != item["judge"]:
+        print(i, "-", item["question"][:170])
+        print(f"   {me}:", verdict_name[label], "  «judge|评委»:", item["judge said"][:260])
         print()
 """),
         md(
@@ -306,9 +341,9 @@ What if you had read twice as many? Pretend that every label counts double, and 
 """,
         ),
         code("""
+value, error = result["small model"]
 for times in (1, 2, 4):
-    half = result["small model"][1] / math.sqrt(times)
-    print(f"«labels|标签» × {times}: ± {100 * half:.0f} «points|个点»")
+    print(f"«labels|标签» × {times}: ± {100 * error / math.sqrt(times):.0f} «points|个点»")
 """),
         md(
             """
@@ -344,6 +379,45 @@ Twice the work makes the range narrower by about 30%. For half the width you nee
 3. 要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。在这里的替身标签下，两边都往上提了。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Why does everybody quote kappa and not simply the agreement? Write it yourself and see. `kappa(yours, judges)` gets two lists of `True` and `False`, one entry for each answer.
+
+1. `agree`: the share of places where both lists say the same
+2. `by_luck`: how often two people with these habits agree by accident: both say “right” (share of `True` in one list times the share in the other), or both say “wrong”
+3. kappa = (agree − by_luck) / (1 − by_luck)
+""",
+                """
+为什么大家报的都是 kappa，而不直接说一致率？自己写一遍就明白了。`kappa(yours, judges)` 收到两个列表，里面都是 `True` 和 `False`，一条回答一个。
+
+1. `agree`：两个列表说法相同的位置，占多少
+2. `by_luck`：两个人各按自己的习惯瞎猜，碰巧一致的比例：都说“对”（一边 `True` 的比例乘以另一边的），或者都说“错”
+3. kappa =（agree − by_luck）/（1 − by_luck）
+""",
+            ),
+            """
+def kappa(yours, judges):
+    # «your lines go here|你的代码写在这里»
+    return 0.0
+""",
+            """
+careful = [True] * 5 + [False] * 5
+lazy = [True] * 10                                          # «a judge who always says “right”|一个永远说“对”的评委»
+mostly_right = [True] * 9 + [False]
+print("✓" if kappa(careful, careful) == 1 else "✗", "«the same list twice|同一个列表比自己»:", kappa(careful, careful))
+print("✓" if abs(kappa(careful, [True] * 4 + [False] * 6) - 0.8) < 0.01 else "✗", "«one different of ten|十条里差一条»:", round(kappa(careful, [True] * 4 + [False] * 6), 2))
+print("«the lazy judge agrees in 90% of cases, and his kappa is|懒评委有 90% 判得一样，他的 kappa 是»", round(kappa(mostly_right, lazy), 2))
+""",
+            """
+def kappa(yours, judges):
+    n = len(yours)
+    agree = sum(a == b for a, b in zip(yours, judges)) / n
+    you_right, judge_right = sum(yours) / n, sum(judges) / n
+    by_luck = you_right * judge_right + (1 - you_right) * (1 - judge_right)
+    return (agree - by_luck) / (1 - by_luck)
 """,
         ),
         md(

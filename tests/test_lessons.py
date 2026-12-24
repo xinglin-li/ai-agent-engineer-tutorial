@@ -42,7 +42,8 @@ def test_load_outside_the_project_says_where_to_start(tmp_path: Path, monkeypatc
 def test_table_escapes_text_and_colors_rows() -> None:
     html = table(["name", "value"], [["<b>", 1], ["ok", 2.5]], ["bad", ""])._repr_html_()
     assert "&lt;b&gt;" in html and "<b>" not in html
-    assert html.count("background") == 1
+    assert "background" not in html  # color is a small dot in front of the row, never a painted row
+    assert html.count("🔴") == 1 and html.count("<td") == 6
     assert "2.5" in html
 
 

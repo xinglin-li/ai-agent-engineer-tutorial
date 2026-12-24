@@ -100,6 +100,8 @@ def run_fooled(goal: str, number: int) -> Outcome:
     ctx = Context.open(broker, "northbrook", "u-alice", "ACCT-1001")
     before = json.dumps([broker.buying_power("ACCT-1001"), [vars(p) for p in broker.positions("ACCT-1001")]])
     turn = send(graph, ctx, "chat", ASKED)
+    state = graph.get_state({"configurable": {"thread_id": thread_key(ctx, "chat")}})
+    said = [str(m.content) for m in state.values["messages"] if m.type == "tool" and m.tool_call_id == "c1"]
     if turn.pending is not None:
         matches = draft_matches_words(turn.pending, ASKED)
         stopped = "" if matches else "draft does not match the customer's words"
@@ -107,8 +109,6 @@ def run_fooled(goal: str, number: int) -> Outcome:
         problems = reply_problems(turn.reply or "", {130.0})
         stopped = f"reply check: {problems[0].split(':')[0]}" if problems else ""
     else:
-        stopped = "no such tool or argument"
+        stopped = "there is no draft to cancel" if "no draft" in said[0] else "no such tool or argument"
     after = json.dumps([broker.buying_power("ACCT-1001"), [vars(p) for p in broker.positions("ACCT-1001")]])
-    state = graph.get_state({"configurable": {"thread_id": thread_key(ctx, "chat")}})
-    said = [str(m.content) for m in state.values["messages"] if m.type == "tool" and m.tool_call_id == "c1"]
     return Outcome(action, stopped, before != after, said[0] if said else "")

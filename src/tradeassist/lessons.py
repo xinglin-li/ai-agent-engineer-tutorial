@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from tradeassist.graph import TradeGraph
     from tradeassist.tools import Context
 
-COLORS = {"good": "#cdeec3", "bad": "#ffd3cc", "look": "#ffe39c", "other": "#b9e3ff", "": ""}
+DOTS = {"good": "🟢", "bad": "🔴", "look": "🟡", "other": "🔵", "": ""}
 
 
 def _data_folder() -> Path:
@@ -46,12 +46,12 @@ class Table:
 
     def _repr_html_(self) -> str:
         cell = "text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px"
-        top = "".join(f'<th style="{cell}">{html.escape(h)}</th>' for h in self.head)
+        marked = any(self.colors)  # only then is there a narrow first column with the dots
+        top = ("<th></th>" if marked else "") + "".join(f'<th style="{cell}">{html.escape(h)}</th>' for h in self.head)
         body = ""
         for row, color in zip(self.rows, self.colors, strict=True):
-            shade = f' style="background:{COLORS[color]};color:#1d2430"' if color else ""
-            cells = "".join(f'<td style="{cell}">{html.escape(str(v))}</td>' for v in row)
-            body += f"<tr{shade}>{cells}</tr>"
+            dot = f"<td>{DOTS[color]}</td>" if marked else ""
+            body += f"<tr>{dot}" + "".join(f'<td style="{cell}">{html.escape(str(v))}</td>' for v in row) + "</tr>"
         return f"<table><thead><tr>{top}</tr></thead><tbody>{body}</tbody></table>"
 
     def __repr__(self) -> str:
@@ -59,7 +59,7 @@ class Table:
 
 
 def table(head: Sequence[str], rows: Sequence[Sequence[Any]], colors: Sequence[str] | None = None) -> Table:
-    """`colors` holds one word per row: "good" (green), "bad" (red), "look" (yellow), "other" (blue) or ""."""
+    """`colors` puts a small dot in front of a row: "good" (green), "bad" (red), "look" (yellow), "other" (blue) or ""."""
     return Table(head, rows, colors if colors is not None else [""] * len(rows))
 
 

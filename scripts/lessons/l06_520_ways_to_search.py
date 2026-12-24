@@ -1,6 +1,6 @@
 """Lesson 6: choosing a set-up out of 520, and how much of the best score is luck."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=6,
@@ -10,9 +10,10 @@ LESSON = Lesson(
         "Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck.",
         "一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。",
     ),
-    minutes=40,
+    minutes=50,
     real=("Everything: 150 real questions, and results computed on a graphics card", "全是真的：150 道真实的考题，结果是在显卡上算出来的"),
     words=["reranker", "pareto", "winners-curse", "dev-test", "evidence", "llm-judge", "noise"],
+    python=["zip", "merge-dicts", "sorted-key", "numpy"],
     cells=[
         md(
             """
@@ -52,12 +53,19 @@ from statistics import mean
 from tradeassist.lessons import load, table
 
 data = load("search_setups.json.gz")
-setups = [dict(zip(data["columns"], s)) for s in data["setups"]]        # «zip pairs each column name with its value|zip 把列名和值一对一配起来»
-for s in setups:
-    s["found"] = [int(bit) for bit in s["found"]]                       # «one 0 or 1 per question: was the evidence among the passages?|每题一个 0 或 1：给的几段里有没有证据»
-    s["share"] = mean(s["found"])
+print(data["columns"])
+print(data["setups"][0][:6], "...")
 
-rows = [[s["chunks"], s["w"], s["reranker"], s["depth"], s["k"], f"{s['seconds']:.2f}", f"{s['share']:.0%}"] for s in (setups[0], setups[137], setups[-1])]
+setups = []
+for values in data["setups"]:
+    setup = dict(zip(data["columns"], values))              # «zip pairs each column name with its value|zip 把列名和值一对一配起来»
+    setup["found"] = [int(bit) for bit in setup["found"]]   # «"0100..." becomes [0, 1, 0, 0, ...]: was the evidence shown, question by question?|"0100……" 变成 [0, 1, 0, 0, ……]：一题一题地看，证据给到了没有»
+    setup["share"] = mean(setup["found"])
+    setups.append(setup)
+
+rows = []
+for s in (setups[0], setups[137], setups[-1]):
+    rows.append([s["chunks"], s["w"], s["reranker"], s["depth"], s["k"], f"{s['seconds']:.2f}", f"{s['share']:.0%}"])
 print(len(setups), "«set-ups; three of them|种配置，看其中三种»:")
 table(["«cut|怎么切»", "«weight of words|按词的分量»", "«reranker|重排器»", "«re-reads|重读»", "«shows|给几段»", "«seconds|秒»", "«evidence found|找到证据»"], rows)
 """),
@@ -81,12 +89,21 @@ Start from where the product began, and turn a single knob:
 start = {"chunks": "pypdf-1500", "w": 0.0, "reranker": "none", "depth": 10, "k": 5}
 
 def find(**change):
-    want = {**start, **change}                                          # «copy `start`, then overwrite what was given|先抄一份 start，再用传进来的盖掉»
-    return next(s for s in setups if all(s[knob] == value for knob, value in want.items()))
+    \"\"\"«The set-up that differs from `start` only in what is named.|和 start 只差指明的那几项的配置。»\"\"\"
+    want = {**start, **change}                              # «copy `start`, then overwrite what was given|先抄一份 start，再用传进来的盖掉»
+    for setup in setups:
+        if all(setup[knob] == value for knob, value in want.items()):
+            return setup
 
-tries = [("«as it was|原来的样子»", find()), ("«cut by whole pages|改成整页一块»", find(chunks="plumber-page")), ("«show 12 passages instead of 5|给 12 段，不是 5 段»", find(k=12)),
-         ("«large reranker|加大重排器»", find(reranker="4B", depth=20)), ("«a little search by words|加一点按词搜»", find(w=0.1))]
-table(["«change|改动»", "«evidence found|找到证据»", "«seconds|秒»"], [[name, f"{s['share']:.0%}", f"{s['seconds']:.2f}"] for name, s in tries], ["", "good", "", "", ""])
+tries = [
+    ("«as it was|原来的样子»", find()),
+    ("«cut by whole pages|改成整页一块»", find(chunks="plumber-page")),
+    ("«show 12 passages instead of 5|给 12 段，不是 5 段»", find(k=12)),
+    ("«large reranker|加大重排器»", find(reranker="4B", depth=20)),
+    ("«a little search by words|加一点按词搜»", find(w=0.1)),
+]
+rows = [[name, f"{s['share']:.0%}", f"{s['seconds']:.2f}"] for name, s in tries]
+table(["«change|改动»", "«evidence found|找到证据»", "«seconds|秒»"], rows, ["", "good", "", "", ""])
 """),
         md(
             """
@@ -107,24 +124,37 @@ least as much, in less time. What remains is called the {{pareto}}.
         ),
         code("""
 def front(setups, score):
-    \"\"\"Walk from fast to slow and keep a set-up only when it finds more than every faster one.\"\"\"
+    \"\"\"«Walk from fast to slow, and keep a set-up only when it finds more than every faster one.|从快到慢走一遍，只有比所有更快的都找得多，才留下。»\"\"\"
     kept, best = [], -1
-    for s in sorted(setups, key=lambda s: (s["seconds"], -score(s))):
-        if score(s) > best:
-            kept.append(s)
-            best = score(s)
+    for setup in sorted(setups, key=lambda s: (s["seconds"], -score(s))):
+        if score(setup) > best:
+            kept.append(setup)
+            best = score(setup)
     return kept
 
-search_on = set(data["companies to search on"])                         # «half of the companies|一半的公司»
-mine = [i for i, company in enumerate(data["company of each question"]) if company in search_on]
-others = [i for i in range(150) if i not in mine]
-on_mine = lambda s: mean(s["found"][i] for i in mine)
-on_others = lambda s: mean(s["found"][i] for i in others)
+# «Choose on the questions of one half of the companies. Keep the other half for an honest check.|用一半公司的题来挑，另一半留着，最后老实地考一次。»
+search_on = set(data["companies to search on"])
+mine, others = [], []                                       # «numbers of the questions|题目的编号»
+for i, company in enumerate(data["company of each question"]):
+    if company in search_on:
+        mine.append(i)
+    else:
+        others.append(i)
+
+def on_mine(setup):
+    return mean(setup["found"][i] for i in mine)
+
+def on_others(setup):
+    return mean(setup["found"][i] for i in others)
 
 kept = front(setups, on_mine)
 print(len(setups), "->", len(kept))
-rows = [[s["chunks"], s["w"], s["reranker"], s["k"], f"{s['seconds']:.2f}", f"{on_mine(s):.0%}", f"{on_others(s):.0%}"] for s in kept]
-table(["«cut|怎么切»", "«words|按词»", "«reranker|重排器»", "«shows|给几段»", "«seconds|秒»", "«found|找到»", "«found, other companies|找到（另一半公司）»"], rows, [""] * (len(rows) - 2) + ["look", "bad"])
+
+rows = []
+for s in kept:
+    rows.append([s["chunks"], s["w"], s["reranker"], s["k"], f"{s['seconds']:.2f}", f"{on_mine(s):.0%}", f"{on_others(s):.0%}"])
+head = ["«cut|怎么切»", "«words|按词»", "«reranker|重排器»", "«shows|给几段»", "«seconds|秒»", "«found|找到»", "«found, other companies|找到（另一半公司）»"]
+table(head, rows, [""] * (len(rows) - 2) + ["look", "bad"])
 """),
         md(
             """
@@ -155,7 +185,10 @@ But careful. Maybe the other companies are simply harder? Look at set-ups that n
 winner = kept[-1]
 same_kind = [s for s in setups if s["chunks"] == "plumber-page" and s is not winner]
 print(f"«winner|冠军»: {on_mine(winner):.0%} -> {on_others(winner):.0%}")
-print(f"«{len(same_kind)} other whole-page set-ups, on average|其他 {len(same_kind)} 种整页配置，平均»: {mean(map(on_mine, same_kind)):.0%} -> {mean(map(on_others, same_kind)):.0%}")
+
+before = mean(on_mine(s) for s in same_kind)
+after = mean(on_others(s) for s in same_kind)
+print(f"«{len(same_kind)} other whole-page set-ups, on average|其他 {len(same_kind)} 种整页配置，平均»: {before:.0%} -> {after:.0%}")
 """),
         md(
             """
@@ -170,22 +203,26 @@ import random
 
 import numpy as np
 
-found = np.array([s["found"] for s in setups])                          # «520 rows, 150 columns|520 行，150 列»
+found = np.array([s["found"] for s in setups])              # «a table of 0 and 1: 520 rows (set-ups), 150 columns (questions)|一张 0 和 1 的表：520 行（配置），150 列（题）»
 company = np.array(data["company of each question"])
-names, rng, drops = sorted(set(company)), random.Random(0), []
+names = sorted(set(company))
+rng = random.Random(0)
+
+drops = []
 for _ in range(500):
     rng.shuffle(names)
-    left = np.isin(company, names[: len(names) // 2])
-    champion = found[:, left].mean(axis=1).argmax()                     # «the row with the best average on the left half|左半边平均最高的那一行»
-    drops.append(found[champion, left].mean() - found[champion, ~left].mean())
+    left = np.isin(company, names[: len(names) // 2])       # «True for the questions about half of the companies|问的是其中一半公司的题，就是 True»
+    averages = found[:, left].mean(axis=1)                  # «one average per row, so one per set-up|每行算一个平均，也就是每种配置一个»
+    champion = averages.argmax()                            # «the number of the row with the highest average|平均最高的是第几行»
+    drops.append(found[champion, left].mean() - found[champion, ~left].mean())       # «~left: the other half|~left：另外那一半»
 print(f"«500 random splits: the winner loses|500 次随机对半分：冠军平均掉» {100 * np.mean(drops):.1f} «points|个点»")
 
-small = []
+too_high = []
 for _ in range(500):
-    few = rng.sample(range(150), 15)
+    few = rng.sample(range(150), 15)                        # «choose with only 15 questions|只用 15 道题来挑»
     champion = found[:, few].mean(axis=1).argmax()
-    small.append(found[champion, few].mean() - found[champion].mean())
-print(f"«the same choice made on only 15 questions: the score is|只用 15 道题来挑：分数虚高» {100 * np.mean(small):.1f} «points too high|个点»")
+    too_high.append(found[champion, few].mean() - found[champion].mean())
+print(f"«the same choice made on only 15 questions: the score is|只用 15 道题来挑：分数虚高» {100 * np.mean(too_high):.1f} «points too high|个点»")
 """),
         md(
             """
@@ -205,13 +242,18 @@ Finding evidence is not the goal. The answer is. So four of the set-ups were use
         ),
         code("""
 label = {"fastest": "«the fastest|最快的»", "where we started": "«where we started|原来的样子»", "whole pages": "«whole pages|整页»", "top score": "«top score|冠军»"}
+knobs = ("chunks", "w", "reranker", "depth", "k")
+
 rows = []
-for name, a in data["answered"].items():
-    s = next(s for s in setups if [s[c] for c in ("chunks", "w", "reranker", "depth", "k")] == a["setup"])
-    right, silent = [b == "1" for b in a["right"]], [b == "1" for b in a["said not found"]]
-    wrong = sum(not r and not q for r, q in zip(right, silent))
-    rows.append([label[name], f"{s['share']:.0%}", f"{mean(right):.1%}", sum(silent), wrong, f"{a['seconds']:.1f}"])
-table(["", "«evidence found|找到证据»", "«right|答对»", "«said “not found”|说“没找到”»", "«answered, but wrong|答了，但是错»", "«seconds|秒»"], rows, ["", "", "good", "bad"])
+for name, result in data["answered"].items():
+    setup = next(s for s in setups if [s[knob] for knob in knobs] == result["setup"])
+    right = [bit == "1" for bit in result["right"]]
+    silent = [bit == "1" for bit in result["said not found"]]
+    wrong = sum(not r and not q for r, q in zip(right, silent))              # «neither right nor silent|既没答对，也没说“没找到”»
+    rows.append([label[name], f"{setup['share']:.0%}", f"{mean(right):.1%}", sum(silent), wrong, f"{result['seconds']:.1f}"])
+
+head = ["", "«evidence found|找到证据»", "«right|答对»", "«said “not found”|说“没找到”»", "«answered, but wrong|答了，但是错»", "«seconds|秒»"]
+table(head, rows, ["", "", "good", "bad"])
 """),
         md(
             """
@@ -237,7 +279,13 @@ An example of the last point. The proof was in front of the model both times:
 example = data["examples"]["more evidence hurt"]
 print("Q:", example["question"])
 print("«reference|参考答案»:", example["reference"])
-rows = [[label[name], "«yes|在»" if a["evidence was shown"] else "«no|不在»", "«right|对»" if a["right"] else "«wrong|错»", a["text"][:230]] for name, a in example["answers"].items() if name in ("whole pages", "top score")]
+
+rows = []
+for name in ("whole pages", "top score"):
+    a = example["answers"][name]
+    shown = "«yes|在»" if a["evidence was shown"] else "«no|不在»"
+    verdict = "«right|对»" if a["right"] else "«wrong|错»"
+    rows.append([label[name], shown, verdict, a["text"][:230]])
 table(["", "«proof shown?|证明给到了吗»", "", "«answer|回答»"], rows, ["good", "bad"])
 """),
         md(
@@ -281,11 +329,11 @@ Your product manager gives you a limit: search may take at most `limit` seconds.
 """,
         ),
         code("""
-limit = 1.0
+limit = 1.0                                                 # «seconds per question|每题几秒»
 
 allowed = [s for s in kept if s["seconds"] <= limit]
-choice = allowed[-1]                                                    # «the front is sorted, so the last one finds the most|前沿是排好序的，最后一个找得最多»
-print({k: choice[k] for k in ("chunks", "w", "reranker", "k")})
+choice = allowed[-1]                                        # «the front is sorted, so the last one finds the most|前沿是排好序的，最后一个找得最多»
+print({knob: choice[knob] for knob in ("chunks", "w", "reranker", "k")})
 print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见过的公司上找到» {on_others(choice):.0%}")
 """),
         md(
@@ -318,6 +366,35 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
 3. 同一家公司的题彼此很像。要是两边都有，测试那一半就不算真的“没见过”，成绩会比遇到新客户的文件时好看。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Another way to say what the front is: *nobody beats these set-ups*. One set-up beats another when it is at least as fast **and** finds at least as much, and is better in one of the two.
+
+Write `beats(a, b)`. Each set-up has `["seconds"]` and `["share"]`. The check then counts the set-ups that nobody beats.
+""",
+                """
+“前沿”还可以换个说法：**没有谁能赢过它们**。一种配置赢过另一种，意思是：至少一样快，**而且**找到的至少一样多，并且其中有一样更好。
+
+写出 `beats(a, b)`。每种配置都有 `["seconds"]`（几秒）和 `["share"]`（找到证据的比例）。下面的检查会用它数一数，有几种配置谁都赢不了。
+""",
+            ),
+            """
+def beats(a, b):
+    # «your lines go here|你的代码写在这里»
+    return False
+""",
+            """
+unbeaten = [s for s in setups if not any(beats(other, s) for other in setups)]
+print("✓ «right|对了»:" if len(unbeaten) == 21 else "«not yet|还不对»:", len(unbeaten), "«of|/» 520")
+""",
+            """
+def beats(a, b):
+    as_good = a["seconds"] <= b["seconds"] and a["share"] >= b["share"]
+    better = a["seconds"] < b["seconds"] or a["share"] > b["share"]
+    return as_good and better
 """,
         ),
         md(

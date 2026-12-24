@@ -1,6 +1,6 @@
 """Lesson 9: 21 right answers out of 177, and why the first remedy was not training."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=9,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "A model gets 21 of 177 questions right. Find out why before you try to make the model better.",
         "一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。",
     ),
-    minutes=45,
+    minutes=55,
     real=("Everything: 531 real runs of a real 4B model, shortened for reading", "全是真的：真的 4B 模型跑的 531 次，为了好读截短了"),
     words=["harness", "step-limit", "tool", "fine-tuning", "answer-key", "paired", "teacher-student"],
     cells=[
@@ -51,16 +51,23 @@ from collections import Counter
 
 from tradeassist.lessons import excerpt, load, table
 
-runs = load("three_versions.jsonl.gz")
-first = [r for r in runs if r["version"] == "first tools"]
-names = {"right": "«right|答对»", "submitted, wrong": "«submitted, but wrong|交了，但是错»", "never submitted": "«stopped without submitting|没交就停了»",
-         "ran out of steps": "«used up its 24 steps|24 步用完了»", "conversation too long": "«conversation too long for the model|对话太长，模型装不下»"}
+runs = load("three_versions.jsonl.gz")                      # «531 dictionaries: version, id, question, end, tokens, steps|531 个字典：version 版本，question 问题，end 怎么结束的，steps 每一步»
+names = {
+    "right": "«right|答对»",
+    "submitted, wrong": "«submitted, but wrong|交了，但是错»",
+    "never submitted": "«stopped without submitting|没交就停了»",
+    "ran out of steps": "«used up its 24 steps|24 步用完了»",
+    "conversation too long": "«conversation too long for the model|对话太长，模型装不下»",
+}
 
 def endings(some_runs):
-    count = Counter(r["end"] for r in some_runs)
+    \"\"\"«How many runs ended in each of the five ways.|五种结束方式，各有几次。»\"\"\"
+    count = Counter(run["end"] for run in some_runs)
     return [count[end] for end in names]
 
-table(["«how it ended|怎么结束的»", "«runs|次数»"], list(zip(names.values(), endings(first))), ["good", "", "look", "look", ""])
+first = [run for run in runs if run["version"] == "first tools"]
+rows = list(zip(names.values(), endings(first)))
+table(["«how it ended|怎么结束的»", "«runs|次数»"], rows, ["good", "", "look", "look", ""])
 """),
         md(
             """
@@ -77,22 +84,29 @@ Look at the two yellow rows. In 139 of 177 cases there is no wrong answer. There
         code("""
 BAD = "must name a stored document"
 
-def bad_messages(r):
-    return sum(s[0] == "result" and BAD in s[1] for s in r["steps"])
+def bad_messages(run):
+    \"\"\"«How often this error message came back.|这条报错出现了几次。»\"\"\"
+    return sum(step[0] == "result" and BAD in step[1] for step in run["steps"])
 
-stuck = max((r for r in first if r["end"] == "ran out of steps"), key=bad_messages)
+out_of_steps = [run for run in first if run["end"] == "ran out of steps"]
+stuck = max(out_of_steps, key=bad_messages)                 # «the run that met the message most often|碰到这条报错最多的那一次»
 print("Q:", stuck["question"][:300])
 print("«the same error, times|同一条报错，次数»:", bad_messages(stuck))
 
 def show(steps):
-    rows = []
-    for s in steps:
-        who, text = {"call": ("«model|模型»", f"{s[1]}  {s[-1]}"), "result": ("«tool|工具»", s[-1]), "said": ("«model says|模型说»", s[-1])}[s[0]]
-        rows.append([who, text])
-    return table(["", ""], rows, ["bad" if BAD in r[1] else "" for r in rows])
+    rows, colors = [], []
+    for step in steps:
+        if step[0] == "call":                               # «["call", tool, arguments]|["call", 工具, 参数]»
+            rows.append(["«model|模型»", f"{step[1]}  {step[2]}"])
+        elif step[0] == "result":                           # «["result", text]|["result", 返回的文字]»
+            rows.append(["«tool|工具»", step[1]])
+        else:                                               # «["said", text]|["said", 说的话]»
+            rows.append(["«model says|模型说»", step[1]])
+        colors.append("bad" if BAD in rows[-1][1] else "")
+    return table(["", ""], rows, colors)
 
-begin = next(i for i, s in enumerate(stuck["steps"]) if s[0] == "result" and BAD in s[1]) - 1
-show(stuck["steps"][begin:begin + 8])
+begin = next(i for i, step in enumerate(stuck["steps"]) if step[0] == "result" and BAD in step[1])
+show(stuck["steps"][begin - 1:begin + 7])
 """),
         md(
             """
@@ -111,8 +125,8 @@ Is that really the cause? There is a nice piece of evidence. In another run a *d
 """,
         ),
         code("""
-other = next(r for r in first if r["id"] == "xbrl:lookup:HD:2025-02-02")
-at = next(i for i, s in enumerate(other["steps"]) if s[0] == "result" and "saved keys" in s[1])
+other = next(run for run in first if run["id"] == "xbrl:lookup:HD:2025-02-02")
+at = next(i for i, step in enumerate(other["steps"]) if step[0] == "result" and "saved keys" in step[1])
 show(other["steps"][at - 3:at + 3])
 """),
         md(
@@ -129,10 +143,10 @@ Two cases are still only stories. How common is it?
         ),
         code("""
 messages = Counter()
-for r in first:
-    for s in r["steps"]:
-        if s[0] == "result":
-            messages[s[1][:95]] += 1
+for run in first:
+    for step in run["steps"]:
+        if step[0] == "result":
+            messages[step[1][:95]] += 1                     # «the first 95 characters are enough to recognise a message|前 95 个字符，足够认出是哪条了»
 table(["«what the tools said most often|工具最常说的话»", "«times|次数»"], messages.most_common(4), ["bad", "bad", "bad", ""])
 """),
         md(
@@ -148,8 +162,9 @@ More than a thousand times the same unhelpful sentence. And 690 times `[]`: an e
 """,
         ),
         code("""
-silent = [r for r in first if r["end"] == "never submitted"]
-example = min((r for r in silent if r["last words were right"]), key=lambda r: len(r["steps"]))
+silent = [run for run in first if run["end"] == "never submitted"]
+had_it = [run for run in silent if run["last words were right"]]
+example = min(had_it, key=lambda run: len(run["steps"]))    # «the shortest of them|里面最短的一次»
 print("Q:", example["question"])
 print("«its last message|它最后说的话»:", example["last words"][:330])
 """),
@@ -163,7 +178,7 @@ The answer is right! The model said it in plain text and stopped. But only `subm
         ),
         code("""
 print("«stopped without submitting|没交就停了»:", len(silent))
-print("«and the right value was in the last message|最后那句话里其实有正确的数»:", sum(r["last words were right"] for r in silent))
+print("«and the right value was in the last message|最后那句话里其实有正确的数»:", len(had_it))
 """),
         md(
             """
@@ -217,9 +232,18 @@ Same model, not a single number in it changed. Same 177 questions. Only the tool
 """,
         ),
         code("""
-versions = {"first tools": "«first tools|最初的工具»", "repaired tools": "«repaired tools|修好的工具»", "repaired tools + training": "«repaired tools + training|修好的工具 + 训练»"}
-columns = [endings([r for r in runs if r["version"] == v]) for v in versions]
-rows = [[name, *(c[i] for c in columns)] for i, name in enumerate(names.values())]
+versions = {
+    "first tools": "«first tools|最初的工具»",
+    "repaired tools": "«repaired tools|修好的工具»",
+    "repaired tools + training": "«repaired tools + training|修好的工具 + 训练»",
+}
+columns = []
+for version in versions:
+    columns.append(endings([run for run in runs if run["version"] == version]))
+
+rows = []
+for i, name in enumerate(names.values()):
+    rows.append([name] + [column[i] for column in columns])
 table(["«how it ended|怎么结束的»", *versions.values()], rows, ["good", "", "", "", ""])
 """),
         md(
@@ -240,14 +264,17 @@ from statistics import mean
 from tradeassist.rag.metrics import paired
 
 def right(version):
-    return {r["id"]: float(r["end"] == "right") for r in runs if r["version"] == version}
+    \"\"\"«{question: 1.0 if this version got it right, else 0.0}|{问题: 这个版本答对了就是 1.0，否则 0.0}»\"\"\"
+    return {run["id"]: float(run["end"] == "right") for run in runs if run["version"] == version}
 
-for after, before in (("repaired tools", "first tools"), ("repaired tools + training", "repaired tools")):
+for after, before in [("repaired tools", "first tools"), ("repaired tools + training", "repaired tools")]:
     p = paired(right(after), right(before))
-    print(f"{versions[after]} − {versions[before]}: {100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}], «better|变好» {p['wins']}, «worse|变差» {p['losses']}")
+    points = f"{100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}]"
+    print(f"{versions[after]} − {versions[before]}: {points}, «better|变好» {p['wins']}, «worse|变差» {p['losses']}")
 
-for v, name in versions.items():
-    print(f"{name}: {mean(r['tokens'] for r in runs if r['version'] == v):,.0f} «tokens per question|个 token，每题»")
+for version, name in versions.items():
+    tokens = [run["tokens"] for run in runs if run["version"] == version]
+    print(f"{name}: {mean(tokens):,.0f} «tokens per question|个 token，每题»")
 """),
         md(
             """
@@ -306,11 +333,11 @@ Now you are the reader. The cell shows a failed run of the *repaired* version, c
         code("""
 import random
 
-number = 1                                       # «try 1 to 5|从 1 试到 5»
-failed = [r for r in runs if r["version"] == "repaired tools" and r["end"] in ("ran out of steps", "submitted, wrong")]
-r = random.Random(number).choice(failed)
-print(names[r["end"]], "| Q:", r["question"][:250])
-show(r["steps"][:12])
+number = 1                                                  # «try 1 to 5|从 1 试到 5»
+failed = [run for run in runs if run["version"] == "repaired tools" and run["end"] in ("ran out of steps", "submitted, wrong")]
+run = random.Random(number).choice(failed)
+print(names[run["end"]], "| Q:", run["question"][:250])
+show(run["steps"][:12])
 """),
         md(
             """
@@ -346,6 +373,42 @@ show(r["steps"][:12])
 4. 先修工具，重新录。不然模型学会的是怎么绕过我们的错，工具一修好，这份本事就没用了。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+A model that makes the same call again and again is going nowhere. Production systems watch for that. Write `longest_streak(run)`: how many times in a row did the model make *exactly* the same call?
+
+Each step is a list. Calls look like `["call", "sec_filing_search", "{...}"]`; everything else you skip. Two lists are equal (`==`) when all their parts are.
+""",
+                """
+同一个调用，模型一遍又一遍地发，说明它卡住了。线上系统会专门盯这个。写出 `longest_streak(run)`：**一模一样**的调用，最多连着出现了几次？
+
+每一步是一个列表。调用长这样：`["call", "sec_filing_search", "{...}"]`，别的都跳过。两个列表里的东西全一样，用 `==` 比就是相等。
+""",
+            ),
+            """
+def longest_streak(run):
+    longest = 0
+    # «your lines go here|你的代码写在这里»
+    return longest
+""",
+            """
+streaks = [longest_streak(run) for run in first]
+print("✓ «right: the longest is|对了，最长的是»" if max(streaks) == 25 else "«not yet|还不对»:", max(streaks))
+print("«runs with five or more in a row|连着五次以上的有»:", sum(streak >= 5 for streak in streaks), "/", len(streaks))
+""",
+            """
+def longest_streak(run):
+    longest, current, last = 0, 0, None
+    for step in run["steps"]:
+        if step[0] != "call":
+            continue
+        current = current + 1 if step == last else 1
+        last = step
+        longest = max(longest, current)
+    return longest
 """,
         ),
         md(

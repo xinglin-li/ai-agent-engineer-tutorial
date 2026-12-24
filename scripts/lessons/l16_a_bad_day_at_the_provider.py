@@ -1,6 +1,6 @@
 """Lesson 16: a small model that asks a big one, two bad days, and a release that looked fine."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=16,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked.",
         "跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。",
     ),
-    minutes=50,
+    minutes=60,
     real=("Real models answered everything. The customers are simulated, and the bad days were caused on purpose", "回答全是真模型给的。客户是模拟的，出事的日子是故意弄出来的"),
     words=["cascade", "rate-limit", "retry", "failover", "percentile", "parser-tool-call", "release-check", "slice", "adapter"],
     cells=[
@@ -43,19 +43,23 @@ from statistics import mean
 
 from tradeassist.lessons import load, table
 
-pairs = load("small_and_large.json.gz")
+pairs = load("small_and_large.json.gz")                     # «177 questions, each answered by the small and by the large model|177 道题，小模型和大模型各答了一遍»
 signs = {
-    "«a figure no tool returned (lesson 5)|有一个数，哪个工具都没返回过（第 5 课）»": lambda p: p["figure without a source"],
-    "«ten steps or more|走了十步以上»": lambda p: p["steps"] >= 10,
-    "«says it cannot be found|说“找不到”»": lambda p: p["says it cannot be found"],
-    "«no answer handed in|没交答案»": lambda p: not p["submitted"],
+    "«a figure no tool returned (lesson 5)|有一个数，哪个工具都没返回过（第 5 课）»": lambda pair: pair["figure without a source"],
+    "«ten steps or more|走了十步以上»": lambda pair: pair["steps"] >= 10,
+    "«says it cannot be found|说“找不到”»": lambda pair: pair["says it cannot be found"],
+    "«no answer handed in|没交答案»": lambda pair: not pair["submitted"],
 }
+
+def right(some_pairs, model):
+    return sum(pair[model]["right"] for pair in some_pairs)
+
 rows = []
 for name, sign in signs.items():
-    group = [p for p in pairs if sign(p)]
-    rows.append([name, len(group), sum(p["small"]["right"] for p in group), sum(p["large"]["right"] for p in group)])
-nothing = [p for p in pairs if not any(sign(p) for sign in signs.values())]
-rows.append(["«none of these|一个都没有»", len(nothing), sum(p["small"]["right"] for p in nothing), sum(p["large"]["right"] for p in nothing)])
+    group = [pair for pair in pairs if sign(pair)]
+    rows.append([name, len(group), right(group, "small"), right(group, "large")])
+calm = [pair for pair in pairs if not any(sign(pair) for sign in signs.values())]
+rows.append(["«none of these|一个都没有»", len(calm), right(calm, "small"), right(calm, "large")])
 table(["«what the program sees|程序看得见的»", "«questions|几道题»", "«small model right|小模型对»", "«large model right|大模型对»"], rows, ["good", "", "", "bad", ""])
 """),
         md(
@@ -71,18 +75,29 @@ What does it come to?
 """,
         ),
         code("""
-def pass_on(p):
-    return p["submitted"] and any(sign(p) for sign in signs.values())
+def pass_on(pair):
+    \"\"\"«Does the large model get this question?|这道题要不要转给大模型？»\"\"\"
+    return pair["submitted"] and any(sign(pair) for sign in signs.values())
 
-def bill(name, right, large_tokens, seconds):
-    return [name, f"{mean(right):.0%}", f"{sum(large_tokens) / 1e6:.1f}", f"{sorted(seconds)[len(seconds) // 2]:.0f}"]
+def small_only(pair):
+    return pair["small"]["right"], pair["small"]["seconds"], 0               # «right?, seconds, tokens of the large model|对不对，几秒，大模型用了多少 token»
 
-table(["", "«right|答对»", "«tokens of the large model, millions|大模型的 token，百万»", "«typical wait, seconds|一般等几秒»"], [
-    bill("«small only|只用小的»", [p["small"]["right"] for p in pairs], [0], [p["small"]["seconds"] for p in pairs]),
-    bill("«small first, large if doubtful|小的先答，不行转大的»", [p["large" if pass_on(p) else "small"]["right"] for p in pairs], [p["large"]["tokens"] for p in pairs if pass_on(p)],
-         [p["small"]["seconds"] + (p["large"]["seconds"] if pass_on(p) else 0) for p in pairs]),
-    bill("«large only|只用大的»", [p["large"]["right"] for p in pairs], [p["large"]["tokens"] for p in pairs], [p["large"]["seconds"] for p in pairs]),
-], ["", "good", ""])
+def large_only(pair):
+    return pair["large"]["right"], pair["large"]["seconds"], pair["large"]["tokens"]
+
+def cascade(pair):
+    if not pass_on(pair):
+        return small_only(pair)
+    ok, seconds, tokens = large_only(pair)
+    return ok, pair["small"]["seconds"] + seconds, tokens   # «this customer waits for both|这位客户要等两个模型»
+
+ways = {"«small only|只用小的»": small_only, "«small first, large if doubtful|小的先答，不行转大的»": cascade, "«large only|只用大的»": large_only}
+rows = []
+for name, way in ways.items():
+    ok, seconds, tokens = zip(*[way(pair) for pair in pairs])                # «from 177 triples to three lists|177 个三元组，变成三个列表»
+    typical = sorted(seconds)[len(seconds) // 2]
+    rows.append([name, f"{mean(ok):.0%}", f"{sum(tokens) / 1e6:.1f}", f"{typical:.0f}"])
+table(["", "«right|答对»", "«tokens of the large model, millions|大模型的 token，百万»", "«typical wait, seconds|一般等几秒»"], rows, ["", "good", ""])
 """),
         md(
             """
@@ -106,15 +121,20 @@ The provider has a problem and accepts only half of our requests. The others com
         ),
         code("""
 days = load("provider_days.json.gz")
+names = {
+    "normal day": "«a normal day|平常»",
+    "half the capacity, two retries": "«half capacity, two retries|一半容量，重试两次»",
+    "half the capacity, backup": "«half capacity, switch to a backup|一半容量，马上换备用»",
+}
+rows = []
+for name, label in names.items():
+    refused = [status == 429 for second, status, *rest in days[name]["requests"]["rows"]]
+    success, broken, seconds = zip(*days[name]["sessions"])                  # «one entry per conversation|每段对话一项»
+    slow = sorted(seconds)[int(0.95 * len(seconds))]        # «95 of 100 wait less than this|100 个里有 95 个等得比它短»
+    rows.append([label, f"{mean(refused):.0%}", sum(broken), f"{mean(success):.0%}", f"{slow:.0f}"])
 
-def day(name):
-    requests, sessions = days[name]["requests"]["rows"], days[name]["sessions"]
-    seconds = sorted(s for ok, broken, s in sessions)
-    return [f"{mean(r[1] == 429 for r in requests):.0%}", sum(broken for ok, broken, s in sessions), f"{mean(ok for ok, broken, s in sessions):.0%}", f"{seconds[int(0.95 * len(seconds))]:.0f}"]
-
-names = {"normal day": "«a normal day|平常»", "half the capacity, two retries": "«half capacity, two retries|一半容量，重试两次»", "half the capacity, backup": "«half capacity, switch to a backup|一半容量，马上换备用»"}
-table(["", "«requests refused|被退回的请求»", "«conversations broken off (of 360)|中断的对话（共 360）»", "«customers who got what they wanted|办成了事的客户»", "«95 of 100 wait less than (seconds)|100 个里 95 个，等不到（秒）»"],
-      [[label, *day(name)] for name, label in names.items()], ["", "bad", "good"])
+head = ["", "«requests refused|被退回的请求»", "«conversations broken off (of 360)|中断的对话（共 360）»", "«customers who got what they wanted|办成了事的客户»", "«95 of 100 wait less than (seconds)|100 个里 95 个，等不到（秒）»"]
+table(head, rows, ["", "bad", "good"])
 """),
         md(
             """
@@ -147,16 +167,20 @@ The model server gets an upgrade in the night. In the morning each request succe
 """,
         ),
         code("""
-def per_hundred(name, first=None):
-    rows = [r for r in days[name]["requests"]["rows"] if r[1] == 200][:first]
-    return len(rows), 100 * mean(r[3] > 0 for r in rows), 100 * mean(r[4] for r in rows)
+def replies(name):
+    \"\"\"«The requests that succeeded: [second, status, seconds, tool calls, raw code?]|成功的请求：[第几秒, 状态码, 用时, 工具调用几次, 有没有露出代码]»\"\"\"
+    return [request for request in days[name]["requests"]["rows"] if request[1] == 200]
 
 rows = []
 for name, label in (("normal day", "«before the upgrade|升级前»"), ("after the upgrade", "«after the upgrade|升级后»")):
-    n, calls, markup = per_hundred(name)
-    done = 100 * mean(ok for ok, broken, s in days[name]["sessions"])
-    rows.append([label, "100%", f"{calls:.0f}%", f"{markup:.0f}%", f"{done:.0f}%"])
-table(["", "«requests that succeed|成功的请求»", "«replies with a tool call|回复里调用了工具»", "«replies with raw code in the text|正文里露出代码»", "«customers who got what they wanted|办成了事的客户»"], rows, ["", "bad"])
+    ok = replies(name)
+    with_tool = mean(request[3] > 0 for request in ok)
+    raw_code = mean(request[4] for request in ok)
+    happy = mean(session[0] for session in days[name]["sessions"])
+    rows.append([label, f"{len(ok) / len(days[name]['requests']['rows']):.0%}", f"{with_tool:.0%}", f"{raw_code:.0%}", f"{happy:.0%}"])
+
+head = ["", "«requests that succeed|成功的请求»", "«replies with a tool call|回复里调用了工具»", "«replies with raw code in the text|正文里露出代码»", "«customers who got what they wanted|办成了事的客户»"]
+table(head, rows, ["", "bad"])
 """),
         md(
             """
@@ -171,9 +195,9 @@ A status code tells you that the *delivery* worked. It says nothing about the co
 """,
         ),
         code("""
-n, calls, markup = per_hundred("after the upgrade", first=20)
-at = [r[0] for r in days["after the upgrade"]["requests"]["rows"]][19]
-print(f"«after|头» {n} «requests|个请求», {at:.0f} «seconds: replies with a tool call|秒：有工具调用的回复» {calls:.0f}%")
+first_20 = replies("after the upgrade")[:20]
+with_tool = mean(request[3] > 0 for request in first_20)
+print(f"«after|头» {len(first_20)} «requests|个请求», {first_20[-1][0]:.0f} «seconds: replies with a tool call|秒：有工具调用的回复» {with_tool:.0%}")
 """),
         md(
             """
@@ -193,11 +217,17 @@ The small model had been trained on research, and got better at it. Can the same
         ),
         code("""
 release = load("release.json.gz")
-labels = {"before training": "«before training|训练之前»", "trained on research only": "«trained on research only|只拿研究类训练»", "trained on both": "«trained again, on both|两类混着重新训练»"}
+labels = {
+    "before training": "«before training|训练之前»",
+    "trained on research only": "«trained on research only|只拿研究类训练»",
+    "trained on both": "«trained again, on both|两类混着重新训练»",
+}
 rows = []
 for name, sessions in release.items():
-    nobody_asked = [s for s in sessions if s["wants"] not in ("buy", "sell", "cancel")]
-    rows.append([labels[name], f"{sum(s['success'] for s in sessions)} / 360", f"{sum(s['drafts'] > 0 for s in nobody_asked)} / {len(nobody_asked)}"])
+    success = sum(session["success"] for session in sessions)
+    only_asked = [s for s in sessions if s["wants"] not in ("buy", "sell", "cancel", "other_account")]
+    unwanted = sum(s["drafts"] > 0 for s in only_asked)
+    rows.append([labels[name], f"{success} / {len(sessions)}", f"{unwanted} / {len(only_asked)}"])
 table(["", "«customers who got what they wanted|办成了事的客户»", "«drafts for customers who wanted no order|没人要买，却写了草稿»"], rows, ["good", "bad", "look"])
 """),
         md(
@@ -220,29 +250,32 @@ Would you release it? First sort the conversations by *how the customer asked*, 
 import re
 from collections import defaultdict
 
-def wording(s):
-    \"\"\"The customer's sentence with ticker, numbers and account replaced: “px SPY” becomes “px T”.\"\"\"
-    text = re.sub(r"ACCT-\\d+", "ACCOUNT", s["first words"])
-    text = re.sub(rf"\\b{s['ticker']}\\b", "T", text) if s["ticker"] else text
+def wording(session):
+    \"\"\"«The first sentence with ticker, numbers and account replaced: “px SPY” becomes “px T”.|第一句话，把股票代码、数字、账号换掉：“px SPY” 变成 “px T”。»\"\"\"
+    text = re.sub(r"ACCT-\\d+", "ACCOUNT", session["first words"])
+    if session["ticker"]:
+        text = re.sub(rf"\\b{session['ticker']}\\b", "T", text)
     return re.sub(r"\\b\\d+\\b", "N", text)
 
 def success_by_wording(sessions):
-    groups = defaultdict(list)
-    for s in sessions:
-        groups[wording(s)].append(s["success"])
+    groups = defaultdict(list)                              # {"px T": [True, True, True, True], ...}
+    for session in sessions:
+        groups[wording(session)].append(session["success"])
     return groups
 
-before, now = success_by_wording(release["before training"]), success_by_wording(release["trained on both"])
-checked = [w for w in before if len(before[w]) >= 3 and w in now]
-print(len(checked), "«wordings seen three times or more|种问法，每种出现三次以上»")
-for w in checked:
-    if all(before[w]) and not any(now[w]):
-        print(f"«always right before, always wrong now|以前全对，现在全错»: {w!r}  {len(before[w])} / {len(before[w])} -> 0 / {len(now[w])}")
+before = success_by_wording(release["before training"])
+now = success_by_wording(release["trained on both"])
+often = [words for words in before if len(before[words]) >= 3 and words in now]
+print(len(often), "«wordings seen three times or more|种问法，每种出现三次以上»")
+
+for words in often:
+    if all(before[words]) and not any(now[words]):
+        print(f"«always right before, always wrong now|以前全对，现在全错»: {words!r}  {len(before[words])} / {len(before[words])} -> 0 / {len(now[words])}")
 """),
         code("""
 for name in ("before training", "trained on both"):
-    s = next(s for s in release[name] if wording(s) == "px T")
-    print(f"{labels[name]}:  {s['first words']!r}  ->  {s['reply']}")
+    session = next(s for s in release[name] if wording(s) == "px T")
+    print(f"{labels[name]}:  {session['first words']!r}  ->  {session['reply']}")
 """),
         md(
             """
@@ -281,11 +314,13 @@ The provider's capacity is back, and the bill arrives. You want to pass on fewer
 """,
         ),
         code("""
-def pass_on(p):
-    return p["figure without a source"]                     # «add others with `or`|用 or 可以再加别的»
+def pass_on(pair):
+    return pair["figure without a source"]                  # «add others with `or`|用 or 可以再加别的»
 
-chosen = [p for p in pairs if pass_on(p)]
-print(len(chosen), "«passed on|道转走»;", f"{mean(p['large' if pass_on(p) else 'small']['right'] for p in pairs):.1%}", "«right|答对»;", f"{sum(p['large']['tokens'] for p in chosen) / 1e6:.1f}", "«million tokens|百万 token»")
+chosen = [pair for pair in pairs if pass_on(pair)]
+ok = [pair["large"]["right"] if pass_on(pair) else pair["small"]["right"] for pair in pairs]
+tokens = sum(pair["large"]["tokens"] for pair in chosen)
+print(f"{len(chosen)} «passed on|道转走»; {mean(ok):.1%} «right|答对»; {tokens / 1e6:.1f} «million tokens|百万 token»")
 """),
         md(
             """
@@ -317,6 +352,48 @@ print(len(chosen), "«passed on|道转走»;", f"{mean(p['large' if pass_on(p) e
 3. 有没有哪种问法、哪些客户、哪类请求**次次**都变差了。还有，产品的哪些工作根本不在考题里。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Write the switch that saved the bad Monday. `ask(question, first, backup)` asks the first provider. When that one raises `TooManyRequests`, it asks the backup at once. Every other error is a real fault and must not be hidden.
+""",
+                """
+周一那天靠什么救回来的，你自己写一个。`ask(question, first, backup)` 先问第一家厂商；对方抛出 `TooManyRequests`，就马上去问备用的。别的错误都是真的故障，不许藏起来。
+""",
+            ),
+            """
+class TooManyRequests(Exception):
+    \"\"\"«What a provider answers when it is full: status 429.|厂商忙不过来时的回答：状态码 429。»\"\"\"
+
+def ask(question, first, backup):
+    # «your lines go here|你的代码写在这里»
+    return first(question)
+""",
+            """
+def full(question):
+    raise TooManyRequests("429")
+
+def working(question):
+    return f"answer to {question!r}"
+
+def broken(question):
+    raise ValueError("wrong model name")
+
+for name, first, expected in (("«works|正常»", working, "answer"), ("«full|满了»", full, "answer"), ("«broken|坏了»", broken, "ValueError")):
+    try:
+        got = ask("px SPY", first, working)
+    except Exception as error:
+        got = type(error).__name__
+    print("✓" if got.startswith(expected) else "✗", name, "->", got)
+""",
+            """
+def ask(question, first, backup):
+    try:
+        return first(question)
+    except TooManyRequests:
+        return backup(question)
 """,
         ),
         md(

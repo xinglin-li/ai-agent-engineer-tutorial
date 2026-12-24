@@ -1,6 +1,6 @@
 """Lesson 2: a simulated trading day, seen from the dashboard and from behind it."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=2,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Watch one trading day from both sides, and find the sessions your dashboard gets wrong.",
         "从两边看同一个交易日，把看板数错的那些会话找出来。",
     ),
-    minutes=40,
+    minutes=50,
     real=(
         "The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited",
         "客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改",
     ),
     words=["session", "signal", "ground-truth", "proxy-metric", "hand-off", "position"],
+    python=["seed", "floor-division", "counter", "unpacking", "next-for", "none", "if-else"],
     cells=[
         md(
             """
@@ -60,7 +61,10 @@ from tradeassist.lessons import excerpt, load, table
 from tradeassist.sim.population import make_population
 
 people, broker = make_population(200, seed=21)
-rows = [[p.user_id, p.tenant_id, p.risk, p.patience, p.attentive, p.edits, p.style, p.activity] for p in people[:6]]
+
+rows = []
+for p in people[:6]:                                        # «the first six of the 200|200 人里的前六位»
+    rows.append([p.user_id, p.tenant_id, p.risk, p.patience, p.attentive, p.edits, p.style, p.activity])
 table(["user", "firm", "risk", "patience", "attentive", "edits", "style", "activity"], rows)
 """),
         md(
@@ -93,8 +97,11 @@ from collections import Counter
 
 from tradeassist.sim.clock import arrivals
 
-plan = arrivals(people, random.Random(21))
-per_hour = Counter(minute // 60 for minute, person in plan)      # «minutes since midnight, so 570 is 9:30|从零点算起的分钟数，570 就是 9:30»
+plan = arrivals(people, random.Random(21))                  # «a list of (minute of the day, customer)|一串（当天第几分钟，哪位客户）»
+print("«the first three|前三个»:", [(minute, person.user_id) for minute, person in plan[:3]])
+
+# «Minutes are counted from midnight: 570 is 9:30, and 570 // 60 is 9.|分钟从零点算起：570 就是 9:30，而 570 // 60 等于 9。»
+per_hour = Counter(minute // 60 for minute, person in plan)
 for hour in sorted(per_hour):
     print(f"{hour:2}:00  {'█' * per_hour[hour]} {per_hour[hour]}")
 print("«conversations that day|这一天的对话»:", len(plan))
@@ -117,17 +124,21 @@ would be too small every morning. (120 of these conversations, spread over the d
 """,
         ),
         code("""
-day = load("day_of_traffic.jsonl.gz")
+day = load("day_of_traffic.jsonl.gz")                       # «a list of 120 dictionaries, one per conversation|一个列表，120 个字典，一段对话一个»
 
-def show(r):
+def show(record):
+    \"\"\"«One conversation as a table: who said what.|把一段对话变成表格：谁说了什么。»\"\"\"
     rows = []
-    for turn in r["turns"]:
-        draft = turn.get("pending")
-        text = turn["text"] or f"[draft: {draft['side']} {draft['qty']} {draft['symbol']}]"
-        rows.append(["«customer|客户»" if turn["role"] == "user" else "«assistant|助手»", text])
+    for turn in record["turns"]:
+        who = "«customer|客户»" if turn["role"] == "user" else "«assistant|助手»"
+        text = turn["text"]
+        if text is None:                                    # «no words, but a draft for the customer to confirm|没有说话，而是一张等客户确认的草稿»
+            draft = turn["pending"]
+            text = f"[draft: {draft['side']} {draft['qty']} {draft['symbol']}]"
+        rows.append([who, text])
     return table(["", ""], rows)
 
-one = next(r for r in day if r["session_id"] == "s21-0008")
+one = next(record for record in day if record["session_id"] == "s21-0008")
 show(one)
 """),
         md(
@@ -140,8 +151,10 @@ look at what the simulator knows, and at what the product logged:
 """,
         ),
         code("""
+logged = [name for name, seen in one["signals"].items() if seen]     # «signals looks like {"confirmed": False, "rejected": True, ...}|signals 长这样：{"confirmed": False, "rejected": True, ...}»
+
 print("«what the customer wanted|客户真正想要的»:", one["intent"])
-print("«what the product logged|产品记下来的»: ", [name for name, seen in one["signals"].items() if seen])
+print("«what the product logged|产品记下来的»: ", logged)
 print("«counted as a success|看板算成功吗»:   ", one["observed_success"])
 print("«really a success|其实成功吗»:       ", one["true_success"])
 """),
@@ -196,7 +209,9 @@ It compares what was bought with what was wanted (`draft_matches`), and answers 
 """,
         ),
         code("""
-count = Counter((r["observed_success"], r["true_success"]) for r in day)
+# «The key is a pair: (what the dashboard says, what really happened).|键是一对：（看板怎么说，其实怎么样）。»
+count = Counter((record["observed_success"], record["true_success"]) for record in day)
+print(count)
 
 table(["", "«really succeeded|其实成功»", "«really failed|其实失败»"], [
     ["«dashboard says success|看板说成功»", count[True, True], count[True, False]],
@@ -204,8 +219,8 @@ table(["", "«really succeeded|其实成功»", "«really failed|其实失败»"
 ])
 """),
         code("""
-seen = sum(r["observed_success"] for r in day) / len(day)
-real = sum(r["true_success"] for r in day) / len(day)
+seen = sum(record["observed_success"] for record in day) / len(day)          # «True counts as 1|True 算 1»
+real = sum(record["true_success"] for record in day) / len(day)
 print(f"«dashboard|看板»: {seen:.1%}   «truth|真相»: {real:.1%}")
 """),
         md(
@@ -231,8 +246,9 @@ Numbers tell you how many. Only reading tells you why. The hidden failure first:
 """,
         ),
         code("""
-hidden = [r for r in day if r["observed_success"] and not r["true_success"]]
-print("«wanted|想要的»:", hidden[0]["intent"]["kind"], hidden[0]["intent"]["symbol"])
+hidden = [record for record in day if record["observed_success"] and not record["true_success"]]
+wanted = hidden[0]["intent"]
+print("«wanted|想要的»:", wanted["kind"], wanted["symbol"])
 show(hidden[0])
 """),
         md(
@@ -245,7 +261,8 @@ in the log. **Silence was counted as satisfaction.** Now the other nine:
 """,
         ),
         code("""
-print(Counter(r["intent"]["kind"] for r in day if r["true_success"] and not r["observed_success"]))
+unfair = [record for record in day if record["true_success"] and not record["observed_success"]]
+print(Counter(record["intent"]["kind"] for record in unfair))
 """),
         md(
             """
@@ -271,13 +288,19 @@ from tradeassist.models import RuleAgentModel
 from tradeassist.sim.runner import confusion, run_day
 
 people, broker = make_population(200, seed=21)
-worse = run_day(build_graph(RuleAgentModel(error_rate=0.2, seed=21)), broker, people, seed=21, limit=120)
+agent = build_graph(RuleAgentModel(error_rate=0.2, seed=21))                  # «20% of its drafts are wrong|20% 的草稿是错的»
+worse = run_day(agent, broker, people, seed=21, limit=120)
+
+# «These records are objects, not dictionaries: record.true_success instead of record["true_success"].|这些记录是对象，不是字典：写 record.true_success，不写 record["true_success"]。»
+seen = sum(record.observed_success for record in worse) / len(worse)
+real = sum(record.true_success for record in worse) / len(worse)
 print(confusion(worse))
-print(f"«dashboard|看板»: {sum(r.observed_success for r in worse) / 120:.1%}   «truth|真相»: {sum(r.true_success for r in worse) / 120:.1%}")
+print(f"«dashboard|看板»: {seen:.1%}   «truth|真相»: {real:.1%}")
 """),
         code("""
-fooled = next(r for r in worse if r.observed_success and not r.true_success)
-print("«wanted|想要的»:", fooled.intent["kind"], fooled.intent["qty"], fooled.intent["symbol"])
+fooled = next(record for record in worse if record.observed_success and not record.true_success)
+wanted = fooled.intent
+print("«wanted|想要的»:", wanted["kind"], wanted["qty"], wanted["symbol"])
 show(fooled.to_dict())
 """),
         md(
@@ -298,9 +321,9 @@ Would thumbs down have told us?
 """,
         ),
         code("""
-failed = [r for r in worse if not r.true_success]
+failed = [record for record in worse if not record.true_success]
 print("«real failures|真正的失败»:", len(failed))
-print("«with a thumbs down|其中点了踩的»:", sum(r.signals["thumbs_down"] for r in failed))
+print("«with a thumbs down|其中点了踩的»:", sum(record.signals["thumbs_down"] for record in failed))
 """),
         md(
             """
@@ -348,20 +371,21 @@ count. For a confirmed order, look at the reply: “Order not placed” is not a
 """,
         ),
         code("""
-def better(r):
-    \"\"\"True, False, or None for “cannot tell”.\"\"\"
-    s = r["signals"]
-    if s["rejected"] and not s["edited"]:
-        return None
-    if s["confirmed"] and "Order not placed" in r["turns"][-1]["text"]:
-        return r["intent"]["should_refuse"]            # «careful: does the product know this?|小心：产品知道这个吗？»
-    return r["observed_success"]
+def better(record):
+    \"\"\"«True for success, False for failure, None for “cannot tell”.|True 是成功，False 是失败，None 是“说不准”。»\"\"\"
+    signals = record["signals"]
+    if signals["rejected"] and not signals["edited"]:
+        return None                                         # «a change of mind and a wrong draft look the same|改了主意和草稿写错，看上去一样»
+    if signals["confirmed"] and "Order not placed" in record["turns"][-1]["text"]:
+        return record["intent"]["should_refuse"]            # «careful: does the product know this?|小心：产品知道这个吗？»
+    return record["observed_success"]
 
-for name, sessions in (("«the real day|真模型那天»", day), ("«the worse agent|弄坏的 agent»", [r.to_dict() for r in worse])):
-    old = sum(r["observed_success"] != r["true_success"] for r in sessions)
-    judged = [(better(r), r["true_success"]) for r in sessions if better(r) is not None]
-    new = sum(a != b for a, b in judged)
-    print(f"{name}: «old rule, wrong|旧规则判错» {old} / 120; «new rule, wrong|新规则判错» {new} / {len(judged)}")
+days = {"«the real day|真模型那天»": day, "«the worse agent|弄坏的 agent»": [record.to_dict() for record in worse]}
+for name, records in days.items():
+    old_wrong = sum(record["observed_success"] != record["true_success"] for record in records)
+    judged = [record for record in records if better(record) is not None]
+    new_wrong = sum(better(record) != record["true_success"] for record in judged)
+    print(f"{name}: «old rule, wrong|旧规则判错» {old_wrong} / {len(records)}; «new rule, wrong|新规则判错» {new_wrong} / {len(judged)}")
 """),
         md(
             """
@@ -408,6 +432,38 @@ wonderful in tests and cannot run in production. Replace the line with `return F
 4. 他们只会说设计者想得到的话、犯设计者想得到的错。真人总有意外。模拟器能找到你想得到的毛病，剩下的要靠读真实的对话。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+How much work does the assistant make for its customers? Count the messages a customer had to *type*. Clicks stand in the log too, as `[confirm]` or `[reject]`; they do not count.
+
+`record["turns"]` is a list of dictionaries such as `{"role": "user", "text": "Buy 22 AAPL."}`. A text can be asked: `text.startswith("[")`.
+""",
+                """
+助手给客户添了多少麻烦？数一数，客户在一段对话里**打了几条字**。点按钮在日志里也占一行，写成 `[confirm]` 或 `[reject]`，这种不算。
+
+`record["turns"]` 是一个列表，里面是这样的字典：`{"role": "user", "text": "Buy 22 AAPL."}`。想知道一段文字是不是以某个字符开头，用 `text.startswith("[")`。
+""",
+            ),
+            """
+def messages_typed(record):
+    count = 0
+    # «your lines go here|你的代码写在这里»
+    return count
+""",
+            """
+total = sum(messages_typed(record) for record in day)
+print("✓ «right: on average|对了，平均»" if total == 199 else "«not yet|还不对»:", total / len(day))
+""",
+            """
+def messages_typed(record):
+    count = 0
+    for turn in record["turns"]:
+        if turn["role"] == "user" and not turn["text"].startswith("["):
+            count += 1
+    return count
 """,
         ),
         md(

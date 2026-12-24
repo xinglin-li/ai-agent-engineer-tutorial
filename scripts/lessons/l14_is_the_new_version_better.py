@@ -1,6 +1,6 @@
 """Lesson 14: an experiment on customers, four ways to fool yourself, and a queue."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=14,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Run an experiment whose true result you know, and see which ways of reading it find effects that are not there.",
         "做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。",
     ),
-    minutes=45,
+    minutes=55,
     real=("The customers are simulated, on purpose: only then do you know the true answer and can check the method", "客户是模拟的，这是故意的：只有这样才知道真正的答案，才能检查方法对不对"),
     words=["ab-test", "standard-error", "confidence-interval", "false-alarm", "srm", "cuped", "shadow", "canary", "percentile", "fair-queue"],
     cells=[
@@ -46,18 +46,22 @@ import numpy as np
 from tradeassist.lessons import table
 
 def two_weeks(rng, effect=0.0, people=2000):
-    \"\"\"Each customer has a success rate of their own; most come a few times, some very often.\"\"\"
-    skill = rng.beta(6, 3, people)
+    \"\"\"«An invented experiment. Each customer succeeds at a rate of their own; most come a few times, some very often.|一次编出来的实验。每位客户有自己的成功率；多数人来几次，少数人来得很勤。»\"\"\"
+    skill = rng.beta(6, 3, people)                          # «one success rate per customer, mostly between 0.4 and 0.9|每人一个成功率，多数在 0.4 到 0.9 之间»
     sessions = 1 + rng.negative_binomial(0.6, 0.08, people)
-    before = rng.binomial(20, skill) / 20                          # «success rate in the month before the experiment|实验前一个月的成功率»
-    new = rng.random(people) < 0.5                                 # «a coin for each customer|每位客户抛一次硬币»
+    before = rng.binomial(20, skill) / 20                   # «success rate in the month before the experiment|实验前一个月的成功率»
+    new = rng.random(people) < 0.5                          # «a coin for each customer: True means the new version|每位客户抛一次硬币：True 就用新版»
     good = rng.binomial(sessions, np.clip(skill + effect * new, 0, 1))
-    return new, sessions, good, before
+    return new, sessions, good, before                      # «four arrays with 2,000 entries each|四个数组，每个 2,000 项»
 
 new, sessions, good, before = two_weeks(np.random.default_rng(1))
-order = np.argsort(-sessions)
-rows = [[f"u-{i:04}", "«new|新版»" if new[i] else "«old|旧版»", int(sessions[i]), int(good[i])] for i in [*order[:3], *order[1000:1003]]]
-print(f"{sessions.sum():,} «sessions; the busiest tenth of the customers made|次会话；最活跃的一成客户占了» {np.sort(sessions)[-200:].sum() / sessions.sum():.0%}")
+busiest_tenth = np.sort(sessions)[-200:].sum() / sessions.sum()
+print(f"{sessions.sum():,} «sessions; the busiest tenth of the customers made|次会话；最活跃的一成客户占了» {busiest_tenth:.0%}")
+
+order = np.argsort(-sessions)                               # «numbers of the customers, the busiest first|客户的编号，来得最勤的在前»
+rows = []
+for i in [*order[:3], *order[1000:1003]]:
+    rows.append([f"u-{i:04}", "«new|新版»" if new[i] else "«old|旧版»", int(sessions[i]), int(good[i])])
 table(["«customer|客户»", "«version|版本»", "«sessions|会话»", "«successful|成功»"], rows, ["look"] * 3 + [""] * 3)
 """),
         md(
@@ -78,22 +82,29 @@ In the log, each *session* is one line. So it is natural to count lines: “15,8
         ),
         code("""
 def by_session(new, n, good):
-    \"\"\"Wrong: treats every session as if it came from somebody else.\"\"\"
-    a, b = good[new].sum() / n[new].sum(), good[~new].sum() / n[~new].sum()
-    return a - b, math.sqrt(a * (1 - a) / n[new].sum() + b * (1 - b) / n[~new].sum())
+    \"\"\"«Wrong: treats every session as if it came from somebody else.|错的：把每次会话都当成来自不同的人。»\"\"\"
+    a = good[new].sum() / n[new].sum()                      # «success rate with the new version|新版的成功率»
+    b = good[~new].sum() / n[~new].sum()                    # «~new: those with the old version|~new：用旧版的那些»
+    error = math.sqrt(a * (1 - a) / n[new].sum() + b * (1 - b) / n[~new].sum())
+    return a - b, error
 
 def rate(n, good):
-    \"\"\"Success rate of a group, and how far it would move with other customers of the same kind.\"\"\"
+    \"\"\"«Success rate of a group, and how far it would move with other customers of the same kind.|一组人的成功率，以及换一批同样的客户，它会晃多远。»\"\"\"
     r = good.sum() / n.sum()
-    return r, math.sqrt(np.var(good - r * n, ddof=1) / len(n)) / n.mean()
+    surplus = good - r * n                                  # «how far each customer is above or below the average|每位客户比平均多成功了几次»
+    return r, math.sqrt(np.var(surplus, ddof=1) / len(n)) / n.mean()
 
 def by_customer(new, n, good):
-    (a, sa), (b, sb) = rate(n[new], good[new]), rate(n[~new], good[~new])
-    return a - b, math.hypot(sa, sb)
+    \"\"\"«Right: the coin was tossed for customers, so customers are counted.|对的：硬币是按客户抛的，所以按客户来数。»\"\"\"
+    a, error_a = rate(n[new], good[new])
+    b, error_b = rate(n[~new], good[~new])
+    return a - b, math.hypot(error_a, error_b)
 
-for name, method in (("«counting sessions|按会话算»", by_session), ("«counting customers|按客户算»", by_customer)):
+methods = {"«counting sessions|按会话算»": by_session, "«counting customers|按客户算»": by_customer}
+for name, method in methods.items():
     difference, error = method(new, sessions, good)
-    print(f"{name}: {difference:+.3f}, «95% range|95% 区间» [{difference - 1.96 * error:+.3f}, {difference + 1.96 * error:+.3f}]")
+    low, high = difference - 1.96 * error, difference + 1.96 * error
+    print(f"{name}: {difference:+.3f}, «95% range|95% 区间» [{low:+.3f}, {high:+.3f}]")
 """),
         md(
             """
@@ -105,14 +116,16 @@ The difference is the same. The *range* is not: the first is much too narrow, so
         ),
         code("""
 rng = np.random.default_rng(1)
-alarms = {"by_session": 0, "by_customer": 0}
+alarms = {name: 0 for name in methods}
 for _ in range(1000):
-    new, sessions, good, before = two_weeks(rng)
-    for method in (by_session, by_customer):
+    new, sessions, good, before = two_weeks(rng)            # «effect=0: the new version is exactly as good as the old one|effect=0：新版和旧版一模一样好»
+    for name, method in methods.items():
         difference, error = method(new, sessions, good)
-        alarms[method.__name__] += abs(difference) > 1.96 * error
+        if abs(difference) > 1.96 * error:                  # «the range does not contain zero: “we found something!”|区间里没有零：“有发现！”»
+            alarms[name] += 1
+
 for name, count in alarms.items():
-    print(f"{name:12} «false alarms|误报» {count / 10:.1f}%")
+    print(f"{name}: «false alarms|误报» {count / 10:.1f}%")
 """),
         md(
             """
@@ -131,8 +144,9 @@ Half and half was planned. This is what came out, for two experiments:
 """,
         ),
         code("""
-for name, a, b in (("«experiment A|实验 A»", 10_083, 9_917), ("«experiment B|实验 B»", 9_512, 10_071)):
-    z = abs(a - b) / math.sqrt(a + b)
+splits = {"«experiment A|实验 A»": (10_083, 9_917), "«experiment B|实验 B»": (9_512, 10_071)}
+for name, (a, b) in splits.items():
+    z = abs(a - b) / math.sqrt(a + b)                       # «how many standard steps away from half and half|离一半一半有几个标准差远»
     chance = math.erfc(z / math.sqrt(2))
     print(f"{name}: {a:,} / {b:,}   «chance of such a split or worse|碰巧分成这样或更偏的机会»: {chance:.5f}")
 """),
@@ -154,19 +168,23 @@ B 就是{{srm|分组比例不对}}。公平的硬币，大约 15,000 次实验�
         ),
         code("""
 def compare(new, value):
-    difference = value[new].mean() - value[~new].mean()
-    return difference, math.sqrt(value[new].var(ddof=1) / new.sum() + value[~new].var(ddof=1) / (~new).sum())
+    \"\"\"«Difference of two averages, and its uncertainty.|两个平均数的差，和它的误差。»\"\"\"
+    a, b = value[new], value[~new]
+    return a.mean() - b.mean(), math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
 
-rng, found = np.random.default_rng(3), [0, 0]
+rng = np.random.default_rng(3)
+plain = with_past = 0
 for _ in range(400):
-    new, sessions, good, before = two_weeks(rng, effect=0.02)          # «this time the new version really is 2 points better|这次新版真的好 2 个点»
+    new, sessions, good, before = two_weeks(rng, effect=0.02)                # «this time the new version really is 2 points better|这次新版真的好 2 个点»
     now = good / sessions
-    slope = np.cov(now, before)[0, 1] / before.var(ddof=1)
-    adjusted = now - slope * (before - before.mean())                  # «take out what the past explains|减掉用过去就能解释的部分»
-    for k, value in enumerate((now, adjusted)):
-        difference, error = compare(new, value)
-        found[k] += difference - 1.96 * error > 0
-print(f"«a real gain of 2 points is found in|真的好 2 个点，能发现的机会»: {found[0] / 4:.0f}% «plainly|直接比», {found[1] / 4:.0f}% «with the past taken out|去掉过去的影响以后»")
+    slope = np.cov(now, before)[0, 1] / before.var(ddof=1)  # «how much of today's result the past predicts|过去能预测今天多少»
+    adjusted = now - slope * (before - before.mean())       # «take out what the past explains|减掉用过去就能解释的部分»
+
+    difference, error = compare(new, now)
+    plain += difference - 1.96 * error > 0                  # «found: the whole range lies above zero|发现了：整个区间都在零以上»
+    difference, error = compare(new, adjusted)
+    with_past += difference - 1.96 * error > 0
+print(f"«a real gain of 2 points is found in|真的好 2 个点，能发现的机会»: {plain / 4:.0f}% «plainly|直接比», {with_past / 4:.0f}% «with the past taken out|去掉过去的影响以后»")
 """),
         md(
             """
@@ -187,12 +205,19 @@ half a point more frequent than before.
         ),
         code("""
 def stages(name, true_rate, rng, old_rate=0.010, limit=0.005):
+    \"\"\"«Let more and more customers in, and stop when the new version is clearly worse than allowed.|一步步放更多客户进来；一旦确定比允许的更差，就停。»\"\"\"
     print(name)
     for stage, n in (("«shadow|影子»", 2_000), ("5%", 3_000), ("50%", 30_000)):
-        a, b = rng.binomial(n, true_rate) / n, rng.binomial(n, old_rate) / n
+        a = rng.binomial(n, true_rate) / n                  # «share of bad answers, new version|坏回答的比例，新版»
+        b = rng.binomial(n, old_rate) / n
         error = math.sqrt(a * (1 - a) / n + b * (1 - b) / n)
         low, high = a - b - 1.96 * error, a - b + 1.96 * error
-        verdict = "«STOP|停»" if low > limit else "«safe: give it to everybody|安全：给所有人»" if high < limit else "«cannot tell yet: go on, keep watching|还说不准：继续，盯着»"
+        if low > limit:
+            verdict = "«STOP|停»"
+        elif high < limit:
+            verdict = "«safe: give it to everybody|安全：给所有人»"
+        else:
+            verdict = "«cannot tell yet: go on, keep watching|还说不准：继续，盯着»"
         print(f"   {stage:7} {a:.2%} / {b:.2%}   [{100 * low:+.2f}, {100 * high:+.2f}] «points|个点»   {verdict}")
         if low > limit:
             break
@@ -218,35 +243,47 @@ B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版
 """,
         ),
         code("""
-import heapq
-
 def waiting_times(fair):
+    \"\"\"«Four requests can be worked on at a time. Returns how long each request had to wait, for both firms.|同时能处理四个请求。返回两家公司每个请求各等了多久。»\"\"\"
     rng = np.random.default_rng(5)
-    jobs = [(t, "northbrook", rng.exponential(2) + 1) for t in np.cumsum(rng.exponential(2, 150))] + [(60.0, "harbor", rng.exponential(2) + 1) for _ in range(100)]
-    jobs.sort(key=lambda j: j[0])                                   # «by time of arrival|按到达的时间排»
-    line, running, now = [], [], 0.0
-    used = {"northbrook": 0.0, "harbor": 0.0}                       # «seconds of work each firm has received|每家已经用掉的秒数»
+    jobs = []                                               # «(arrives in second, firm, seconds of work)|（第几秒到，哪家公司，要做几秒）»
+    for arrival in np.cumsum(rng.exponential(2, 150)):
+        jobs.append((arrival, "northbrook", rng.exponential(2) + 1))
+    for _ in range(100):
+        jobs.append((60.0, "harbor", rng.exponential(2) + 1))
+    jobs.sort(key=lambda job: job[0])                       # «by time of arrival|按到达的时间排»
+
+    now, line, running = 0.0, [], []                        # «line: waiting. running: when each of the (at most four) will be done|line：在排队的。running：正在做的（最多四个）各在什么时候做完»
+    used = {"northbrook": 0.0, "harbor": 0.0}               # «seconds of work each firm has received so far|每家到目前为止用掉的秒数»
     waited = {"northbrook": [], "harbor": []}
     while jobs or line or running:
-        while jobs and jobs[0][0] <= now:
+        while jobs and jobs[0][0] <= now:                   # «who has arrived joins the line|到了的，排进队里»
             job = jobs.pop(0)
-            busy = {j[1] for j in line} | {r[1] for r in running}
-            if job[1] not in busy and busy:                         # «being idle earns no credit|闲着不攒优先级»
-                used[job[1]] = max(used[job[1]], min(used[f] for f in busy))
+            others = {firm for _, firm, _ in line} | {firm for _, firm in running}
+            if others and job[1] not in others:             # «back after a break: being idle earns no credit|歇了一阵才回来：闲着不攒优先级»
+                used[job[1]] = max(used[job[1]], min(used[firm] for firm in others))
             line.append(job)
-        while line and len(running) < 4:
-            job = min(line, key=lambda j: (used[j[1]], j[0])) if fair else line[0]
+
+        while line and len(running) < 4:                    # «a place is free: who is next?|有空位了：下一个是谁？»
+            if fair:
+                job = min(line, key=lambda job: (used[job[1]], job[0]))      # «the firm that has received the least so far|到目前为止用得最少的那家»
+            else:
+                job = line[0]                               # «simply the first in line|就是队里的第一个»
             line.remove(job)
-            used[job[1]] += job[2]
-            waited[job[1]].append(now - job[0])
-            heapq.heappush(running, (now + job[2], job[1]))
-        coming = [r[0] for r in running[:1]] + [j[0] for j in jobs[:1]]      # «the next thing that happens: a request is finished, or a new one arrives|下一件事：有一个答完了，或者来了新的»
-        now = min(coming) if coming else now
-        while running and running[0][0] <= now:
-            heapq.heappop(running)
+            arrival, firm, seconds = job
+            used[firm] += seconds
+            waited[firm].append(now - arrival)
+            running.append((now + seconds, firm))
+
+        coming = [end for end, _ in running] + [job[0] for job in jobs[:1]]
+        now = min(coming) if coming else now                # «jump to the next thing that happens|跳到下一件会发生的事»
+        running = [(end, firm) for end, firm in running if end > now]
     return waited
 
-rows = [[name, *(f"{np.percentile(w, 95):.1f}" for w in waiting_times(fair).values())] for name, fair in (("«first come, first served|先来先服务»", False), ("«the firms take turns|各家轮流»", True))]
+rows = []
+for name, fair in (("«first come, first served|先来先服务»", False), ("«the firms take turns|各家轮流»", True)):
+    waited = waiting_times(fair)
+    rows.append([name] + [f"{np.percentile(waited[firm], 95):.1f}" for firm in ("northbrook", "harbor")])
 table(["«95 of 100 wait less than (seconds)|100 个里有 95 个，等不到这么多秒»", "northbrook", "harbor"], rows, ["bad", "good"])
 """),
         md(
@@ -284,12 +321,13 @@ How many customers would be needed to find the two points reliably? Set `people`
         code("""
 people = 4000
 
-rng, hits = np.random.default_rng(6), 0
+rng = np.random.default_rng(6)
+hits = 0
 for _ in range(200):
     new, sessions, good, before = two_weeks(rng, effect=0.02, people=people)
     difference, error = compare(new, good / sessions)
     hits += difference - 1.96 * error > 0
-print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits / 2:.0f}%")
+print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits / 200:.0%}")
 """),
         md(
             """
@@ -321,6 +359,30 @@ print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits 
 3. 人会怎么反应：会不会改、会不会放弃、会不会换个问法。没有人看到那些回答。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Make the check of step 3 into a function that a dashboard could run every hour. `split_is_fair(a, b)`: is a division into `a` and `b` customers believable when the coin was fair? Use the rule of thumb: more than three standard steps away from half and half is not. The number of steps is `abs(a - b) / math.sqrt(a + b)`.
+""",
+                """
+把第 3 步的检查写成一个函数，看板每小时都能跑。`split_is_fair(a, b)`：硬币是公平的话，分成 `a` 人和 `b` 人说得过去吗？用一条经验规则：离一半一半超过三个标准差，就说不过去。几个标准差，这么算：`abs(a - b) / math.sqrt(a + b)`。
+""",
+            ),
+            """
+def split_is_fair(a, b):
+    # «your lines go here|你的代码写在这里»
+    return None
+""",
+            """
+cases = {(10_083, 9_917): True, (9_512, 10_071): False, (60, 40): True, (600, 400): False}
+for (a, b), right in cases.items():
+    print("✓" if split_is_fair(a, b) == right else "✗", a, "/", b, split_is_fair(a, b))
+""",
+            """
+def split_is_fair(a, b):
+    return abs(a - b) / math.sqrt(a + b) < 3      # «60 / 40 is fine, 600 / 400 is not: with more people, chance has less room|60 / 40 没问题，600 / 400 就不行：人越多，碰巧的余地越小»
 """,
         ),
         md(

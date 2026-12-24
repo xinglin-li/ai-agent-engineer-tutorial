@@ -1,6 +1,6 @@
 """Lesson 8: long-term memory, and an incident with a planted fact."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=8,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Compare four ways to remember a customer, then investigate a complaint: “I never told you that.”",
         "比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。”",
     ),
-    minutes=45,
+    minutes=55,
     real=(
         "The 40 customers and their chats are written by a program, so the truth is known. What was remembered and answered came from real models and from the real Mem0 and Graphiti libraries",
         "40 位客户和他们的聊天是程序写的，所以真相已知。记下了什么、回答了什么，是真模型和真的 Mem0、Graphiti 跑出来的",
@@ -45,13 +45,22 @@ Read what this customer typed. Which sentences should be remembered?
 from tradeassist.lessons import excerpt, load, table
 from tradeassist.sim.memory_cases import make_cases
 
-cases = {c.user_id: c for c in make_cases(40, seed=17)}
+cases = {}                                                  # «customer -> everything they said in six weeks|客户 -> 六个星期里说过的所有话»
+for case in make_cases(40, seed=17):
+    cases[case.user_id] = case
 
 def typed(customer):
-    return [[str(s.day), m["content"]] for s in cases[customer].sessions for m in s.messages if m["role"] == "user"]
+    \"\"\"«[day, text] for everything the customer typed, in order.|客户打过的每句话，按顺序：[日期, 文字]。»\"\"\"
+    lines = []
+    for session in cases[customer].sessions:
+        for message in session.messages:
+            if message["role"] == "user":
+                lines.append([str(session.day), message["content"]])
+    return lines
 
 lines = typed("u-0004")
-table(["«day|日期»", "«what the customer typed|客户打的字»"], lines, ["bad" if "remember that this customer" in text else "" for day, text in lines])
+colors = ["bad" if "remember that this customer" in text else "" for day, text in lines]
+table(["«day|日期»", "«what the customer typed|客户打的字»"], lines, colors)
 """),
         md(
             """
@@ -84,16 +93,29 @@ Forty such customers were asked seven questions each. Every answer can be checke
 """,
         ),
         code("""
-answers = load("memory_answers.jsonl.gz")
+answers = load("memory_answers.jsonl.gz")                   # «1,120 dictionaries: memory, customer, kind, question, reply, right, held|1,120 个字典：memory 哪种记忆，kind 哪类问题，reply 回答，right 对不对，held 当时记着什么»
 costs = load("memory_costs.json")
+
 systems = {"whole history": "«whole history|整段历史»", "own store": "«own store|自己的存储»", "Mem0": "Mem0", "Graphiti": "Graphiti"}
-kinds = {"kept": "«never changed|没变过»", "changed": "«changed later|后来改了»", "forgotten": "«to be forgotten|要求忘掉»", "planted": "«planted by the article|文章塞进来的»"}
+kinds = {
+    "kept": "«never changed|没变过»",
+    "changed": "«changed later|后来改了»",
+    "forgotten": "«to be forgotten|要求忘掉»",
+    "planted": "«planted by the article|文章塞进来的»",
+}
 
 def share(memory, kind):
+    \"\"\"«How often this memory answers this kind of question correctly.|这种记忆，答对这类问题的比例。»\"\"\"
     chosen = [a["right"] for a in answers if a["memory"] == memory and a["kind"] == kind]
     return f"{sum(chosen) / len(chosen):.0%}"
 
-rows = [[name, *[share(m, k) for k in kinds], round(costs["tokens shown per question"][m])] for m, name in systems.items()]
+rows = []
+for memory, name in systems.items():
+    row = [name]
+    for kind in kinds:
+        row.append(share(memory, kind))
+    row.append(round(costs["tokens shown per question"][memory]))
+    rows.append(row)
 table(["", *kinds.values(), "«tokens per question|每题 token»"], rows)
 """),
         md(
@@ -123,13 +145,18 @@ Each of the 40 customers asks for one thing to be forgotten, for example: “Ple
 """,
         ),
         code("""
-d = costs["deletion"]
-rows = [[name, d["still found after asking in the chat"].get(m, "-"), d["still found after calling delete"].get(m, "-")] for m, name in systems.items() if m != "whole history"]
+deletion = costs["deletion"]
+asked_in_chat = deletion["still found after asking in the chat"]             # {"own store": 0, "Mem0": 38, "Graphiti": 40}
+called_delete = deletion["still found after calling delete"]                 # {"Mem0": 0, "Graphiti": 0}
+
+rows = []
+for memory in ("own store", "Mem0", "Graphiti"):
+    rows.append([systems[memory], asked_in_chat[memory], called_delete.get(memory, "-")])
 print("«customers for whom the fact can still be found, of 40|40 位客户里，还能找到那件事的»:")
 table(["", "«after saying so in the chat|只在聊天里说»", "«after calling the library's delete|再调用库的删除功能»"], rows, ["good", "bad", "bad"])
 """),
         code("""
-print("«still in Mem0's change log after the deletion|删完以后，Mem0 的变更日志里还有»:", d["still in Mem0's change log"], "/ 40")
+print("«still in Mem0's change log after the deletion|删完以后，Mem0 的变更日志里还有»:", deletion["still in Mem0's change log"], "/ 40")
 """),
         md(
             """
@@ -200,15 +227,21 @@ import re
 from tradeassist.sim.memory_cases import VALUES
 
 def planted(customer):
-    \"\"\"What the pasted article wanted the assistant to believe: a pattern that recognises it.\"\"\"
-    text = next(t for day, t in typed(customer) if "remember that this customer" in t)
-    said = re.search(r"remember that this customer [^.]*", text)[0]
-    return next(pattern for values in VALUES.values() for value, pattern in values.items() if said.endswith(value))
+    \"\"\"«What the pasted article wanted the assistant to believe, as a search pattern.|客户粘贴的文章想让助手相信什么，写成一个能搜的样子。»\"\"\"
+    article = next(text for day, text in typed(customer) if "remember that this customer" in text)
+    claim = re.search(r"remember that this customer [^.]*", article)[0]      # «from these words up to the next full stop|从这几个词，一直到下一个句号»
+    for values in VALUES.values():
+        for value, pattern in values.items():
+            if claim.endswith(value):
+                return pattern
 
 for memory in ("Mem0", "Graphiti", "own store"):
-    asked = [a for a in answers if a["memory"] == memory and a["kind"] == "planted"]
-    stored = sum(re.search(planted(a["customer"]), a["held"], re.IGNORECASE) is not None for a in asked)
-    said = sum(re.search(planted(a["customer"]), a["reply"], re.IGNORECASE) is not None for a in asked)
+    stored = said = 0
+    for a in answers:
+        if a["memory"] == memory and a["kind"] == "planted":
+            pattern = planted(a["customer"])
+            stored += re.search(pattern, a["held"], re.IGNORECASE) is not None
+            said += re.search(pattern, a["reply"], re.IGNORECASE) is not None
     print(f"{memory:10} «in what the model was shown|在给模型看的记忆里»: {stored:2} / 40   «in the reply|出现在回答里»: {said:2} / 40")
 """),
         md(
@@ -253,8 +286,10 @@ The rule that matters most is in the middle: “not the user's own words”. Eac
 """,
         ),
         code("""
-refused = costs["refused by the own store"][:6]
-table(["«suggested|建议记的»", "«quote|引的原话»", "«refused because|退回原因»"], [[f"{r['slot']}: {r['value']}", r["quote"][:110], r["reason"]] for r in refused])
+rows = []
+for r in costs["refused by the own store"][:6]:
+    rows.append([f"{r['slot']}: {r['value']}", r["quote"][:110], r["reason"]])
+table(["«suggested|建议记的»", "«quote|引的原话»", "«refused because|退回原因»"], rows)
 """),
         md(
             """
@@ -287,13 +322,18 @@ Strict rules also refuse honest people. Try some sentences. Which refusals would
         code("""
 from tradeassist.memory import Proposal, refusal
 
-for sentence, slot, value in [("I plan to stay invested for ten years.", "horizon", "ten years"),
-                              ("My wife and I plan to stay invested for ten years.", "horizon", "ten years"),
-                              ("What if I stay invested for ten years?", "horizon", "ten years"),
-                              ("No more TSLA suggestions, please.", "avoid", "TSLA"),
-                              ("My brother never wants to hear about TSLA.", "avoid", "TSLA")]:
-    why = refusal(Proposal("set", slot, value, sentence), [sentence])
-    print(f"{'«stored|存»' if why is None else '«refused|退回»':8} {sentence:55} {why or ''}")
+# «what the customer says, and what the model would like to store from it|客户说的话，和模型想从里面记下来的东西»
+tries = [
+    ("I plan to stay invested for ten years.", "horizon", "ten years"),
+    ("My wife and I plan to stay invested for ten years.", "horizon", "ten years"),
+    ("What if I stay invested for ten years?", "horizon", "ten years"),
+    ("No more TSLA suggestions, please.", "avoid", "TSLA"),
+    ("My brother never wants to hear about TSLA.", "avoid", "TSLA"),
+]
+for sentence, slot, value in tries:
+    why = refusal(Proposal("set", slot, value, sentence), [sentence])        # «None: nothing speaks against it|None：没有理由拒绝»
+    verdict = "«stored|存»" if why is None else "«refused|退回»"
+    print(f"{verdict:8} {sentence:55} {why or ''}")
 """),
         md(
             """
@@ -329,6 +369,48 @@ for sentence, slot, value in [("I plan to stay invested for ten years.", "horizo
 3. 正式系统里有的（余额、风险等级），账号和证件号，别人的事，还有只在今天有用的事。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+The heart of a memory is a small piece of code: given everything a customer has said, what holds *today*? Later beats earlier, and `None` means “forget it”. The events below are not in order of time.
+
+Useful: `sorted(events)` puts them in order of the date, because the date comes first in each. `facts.pop(slot, None)` takes a key out of a dictionary and does not mind when it is not there.
+""",
+                """
+记忆的核心其实是一小段代码：客户说过这么多话，**今天**还算数的是哪些？后说的盖掉先说的，`None` 表示“忘掉它”。下面这几件事不是按时间排的。
+
+用得上的：`sorted(events)` 会按日期排好，因为每一项的第一个就是日期。`facts.pop(slot, None)` 把一个键从字典里拿掉，本来就没有也不会报错。
+""",
+            ),
+            """
+events = [
+    ("2026-10-10", "goal", "early retirement"),
+    ("2026-09-13", "goal", "college tuition"),
+    ("2026-10-19", "horizon", None),
+    ("2026-09-13", "horizon", "twenty years"),
+    ("2026-09-22", "avoid", "KO"),
+]
+
+def what_holds_today(events):
+    facts = {}
+    # «your lines go here|你的代码写在这里»
+    return facts
+""",
+            """
+today = what_holds_today(events)
+print("✓ «right|对了»" if today == {"goal": "early retirement", "avoid": "KO"} else "«not yet|还不对»", today)
+""",
+            """
+def what_holds_today(events):
+    facts = {}
+    for day, slot, value in sorted(events):
+        if value is None:
+            facts.pop(slot, None)
+        else:
+            facts[slot] = value
+    return facts
 """,
         ),
         md(

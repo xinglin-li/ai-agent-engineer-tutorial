@@ -3,13 +3,15 @@
 A lesson module (`l01_one_conversation.py` ...) defines LESSON. Its cells hold both languages:
 
 - `md(en, zh)` is a text cell; `{{bm25}}` or `{{bm25|keyword search}}` links a word to the glossary, `{{!key}}` shows {{key}};
-- `code(source)` is a code cell shared by both; `«English|中文»` inside it picks one.
+- `code(source)` is a code cell shared by both; `«English|中文»` inside it picks one;
+- `*exercise(...)` is a small task: what to do, a function to fill in with a check, and a solution to unfold.
 
 Everything a reader sees in both languages comes from the same source, so the code and the numbers cannot drift apart.
 """
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,6 +20,7 @@ import nbformat
 from nbclient import NotebookClient
 
 from glossary import GROUPS, TERMS
+from python_notes import NOTES, Note
 
 ROOT = Path(__file__).resolve().parents[2]
 LESSONS = ROOT / "lessons"
@@ -33,6 +36,8 @@ Pair = tuple[str, str]
 class Cell:
     kind: str  # "markdown" or "code"
     text: Pair
+    check: str = ""  # only in the cell of an exercise: the lines that check the answer ...
+    solution: str = ""  # ... and code that passes the check
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,7 @@ class Lesson:
     cells: list[Cell]
     source: Pair  # where the data came from and how to make it again
     notebooks: list[str] = field(default_factory=list)  # GPU notebooks that produced it
+    python: list[str] = field(default_factory=list)  # Python patterns that appear here for the first time
 
     @property
     def folder(self) -> Path:
@@ -60,6 +66,15 @@ def md(en: str, zh: str) -> Cell:
 def code(source: str) -> Cell:
     pick = [re.sub(r"«(.*?)\|(.*?)»", lambda m, i=i: m[i], source.strip("\n")) for i in (1, 2)]
     return Cell("code", (pick[0], pick[1]))
+
+
+def exercise(task: Pair, start: str, check: str, solution: str) -> list[Cell]:
+    """Three cells: the task, an empty function followed by its check, and a solution that can be unfolded."""
+    head = ("## Write it yourself\n\n", "## 自己写一段\n\n")
+    runnable = code(start.strip("\n") + "\n\n\n" + check.strip("\n"))
+    shown = code(solution)
+    fold = [f"<details><summary>{title}</summary>\n\n```python\n{text}\n```\n\n</details>" for title, text in zip(("One solution", "一种写法"), shown.text, strict=True)]
+    return [md(head[0] + task[0].strip("\n"), head[1] + task[1].strip("\n")), Cell("code", runnable.text, check=check, solution=solution), Cell("markdown", (fold[0], fold[1]))]
 
 
 def link_terms(text: str, lang: str) -> str:
@@ -78,6 +93,36 @@ def words_table(keys: list[str], lang: str) -> str:
     head = ("| Word | What it means | In this project |", "| 词 | 意思 | 在这个项目里 |")[i]
     rows = [f"| [{(t.en, t.zh)[i]}]({GLOSSARY[lang]}#{k}) | {(t.means_en, t.means_zh)[i]} | {(t.example_en, t.example_zh)[i]} |" for k in keys for t in [TERMS[k]]]
     return "\n".join([head, "|---|---|---|", *rows])
+
+
+def _example(note: Note) -> str:
+    lines = [html.escape(x, quote=False).replace(" ", "&nbsp;").replace("|", "&#124;") for x in note.example.splitlines()]
+    return "<code>" + "<br>".join(lines) + "</code>"
+
+
+def python_rows(notes: list[Note], lang: str) -> list[str]:
+    i = LANGS.index(lang)
+    return [f"| **{(n.name_en, n.name_zh)[i]}** | {(n.means_en, n.means_zh)[i]} | {_example(n)} | `{n.result}` |" for n in notes]
+
+
+def python_table(keys: list[str], lang: str) -> str:
+    """The Python patterns a lesson uses for the first time."""
+    i = LANGS.index(lang)
+    head = ("## Python you will meet\n\n| | What it does | Example | Gives |", "## 会用到的 Python 写法\n\n| | 做什么 | 例子 | 得到 |")[i]
+    more = ("Patterns from earlier lessons: [Python notes](../../docs/python.md).", "前面几课讲过的写法：[Python 小抄](../../docs/python.zh-CN.md)。")[i]
+    return "\n".join([head, "|---|---|---|---|", *python_rows([NOTES[k] for k in keys], lang)]) + f"\n\n{more}"
+
+
+def python_markdown(lang: str) -> str:
+    """docs/python.md and docs/python.zh-CN.md: all patterns."""
+    i = LANGS.index(lang)
+    title = ("# Python notes\n\n[中文](python.zh-CN.md)\n\n", "# Python 小抄\n\n[English](python.md)\n\n")[i]
+    intro = (
+        "What the lessons use beyond loops, functions, lists and dictionaries, each with a small example. Every lesson lists the patterns that are new in it.",
+        "课里除了循环、函数、列表、字典以外，还用到这些写法，每个配一个小例子。每一课开头会列出新出现的几个。",
+    )[i]
+    head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
+    return f"{title}{intro}\n\n" + "\n".join([head, "|---|---|---|---|", *python_rows(list(NOTES.values()), lang)]) + "\n"
 
 
 def _top(lesson: Lesson, total: int, lang: str) -> str:
@@ -115,6 +160,8 @@ def notebook(lesson: Lesson, lang: str, before: Lesson | None, after: Lesson | N
     words = ("## Words you will meet\n\n", "## 先认识这几个词\n\n")[i] + words_table(lesson.words, lang)
     new_md, new_code = nbformat.v4.new_markdown_cell, nbformat.v4.new_code_cell
     cells = [new_md(link_terms(_top(lesson, total, lang), lang)), new_md(words)]
+    if lesson.python:
+        cells.append(new_md(python_table(lesson.python, lang)))
     cells += [new_md(link_terms(c.text[i], lang)) if c.kind == "markdown" else new_code(c.text[i]) for c in lesson.cells]
     cells.append(new_md(link_terms(_bottom(lesson, before, after, lang), lang)))
     nb = nbformat.v4.new_notebook(cells=cells)

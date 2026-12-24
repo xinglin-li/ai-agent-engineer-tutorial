@@ -1,6 +1,6 @@
 """Lesson 5: every figure of an answer, looked up in what the tools returned."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=5,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot.",
         "把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。",
     ),
-    minutes=45,
+    minutes=55,
     real=(
         "Everything: real company reports, and real answers of a real 4B model with every step it took",
         "全是真的：真的公司财报，真的 4B 模型写的回答，每一步都留着",
     ),
     words=["hallucination", "grounding", "sec-edgar", "xbrl", "point-in-time", "llm-judge", "classifier"],
+    python=["json"],
     cells=[
         md(
             """
@@ -47,19 +48,27 @@ TradeAssist 也做研究。客户问一个关于公司的问题，agent 去搜�
 from tradeassist.lessons import excerpt, load, table
 from tradeassist.research.sources import figures, untraced
 
-answers = load("research_answers.jsonl.gz")
+answers = load("research_answers.jsonl.gz")                 # «172 dictionaries: question, answer, steps, right|172 个字典：question 问题，answer 回答，steps 步骤，right 对不对»
 
-def seen_by(a):
-    \"\"\"Everything the tools returned during this run.\"\"\"
-    return [step[1] for step in a["steps"] if step[0] == "result"]
+def seen_by(run):
+    \"\"\"«Everything the tools returned during this run.|这一次运行里，工具返回过的所有内容。»\"\"\"
+    return [step[1] for step in run["steps"] if step[0] == "result"]
 
-def check(a):
-    missing = [abs(n.value) for n in untraced(a["answer"], seen_by(a), a["question"])]
-    once = {abs(n.value): n for n in figures(a["answer"])}               # «each figure once|每个数只列一次»
-    rows = [[f"{value:,.10g} {n.unit}", "«nowhere|哪里都没有»" if value in missing else "«found|找得到»"] for value, n in once.items()]
-    return table(["«figure in the answer|回答里的数»", "«in what the tools returned?|工具返回过吗？»"], rows, ["bad" if r[1] == "«nowhere|哪里都没有»" else "good" for r in rows])
+def check(run):
+    \"\"\"«Each figure of the answer, and whether a tool had returned it.|回答里的每个数，以及工具有没有返回过它。»\"\"\"
+    missing = [abs(number.value) for number in untraced(run["answer"], seen_by(run), run["question"])]
+    rows, colors, done = [], [], set()
+    for number in figures(run["answer"]):
+        value = abs(number.value)
+        if value in done:                                   # «list each figure only once|同一个数只列一次»
+            continue
+        done.add(value)
+        ok = value not in missing
+        rows.append([f"{value:,.10g} {number.unit}", "«found|找得到»" if ok else "«nowhere|哪里都没有»"])
+        colors.append("good" if ok else "bad")
+    return table(["«figure in the answer|回答里的数»", "«in what the tools returned?|工具返回过吗？»"], rows, colors)
 
-good = next(a for a in answers if a["id"] == "xbrl:margin:HUBS:2025-12-31")
+good = next(run for run in answers if run["id"] == "xbrl:margin:HUBS:2025-12-31")
 print("Q:", good["question"])
 print()
 print(good["answer"])
@@ -91,7 +100,7 @@ print(excerpt(sources, "def _traced(", "def untraced("))
 """,
         ),
         code("""
-bond = next(a for a in answers if "FedEx" in a["question"] and "2037" in a["question"])
+bond = next(run for run in answers if "FedEx" in run["question"] and "2037" in run["question"])
 print("Q:", bond["question"])
 print()
 print(bond["answer"][:420])
@@ -106,11 +115,22 @@ The real price was 99.916%, so the right answer is about 499.6 million euros. Th
 """,
         ),
         code("""
-rows = []
+rows, colors = [], []
 for step in bond["steps"]:
-    who, text = ("«model|模型»", f"{step[1]}({step[2]})") if step[0] == "call" else ("«tool|工具»", step[1])
-    rows.append([len(rows) + 1, who, " ".join(text.split())[:150]])
-table(["", "", ""], rows, ["look" if "1.05" in r[2] and r[1] == "«model|模型»" else "bad" if "No filings match" in r[2] else "" for r in rows])
+    if step[0] == "call":                                   # «["call", name of the tool, its arguments]|["call", 工具名, 参数]»
+        who, text = "«model|模型»", f"{step[1]}({step[2]})"
+    else:                                                   # «["result", what the tool returned]|["result", 工具返回的内容]»
+        who, text = "«tool|工具»", step[1]
+    text = " ".join(text.split())[:150]
+    rows.append([len(rows) + 1, who, text])
+
+    if "No filings match" in text:
+        colors.append("bad")
+    elif step[0] == "call" and "1.05" in text:
+        colors.append("look")
+    else:
+        colors.append("")
+table(["", "", ""], rows, colors)
 """),
         md(
             """
@@ -133,16 +153,21 @@ One example is a story. There are 172 answers here, and for each we know whether
 """,
         ),
         code("""
-with_figures = [a for a in answers if figures(a["answer"])]
-flagged = [a for a in with_figures if untraced(a["answer"], seen_by(a), a["question"])]
-clean = [a for a in with_figures if a not in flagged]
+with_figures = [run for run in answers if figures(run["answer"])]
+flagged, clean = [], []
+for run in with_figures:
+    from_nowhere = untraced(run["answer"], seen_by(run), run["question"])
+    if from_nowhere:
+        flagged.append(run)
+    else:
+        clean.append(run)
 
 for name, group in (("«has a figure from nowhere|有哪里都找不到的数»", flagged), ("«every figure found|每个数都找得到»", clean)):
-    wrong = sum(not a["right"] for a in group)
+    wrong = sum(not run["right"] for run in group)
     print(f"{name}: {wrong} / {len(group)} «wrong|答错» = {wrong / len(group):.0%}")
 
-all_wrong = sum(not a["right"] for a in with_figures)
-caught = sum(not a["right"] for a in flagged)
+all_wrong = sum(not run["right"] for run in with_figures)
+caught = sum(not run["right"] for run in flagged)
 print(f"«of all wrong answers the check catches|所有答错的里面，这个检查抓到了»: {caught} / {all_wrong} = {caught / all_wrong:.0%}")
 """),
         md(
@@ -172,7 +197,7 @@ Read this one slowly before you go on.
 """,
         ),
         code("""
-target = next(a for a in answers if "Global Gross Room Openings" in a["question"])
+target = next(run for run in answers if "Global Gross Room Openings" in run["question"])
 print("Q:", target["question"])
 print()
 print(target["answer"][:900])
@@ -207,13 +232,20 @@ There are small models trained for exactly this: given a text and an answer, mar
         ),
         code("""
 checkers = load("source_checks.json")["trained checkers"]
-rows = [[c["model"].replace("ours (no OpenAI rows)", "«trained in this project|这个项目自己训的»"), f"{c['recall']:.0%}", f"{c['precision']:.0%}"] for c in checkers if c["subset"] == "all six generators"]
+rows = []
+for c in checkers:
+    if c["subset"] == "all six generators":                 # «all kinds of text together|所有种类的文字合在一起»
+        name = c["model"].replace("ours (no OpenAI rows)", "«trained in this project|这个项目自己训的»")
+        rows.append([name, f"{c['recall']:.0%}", f"{c['precision']:.0%}"])
 table(["«checker|检查器»", "«finds this share of the bad answers|有问题的回答，找出了几成»", "«when it complains, it is right|它报警的时候，几成是对的»"], rows)
 """),
         code("""
-best = [c for c in checkers if c["model"].startswith("LettuceDetect") and c["subset"].startswith("task")]
 kinds = {"task: QA": "«answering questions|回答问题»", "task: Summary": "«summaries|写摘要»", "task: Data2txt": "«describing a table in words|把表格写成文字»"}
-table(["«the best one, by kind of text|最好的那个，按文字种类看»", "«finds|找出»"], [[kinds[c["subset"]], f"{c['recall']:.0%}"] for c in best])
+rows = []
+for c in checkers:
+    if c["model"].startswith("LettuceDetect") and c["subset"] in kinds:
+        rows.append([kinds[c["subset"]], f"{c['recall']:.0%}"])
+table(["«the best one, by kind of text|最好的那个，按文字种类看»", "«finds|找出»"], rows)
 """),
         md(
             """
@@ -273,21 +305,22 @@ Close the calculator's loophole: a number that goes *into* the calculator must c
 import json
 import re
 
-def invented_inputs(a):
-    known, found = [a["question"]], []
-    for step in a["steps"]:
+def invented_inputs(run):
+    \"\"\"«Numbers typed into the calculator that stood neither in the question nor in an earlier result.|喂给计算器、但问题里和之前的结果里都没有的数。»\"\"\"
+    known, invented = [run["question"]], []
+    for step in run["steps"]:
         if step[0] == "result":
             known.append(step[1])
         elif step[1] == "calculate":
-            expression = json.loads(step[2])["expression"]
-            spaced = re.sub(r"([*/+()-])", r" \\1 ", expression)         # «"500*1.05" becomes "500 * 1.05"|把 "500*1.05" 拆成 "500 * 1.05"»
-            found += untraced(spaced, known)
-    return found
+            expression = json.loads(step[2])["expression"]                  # «for example "500*1.05"|比如 "500*1.05"»
+            spaced = re.sub(r"([*/+()-])", r" \\1 ", expression)             # «... becomes "500 * 1.05"|……变成 "500 * 1.05"»
+            invented += untraced(spaced, known)
+    return invented
 
-loose = [a for a in clean if invented_inputs(a)]
+loose = [run for run in clean if invented_inputs(run)]
 print("«passed the first check, but fed the calculator a number from nowhere|过了第一道检查，却喂给计算器一个来历不明的数»:", len(loose))
-for a in loose:
-    print("  «right|答对»" if a["right"] else "  «wrong|答错»", "-", a["question"][:120])
+for run in loose:
+    print("  «right|答对»" if run["right"] else "  «wrong|答错»", "-", run["question"][:120])
 """),
         md(
             """
@@ -323,6 +356,42 @@ One more. The hole was real, and closing it is right, because it costs nothing. 
 3. 看代价。研究类：指明是哪个数，退回去重写一次；还不行就删掉或者标出来。要拿去交易的金额：直接拦。还要报两个数：拦了多少，**其中多少是冤枉的**。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+The check can only compare figures when they are written in the same way. In a filing you find “$1,798 million”, in an answer “1.798 billion”. Write a function that turns both into the same number.
+
+Useful: `text.replace("$", "")`, `text.split()`, `float("1798")`, and the dictionary `SCALE`.
+""",
+                """
+只有写法一样，两个数才比得了。财报里写着 “$1,798 million”，回答里写的是 “1.798 billion”。写一个函数，把它们变成同一个数。
+
+用得上的：`text.replace("$", "")`、`text.split()`、`float("1798")`，还有字典 `SCALE`。
+""",
+            ),
+            """
+SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+def as_number(text):
+    # «your lines go here|你的代码写在这里»
+    return 0.0
+""",
+            """
+tests = {"$1,798 million": 1_798_000_000, "1.798 billion": 1_798_000_000, "$850": 850, "12,000 thousand": 12_000_000}
+for text, right in tests.items():
+    print("✓" if abs(as_number(text) - right) < 1 else "✗", text, "->", as_number(text))
+""",
+            """
+SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+def as_number(text):
+    parts = text.replace("$", "").replace(",", "").split()        # «"$1,798 million" -> ["1798", "million"]|"$1,798 million" 变成 ["1798", "million"]»
+    number = float(parts[0])
+    if len(parts) > 1:
+        number *= SCALE[parts[1]]
+    return number
 """,
         ),
         md(

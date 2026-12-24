@@ -12,10 +12,10 @@ from pagekit import bi, readable, shell
 
 STYLE = """<style>
 .item{display:none} .item.on{display:block} .bar1{position:sticky;top:52px;background:#fff;border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:3}
-.bar1 button,.go button{font:inherit;padding:7px 18px;border:1px solid #9fb3cc;border-radius:8px;background:#fff;cursor:pointer} .bar1 button.sel{outline:3px solid var(--blue)}
-.bar1 .r{background:var(--good)} .bar1 .w{background:var(--bad)} .bar1 .u{background:var(--look)} textarea{font:inherit;width:100%;min-height:64px;border:1px solid #9fb3cc;border-radius:8px;padding:8px 12px}
-.q{font-size:18px;font-weight:600} .q p{max-width:none} .dots{display:flex;flex-wrap:wrap;gap:4px} .dots i{width:16px;height:16px;border-radius:3px;background:#d5dbe4;cursor:pointer} .dots i.right{background:#5fb35f} .dots i.wrong{background:#e2705e}
-.dots i.unsure{background:#f0b93a} .dots i.now{outline:2px solid #1d2430}
+.bar1 button,.go button{font:inherit;padding:7px 18px;border:1px solid #9fb3cc;border-radius:8px;background:#fff;cursor:pointer} .bar1 button.sel{outline:2px solid var(--blue);font-weight:600}
+.bar1 .sel.r{outline-color:var(--good)} .bar1 .sel.f{outline-color:var(--bad)} .bar1 .sel.u{outline-color:var(--look)} textarea{font:inherit;width:100%;min-height:64px;border:1px solid #9fb3cc;border-radius:8px;padding:8px 12px}
+.q{font-size:18px;font-weight:600} .q p{max-width:none} .dots{display:flex;flex-wrap:wrap;gap:4px} .dots i{width:14px;height:14px;border-radius:3px;background:#e3e7ed;cursor:pointer} .dots i.right{background:#8fc4a5} .dots i.wrong{background:var(--bad)}
+.dots i.unsure{background:var(--look)} .dots i.now{outline:2px solid #1d2430}
 </style>"""
 
 SCRIPT = """<script>
@@ -47,7 +47,7 @@ def label_page(lesson: Lesson) -> None:
     body = (
         f"{STYLE}<h1>{bi('50 answers for you to judge', '50 个回答，由你来判')}</h1>"
         f"<p>{bi('Does the answer reach the same result as the reference, for the right company and period? Another form of the same number is fine (0.32 and 32%). Extra facts do not matter. If you cannot tell, say so.', '这个回答和参考答案的结论一样吗？公司对不对，时间对不对？同一个数换个写法没关系（0.32 和 32%）。多写了别的内容也不要紧。拿不准就选“拿不准”。')}</p>"
-        f'<div class="bar1"><b id="id"></b><button class="r" data-v="right">1 · {bi("right", "对")}</button><button class="w" data-v="wrong">2 · {bi("wrong", "错")}</button><button class="u" data-v="unsure">3 · {bi("cannot tell", "拿不准")}</button>'
+        f'<div class="bar1"><b id="id"></b><button class="r" data-v="right"><span class="dot good"></span>1 · {bi("right", "对")}</button><button class="f" data-v="wrong"><span class="dot bad"></span>2 · {bi("wrong", "错")}</button><button class="u" data-v="unsure"><span class="dot look"></span>3 · {bi("cannot tell", "拿不准")}</button>'
         f'<span id="n"></span><span class="space" style="flex:1"></span><button id="back" aria-label="back">←</button><button id="next" aria-label="next">→</button><button id="save">{bi("save labels.json", "保存 labels.json")}</button></div>'
         f'<div class="dots" style="margin:12px 0"></div>{cards}<h3>{bi("why? (one line, for yourself)", "为什么？（一句话，写给自己）")}</h3><textarea id="why"></textarea>'
         f"<p>{bi('Keys: 1, 2, 3 to judge, arrow keys to move. Your labels stay in this browser until you save them; put the saved file into the folder of this lesson.', '按键：1、2、3 判对错，左右方向键翻页。标签留在这个浏览器里，直到你点保存；存下来的文件放进这一课的文件夹。')}</p>{SCRIPT}"

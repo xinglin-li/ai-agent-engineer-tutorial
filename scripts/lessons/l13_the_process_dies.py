@@ -1,6 +1,6 @@
 """Lesson 13: the worst moment for a crash, a job that is killed, and five orders at once."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=13,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Kill the program at the worst possible moment, start it again, and count how often the customer has bought.",
         "在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。",
     ),
-    minutes=40,
+    minutes=50,
     real=("The flow and the broker are the product's own code. The crashes are made on purpose, on your computer", "流程和券商都是产品自己的代码，崩溃是在你的电脑上故意制造的"),
     words=["idempotency-key", "checkpoint", "durable", "retry", "race-condition", "fill"],
     cells=[
@@ -48,7 +48,7 @@ After the restart the notes say: *next step: place the order*. So it places it. 
         ),
         code("""
 class TinyBroker:
-    def __init__(self):
+    def __init__(self):                                     # «runs when a broker is made|造一个券商的时候跑这里»
         self.cash, self.shares = 25_000, 0
 
     def buy(self, quantity):
@@ -57,8 +57,8 @@ class TinyBroker:
         return f"bought {quantity}"
 
 broker = TinyBroker()
-broker.buy(10)                       # «this one went through, but the answer was lost on the way|这次其实成了，可是回信在路上丢了»
-broker.buy(10)                       # «the program does not know that, and tries again|程序不知道，又试了一次»
+broker.buy(10)                                              # «this one went through, but the answer was lost on the way|这次其实成了，可是回信在路上丢了»
+broker.buy(10)                                              # «the program does not know that, and tries again|程序不知道，又试了一次»
 print(broker.shares, "«shares|股»,", broker.cash, "«in cash|现金»")
 """),
         md(
@@ -74,9 +74,9 @@ The solution is on the other side. Each request carries a number, an {{idempoten
 """,
         ),
         code("""
-class SafeBroker(TinyBroker):
+class SafeBroker(TinyBroker):                               # «like TinyBroker, except for what is written here|和 TinyBroker 一样，除了这里写的»
     def __init__(self):
-        super().__init__()
+        super().__init__()                                  # «first do what TinyBroker does|先做 TinyBroker 做的事»
         self.answers = {}                                   # «number -> the answer that was given|编号 -> 当时的回答»
 
     def buy(self, quantity, key):
@@ -120,27 +120,33 @@ from tradeassist.session import confirm, send, thread_key
 from tradeassist.tools import Context
 
 def open_product(file):
-    \"\"\"The product with its progress in `file`. Calling this again is what a restart does: nothing is left in memory.\"\"\"
+    \"\"\"«The product, with its progress in `file`. Calling this again is what a restart does: nothing is left in memory.|产品，进度存在 file 里。再调用一次就等于重启：内存里什么都不剩。»\"\"\"
     draft = {"name": "draft_order", "args": {"symbol": "NVDA", "side": "buy", "qty": 10}, "id": "c1"}
+    model = ScriptedChatModel(responses=[AIMessage("", tool_calls=[draft])])
     saver = SqliteSaver(sqlite3.connect(file, check_same_thread=False))
-    return build_graph(ScriptedChatModel(responses=[AIMessage("", tool_calls=[draft])]), saver)
+    return build_graph(model, saver)
 
 def die_after_buying(broker, new_number_each_time=False):
-    \"\"\"The broker works normally, but the first time, the program “dies” right after the purchase.\"\"\"
-    real, tries = broker.execute, []
+    \"\"\"«The broker buys as always, but the first time the program “dies” right after the purchase.|券商照常买入，只是第一次刚买完，程序就“死”了。»\"\"\"
+    real = broker.execute                                   # «keep the original function|把原来的函数留着»
+    tries = []
+
     def execute(account_id, draft_id, idempotency_key):
         tries.append(idempotency_key)
-        key = f"{idempotency_key}:{len(tries)}" if new_number_each_time else idempotency_key
+        key = idempotency_key
+        if new_number_each_time:                            # «the mistake: every attempt gets a number of its own|错误的写法：每次尝试都换一个新编号»
+            key = f"{idempotency_key}:{len(tries)}"
         result = real(account_id, draft_id, idempotency_key=key)
         if len(tries) == 1:
             raise ConnectionError("the program died here")
         return result
-    broker.execute = execute
+
+    broker.execute = execute                                # «from now on the broker uses ours|从现在起，券商用我们这个»
     return tries
 """),
         code("""
 def accident(new_number_each_time):
-    file = Path(tempfile.mkdtemp()) / "progress.db"
+    file = Path(tempfile.mkdtemp()) / "progress.db"         # «in a new, empty folder|放在一个新的空文件夹里»
     broker = demo_broker()
     alice = Context.open(broker, "northbrook", "u-alice", "ACCT-1001")
     tries = die_after_buying(broker, new_number_each_time)
@@ -151,13 +157,16 @@ def accident(new_number_each_time):
     except ConnectionError as error:
         print("  «crash|崩溃»:", error)
 
-    graph = open_product(file)                                                   # «the restart|重启»
+    graph = open_product(file)                              # «the restart|重启»
     chat = {"configurable": {"thread_id": thread_key(alice, "chat-9")}}
     print("  «the file says, next step|文件里写着，下一步»:", graph.get_state(chat).next)
-    graph.invoke(None, chat, context=alice)                                      # «None: no new message, just carry on|None：没有新消息，接着跑»
+    graph.invoke(None, chat, context=alice)                 # «None: no new message, just carry on|None：没有新消息，接着跑»
+
+    shares = next(position.qty for position in broker.positions("ACCT-1001") if position.symbol == "NVDA")
+    last_message = graph.get_state(chat).values["messages"][-1]
     print("  «the step ran|这一步跑了»", len(tries), "«times|次»")
-    print("  «shares of NVDA|NVDA 股数»:", next(p.qty for p in broker.positions("ACCT-1001") if p.symbol == "NVDA"))
-    print("  «Alice reads|Alice 看到»:", graph.get_state(chat).values["messages"][-1].content)
+    print("  «shares of NVDA|NVDA 股数»:", shares)
+    print("  «Alice reads|Alice 看到»:", last_message.content)
 
 print("«the same number each time (what the product does)|每次用同一个编号（产品的做法）»")
 accident(new_number_each_time=False)
@@ -200,13 +209,20 @@ import sys
 
 from tradeassist.lessons import table
 
+modes = {
+    "exit": "«save when the whole job is done|整个做完才存»",
+    "async": "«save while the next step is running|下一步跑着的时候存»",
+    "sync": "«save before the next step starts|存好了才走下一步»",
+}
 rows = []
-for mode, meaning in (("exit", "«save when the whole job is done|整个做完才存»"), ("async", "«save while the next step is running|下一步跑着的时候存»"), ("sync", "«save before the next step starts|存好了才走下一步»")):
+for mode, meaning in modes.items():
     folder = tempfile.mkdtemp()
-    subprocess.run([sys.executable, "worker.py", mode, folder, "die"], capture_output=True)                  # «killed in step 6|第 6 步被杀»
-    again = subprocess.run([sys.executable, "worker.py", mode, folder], capture_output=True, text=True)      # «started again|重新启动»
-    paid = len((Path(folder) / "paid.txt").read_text().split())
-    rows.append([f"{mode}: {meaning}", again.stdout.strip(), paid, paid - 8])
+    command = [sys.executable, "worker.py", mode, folder]   # «the same as typing: python worker.py exit FOLDER|和在终端里打 python worker.py exit 文件夹 一样»
+    subprocess.run([*command, "die"], capture_output=True)                   # «killed in step 6|第 6 步被杀»
+    again = subprocess.run(command, capture_output=True, text=True)          # «started again|重新启动»
+
+    paid = (Path(folder) / "paid.txt").read_text().split()  # «one number for each step that cost money|每付一次钱，文件里就多一个编号»
+    rows.append([f"{mode}: {meaning}", again.stdout.strip(), len(paid), len(paid) - 8])
 table(["«when progress is saved|什么时候存进度»", "«after the restart|重启以后»", "«steps paid|付了几步的钱»", "«twice|重复»"], rows, ["bad", "", "good"])
 """),
         md(
@@ -234,30 +250,36 @@ import threading
 import time
 
 def five_at_once(place_order):
+    \"\"\"«Five sessions confirm an order for 13,000 at the same moment. The account holds 25,000.|五个会话同时确认一张 13,000 的单。账户里有 25,000。»\"\"\"
     broker = demo_broker()
-    drafts = [broker.create_draft("ACCT-1001", "NVDA", "buy", 100) for _ in range(5)]            # «13,000 each|每张 13,000»
-    start, results = threading.Barrier(5), []                                                    # «Barrier: all five wait, then start together|Barrier：五个等齐了，一起出发»
+    drafts = [broker.create_draft("ACCT-1001", "NVDA", "buy", 100) for _ in range(5)]
+    start = threading.Barrier(5)                            # «all five wait here, then go together|五个都在这儿等，到齐了一起出发»
+    results = []
+
     def session(draft):
         start.wait()
         results.append(place_order(broker, draft))
-    threads = [threading.Thread(target=session, args=(d,)) for d in drafts]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
+
+    threads = [threading.Thread(target=session, args=(draft,)) for draft in drafts]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
     return sum(results), broker.buying_power("ACCT-1001")
 
 def look_then_buy(broker, draft):
-    enough = broker.quote(draft.symbol) * draft.qty <= broker.buying_power(draft.account_id)     # «everybody looks ...|大家都来看……»
+    cost = broker.quote(draft.symbol) * draft.qty
+    enough = cost <= broker.buying_power(draft.account_id)  # «everybody looks ...|大家都来看……»
     time.sleep(0.05)
     if enough:
-        broker._fill(draft)                                                                      # «... and everybody buys|……然后大家都买»
+        broker._fill(draft)                                 # «... and everybody buys|……然后大家都买»
     return enough
 
 def the_products_way(broker, draft):
     return broker.execute(draft.account_id, draft.draft_id, idempotency_key=draft.draft_id).ok
 
-for name, way in (("«look, then buy|先看，再买»", look_then_buy), ("«look and buy in one locked step|看和买，锁在同一步里»", the_products_way)):
+ways = {"«look, then buy|先看，再买»": look_then_buy, "«look and buy in one locked step|看和买，锁在同一步里»": the_products_way}
+for name, way in ways.items():
     bought, cash = five_at_once(way)
     print(f"{name}: {bought} / 5 «orders went through, cash|张成交，现金» {cash:,.0f}")
 """),
@@ -329,6 +351,52 @@ Use `sync` in `worker.py`, but let the process die in step 1 instead of 6 (chang
 3. Alice 听到的和事实正好相反，而且她会照着去做。她的下一张单是新的决定、新的编号。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Networks fail now and then, so every production system tries again. Write `with_retries(call, tries)`: run `call()`; when it raises a `ConnectionError`, run it again, at most `tries` times in all. If the last try fails too, let the error through.
+
+`raise` on a line of its own, inside `except`, passes the error on.
+""",
+                """
+网络偶尔会断，所以线上系统都会重试。写出 `with_retries(call, tries)`：运行 `call()`；要是它抛出 `ConnectionError`，就再来一次，总共最多 `tries` 次。最后一次还是失败，就把错误原样抛出去。
+
+在 `except` 里单独写一行 `raise`，就是把错误继续往外抛。
+""",
+            ),
+            """
+def with_retries(call, tries=3):
+    # «your lines go here|你的代码写在这里»
+    return None
+""",
+            """
+def shaky_broker(good_after):
+    \"\"\"«A broker that fails a few times before it answers.|前几次都失败、之后才有回音的券商。»\"\"\"
+    seen = []
+    def buy():
+        seen.append(1)
+        if len(seen) <= good_after:
+            raise ConnectionError("no answer")
+        return f"bought 10, after {len(seen)} tries"
+    return buy
+
+print("✓" if with_retries(shaky_broker(2)) == "bought 10, after 3 tries" else "✗", with_retries(shaky_broker(2)))
+try:
+    with_retries(shaky_broker(5))
+    print("✗ «it should have given up|它应该放弃才对»")
+except ConnectionError as error:
+    print("✓ «gave up after three tries|试了三次，放弃»:", error)
+""",
+            """
+def with_retries(call, tries=3):
+    for number in range(1, tries + 1):
+        try:
+            return call()
+        except ConnectionError:
+            if number == tries:
+                raise
 """,
         ),
         md(

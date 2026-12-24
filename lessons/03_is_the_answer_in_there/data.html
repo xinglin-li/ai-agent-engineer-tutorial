@@ -1,31 +1,34 @@
 <!doctype html>
 <html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3 · Is the answer in there at all? From a PDF to searchable pieces: the data</title><style>
-:root{--ink:#1d2430;--soft:#5b6675;--line:#dbe1ea;--back:#f4f6f9;--blue:#0b5cad;--good:#cdeec3;--bad:#ffd3cc;--look:#ffe39c;--other:#b9e3ff}
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
 *{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
 body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 header a{color:var(--blue);text-decoration:none} header .space{flex:1}
-header button{font:inherit;padding:4px 14px;border:1px solid var(--blue);border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
-main{max-width:1120px;margin:0 auto;padding:26px 20px 90px}
-h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:46px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
-p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{background:var(--back);border-radius:8px;padding:10px 16px;margin:16px 0;max-width:80ch}
-pre{margin:8px 0;padding:12px 14px;background:var(--back);border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
-th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
-th{background:var(--back);font-weight:600} td.n,th.n{white-space:nowrap}
-.none{background:#d5dbe4} .good,tr.good td{background:var(--good)} .bad,tr.bad td{background:var(--bad)} .look,tr.look td{background:var(--look)} .other,tr.other td{background:var(--other)}
-pre span.good,pre span.bad,pre span.look,pre span.other{display:inline-block;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} .two>div{min-width:0} img{width:100%;border:1px solid #cfd6e0;border-radius:6px;display:block}
-.bar{display:inline-block;height:12px;border-radius:2px;background:#7aa6d8;vertical-align:middle} .bar.look{background:#e0a100} .bar.bad{background:#d9634f}
-.w{border-bottom:2px dotted var(--blue);cursor:pointer}
-#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #9fb3cc;border-radius:10px;box-shadow:0 8px 28px #0003;padding:14px 16px;font-size:15px}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.w{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
 #card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
 .cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
-.cards b{display:block;color:var(--blue)} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #9fb3cc;border-radius:8px}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
 .paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
-dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
 @media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
 </style></head>
 <body data-en="3 · Is the answer in there at all? From a PDF to searchable pieces: the data" data-zh="3 · 答案到底在不在里面？从 PDF 到能搜的小块：数据">
@@ -50,8 +53,8 @@ CONSOLIDATED STATEMENTS OF
  
   
  Year Ended December 31,  
-<span class="bad">2015  2016  2017 Net product sales</span>
-<span class="look">$ 79,268  $ 94,665  $ 118,573 Net service sales</span>
+2015  2016  2017 <mark class="look">Net product sales</mark>
+<mark class="look">$ 79,268  $ 94,665  $ 118,573</mark> Net service sales
 27,738  41,322  59,293 Total net sales
 107,006  135,987  177,866 Operating expenses:
      Cost of sales
@@ -76,7 +79,8 @@ $ 1.25  $ 4.90  $ 6.15 Weighted-average sha
 res used in computation of earnings per share:     Basic
 467  474  480 Diluted
 477  484  493 See accompanying notes to consol
-idated financial statements.38</pre></div></div><h2>3. <span lang="en">The same page, read by the four others</span><span lang="zh-CN">同一页，另外四个程序读出来的</span></h2><p><span lang="en">All of them contain the numbers (18 figures were checked). They differ in whether a line still belongs together. (The padding in wide tables is shortened here.)</span><span lang="zh-CN">数字它们都有（核对了 18 个数）。差别在于：一行还是不是一行。（表格里用来对齐的空格，这里缩短了。）</span></p><div class="two"><div><h3><span lang="en">pdfplumber: 18 / 18</span><span lang="zh-CN">pdfplumber：18 / 18</span></h3><pre>Table of Contents
+idated financial statements.38
+</pre></div></div><h2>3. <span lang="en">The same page, read by the four others</span><span lang="zh-CN">同一页，另外四个程序读出来的</span></h2><p><span lang="en">All of them contain the numbers (18 figures were checked). They differ in whether a line still belongs together. (The padding in wide tables is shortened here.)</span><span lang="zh-CN">数字它们都有（核对了 18 个数）。差别在于：一行还是不是一行。（表格里用来对齐的空格，这里缩短了。）</span></p><div class="two"><div><h3><span lang="en">pdfplumber: 18 / 18</span><span lang="zh-CN">pdfplumber：18 / 18</span></h3><pre>Table of Contents
 AMAZON.COM, INC.
 CONSOLIDATED STATEMENTS OF OPERATIONS
 (in millions, except per share data)
@@ -152,56 +156,54 @@ See accompanying notes to consolidated financial statements.
 
 
 
-&lt;table border=1 style='margin: auto; word-wrap: break-word;'&gt;&lt;tr&gt;&lt;td rowspan="2"&gt;&lt;/td&gt;&lt;td colspan="3"&gt;Year Ended December 31,&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2015&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2016&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2017&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Net product sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 79,268&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 94,665&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 118,573&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Net service sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;27,738&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;41,322&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;59,293&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Total net sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;107,006&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;135,987&lt;/td&gt;&lt;td style='text-align: center; word-wrap: </pre></div></div><h2>4. <span lang="en">Cut into pieces of 1,500 characters</span><span lang="zh-CN">切成每块 1,500 个字符</span></h2><p><span lang="en">Search does not work on whole reports but on <span class="w" role="button" tabindex="0" data-w="chunk">pieces</span>. This is the balance sheet of AMD, cut after every 1,500 characters; each color is one piece. Look where the knife fell: the figure 1,451 is cut in two. And the head of the table, which says which column is which year, stands only in the first piece.</span><span lang="zh-CN">搜索找的不是整份报告，而是一<span class="w" role="button" tabindex="0" data-w="chunk">块</span>一块。这是 AMD 的资产负债表，每 1,500 个字符切一刀，一种颜色是一块。看刀落在哪：1,451 这个数被切成了两半。说明“哪一列是哪一年”的表头，也只在第一块里有。</span></p><pre><span class="other">Table of Contents</span>
-<span class="other">Advanced Micro Devices, Inc.</span>
-<span class="other">Consolidated Balance Sheets</span>
-<span class="other">December 31, December 25,</span>
-<span class="other">2022 2021</span>
-<span class="other">(In millions, except par value amounts)</span>
-<span class="other">ASSETS</span>
-<span class="other">Current assets:</span>
-<span class="other">Cash and cash equivalents $ 4,835 $ 2,535</span>
-<span class="other">Short-term investments 1,020 1,073</span>
-<span class="other">Accounts receivable, net 4,126 2,706</span>
-<span class="other">Inventories 3,771 1,955</span>
-<span class="other">Receivables from related parties 2 2</span>
-<span class="other">Prepaid expenses and other current assets 1,265 312</span>
-<span class="other">Total current assets 15,019 8,583</span>
-<span class="other">Property and equipment, net 1,513 702</span>
-<span class="other">Operating lease right-of-use assets 460 367</span>
-<span class="other">Goodwill 24,177 289</span>
-<span class="other">Acquisition-related intangibles 24,118 —</span>
-<span class="other">Investment: equity method 83 69</span>
-<span class="other">Deferred tax assets 58 931</span>
-<span class="other">Other non-current assets 2,152 1,478</span>
-<span class="other">Total assets $ 67,580 $ 12,419</span>
-<span class="other">LIABILITIES AND STOCKHOLDERS’ EQUITY</span>
-<span class="other">Current liabilities:</span>
-<span class="other">Accounts payable $ 2,493 $ 1,321</span>
-<span class="other">Payables to related parties 463 85</span>
-<span class="other">Accrued liabilities 3,077 2,424</span>
-<span class="other">Current portion of long-term debt, net — 312</span>
-<span class="other">Other current liabilities 336 98</span>
-<span class="other">Total current liabilities 6,369 4,240</span>
-<span class="other">Long-term debt, net of current portion 2,467 1</span>
-<span class="other">Long-term operating lease liabilities 396 348</span>
-<span class="other">Deferred tax liabilities 1,934 12</span>
-<span class="other">Other long-term liabilities 1,664 321</span>
-<span class="other">Commitments and Contingencies (see Notes 16 and 17)</span>
-<span class="other">Stockholders’ equity:</span>
-<span class="other">Capital stock:</span>
-<span class="other">Common stock, par value $0.01; shares authorized: 2,250; shares issued: 1,645 and 1,232; shares</span>
-<span class="other">outstanding: 1,612 and 1,207 16 12</span>
-<span class="other">Additional paid-in capital 58,005 11,069</span>
-<span class="other">Treasury stock, at cost (shares held: 33 and 25) (3,099) (2,130)</span>
-<span class="other">Accumulated deficit (131) (1,4</span>
-<span class="look">51)</span>
-<span class="look">Accumulated other comprehensive loss (41) (3)</span>
-<span class="look">Total stockholders’ equity 54,750 7,497</span>
-<span class="look">Total liabilities and stockholders’ equity $ 67,580 $ 12,419</span>
-<span class="look">See accompanying notes to consolidated financial statements.</span>
-<span class="look">53</span>
-</pre>
+&lt;table border=1 style='margin: auto; word-wrap: break-word;'&gt;&lt;tr&gt;&lt;td rowspan="2"&gt;&lt;/td&gt;&lt;td colspan="3"&gt;Year Ended December 31,&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2015&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2016&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;2017&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Net product sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 79,268&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 94,665&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;$ 118,573&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Net service sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;27,738&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;41,322&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;59,293&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;Total net sales&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;107,006&lt;/td&gt;&lt;td style='text-align: center; word-wrap: break-word;'&gt;135,987&lt;/td&gt;&lt;td style='text-align: center; word-wrap: </pre></div></div><h2>4. <span lang="en">Cut into pieces of 1,500 characters</span><span lang="zh-CN">切成每块 1,500 个字符</span></h2><p><span lang="en">Search does not work on whole reports but on <span class="w" role="button" tabindex="0" data-w="chunk">pieces</span>. This is the balance sheet of AMD, cut after every 1,500 characters. Look where the knife fell: the figure 1,451 is cut in two (red). And the head of the table, which says which column is which year, stands only in the first piece.</span><span lang="zh-CN">搜索找的不是整份报告，而是一<span class="w" role="button" tabindex="0" data-w="chunk">块</span>一块。这是 AMD 的资产负债表，每 1,500 个字符切一刀。看刀落在哪：1,451 这个数被切成了两半（标红的地方）。说明“哪一列是哪一年”的表头，也只在第一块里有。</span></p><h3><span lang="en">piece 1</span><span lang="zh-CN">第 1 块</span></h3><pre>Table of Contents
+Advanced Micro Devices, Inc.
+Consolidated Balance Sheets
+December 31, December 25,
+2022 2021
+(In millions, except par value amounts)
+ASSETS
+Current assets:
+Cash and cash equivalents $ 4,835 $ 2,535
+Short-term investments 1,020 1,073
+Accounts receivable, net 4,126 2,706
+Inventories 3,771 1,955
+Receivables from related parties 2 2
+Prepaid expenses and other current assets 1,265 312
+Total current assets 15,019 8,583
+Property and equipment, net 1,513 702
+Operating lease right-of-use assets 460 367
+Goodwill 24,177 289
+Acquisition-related intangibles 24,118 —
+Investment: equity method 83 69
+Deferred tax assets 58 931
+Other non-current assets 2,152 1,478
+Total assets $ 67,580 $ 12,419
+LIABILITIES AND STOCKHOLDERS’ EQUITY
+Current liabilities:
+Accounts payable $ 2,493 $ 1,321
+Payables to related parties 463 85
+Accrued liabilities 3,077 2,424
+Current portion of long-term debt, net — 312
+Other current liabilities 336 98
+Total current liabilities 6,369 4,240
+Long-term debt, net of current portion 2,467 1
+Long-term operating lease liabilities 396 348
+Deferred tax liabilities 1,934 12
+Other long-term liabilities 1,664 321
+Commitments and Contingencies (see Notes 16 and 17)
+Stockholders’ equity:
+Capital stock:
+Common stock, par value $0.01; shares authorized: 2,250; shares issued: 1,645 and 1,232; shares
+outstanding: 1,612 and 1,207 16 12
+Additional paid-in capital 58,005 11,069
+Treasury stock, at cost (shares held: 33 and 25) (3,099) (2,130)
+Accumulated deficit (131) <mark class="bad">(1,4</mark></pre><h3><span lang="en">piece 2</span><span lang="zh-CN">第 2 块</span></h3><pre><mark class="bad">51)</mark>
+Accumulated other comprehensive loss (41) (3)
+Total stockholders’ equity 54,750 7,497
+Total liabilities and stockholders’ equity $ 67,580 $ 12,419
+See accompanying notes to consolidated financial statements.
+53</pre>
 </main>
 <script>const WORDS={"chunk": {"en": ["chunk", "A piece of a document. Search returns chunks, not whole documents.", "One page, or 1,500 characters. Cut at the wrong place, a table ends up in two chunks."], "zh": ["块（chunk）", "文件切成的一小块。搜索返回的是块，不是整份文件。", "一页一块，或者 1,500 个字符一块。切的地方不对，一张表就分到了两块里。"]}, "pdf-parser": {"en": ["parser", "A program that turns a PDF into plain text a computer can search.", "`pypdf` and `pdfplumber` read the text stored in the file; Docling looks at the page as a picture."], "zh": ["解析器（parser）", "把 PDF 变成纯文字的程序，变成文字以后电脑才能搜。", "`pypdf` 和 `pdfplumber` 读文件里存着的文字；Docling 把整页当成图片来看。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}

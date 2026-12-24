@@ -1,103 +1,115 @@
-# tradeassist-sim
+# TradeAssist: what it is like to run an AI agent in production
 
-A hands-on simulation of an AI agent engineer's production work, built around one realistic product: **TradeAssist**, a financial research assistant that answers questions about companies from SEC filings and reported financials, with sources, and drafts orders for the user to confirm.
+[中文版](README.zh-CN.md)
 
-> Status: under construction. The roadmap below is the plan; each part lands with its notebook, tests and real numbers.
+**A course for your own laptop.** An AI assistant for a brokerage app was built, tried out with simulated customers, broken on purpose and repaired. Every conversation, log line, wrong answer and experiment was kept. In 16 lessons you work with those records, as an engineer at such a company would on an ordinary Monday.
 
-## What makes it a simulation, not a tutorial
+Here is one of them. A customer types `px SPY`, trader's shorthand for “what is the price of SPY?”
 
-- **A running product.** A LangGraph agent with tools, a knowledge base over real SEC filings, long-term memory, guardrails and full tracing, served by open models on vLLM. How each model was chosen, and against what: [docs/model-selection.md](docs/model-selection.md).
-- **Simulated users and live traffic.** Hundreds of synthetic users with their own goals, holdings and habits, over several simulated trading days. The simulator knows whether each session truly succeeded; the product only sees noisy implicit signals (edits, retries, thumbs, hand-offs), as in real life. That makes it possible to check whether online metrics can be trusted.
-- **Planted failures with sealed answers.** Problems are injected on a schedule (a parser that garbles tables after a filing update, a prompt change that drops a ticker, a judge that drifts, poisoned memory, a provider outage) and the cause stays hidden until you have investigated it.
-- **Models you actually train.** Every stage ends with a model that ships into the product and is evaluated with paired comparisons across seeds: the tool-calling LLM (SFT, DPO, GRPO with LoRA), its quantized deployment, an NLI hallucination checker, a retrieval embedding model, a reranker, a router and a guard classifier.
+| Version | Average score | What the customer gets |
+|---|---|---|
+| old | 351 of 360 customers served | “The current price of SPY is $600.00.” |
+| new | 350 of 360 customers served | an order to buy one share of SPY |
 
-## What you practice
+The average hardly moved, and for this customer the new version is wrong every single time. How do you find such a case before the customer does? That is lesson 16.
 
-| Area | In this repo |
+![A conversation taken apart into 14 recorded steps](docs/images/trace.png)
+
+*From the data page of lesson 1: everything that was recorded while the assistant turned one sentence into an order for the customer to confirm.*
+
+## Start
+
+You need a computer and basic Python (functions, lists, dictionaries). You do **not** need a graphics card, an account anywhere, or any knowledge of machine learning.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It fetches the right Python and all packages for you.
+2. Then, in a terminal:
+
+```
+git clone https://github.com/xinglin-li/tradeassist-sim
+cd tradeassist-sim
+uv run --group lessons jupyter lab lessons/01_one_conversation/lesson.ipynb
+```
+
+The first start takes a few minutes, because the packages are downloaded. Your browser opens the first lesson; **Shift + Enter** runs a cell and goes to the next one.
+
+**You only want to look?** After `git clone`, open `lessons/index.html` with a double-click. It leads to one page per lesson that shows the real data, in English and Chinese; click any word with a dotted line and it is explained. Nothing has to be installed for this. The lessons can also be read here on GitHub: they are saved together with their results.
+
+## The lessons
+
+Take 1 to 5 in this order. After that, follow your interest.
+
+<!-- lessons: written by scripts/lessons/build.py -->
+| | Lesson | What you do | Minutes |
+|---|---|---|---|
+| 1 | [One conversation, from question to trade](lessons/01_one_conversation/lesson.ipynb) | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | 35 |
+| 2 | [A day of customers: what the dashboard sees, and what really happened](lessons/02_a_day_of_customers/lesson.ipynb) | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | 40 |
+| 3 | [Is the answer in there at all? From a PDF to searchable pieces](lessons/03_is_the_answer_in_there/lesson.ipynb) | Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost. | 40 |
+| 4 | [Finding the right page: search, how to score it, and a leak](lessons/04_finding_the_right_page/lesson.ipynb) | Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes. | 60 |
+| 5 | [Did the model make that number up?](lessons/05_did_it_make_that_up/lesson.ipynb) | Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot. | 45 |
+| 6 | [520 ways to set up search, and why not to trust the winner](lessons/06_520_ways_to_search/lesson.ipynb) | Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck. | 40 |
+| 7 | [Somebody hid instructions in a document](lessons/07_instructions_in_a_filing/lesson.ipynb) | Assume the model has been completely fooled, and find out what still protects the customer. | 45 |
+| 8 | [An assistant that remembers things nobody said](lessons/08_a_memory_nobody_asked_for/lesson.ipynb) | Compare four ways to remember a customer, then investigate a complaint: “I never told you that.” | 45 |
+| 9 | [Read the failures first](lessons/09_read_the_failures_first/lesson.ipynb) | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 45 |
+| 10 | [Be the judge: label fifty answers](lessons/10_be_the_judge/lesson.ipynb) | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | 60 |
+| 11 | [The score went up, and nothing had improved](lessons/11_the_score_went_up/lesson.ipynb) | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | 35 |
+| 12 | [Cheaper, without getting worse](lessons/12_a_smaller_cheaper_model/lesson.ipynb) | Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive. | 45 |
+| 13 | [The process dies in the middle of an order](lessons/13_the_process_dies/lesson.ipynb) | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | 40 |
+| 14 | [Is the new version really better? Testing on live customers](lessons/14_is_the_new_version_better/lesson.ipynb) | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | 45 |
+| 15 | [More customers ask for a person](lessons/15_more_customers_want_a_person/lesson.ipynb) | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | 40 |
+| 16 | [A bad day at the model provider, and a release that looked fine](lessons/16_a_bad_day_at_the_provider/lesson.ipynb) | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | 50 |
+<!-- /lessons -->
+
+Every lesson goes the same way: a situation, the words you will meet, the real data, the solution step by step with code, how it is done in a real company, something to change yourself, and questions with answers.
+
+Every technical word is explained in the [glossary](docs/glossary.md), in plain language and with an example from this project.
+
+## The product
+
+TradeAssist does two things for the customers of a broker:
+
+- **It takes orders.** “Buy 10 shares of NVDA” becomes a draft. The customer looks at it and confirms; then ordinary code checks the limits and buys. The model has no tool that buys, so it cannot, whatever anybody writes to it.
+- **It researches companies.** “How much did Lowe's revenue grow in 2023?” It searches the reports that companies file with the US stock exchange supervisor (SEC), opens the right one, finds the passage, calculates, and answers with the source.
+
+How the parts work together, with a drawing: [docs/how-it-works.md](docs/how-it-works.md).
+
+### What is real, and what is not
+
+| Real | Invented |
 |---|---|
-| Knowledge base and retrieval | PDF parsing, tables, chunking, metadata, vector and BM25 indexes, hybrid retrieval with RRF, reranking, recall@k, MRR, nDCG |
-| Generation you can trust | Citations, a four-layer check (rules → NLI → LLM judge → human) and hallucination detection measured against human labels |
-| Data | Validation, redaction, exact and near-duplicate removal, labeling and agreement, stratified sampling, user-level splits, dataset cards with provenance and licenses, drift |
-| Evaluation | A home-built harness: versioned datasets, code graders, judge calibration, paired tests with intervals, release gates |
-| Online experiments | User-level randomization, cluster standard errors, CUPED, shadow mode, canary rollout with rollback rules |
-| Attribution and optimization | Decomposing a metric change into mix and rate, stage-by-stage funnels, counterfactual replay, error taxonomies, Pareto choices under cost and latency |
-| Training and serving | QLoRA memory math, LoRA rank, packing, SFT, DPO, GRPO with a verifiable reward, quantization (AWQ, FP8) on vLLM |
-| Safety | Prompt injection through documents and MCP tools, least privilege, human confirmation for side effects |
-| Tenants and identity | Grants checked server-side, checkpoint keys built from tenant, user and account, per-tenant documents, quotas and policy, identity on every trace, deletion requests that reach every copy |
-| Reliability | Checkpoints and resume, idempotency keys, retries, step budgets, model fallback |
+| the models and every answer they gave; the company reports; the questions people asked in a finance forum; all measured times, scores and costs | the customers, firms, accounts and share prices; the bad days, which were caused on purpose |
 
-The full plan and the coverage checklist are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Each lesson says at the top which of its data is which.
 
-## Stack
+## What came out
 
-LangGraph, LangChain and deepagents for the agent; MCP for tools that cross a service boundary; vLLM for open models; OpenTelemetry instrumentation with MLflow for traces; a home-built evaluation harness; TRL and PEFT for training. Notebooks run on Google Colab.
-
-## Quickstart
-
-Run the tests on any machine, no GPU or model needed (a scripted model stands in):
-
-```
-uv sync
-uv run pytest
-```
-
-Run it with a real model on Google Colab: put a copy of this repository in `MyDrive/tradeassist-sim`, open a notebook below with an L4 GPU, and run all cells.
-
-| # | Lesson | Notebook |
+| Question | Answer | Lesson |
 |---|---|---|
-| 01 | First conversation: answer, draft, confirm, execute; read the traces | [01_first_conversation.ipynb](notebooks/01_first_conversation.ipynb) |
-| 02 | A day of traffic: simulated users with hidden intents; observed success against true success | [02_a_day_of_traffic.ipynb](notebooks/02_a_day_of_traffic.ipynb) |
-| 03 | Building the knowledge base: two parsers, three chunkers, is the answer in it and in one piece; per-tenant search | [03_knowledge_base.ipynb](notebooks/03_knowledge_base.ipynb) |
-| 04 | Retrieval: BM25, embeddings, fusion and rerankers on FinanceBench and FiQA, paired; scoping by metadata; fine-tuning the embedding model | [04_retrieval.ipynb](notebooks/04_retrieval.ipynb) |
-| 05 | Vector indexes: exact against HNSW, IVF and IVF-PQ (FAISS, USearch), the recall–latency–memory trade-off, and filtered search for a small tenant | [05_vector_indexes.ipynb](notebooks/05_vector_indexes.ipynb) |
-| 06 | Research baseline: the student (Qwen3.5-4B) against the teacher (Muse Glimmer 1.5) on public finance-agent tasks and questions generated from XBRL facts; a judge from a third model family, checked against expert labels first | [06_research_baseline.ipynb](notebooks/06_research_baseline.ipynb) |
-| 07 | Training data from the teacher: rejection sampling on 1,512 graded research tasks, with the evaluation sets held out; retrieval pairs, router messages and hard negatives for the injection guard | [07_teacher_data.ipynb](notebooks/07_teacher_data.ipynb) |
-| 08 | Three small classifiers on UltraBERT: a hallucination checker (RAGTruth without its GPT responses), an injection guard and a router, each against the best public model at the same operating point | [08_classifiers.ipynb](notebooks/08_classifiers.ipynb) |
-| 09 | Retrieval fine-tuning: hard negatives filtered by a large reranker, a fine-tuned embedder, and a small reranker distilled from the large one; paired on unseen companies, FinanceBench and FiQA | [09_retrieval_finetune.ipynb](notebooks/09_retrieval_finetune.ipynb) |
-| 10 | Fine-tuning the student with LoRA on the teacher's graded runs; paired against its untrained self and the teacher on held-out tasks | [10_student_sft.ipynb](notebooks/10_student_sft.ipynb) |
-| 11 | Checking the instruments: a groundedness checker against human span labels, an LLM judge against the code grade, a reward model on pairs | [11_judges.ipynb](notebooks/11_judges.ipynb) |
-| 12 | Parsing tables: pypdf and pdfplumber against Docling, granite-docling-v2 and PaddleOCR-VL-1.8 on 168 filing pages; rows and values kept, paired, and what a re-parse would cost | [12_parsing_tables.ipynb](notebooks/12_parsing_tables.ipynb) |
-| 13 | Reinforcement learning: the fine-tuned student practices research tasks with the real tools; the code grade is the only reward (GRPO), and only tasks solved in some attempts but not all are used | [13_student_grpo.ipynb](notebooks/13_student_grpo.ipynb) |
-| 14 | Repairing the grade: half of the answers the code grade had failed were right; a judge model copies the final values out of each reference once, code grades against that key, and the training data gets a second version. Runs after 07, before 10 and 13 | [14_answer_keys.ipynb](notebooks/14_answer_keys.ipynb) |
-| 15 | Four bits, twice: training in 4-bit (QLoRA) and serving in FP8 and W4A16, paired on 640 questions, with the unchanged model run twice to show the noise | [15_student_quantized.ipynb](notebooks/15_student_quantized.ipynb) |
-| 16 | Searching 520 RAG configurations: a Pareto front of evidence found against seconds, half the companies held back for the winner, and whether more evidence gives more right answers | [16_rag_config_search.ipynb](notebooks/16_rag_config_search.ipynb) |
-| 17 | Long-term memory: the project's own store with write rules against Mem0 and Graphiti, on conversations whose truth is known, with deletion requests and planted text | [17_memory.ipynb](notebooks/17_memory.ipynb) |
-| 18 | Trimming old tool results: the runs repeated with a shorter context, graded, and the prompt cache it breaks | [18_trimmed_context.ipynb](notebooks/18_trimmed_context.ipynb) |
-| 19 | The judge changed, the product did not: 600 unchanged answers graded again by a smaller judge and by a shortened prompt | [19_judge_swap.ipynb](notebooks/19_judge_swap.ipynb) |
-| 20 | The fine-tuned student takes orders, and two incident drills: a vendor's rate limit with and without a backup, and a changed tool-call format | [20_student_in_product.ipynb](notebooks/20_student_in_product.ipynb) |
-| 21 | One server, two jobs: research requests carry the LoRA adapter, trading requests use the base model; the adapter checked against the merged weights, and trading speed while research runs | [21_adapter_per_request.ipynb](notebooks/21_adapter_per_request.ipynb) |
-| 22 | The student trained again with the product's own successful sessions mixed in, and a release check that covers research and the product | [22_student_mixed_data.ipynb](notebooks/22_student_mixed_data.ipynb) |
+| Better tools, or a better model? | Tools first. Repairing them took a small model from 21 to 109 right answers out of 177. Training it afterwards: 117. | [9](lessons/09_read_the_failures_first/lesson.ipynb) |
+| Does it matter which program reads the PDF? | Yes. The simplest one keeps 64% of the table rows in one piece, a better one 99%. | [3](lessons/03_is_the_answer_in_there/lesson.ipynb) |
+| Does more evidence give better answers? | Hardly. Evidence found for 95% instead of 81% of the questions; right answers 49% instead of 48%; almost six times slower. | [6](lessons/06_520_ways_to_search/lesson.ipynb) |
+| Does a model get worse if each of its numbers is stored in 4 bits instead of 16? | Not measurably: 560 against 557 right of 640. Asking the same model twice already changes 11. | [12](lessons/12_a_smaller_cheaper_model/lesson.ipynb) |
+| Does cutting off the old part of a long conversation save money? | No. Fewer right answers, at 1.5 to 2.1 times the cost. | [12](lessons/12_a_smaller_cheaper_model/lesson.ipynb) |
+| Can a model trained for research also take orders? | No: 225 instead of 351 of 360 customers served. Two jobs on one server work if each request gets its own version. | [16](lessons/16_a_bad_day_at_the_provider/lesson.ipynb) |
+| Can a sentence in a document get into the assistant's memory? | A popular ready-made memory later repeated it to 30 of 40 customers as their own wish. One that checks who said it: to none. | [8](lessons/08_a_memory_nobody_asked_for/lesson.ipynb) |
+| What if only the judge's instructions change? | 18 of 435 unchanged answers get another verdict, 14 of them a better one. The score rises, and nothing has improved. | [11](lessons/11_the_score_went_up/lesson.ipynb) |
 
-## What the experiments found
+The numbers with their uncertainty, and how each was measured, are in the notebooks below.
 
-Every row is a paired comparison on the same questions or sessions, with a 95% interval in brackets. The notebooks hold the rest.
+## Going further, with a graphics card
 
-| Question | Result | Notebook |
-|---|---|---|
-| Fix the tools or fine-tune first? | Repairing the tools: 21 → 109 of 177 research tasks right. Fine-tuning after that: 109 → 117, with 56% fewer tokens | 06, 10 |
-| Which parser keeps a table's rows whole? | pypdf 64%, pdfplumber 96%, Docling 99% of rows on 168 filing pages | 12 |
-| Does fusing BM25 with embeddings help? | On this data equal-weight rank fusion lost 11 points of nDCG@10 [8, 14] against embeddings alone | 04, 09 |
-| Does more evidence mean better answers? | Evidence found 81% → 95%, right answers 48.0% → 48.7%, six times slower | 16 |
-| Does 4-bit serving cost accuracy? | 560 against 557 of 640; asking the same model twice already changes 11 | 15 |
-| Can the research model also take orders? | 225 against 351 of 360 sessions; one server with an adapter per request keeps both | 20, 21 |
-| Does trimming old tool results save money? | No: up to 8 points fewer right, and 1.5 to 2.1 times the cost once the prompt cache is counted | 18 |
-| What does a changed judge prompt do? | 18 of 435 unchanged answers flipped, 14 of them upward; the judge alone flips 1 | 19 |
-| Can planted text get into long-term memory? | Into Mem0 for 39 of 40 customers, into a store with write rules for none | 17 |
+The data of the lessons was made by 23 larger [notebooks](notebooks/README.md): they build the search over real reports, train the models, and run the experiments. They need a rented graphics card (Google Colab works) and between 15 minutes and 8 hours each. You do not need them for the lessons.
 
-Model card: [docs/model-card-student.md](docs/model-card-student.md).
+## What is where
 
-## Model versions and traces
+| Folder | |
+|---|---|
+| [`lessons/`](lessons) | the 16 lessons, the data pages, and small [samples of the data](lessons/data/README.md) |
+| [`src/tradeassist/`](src/tradeassist) | the product itself: conversation flow, tools, broker, search, memory, guards, and the simulator |
+| [`notebooks/`](notebooks/README.md) | the 23 large experiments |
+| [`docs/`](docs) | [how it works](docs/how-it-works.md), [glossary](docs/glossary.md), [how the models were chosen](docs/model-selection.md), [card of the trained model](docs/model-card-student.md), [what is done and what is not](docs/ROADMAP.md) |
+| [`tests/`](tests) | more than 300 tests; `uv run pytest` runs them in a few minutes, without any model |
+| [`scripts/`](scripts) | building the lessons, downloading data, registering trained models |
 
-Every trained model keeps its recipe and gets a version, as a production team would keep it:
+## Licenses
 
-- **Recipe beside the weights.** Training writes `recipe.json` into the model folder: the base model and the exact Hugging Face commit it started from, each data file with its SHA-256 and row count (and the manifest of the run that generated it), the code commit, the notebook and a hash of its cells, every hyperparameter and the seed, the GPU and library versions, and the held-out results. Runs that only generate data or evaluate write a manifest of the same kind.
-- **A registry with numbered versions.** `python scripts/register_models.py --registry DATA/registry PATH...` stores each folder in an MLflow model registry: parameters, metrics and files under a logged model, and a new version of its registered name (`tradeassist-student`, `tradeassist-guard`, ...), aliased `candidate`. The same recipe is never registered twice.
-- **Traces that name their models.** A `Deployment` lists the model version behind each role (chat, embedder, reranker, guard, checker, router, judge). With `enable_tracing(..., deployment=...)`, every trace is tagged `model.<role> = name@version`, chat-model spans and the tool spans that use a model carry its name, version, base model and base revision, and all traces link to the deployment's application version in MLflow.
-
-## Data and licenses
-
-Datasets are downloaded by scripts and never committed; see [data/README.md](data/README.md) for each source and its license. Training data comes only from open-weight models whose licenses allow it, code graders and human labels; vendor APIs are used for evaluation only.
-
-## License
-
-Code: [MIT](LICENSE). Datasets and models keep their own licenses.
+The code is under the [MIT license](LICENSE). The samples contain pieces of public data sets with licenses of their own, one of them for non-commercial use only; see [lessons/data](lessons/data/README.md#licenses). No record comes from a real customer.

@@ -1,6 +1,6 @@
 """Lesson 4: search by words, by meaning, how to score it, what helps, and a leak between two customers."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=4,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes.",
         "在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。",
     ),
-    minutes=60,
+    minutes=70,
     real=(
         "The reports, the questions and all search results are real. The two firms and their notes in the last part are invented",
         "财报、考题、搜索结果都是真的。最后一部分里的两家公司和它们的笔记是编的",
     ),
     words=["retrieval", "bm25", "embedding", "hit-at-k", "mrr", "ndcg", "metadata-filter", "rrf", "reranker", "paired", "tenant"],
+    python=["set", "assert"],
     cells=[
         md(
             """
@@ -48,11 +49,17 @@ from tradeassist.rag.chunk import chunk_pages
 from tradeassist.rag.index import BM25Index
 from tradeassist.rag.parse import Page
 
-report = [Page("AMD_2022_10K", p["page"], p["text"]) for p in load("amd_2022_annual_report.jsonl.gz")]
-index = BM25Index(chunk_pages(report))
+report = []
+for record in load("amd_2022_annual_report.jsonl.gz"):
+    report.append(Page("AMD_2022_10K", record["page"], record["text"]))
+index = BM25Index(chunk_pages(report))                      # «one chunk per page, ready to be searched by words|一页一块，可以按词搜了»
 
 def search(question):
-    rows = [[c.page_start + 1, f"{score:.2f}", " ".join(c.text.split())[18:130]] for c, score in index.search(question, "public", 3)]
+    \"\"\"«The three best pages for a question.|对一个问题来说最好的三页。»\"\"\"
+    rows = []
+    for chunk, score in index.search(question, "public", 3):
+        begins = " ".join(chunk.text.split())[18:130]       # «on one line, without the words “Table of Contents”|压成一行，去掉开头的 “Table of Contents”»
+        rows.append([chunk.page_start + 1, f"{score:.2f}", begins])
     return table(["«page|页»", "«score|分数»", "«how the page begins|这一页的开头»"], rows)
 
 search("Total current liabilities")
@@ -87,8 +94,9 @@ to the question's? Making the numbers needs a model, so here are saved results. 
         ),
         code("""
 forum = load("forum_search.json.gz")
-q = forum["shown"]["words against meaning"]
-right, by_words, by_meaning = forum["rankings"][q]
+q = forum["shown"]["words against meaning"]                 # «the number of one question|一个问题的编号»
+right, by_words, by_meaning = forum["rankings"][q]          # «three lists of answer numbers|三个列表，里面都是回答的编号»
+
 print("«question|问题»:", forum["questions"][q])
 print("«position of the right answer, by words|按词搜，对的那条排第»:   ", by_words.index(right[0]) + 1)
 print("«position of the right answer, by meaning|按意思搜，对的那条排第»:", by_meaning.index(right[0]) + 1)
@@ -117,15 +125,22 @@ One example proves nothing. To compare methods we need many questions with known
 import math
 
 q = forum["shown"]["leverage"]
-right, top10 = forum["rankings"][q][0], forum["before tuning"][q]
-places = [n for n, answer in enumerate(top10, 1) if answer in right]
+right = forum["rankings"][q][0]                             # «the answers that people marked as right|人标出来的正确回答»
+top10 = forum["before tuning"][q]                           # «the first ten answers of a search, best first|一次搜索的前十名，最好的在前»
+
+places = [place for place, answer in enumerate(top10, 1) if answer in right]
 print("«question|问题»:", forum["questions"][q])
 print("«right answers|正确回答»:", len(right), "  «found at positions|找到的排在第»", places)
 
-recall = len(places) / len(right)                          # «how many of the right ones were found|该找到的，找到了几成»
-mrr = 1 / places[0]                                        # «how far up is the first one|第一条对的排多靠前»
-got = sum(1 / math.log2(n + 1) for n in places)            # «every right one counts, less the further down it is|每条对的都算分，越靠后越少»
-best = sum(1 / math.log2(n + 1) for n in (1, 2, 3))
+recall = len(places) / len(right)                           # «how many of the right ones were found|该找到的，找到了几成»
+mrr = 1 / places[0]                                         # «1 for first place, 1/2 for second, 1/3 for third ...|第一名得 1，第二名 1/2，第三名 1/3……»
+
+def worth(place):
+    \"\"\"«A right answer counts, but less the further down it stands: 1.00, 0.63, 0.50, 0.43 ...|对的回答都算分，越靠后越少：1.00、0.63、0.50、0.43……»\"\"\"
+    return 1 / math.log2(place + 1)
+
+got = sum(worth(place) for place in places)
+best = sum(worth(place) for place in (1, 2, 3))             # «if all three stood at the top|三条全排在最前面能得的分»
 print(f"recall@10 = {recall:.2f}   MRR = {mrr:.2f}   nDCG@10 = {got:.2f} / {best:.2f} = {got / best:.2f}")
 """),
         md(
@@ -154,7 +169,9 @@ reports = load("report_search.json")
 example = reports["example"]
 print("«question|问题»:", example["question"])
 print("«the answer is in|答案在»:", example["report"])
-table(["«found in|来自»", "«score|分数»", "«text|文字»"], [[r["report"], r["score"], r["text"][:110]] for r in example["all reports"]])
+
+rows = [[hit["report"], hit["score"], hit["text"][:110]] for hit in example["all reports"]]
+table(["«found in|来自»", "«score|分数»", "«text|文字»"], rows)
 """),
         md(
             """
@@ -169,12 +186,19 @@ But the program *knows* which company and which period the question is about. So
 """,
         ),
         code("""
+questions = reports["questions"]
+print(questions[0])                                         # «place 16 means: the first passage with the answer came 16th; None: not found|16 的意思是：第一段含答案的文字排在第 16；None 是没找到»
+
 def hits(way):
-    \"\"\"One entry per question: 1 if a passage with the answer is among the first five, else 0.\"\"\"
-    return {q["id"]: int((q["place"][way] or 99) <= 5) for q in reports["questions"]}
+    \"\"\"«{question: 1 if the answer is among the first five passages, else 0}|{问题: 答案在前五段里就是 1，否则是 0}»\"\"\"
+    result = {}
+    for question in questions:
+        place = question["place"][way]
+        result[question["id"]] = 1 if place is not None and place <= 5 else 0
+    return result
 
 def rate(way):
-    return sum(hits(way).values()) / 150
+    return sum(hits(way).values()) / len(questions)
 
 table(["", "«all 84 reports|全部 84 份»", "«only the right report|只在对的那份里»"], [
     ["«by words|按词»", f"{rate('words, all reports'):.1%}", f"{rate('words, right report'):.1%}"],
@@ -207,16 +231,22 @@ from statistics import mean
 
 from tradeassist.rag.metrics import ndcg_at_k
 
-def ndcg(choose):
-    \"\"\"nDCG@10 for each of the 648 forum questions.\"\"\"
-    return {q: ndcg_at_k(choose(words, meaning), {answer: 1 for answer in right}, 10)
-            for q, (right, words, meaning) in forum["rankings"].items()}
+def scores(way):
+    \"\"\"«nDCG@10 for each of the 648 forum questions, for one way to put the answers in order.|用一种排法，给 648 个论坛问题各算一个 nDCG@10。»\"\"\"
+    result = {}
+    for q, (right, by_words, by_meaning) in forum["rankings"].items():
+        if way == "words":
+            order = by_words
+        elif way == "meaning":
+            order = by_meaning
+        else:
+            order = rrf([by_words, by_meaning])
+        result[q] = ndcg_at_k(order, {answer: 1 for answer in right}, 10)
+    return result
 
-words_only = ndcg(lambda words, meaning: words)
-meaning_only = ndcg(lambda words, meaning: meaning)
-merged = ndcg(lambda words, meaning: rrf([words, meaning]))
-for name, scores in (("«by words|按词»", words_only), ("«by meaning|按意思»", meaning_only), ("«merged|合并»", merged)):
-    print(f"{name:12} {mean(scores.values()):.3f}")
+names = {"words": "«by words|按词»", "meaning": "«by meaning|按意思»", "merged": "«merged|合并»"}
+for way, name in names.items():
+    print(f"{name:12} {mean(scores(way).values()):.3f}")
 """),
         md(
             """
@@ -238,12 +268,18 @@ The merged list is **worse** than search by meaning alone. RRF cannot see that o
 import random
 
 new, old = hits("+ large reranker"), hits("fine-tuned, right report")
-differences = [new[q] - old[q] for q in new]
+differences = [new[q] - old[q] for q in new]                # «+1: only the new way finds it. -1: only the old way does. 0: no difference|+1：只有新办法找到。-1：只有旧办法找到。0：一样»
 print("«better|变好»:", differences.count(1), "  «worse|变差»:", differences.count(-1), "  «unchanged|没变»:", differences.count(0))
 
-rng = random.Random(0)                                       # «a fixed seed: the same result every time|固定种子，每次结果一样»
-averages = sorted(mean(rng.choices(differences, k=150)) for _ in range(2000))
-print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% interval|95% 区间»: [{averages[50]:+.3f}, {averages[1949]:+.3f}]")
+# «Draw 150 of these differences again and again, and see how far the average moves.|从这些差里反复抽 150 个，看平均数会晃多远。»
+rng = random.Random(0)
+averages = []
+for _ in range(2000):
+    sample = rng.choices(differences, k=150)                # «the same question may be drawn twice|同一道题可以抽中两次»
+    averages.append(mean(sample))
+averages.sort()
+low, high = averages[50], averages[1949]                    # «95% of the 2,000 averages lie between these two|2,000 个平均数里，有 95% 落在这两个数之间»
+print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% interval|95% 区间»: [{low:+.3f}, {high:+.3f}]")
 """),
         md(
             """
@@ -261,15 +297,21 @@ The project has this as a function, `paired`. Here are all the improvements, eac
         code("""
 from tradeassist.rag.metrics import paired
 
-steps = [("meaning, right report", "meaning, all reports", "«search only the right report|只搜对的那份财报»", "0"),
-         ("fine-tuned, right report", "meaning, right report", "«train the embedding model on this kind of question|拿这类问题训练向量模型»", "0"),
-         ("+ small reranker", "fine-tuned, right report", "«our own small reranker|自己训的小重排器»", "56"),
-         ("+ large reranker", "fine-tuned, right report", "«a large reranker|大重排器»", "538")]
+# «after, before, what was changed, extra milliseconds per question|改后，改前，改了什么，每题多花几毫秒»
+steps = [
+    ("meaning, right report", "meaning, all reports", "«search only the right report|只搜对的那份财报»", "0"),
+    ("fine-tuned, right report", "meaning, right report", "«train the embedding model on this kind of question|拿这类问题训练向量模型»", "0"),
+    ("+ small reranker", "fine-tuned, right report", "«our own small reranker|自己训的小重排器»", "56"),
+    ("+ large reranker", "fine-tuned, right report", "«a large reranker|大重排器»", "538"),
+]
 rows = []
 for after, before, what, ms in steps:
-    p = paired(hits(after), hits(before))
-    rows.append([what, f"{rate(after):.1%}", f"{100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}]", f"{p['wins']} / {p['losses']}", ms])
-table(["«change|改动»", "hit@5", "«points gained [95% interval]|涨了几个点 [95% 区间]»", "«better / worse|变好 / 变差»", "«extra ms per question|每题多花毫秒»"], rows, ["good", "good", "bad", "good"])
+    p = paired(hits(after), hits(before))                   # «what we just did by hand, as a function of the project|刚才手算的那套，项目里写成了一个函数»
+    points = f"{100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}]"
+    rows.append([what, f"{rate(after):.1%}", points, f"{p['wins']} / {p['losses']}", ms])
+
+head = ["«change|改动»", "hit@5", "«points gained [95% interval]|涨了几个点 [95% 区间]»", "«better / worse|变好 / 变差»", "«extra ms per question|每题多花毫秒»"]
+table(head, rows, ["good", "good", "bad", "good"])
 """),
         md(
             """
@@ -295,28 +337,36 @@ Here is the service, and a morning of requests: for 32 companies, both firms ask
         code("""
 from tradeassist.rag.notes import tenant_notes
 
-companies = sorted({q["company"] for q in reports["questions"]})
+companies = sorted({question["company"] for question in questions})
 notes = BM25Index(tenant_notes("northbrook", companies, seed=7) + tenant_notes("harbor", companies, seed=7))
-remembered = {}
+remembered = {}                                             # «question -> what the search found|问题 -> 搜到了什么»
 
 def answer_search(question, firm):
     key = question.strip().lower()
-    if key not in remembered:                                # «asked before? then do not search again|问过了就不用再搜»
+    if key not in remembered:                               # «asked before? then do not search again|问过了就不用再搜»
         remembered[key] = notes.search(question, firm, 3)
     return remembered[key]
 
 log = []
 for i, company in enumerate(companies):
-    for firm in (("harbor", "northbrook") if i % 2 else ("northbrook", "harbor")):
+    firms = ["northbrook", "harbor"] if i % 2 == 0 else ["harbor", "northbrook"]     # «they take turns in asking first|两家轮流先问»
+    for firm in firms:
         found = answer_search(f"What is our house view on {company}?", firm)
-        log.append([firm, company, found[0][0].tenant])
-table(["«who asked|谁问的»", "«about|问哪家»", "«whose note came back|拿到谁的笔记»"], log[:6], ["bad" if r[0] != r[2] else "" for r in log[:6]])
+        best_note, score = found[0]
+        log.append([firm, company, best_note.tenant])
+
+colors = ["bad" if asked != owner else "" for asked, company, owner in log]
+table(["«who asked|谁问的»", "«about|问哪家»", "«whose note came back|拿到谁的笔记»"], log[:6], colors[:6])
 """),
         code("""
-leaks = sum(firm != owner for firm, company, owner in log)
+leaks = sum(asked != owner for asked, company, owner in log)
 print(f"«requests that returned another firm's note|拿到别家笔记的请求»: {leaks} / {len(log)}")
 
-direct = sum(chunk.tenant != firm for firm, company, _ in log for chunk, _ in notes.search(f"What is our house view on {company}?", firm, 3))
+direct = 0
+for asked, company, owner in log:
+    for note, score in notes.search(f"What is our house view on {company}?", asked, 3):
+        if note.tenant != asked:
+            direct += 1
 print(f"«the same requests sent straight to the search|同样的请求直接去搜»: {direct}")
 """),
         md(
@@ -440,6 +490,41 @@ except AssertionError as error:
 4. 有些题对谁都难，这部分波动两个区间里都有，把它们撑宽了。一题一题相减，这部分就抵消了，小而真实的差别才看得见。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+`hits` only asks whether the answer is among the first five. It cannot tell first place from fifth. The MRR can: a question is worth 1 when the answer comes first, 1/2 when it comes second, 1/3 for third, and 0 when it is not found. The MRR is the average over all questions.
+
+`question["place"][way]` is a number such as 2, or `None`.
+""",
+                """
+`hits` 只问答案在不在前五名里，第一名和第五名对它来说一样。MRR 分得出来：答案排第一，这道题值 1 分；第二值 1/2；第三值 1/3；没找到值 0。所有题取平均，就是 MRR。
+
+`question["place"][way]` 是一个数，比如 2；没找到就是 `None`。
+""",
+            ),
+            """
+def mrr(way):
+    total = 0
+    for question in questions:
+        place = question["place"][way]
+        # «your lines go here|你的代码写在这里»
+    return total / len(questions)
+""",
+            """
+answer = mrr("fine-tuned, right report")
+print("✓ «right|对了»:" if abs(answer - 0.502) < 0.001 else "«not yet|还不对»:", round(answer, 3))
+""",
+            """
+def mrr(way):
+    total = 0
+    for question in questions:
+        place = question["place"][way]
+        if place is not None:
+            total += 1 / place
+    return total / len(questions)
 """,
         ),
         md(

@@ -1,6 +1,6 @@
 """Lesson 15: an incident. The rate of hand-offs went up; was it the agent or the customers?"""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=15,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything.",
         "报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。",
     ),
-    minutes=40,
+    minutes=50,
     real=("The log is simulated, with a cause hidden in it. The method is the one used on real logs", "日志是模拟的，里面藏了一个原因。查的方法和查真实日志一样"),
     words=["incident", "hand-off", "mix-rate", "slice", "tenant", "rollback"],
     cells=[
@@ -33,11 +33,12 @@ You have the log of the last two weeks, 24,000 conversations. Go step by step. A
         code("""
 import pandas as pd
 
-log = pd.read_csv("../data/two_weeks.csv.gz").fillna("")
+log = pd.read_csv("../data/two_weeks.csv.gz").fillna("")    # «a table: one row per conversation|一张表：一行一次对话»
 print(log.sample(5, random_state=3).to_string(index=False))
 print()
 for week, rows in log.groupby("week"):
-    print(f"«week|第» {week}«:| 周：» {rows['handed over'].sum():,} / {len(rows):,} = {rows['handed over'].mean():.1%}")
+    handed_over = rows["handed over"]                       # «a column of 0 and 1, so its average is the share|一列 0 和 1，所以平均数就是比例»
+    print(f"«week|第» {week}«:| 周：» {handed_over.sum():,} / {len(rows):,} = {handed_over.mean():.1%}")
 """),
         md(
             """
@@ -78,10 +79,18 @@ The log says what each conversation was about. For each kind, two things: its sh
 """,
         ),
         code("""
-def by(column, rows):
-    g = rows.groupby([column, "week"])["handed over"].agg(["size", "mean"]).unstack("week")
-    share, rate = g["size"] / g["size"].sum(), g["mean"]
-    return pd.DataFrame({"«share, week 1|占比，第 1 周»": share[1], "«share, week 2|占比，第 2 周»": share[2], "«handed over, week 1|转人工，第 1 周»": rate[1], "«handed over, week 2|转人工，第 2 周»": rate[2]})
+def by(column, log):
+    \"\"\"«For each kind (or firm): its share of all conversations and its rate of hand-offs, week by week.|每一类（或每家公司）：占全部对话的多少、转人工的比例，两周分开。»\"\"\"
+    groups = log.groupby([column, "week"])["handed over"]
+    size = groups.size().unstack("week")                    # «how many conversations; one column per week|有几次对话，一周一列»
+    rate = groups.mean().unstack("week")
+    share = size / size.sum()
+    return pd.DataFrame({
+        "«share, week 1|占比，第 1 周»": share[1],
+        "«share, week 2|占比，第 2 周»": share[2],
+        "«handed over, week 1|转人工，第 1 周»": rate[1],
+        "«handed over, week 2|转人工，第 2 周»": rate[2],
+    })
 
 kinds = by("intent", log)
 (100 * kinds).round(1)
@@ -111,10 +120,17 @@ How much of the 3.9 points does each explain? The change can be split exactly in
 """,
         ),
         code("""
-s1, s2, r1, r2 = (kinds[c] for c in kinds.columns)
-split = pd.DataFrame({"«from mix|来自占比»": (s2 - s1) * (r1 + r2) / 2, "«from rate|来自比率»": (r2 - r1) * (s1 + s2) / 2})
-split.loc["«together|合计»"] = split.sum()
-(100 * split).round(2)
+def split(table):
+    \"\"\"«Take the change apart: other customers came (mix), or the same kind went worse (rate).|把变化拆开：来的人不一样了（占比），还是同一类做得更差了（比率）。»\"\"\"
+    share_1, share_2, rate_1, rate_2 = (table[column] for column in table.columns)
+    return pd.DataFrame({
+        "«from mix|来自占比»": (share_2 - share_1) * (rate_1 + rate_2) / 2,
+        "«from rate|来自比率»": (rate_2 - rate_1) * (share_1 + share_2) / 2,
+    })
+
+parts = split(kinds)
+parts.loc["«together|合计»"] = parts.sum()
+(100 * parts).round(2)
 """),
         md(
             """
@@ -137,11 +153,15 @@ It is in `order`. Cut that further: by firm, then by day.
 """,
         ),
         code("""
-orders = log[log.intent == "order"]
-print((100 * orders.pivot_table(index="firm", columns="week", values="handed over")).round(1).to_string())
+orders = log[log["intent"] == "order"]                      # «only the rows about orders|只留下单的那些行»
+per_firm = orders.pivot_table(index="firm", columns="week", values="handed over")            # «the average for each firm and week|每家公司、每一周的平均»
+print((100 * per_firm).round(1).to_string())
 print()
-harbor = orders[orders.firm == "harbor"].groupby(["day", "version"])["handed over"].agg(["mean", "size"])
-print((harbor.assign(mean=(100 * harbor["mean"]).round(0))).to_string())
+
+harbor = orders[orders["firm"] == "harbor"]
+per_day = harbor.groupby(["day", "version"])["handed over"].agg(["mean", "size"])
+per_day["mean"] = (100 * per_day["mean"]).round(0)
+print(per_day.to_string())
 """),
         md(
             """
@@ -156,14 +176,16 @@ Now it is easy to see. `northbrook` is as always. `harbor` jumps from about 8% t
 """,
         ),
         code("""
-broken = orders[(orders.firm == "harbor") & (orders.version == "tools-v7") & (orders["handed over"] == 1)]
+new_version = harbor[harbor["version"] == "tools-v7"]
+broken = new_version[new_version["handed over"] == 1]
 print(broken["reason"].value_counts().to_string())
 print()
-usual = orders[orders.version == "tools-v6"]["handed over"].mean()
-all_new = orders[(orders.firm == "harbor") & (orders.version == "tools-v7")]
-saved = len(broken) - usual * len(all_new)
-total = log[log.week == 2]["handed over"]
-print(f"«if harbor's orders went back to|如果 harbor 的下单回到» {usual:.1%}: {saved:.0f} «fewer hand-offs in week 2; the rate would be|次转人工会消失，第 2 周的比率会是» {(total.sum() - saved) / len(total):.1%}")
+
+# «What if harbor's orders went as usual again?|如果 harbor 的下单恢复正常，会怎样？»
+usual = orders[orders["version"] == "tools-v6"]["handed over"].mean()
+saved = len(broken) - usual * len(new_version)
+week_2 = log[log["week"] == 2]["handed over"]
+print(f"«if harbor's orders went back to|如果 harbor 的下单回到» {usual:.1%}: {saved:.0f} «fewer hand-offs in week 2; the rate would be|次转人工会消失，第 2 周的比率会是» {(week_2.sum() - saved) / len(week_2):.1%}")
 """),
         md(
             """
@@ -220,9 +242,9 @@ Split by *firm* instead of by kind of request. Do mix and rate still have the sa
 """,
         ),
         code("""
-firms = by("firm", log)
-s1, s2, r1, r2 = (firms[c] for c in firms.columns)
-print(f"«from mix|来自占比»: {100 * ((s2 - s1) * (r1 + r2) / 2).sum():+.2f}   «from rate|来自比率»: {100 * ((r2 - r1) * (s1 + s2) / 2).sum():+.2f}")
+parts = split(by("firm", log))
+for column in parts.columns:
+    print(f"{column}: {100 * parts[column].sum():+.2f}")
 """),
         md(
             """
@@ -258,6 +280,35 @@ Now everything seems to be “rate”. The same data, another story! The split o
 3. 它不是故障，但是个消息：客户更想要研究方面的帮助，其中五分之一最后还得找人。该去改进研究这一块，眼下也要多排几个人。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Next time you want the answer in a minute. Write `grew_most(log)`: which reason for a hand-off grew the most from week 1 to week 2?
+
+One way: keep the rows with `log["handed over"] == 1`, then `groupby(["reason", "week"]).size().unstack("week", fill_value=0)` gives a table with one row per reason and a column for each week. `x.idxmax()` is the name of the largest entry.
+""",
+                """
+下次你希望一分钟就查出来。写出 `grew_most(log)`：从第 1 周到第 2 周，哪个转人工的原因涨得最多？
+
+一种做法：先留下 `log["handed over"] == 1` 的行，再用 `groupby(["reason", "week"]).size().unstack("week", fill_value=0)`，得到一张表，一行一个原因，一列一周。`x.idxmax()` 给出最大的那一项的名字。
+""",
+            ),
+            """
+def grew_most(log):
+    # «your lines go here|你的代码写在这里»
+    return ""
+""",
+            """
+found = grew_most(log)
+print("✓ «right|对了»:" if found == "limit check failed: account rules missing" else "«not yet|还不对»:", found)
+""",
+            """
+def grew_most(log):
+    handed_over = log[log["handed over"] == 1]
+    counts = handed_over.groupby(["reason", "week"]).size().unstack("week", fill_value=0)
+    return (counts[2] - counts[1]).idxmax()
 """,
         ),
         md(

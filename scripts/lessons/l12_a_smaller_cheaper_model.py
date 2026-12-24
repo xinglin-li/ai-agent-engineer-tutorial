@@ -1,6 +1,6 @@
 """Lesson 12: where the memory goes when a model is trained and served, and savings that are none."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=12,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive.",
         "弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。",
     ),
-    minutes=45,
+    minutes=55,
     real=("Everything was measured on rented graphics cards", "全是在租来的显卡上量出来的"),
     words=["parameter", "gpu", "fine-tuning", "lora", "adapter", "padding", "quantization", "qlora", "noise", "prefix-cache"],
     cells=[
@@ -39,11 +39,11 @@ A model is a very long list of numbers, its {{parameter|parameters}}. This one h
 """,
         ),
         code("""
-GIB = 2**30                                               # «one GiB in bytes|1 GiB 等于多少字节»
-numbers = 4.67e9
+GIB = 2**30                                                 # «one GiB in bytes|1 GiB 等于多少字节»
+numbers = 4.67e9                                            # «4.67 billion numbers; 1e9 is a 1 with nine zeros|46.7 亿个数；1e9 就是 1 后面九个 0»
 
-holding = numbers * 2 / GIB                               # «2 bytes each, “16 bits”|每个 2 字节，也就是“16 位”»
-training_all = numbers * (4 + 4 + 8) / GIB                # «the number itself, its gradient, two averages|数字本身、梯度、两个平均值»
+holding = numbers * 2 / GIB                                 # «2 bytes each, “16 bits”|每个 2 字节，也就是“16 位”»
+training_all = numbers * (4 + 4 + 8) / GIB                  # «the number itself, its gradient, two averages|数字本身、梯度、两个平均值»
 print(f"«just holding the model|只是放着»:      {holding:5.1f} GiB")
 print(f"«training every number|每个数都训练»:       {training_all:5.1f} GiB  («a good card has 40|一块好显卡有 40»)")
 """),
@@ -58,11 +58,11 @@ Impossible on one card. The way out is {{lora}}: leave the big tables alone and 
         code("""
 rows, columns, width = 8192, 2560, 32
 big = rows * columns
-thin = rows * width + width * columns                     # «two tables: 8192 × 32 and 32 × 2560|两张小表：8192 × 32 和 32 × 2560»
+thin = rows * width + width * columns                       # «two tables: 8192 × 32 and 32 × 2560|两张小表：8192 × 32 和 32 × 2560»
 print(f"«the big table|大表»:   {big:>12,} «numbers|个数»")
 print(f"«two thin ones|两张小表»: {thin:>12,} «numbers|个数» = {thin / big:.1%}")
 
-lora = 60.9e6                                             # «all thin tables of the model together|整个模型的小表加起来»
+lora = 60.9e6                                               # «all thin tables of the model together|整个模型的小表加起来»
 print(f"«training only the thin tables|只训练小表»: {lora * 16 / GIB:.1f} GiB «on top of the model|，加上模型本身»")
 """),
         md(
@@ -78,12 +78,13 @@ Can the model that only sits there be stored more coarsely, in 4 bits instead of
 """,
         ),
         code("""
-measured = {"«16 bits|16 位»": (8.69, 17.14), "«4 bits|4 位»": (3.31, 11.69)}
-table_rows = [[name, model, peak, round(peak - model, 2)] for name, (model, peak) in measured.items()]
-
 from tradeassist.lessons import load, table
 
-table(["«the model is stored in|模型存成»", "«model|模型»", "«highest use|峰值»", "«everything else|其余的»"], table_rows)
+measured = {"«16 bits|16 位»": (8.69, 17.14), "«4 bits|4 位»": (3.31, 11.69)}
+rows = []
+for name, (model, peak) in measured.items():
+    rows.append([name, model, peak, round(peak - model, 2)])
+table(["«the model is stored in|模型存成»", "«model|模型»", "«highest use|峰值»", "«everything else|其余的»"], rows)
 """),
         md(
             """
@@ -105,12 +106,19 @@ The graphics card likes to work on several conversations at once, but they must 
 import random
 
 data = load("smaller_model.json.gz")
-lengths = [tokens for tokens, learned in data["conversation lengths"] if tokens <= 16384]
-print(f"«shortest|最短» {min(lengths):,}, «middle|中间» {sorted(lengths)[len(lengths) // 2]:,}, «longest|最长» {max(lengths):,} tokens")
+lengths = []                                                # «of the training conversations, in tokens|训练对话的长度，单位是 token»
+for tokens, learned in data["conversation lengths"]:
+    if tokens <= 16384:                                     # «longer ones do not fit and were left out|更长的装不下，没用»
+        lengths.append(tokens)
+middle = sorted(lengths)[len(lengths) // 2]
+print(f"«shortest|最短» {min(lengths):,}, «middle|中间» {middle:,}, «longest|最长» {max(lengths):,} tokens")
 
 def wasted(order, at_once=8):
-    \"\"\"Share of the card's work that is padding when conversations are taken `at_once` in this order.\"\"\"
-    worked = sum(max(order[i:i + at_once]) * len(order[i:i + at_once]) for i in range(0, len(order), at_once))
+    \"\"\"«The share of the work that is padding, when conversations are taken `at_once` in this order.|按这个顺序、每次取 at_once 段，补空位占了多少工作量。»\"\"\"
+    worked = 0
+    for i in range(0, len(order), at_once):                 # «i is 0, 8, 16, ...|i 是 0、8、16……»
+        batch = order[i:i + at_once]
+        worked += max(batch) * len(batch)                   # «all are filled up to the length of the longest|都补到和最长的一样长»
     return 1 - sum(order) / worked
 
 mixed = random.Random(0).sample(lengths, len(lengths))
@@ -141,15 +149,25 @@ Now the finished model, answering customers. Stored in 4 bits it needs less memo
 from tradeassist.rag.metrics import paired
 
 runs = data["runs"]
-right = {name: {i: int(bit) for i, bit in enumerate(r["right"])} for name, r in runs.items()}
+right = {}                                                  # «{"16 bits": {0: 1, 1: 0, ...}, ...}: which questions each version got right|{"16 bits": {0: 1, 1: 0, ……}, ……}：每个版本哪些题答对了»
+for name, run in runs.items():
+    right[name] = {i: int(bit) for i, bit in enumerate(run["right"])}
+
 labels = {"16 bits": "«16 bits|16 位»", "16 bits, asked again": "«16 bits, asked again|16 位，再问一遍»", "8 bits": "«8 bits|8 位»", "4 bits": "«4 bits|4 位»"}
 rows = []
 for name, label in labels.items():
-    p = paired(right[name], right["16 bits"])
     seconds = sorted(runs[name]["seconds"])
-    rows.append([label, runs[name]["gib"], f"{seconds[320]:.0f}", sum(right[name].values()), "" if name == "16 bits" else f"{p['wins']} / {p['losses']}",
-                 "" if name == "16 bits" else f"{100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}]"])
-table(["", "«memory, GiB|显存 GiB»", "«typical seconds|一般几秒»", "«right, of 640|640 题答对»", "«better / worse|变好 / 变差»", "«difference in points|差几个点»"], rows, ["", "look", "", "good"])
+    row = [label, runs[name]["gib"], f"{seconds[320]:.0f}", sum(right[name].values())]      # «seconds[320]: the middle one of 640|seconds[320]：640 个里正中间的那个»
+    if name == "16 bits":
+        row += ["", ""]                                     # «nothing to compare with|没有可比的»
+    else:
+        p = paired(right[name], right["16 bits"])
+        row.append(f"{p['wins']} / {p['losses']}")
+        row.append(f"{100 * p['mean_diff']:+.1f} [{100 * p['ci_low']:+.1f}, {100 * p['ci_high']:+.1f}]")
+    rows.append(row)
+
+head = ["", "«memory, GiB|显存 GiB»", "«typical seconds|一般几秒»", "«right, of 640|640 题答对»", "«better / worse|变好 / 变差»", "«difference in points|差几个点»"]
+table(head, rows, ["", "look", "", "good"])
 """),
         md(
             """
@@ -172,13 +190,21 @@ A long run carries every old tool result along, in every step. The idea suggests
 """,
         ),
         code("""
-kept = {"everything": "«everything|全留»", "last 3 results": "«the last 3 results|只留最近 3 个结果»", "last 3 results + 300 characters of the others": "«last 3, plus the first 300 characters of older ones|最近 3 个，更早的留前 300 字符»",
-        "last 2 results + 300 characters of the others": "«last 2, plus the first 300 characters of older ones|最近 2 个，更早的留前 300 字符»"}
+kept = {
+    "everything": "«everything|全留»",
+    "last 3 results": "«the last 3 results|只留最近 3 个结果»",
+    "last 3 results + 300 characters of the others": "«last 3, plus the first 300 characters of older ones|最近 3 个，更早的留前 300 字符»",
+    "last 2 results + 300 characters of the others": "«last 2, plus the first 300 characters of older ones|最近 2 个，更早的留前 300 字符»",
+}
 rows = []
 for t in data["trimming"]:
-    price = t["tokens sent"] * (1 - t["from the cache"]) + 0.1 * t["tokens sent"] * t["from the cache"]      # «a cached token costs a tenth|缓存里的 token 只收十分之一»
+    from_cache = t["tokens sent"] * t["from the cache"]
+    fresh = t["tokens sent"] - from_cache
+    price = fresh + 0.1 * from_cache                        # «a cached token costs a tenth|缓存里的 token 只收十分之一»
     rows.append([kept[t["kept"]], t["right"], t["repeated calls"], f"{t['tokens sent']:,}", f"{t['from the cache']:.0%}", f"{price:,.0f}"])
-table(["«kept in the conversation|对话里留着»", "«right, of 200|200 题答对»", "«repeated calls|重复的调用»", "«tokens sent per question|每题送的 token»", "«from the cache|缓存里的»", "«price per question|每题的价钱»"], rows, ["good", "bad", "", ""])
+
+head = ["«kept in the conversation|对话里留着»", "«right, of 200|200 题答对»", "«repeated calls|重复的调用»", "«tokens sent per question|每题送的 token»", "«from the cache|缓存里的»", "«price per question|每题的价钱»"]
+table(head, rows, ["good", "bad", "", ""])
 """),
         md(
             """
@@ -209,11 +235,13 @@ One more way to a better small model: let it practise, and reward right answers 
         code("""
 from collections import Counter
 
-tries = Counter(sum(attempts) for attempts in data["four attempts each"])
+tries = Counter(sum(attempts) for attempts in data["four attempts each"])    # «[1, 0, 1, 1] counts as 3|[1, 0, 1, 1] 算 3»
 total = sum(tries.values())
 for times_right in range(5):
-    print(f"«right in|四次里对» {times_right} «of 4 tries|次»: {tries[times_right]:4}  {'█' * round(60 * tries[times_right] / total)}")
-useful = sum(tries[k] for k in (1, 2, 3))
+    n = tries[times_right]
+    print(f"«right in|四次里对» {times_right} «of 4 tries|次»: {n:4}  {'█' * round(60 * n / total)}")
+
+useful = tries[1] + tries[2] + tries[3]
 print(f"«questions that can teach something|能教会它点什么的题»: {useful} / {total} = {useful / total:.0%}")
 """),
         md(
@@ -250,7 +278,7 @@ How many conversations at once waste the most? Try 2, 8 and 32, in random order.
         ),
         code("""
 for at_once in (2, 8, 32):
-    print(at_once, f"{wasted(mixed, at_once):.0%}", "«sorted|排好序»:", f"{wasted(sorted(lengths), at_once):.1%}")
+    print(f"{at_once:2} «at once|段一批»: {wasted(mixed, at_once):.0%}   «sorted|排好序»: {wasted(sorted(lengths), at_once):.1%}")
 """),
         md(
             """
@@ -282,6 +310,39 @@ for at_once in (2, 8, 32):
 3. 剩下的是长对话的中间结果：用短一点的对话，或者训练前先把很长的工具结果截短。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+What does one question cost? Providers charge per million tokens, at three prices: for what you send, for the part of it that comes from their cache, and for what the model writes. Write the function.
+""",
+                """
+一道题到底花多少钱？厂商按每百万 token 收费，有三种价：你送进去的、其中命中缓存的那部分、模型写出来的。把这个函数写出来。
+""",
+            ),
+            """
+PRICE = {"sent": 0.40, "cached": 0.04, "written": 1.60}     # «dollars per million tokens (invented)|美元，每百万 token（编的价格）»
+
+def cost(sent, from_cache, written):
+    \"\"\"«from_cache is a share: 0.74 means that 74% of `sent` came from the cache.|from_cache 是比例：0.74 的意思是，送进去的有 74% 命中缓存。»\"\"\"
+    # «your lines go here|你的代码写在这里»
+    return 0.0
+""",
+            """
+with_cache, without = cost(29_212, 0.744, 700), cost(29_212, 0, 700)
+print("✓ «right|对了»" if abs(with_cache - 0.00498) < 0.00002 else "«not yet|还不对»", f"{with_cache:.5f}")
+if with_cache:
+    print(f"«for one dollar|一美元能答»: {1 / with_cache:.0f} «questions with the cache|道题，有缓存»; {1 / without:.0f} «without|道，没有缓存»")
+""",
+            """
+PRICE = {"sent": 0.40, "cached": 0.04, "written": 1.60}
+
+def cost(sent, from_cache, written):
+    cached = sent * from_cache
+    fresh = sent - cached
+    dollars = fresh * PRICE["sent"] + cached * PRICE["cached"] + written * PRICE["written"]
+    return dollars / 1_000_000
 """,
         ),
         md(

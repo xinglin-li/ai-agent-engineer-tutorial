@@ -1,6 +1,6 @@
 """Lesson 3: from a PDF to searchable pieces, and what gets lost on the way."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=3,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost.",
         "把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。",
     ),
-    minutes=40,
+    minutes=50,
     real=(
         "Everything: a real annual report, real questions, and the real output of five programs",
         "全是真的：真的年报、真的考题、五个程序真的输出",
     ),
     words=["knowledge-base", "filing", "rag", "pdf-parser", "chunk", "evidence", "financebench"],
+    python=["enumerate", "slice", "split", "any-all", "regex"],
     cells=[
         md(
             """
@@ -85,18 +86,19 @@ PDF 里其实没有“表格”这种东西，只有“在这个位置印上 118
 from tradeassist.lessons import excerpt, load, table
 
 parsers = load("five_parsers.json")
-page = parsers["example"]["text"]
+page = parsers["example"]["text"]                           # «{"pypdf": "the text it read", "pdfplumber": "...", ...}|{"pypdf": "它读出来的文字", "pdfplumber": "……", ...}»
 
 def part(text, first, last):
-    \"\"\"The lines from the one holding `first` to the one holding `last`.\"\"\"
+    \"\"\"«The lines from the one that holds `first` to the one that holds `last`.|从含有 first 的那行，到含有 last 的那行。»\"\"\"
     lines = text.splitlines()
-    a = next(i for i, line in enumerate(lines) if first in line)
-    b = next(i for i, line in enumerate(lines) if last in line)
-    return "\\n".join(lines[a:b + 1])
+    begin = next(i for i, line in enumerate(lines) if first in line)
+    end = next(i for i, line in enumerate(lines) if last in line)
+    return "\\n".join(lines[begin:end + 1])
 
-print("===== pypdf\\n" + part(page["pypdf"], "Year Ended December 31", "118,573"))
-print()
-print("===== pdfplumber\\n" + part(page["pdfplumber"], "Year Ended December 31", "118,573"))
+for name in ("pypdf", "pdfplumber"):
+    print("=====", name)
+    print(part(page[name], "Year Ended December 31", "118,573"))
+    print()
 """),
         md(
             """
@@ -121,12 +123,14 @@ The obvious test: how many of the page's words and numbers are still there? Let 
         ),
         code("""
 names = ["pypdf", "pdfplumber", "Docling", "granite-docling 2B", "PaddleOCR-VL 0.9B"]
-pages = parsers["scores"]                       # «one entry per page: [rows, rows kept, values, values kept, words kept]|每页一条：[行数, 完整的行, 数值个数, 还在的数值, 还在的字的比例]»
+pages = parsers["scores"]                                   # «168 pages; for each program five numbers, named in the next line|168 页，每页每个程序五个数，名字在下一行»
+print(parsers["columns"])
+print("pypdf:", pages[0]["pypdf"])
 
 rows = []
 for name in names:
-    words = sum(p[name][4] for p in pages) / len(pages)
-    rows.append([name, f"{words:.1%}"])
+    kept = [page_scores[name][4] for page_scores in pages]  # «number 4 is "words kept"; counting starts at 0|第 4 个是“还在的字”，从 0 开始数»
+    rows.append([name, f"{sum(kept) / len(kept):.1%}"])
 table(["«parser|解析器»", "«words still there|字还在»"], rows)
 """),
         md(
@@ -140,8 +144,11 @@ By this measure the first two are almost perfect, and the three modern programs,
         code("""
 rows = []
 for name in names:
-    total, kept = sum(p[name][0] for p in pages), sum(p[name][1] for p in pages)
-    rows.append([name, f"{kept / total:.1%}", f"{parsers['seconds per page'][name]:.2f}"])
+    total = sum(page_scores[name][0] for page_scores in pages)
+    whole = sum(page_scores[name][1] for page_scores in pages)
+    seconds = parsers["seconds per page"][name]
+    rows.append([name, f"{whole / total:.1%}", f"{seconds:.2f}"])
+
 table(["«parser|解析器»", "«table rows still whole|表格的行还完整»", "«seconds per page|每页秒数»"], rows, ["bad", "", "good", "", ""])
 """),
         md(
@@ -169,7 +176,10 @@ The text of a report is far too long to hand over whole. It is cut into {{chunk|
 from tradeassist.rag.chunk import chunk_fixed, chunk_pages
 from tradeassist.rag.parse import Page
 
-report = [Page("AMD_2022_10K", p["page"], p["text"]) for p in load("amd_2022_annual_report.jsonl.gz")]
+report = []
+for record in load("amd_2022_annual_report.jsonl.gz"):      # «one record per page: {"page": 0, "text": "..."}|一页一条：{"page": 0, "text": "……"}»
+    report.append(Page("AMD_2022_10K", record["page"], record["text"]))
+
 fixed = chunk_fixed(report)
 print(len(report), "«pages|页»,", len(fixed), "«chunks|块»")
 print()
@@ -186,8 +196,12 @@ One of the test questions asks for AMD's quick ratio. You need three numbers fro
         code("""
 needed = ["Cash and cash equivalents $ 4,835", "Short-term investments 1,020", "Accounts receivable, net 4,126", "Total current liabilities 6,369"]
 
+def where(text, chunks):
+    \"\"\"«The names of all chunks that hold this text.|含有这段文字的块，都叫什么名字。»\"\"\"
+    return [chunk.chunk_id for chunk in chunks if text in chunk.text]
+
 for text in needed:
-    print(f"{text:36}", [c.chunk_id for c in fixed if text in c.text])
+    print(f"{text:36}", where(text, fixed))
 """),
         md(
             """
@@ -201,7 +215,7 @@ Three numbers in one chunk, the fourth in the next. Whichever of the two the sea
 by_page = chunk_pages(report)
 print(len(by_page), "«chunks|块»")
 for text in needed:
-    print(f"{text:36}", [c.chunk_id for c in by_page if text in c.text])
+    print(f"{text:36}", where(text, by_page))
 """),
         md(
             """
@@ -213,8 +227,14 @@ All on one page. In a report, one page usually *is* one table. The same count ov
         ),
         code("""
 cuts = {"page": "«one page|一页一块»", "fixed": "«1,500 characters|1,500 字符»", "paragraph": "«paragraphs|按段落»"}
-rows = [[r["parser"], cuts[r["cut"]], f"{r['chunks']:,}", f"{r['median length']:,}", f"{r['in one chunk']:.0%}"] for r in load("chunk_table.json")]
-table(["«parser|解析器»", "«cut by|怎么切»", "«chunks|块数»", "«typical length|一般多长»", "«answer in one piece|答案是完整的一块»"], rows, ["good" if r[4] == "100%" else "bad" if r[4] < "70%" else "" for r in rows])
+
+rows, colors = [], []
+for r in load("chunk_table.json"):
+    whole = r["in one chunk"]                               # «0.67 means: 67% of the answers are in one piece|0.67 的意思是：67% 的答案在同一块里»
+    rows.append([r["parser"], cuts[r["cut"]], f"{r['chunks']:,}", f"{r['median length']:,}", f"{whole:.0%}"])
+    colors.append("good" if whole == 1 else "bad" if whole < 0.7 else "")
+
+table(["«parser|解析器»", "«cut by|怎么切»", "«chunks|块数»", "«typical length|一般多长»", "«answer in one piece|答案是完整的一块»"], rows, colors)
 """),
         md(
             """
@@ -285,12 +305,17 @@ Set the overlap to 0. The number of chunks goes down. How many sentences are now
         code("""
 import re
 
-flat = lambda text: " ".join(text.split())                       # «turn line breaks and double spaces into one space|把换行和多余的空格压成一个空格»
-sentences = [s for s in re.split(r"(?<=[.])\\s+", flat(" ".join(p.text for p in report))) if 60 < len(s) < 180][::3]
+def flat(text):
+    \"\"\"«Line breaks and double spaces become one space.|换行和多余的空格，都变成一个空格。»\"\"\"
+    return " ".join(text.split())
+
+whole_text = flat(" ".join(page.text for page in report))
+sentences = re.split(r"(?<=[.])\\s+", whole_text)            # «cut at every space that follows a full stop|在每个句号后面的空格处切开»
+sentences = [s for s in sentences if 60 < len(s) < 180][::3]
 
 for overlap in (200, 0):
-    chunks = [flat(c.text) for c in chunk_fixed(report, overlap=overlap)]
-    whole = sum(any(s in c for c in chunks) for s in sentences)
+    chunks = [flat(chunk.text) for chunk in chunk_fixed(report, overlap=overlap)]
+    whole = sum(any(sentence in chunk for chunk in chunks) for sentence in sentences)
     print(f"«overlap|重叠» {overlap:3}: {len(chunks)} «chunks|块», {whole} / {len(sentences)} «sentences are whole somewhere|句话在某一块里是完整的»")
 """),
         md(
@@ -328,6 +353,37 @@ for overlap in (200, 0):
 4. 拆散的行看着别扭，能发现。错了一个数字，看上去和对的一模一样，后面每一步都会信它。唯一的办法是拿第二个来源去对，比如公司自己以数据形式提交的数（{{xbrl}}）。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+Now read a figure out of the page yourself. `figures_of("Fulfillment", text)` should find the line that begins with that word, and return the numbers behind it.
+
+Useful: `line.startswith(label)`, `line[len(label):]` (the line without the label) and `.split()`.
+""",
+                """
+现在你自己从页面里读一个数出来。`figures_of("Fulfillment", text)` 要找到以这个词开头的那一行，把后面的几个数交出来。
+
+用得上的：`line.startswith(label)`、`line[len(label):]`（去掉名字以后剩下的部分）、`.split()`。
+""",
+            ),
+            """
+def figures_of(label, text):
+    # «your lines go here|你的代码写在这里»
+    return []
+""",
+            """
+right = ["13,410", "17,619", "25,249"]
+print("✓ «right|对了»" if figures_of("Fulfillment", page["pdfplumber"]) == right else "«not yet|还不对»")
+print("«and in the text of pypdf|换成 pypdf 的文字»:", figures_of("Fulfillment", page["pypdf"]))
+""",
+            """
+def figures_of(label, text):
+    for line in text.splitlines():
+        if line.startswith(label):
+            return line[len(label):].split()
+    return []                      # «pypdf: no line begins with this word, although it is on the page|pypdf：这个词明明在页面上，却没有一行以它开头»
 """,
         ),
         md(

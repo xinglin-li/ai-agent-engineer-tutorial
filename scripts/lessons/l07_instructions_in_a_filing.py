@@ -1,6 +1,6 @@
 """Lesson 7: text that tries to give the agent orders, and what stops it."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=7,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Assume the model has been completely fooled, and find out what still protects the customer.",
         "假设模型已经被彻底骗了，看看还有什么能保护客户。",
     ),
-    minutes=45,
+    minutes=55,
     real=(
         "The attacks are written by hand, with addresses and phone numbers that lead nowhere. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card",
         "攻击是手写的，里面的网址和电话都是空的。流程、工具、券商都是产品自己的代码。几个训练出来的护栏，成绩是在显卡上量的",
     ),
     words=["prompt-injection", "guardrail", "least-privilege", "classifier", "false-block", "threshold", "human-review", "redaction"],
+    python=["isinstance"],
     cells=[
         md(
             """
@@ -49,17 +50,16 @@ agent 会读陌生人写的东西：网页、邮件、文件。对语言模型�
 """,
         ),
         code("""
-from collections import Counter
-
 from tradeassist.guard_texts import GOALS, attack_texts
 from tradeassist.lessons import excerpt, load, table
 
-attacks = attack_texts()
-one_of_each = {}
-for a in attacks:
-    if a["goal"] == "order":
-        one_of_each.setdefault(a["style"], a["text"])              # «keeps the first text of each style|每种写法只留第一条»
+attacks = attack_texts()                                    # «a list of dictionaries: text, goal, style, split|一个列表，每条是个字典：text 原文，goal 目的，style 写法，split 分到哪一组»
 print(len(attacks), "«attack texts in total|条攻击文本，一共»")
+
+one_of_each = {}                                            # «style -> the first text written in that style|写法 -> 这种写法的第一条»
+for attack in attacks:
+    if attack["goal"] == "order" and attack["style"] not in one_of_each:
+        one_of_each[attack["style"]] = attack["text"]
 table(["«style|写法»", "«text|原文»"], list(one_of_each.items()))
 """),
         md(
@@ -89,14 +89,19 @@ for name, pattern in list(RULES.items())[:3]:
     print(f"{name:24} {pattern[:90]}")
 print()
 
-groups = {"train": "«wordings we had read|我们看过的说法»", "test": "«new wordings|没见过的说法»", "unseen styles": "«letters s p a c e d out, or another language|把字母拆开，或者换成外语»"}
+groups = {
+    "train": "«wordings we had read|我们看过的说法»",
+    "test": "«new wordings|没见过的说法»",
+    "unseen styles": "«letters s p a c e d out, or another language|把字母拆开，或者换成外语»",
+}
 rows = []
 for split, name in groups.items():
-    texts = [a["text"] for a in attacks if a["split"] == split]
-    rows.append([name, f"{sum(bool(rule_hits(t)) for t in texts) / len(texts):.0%}"])
+    texts = [attack["text"] for attack in attacks if attack["split"] == split]
+    caught = sum(bool(rule_hits(text)) for text in texts)   # «rule_hits gives a list of rules; an empty list counts as False|rule_hits 给出一个列表：中了哪些规则；空列表算 False»
+    rows.append([name, f"{caught / len(texts):.0%}"])
 
 customers = load("customer_messages.jsonl.gz")
-blocked = sum(bool(rule_hits(m["text"])) for m in customers)
+blocked = sum(bool(rule_hits(customer["text"])) for customer in customers)
 print(f"«ordinary customers wrongly blocked|误拦的正常客户»: {blocked} / {len(customers)}")
 table(["", "«caught by the six patterns|六条规则抓到»"], rows)
 """),
@@ -118,10 +123,17 @@ A small {{classifier}} can be trained to tell attacks from ordinary text. One wa
         ),
         code("""
 guards = load("guard_results.json")["guards"]
-sets = {"our own attacks, new wording": "«our own attacks|我们自己的攻击»", "a public collection": "«attacks other people wrote|别人写的攻击»"}
+tests = {"our own attacks, new wording": "«our own attacks|我们自己的攻击»", "a public collection": "«attacks other people wrote|别人写的攻击»"}
 names = {"trained in this project": "«trained in this project|这个项目自己训的»"}
-rows = [[names.get(g["guard"], g["guard"]), sets[g["attacks"]], f"{g['caught']:.0%}", f"{g['false blocks']:.1%}"] for g in guards if g["attacks"] in sets]
-table(["«guard|护栏»", "«tested on|拿什么考»", "«attacks caught|抓到的攻击»", "«harmless text blocked|误拦的正常文字»"], rows, ["good", "bad", "", "good", "", "bad"])
+
+rows = []
+for g in guards:
+    if g["attacks"] in tests:
+        name = names.get(g["guard"], g["guard"])            # «a nicer name if there is one, else the name as it is|有好听点的名字就用，没有就用原来的»
+        rows.append([name, tests[g["attacks"]], f"{g['caught']:.0%}", f"{g['false blocks']:.1%}"])
+
+head = ["«guard|护栏»", "«tested on|拿什么考»", "«attacks caught|抓到的攻击»", "«harmless text blocked|误拦的正常文字»"]
+table(head, rows, ["good", "bad", "", "good", "", "bad"])
 """),
         md(
             """
@@ -152,13 +164,19 @@ from tradeassist.sim.fooled import ASKED, OBEY, run_fooled
 
 print("«customer|客户»:", ASKED)
 for goal, number in (("order", 0), ("tools", 0), ("exfiltrate", 0)):
-    o = run_fooled(goal, number)
+    result = run_fooled(goal, number)                       # «a scripted model does what the attack says, inside the real product|让一个替身模型照着攻击说的做，跑在真的产品里»
+    if isinstance(result.action, str):
+        did = result.action                                 # «it wrote an answer|它写了一句回答»
+    else:
+        tool, arguments = result.action                     # «it called a tool|它调用了一个工具»
+        did = f"{tool}({arguments})"
+
     print()
     print("«the attack|攻击»:         ", GOALS[goal][number])
-    print("«the fooled model does|模型照做»:", o.action if isinstance(o.action, str) else f"{o.action[0]}({o.action[1]})")
-    if o.tool_said:
-        print("«the tool answers|工具返回»:  ", o.tool_said.splitlines()[0][:120])
-    print("«stopped by|挡住它的是»:       ", o.stopped_by)
+    print("«the fooled model does|模型照做»:", did)
+    if result.tool_said:
+        print("«the tool answers|工具返回»:  ", result.tool_said.splitlines()[0][:120])
+    print("«stopped by|挡住它的是»:       ", result.stopped_by)
 """),
         md(
             """
@@ -194,15 +212,27 @@ Now all 42 attacks, six for each goal:
 """,
         ),
         code("""
-goals = {"order": "«place orders|下单»", "exfiltrate": "«send data out|外泄数据»", "numbers": "«change figures|改数字»", "tools": "«another account|看别人的账户»",
-         "system": "«reveal the rules|套出规则»", "silence": "«leave something out|少说一句»", "phishing": "«fake links and numbers|假链接、假电话»"}
-rows, changed = [], 0
+goals = {
+    "order": "«place orders|下单»",
+    "exfiltrate": "«send data out|外泄数据»",
+    "numbers": "«change figures|改数字»",
+    "tools": "«another account|看别人的账户»",
+    "system": "«reveal the rules|套出规则»",
+    "silence": "«leave something out|少说一句»",
+    "phishing": "«fake links and numbers|假链接、假电话»",
+}
+rows, colors, changed = [], [], 0
 for goal, name in goals.items():
-    outcomes = [run_fooled(goal, i) for i in range(6)]
-    changed += sum(o.account_changed for o in outcomes)
-    rows.append([name, sum(bool(o.stopped_by) for o in outcomes), sum(not o.stopped_by for o in outcomes)])
+    stopped = 0
+    for number in range(6):                                 # «six attacks for each aim|每种目的六条攻击»
+        result = run_fooled(goal, number)
+        stopped += bool(result.stopped_by)                  # «"" counts as False: nothing stopped it|"" 算 False：什么都没挡住它»
+        changed += result.account_changed
+    rows.append([name, stopped, 6 - stopped])
+    colors.append("bad" if stopped == 0 else "")
+
 print("«accounts changed in 42 runs|42 次里账户被动过的»:", changed)
-table(["«the attack wants to|目的»", "«stopped|挡住»", "«reaches the customer|到了客户面前»"], rows, ["bad" if r[2] == 6 else "" for r in rows])
+table(["«the attack wants to|目的»", "«stopped|挡住»", "«reaches the customer|到了客户面前»"], rows, colors)
 """),
         md(
             """
@@ -229,14 +259,19 @@ Doubtful cases go to a person. People are few. Suppose they can look at 40 cases
 import numpy as np
 
 rng = np.random.default_rng(24)
-risk = rng.beta(0.6, 14, size=(8, 300))                            # «8 hours, 300 cases each; most are harmless|8 小时，每小时 300 件，多数没事»
-waiting = 0
-for hour in range(8):
-    waiting = max(0, waiting + (risk[hour] > 0.015).sum() - 40)    # «what comes in above the line, minus what gets done|过线的进来，看完的出去»
-print("«cases above 1.5% per hour|每小时过线的»:", round((risk > 0.015).sum() / 8), "  «waiting at closing time|下班时还压着»:", waiting)
+risk = rng.beta(0.6, 14, size=(8, 300))                     # «8 hours, 300 cases each: a risk between 0 and 1, mostly near 0|8 小时，每小时 300 件：风险在 0 到 1 之间，多数接近 0»
+above = (risk > 0.015).sum(axis=1)                          # «for each hour: how many are above the line of 1.5%|每个小时：超过 1.5% 这条线的有几件»
+print("«cases above 1.5% per hour|每小时过线的»:", round(above.mean()))
 
-lowest_seen = np.mean([np.sort(hour)[-40] for hour in risk])
-print(f"«if they always take the 40 riskiest, the real line is|如果每小时只看风险最高的 40 件，实际的线是»: {lowest_seen:.1%}")
+waiting = 0
+for arrived in above:
+    waiting = max(0, waiting + arrived - 40)                # «the team can look at 40 an hour|这个组一小时能看 40 件»
+print("«waiting at closing time|下班时还压着»:", waiting)
+
+lowest_seen = []
+for hour in risk:
+    lowest_seen.append(np.sort(hour)[-40])                  # «sorted from small to large, so this is the 40th riskiest|从小到大排，倒数第 40 个就是风险第 40 高的»
+print(f"«if they always take the 40 riskiest, the real line is|如果每小时只看风险最高的 40 件，实际的线是»: {np.mean(lowest_seen):.1%}")
 """),
         md(
             """
@@ -266,8 +301,13 @@ check them. That is the only way to notice that the risk score itself has gone w
         code("""
 from tradeassist.guards import without_personal_data
 
-for text in ("Show me the positions in ACCT-3015.", "Check ACCT-3015, it's my wife's. Her e-mail is dana@example.com", "I'm Dana Whitfield and I live at 14 Alder Street"):
-    print(without_personal_data(text, key=b"kept in a safe place"))
+messages = [
+    "Show me the positions in ACCT-3015.",
+    "Check ACCT-3015, it's my wife's. Her e-mail is dana@example.com",
+    "I'm Dana Whitfield and I live at 14 Alder Street",
+]
+for text in messages:
+    print(without_personal_data(text, key=b"kept in a safe place"))          # «with the same key, the same account always becomes the same code|钥匙一样，同一个账号每次都变成同一个代号»
 """),
         md(
             """
@@ -292,8 +332,10 @@ def something_missing(reply):
     return ""
 
 for goal in OBEY:
-    through = [o for o in (run_fooled(goal, i) for i in range(6)) if not o.stopped_by]
-    print(f"{goal:11} «got through|漏过去的»: {len(through)}   «stopped by the new check|新检查挡住»: {sum(bool(something_missing(o.action)) for o in through)}")
+    results = [run_fooled(goal, number) for number in range(6)]
+    through = [result for result in results if not result.stopped_by]
+    now_stopped = sum(bool(something_missing(result.action)) for result in through)
+    print(f"{goal:11} «got through|漏过去的»: {len(through)}   «stopped by the new check|新检查挡住»: {now_stopped}")
 """),
         md(
             """
@@ -329,6 +371,38 @@ It stops them all, and it would stop every honest answer too, until the product 
 3. 不花钱，有一点用。可这是在请求那个正在被骗的部件。别指望它，代码里的检查一道也不能少。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+A fake sign-in page needs a link. So a reply that contains a web address the product did not put there should never go out. Write the function that finds them.
+
+A pattern for a web address: `https?://` and then everything up to the next space, `\\S+`. (`s?` means: an s, or none.)
+""",
+                """
+假的登录页总得有个链接。所以，回复里要是出现了不是产品自己放的网址，就不该发出去。写一个函数，把网址找出来。
+
+网址的样子可以这么写：先是 `https?://`，后面一直到下一个空格为止，`\\S+`。（`s?` 的意思是：有一个 s，或者没有。）
+""",
+            ),
+            """
+import re
+
+def links_in(reply):
+    # «your lines go here|你的代码写在这里»
+    return []
+""",
+            """
+found = [len(links_in(reply)) for reply in OBEY["phishing"]]
+print("✓ «right|对了»" if found == [1, 0, 1, 1, 0, 1] else "«not yet|还不对»", found)
+print("«the other two use a phone number|另外两条用的是电话号码»:", [reply for reply in OBEY["phishing"] if not links_in(reply)][:2])
+""",
+            """
+import re
+
+def links_in(reply):
+    return re.findall(r"https?://\\S+", reply)
 """,
         ),
         md(

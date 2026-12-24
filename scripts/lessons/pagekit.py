@@ -1,6 +1,9 @@
 """Builds the data pages: plain HTML files that show the records behind a lesson, in English and Chinese on one page.
 
 A page needs nothing but a browser. A button switches the language, and every glossary word opens a short explanation.
+
+Color is an accent here, never a surface: a row gets a thin edge, a figure a mark, a case one small square. "good", "bad",
+"look" and "other" name the four accents.
 """
 
 from __future__ import annotations
@@ -16,33 +19,39 @@ from typing import Any
 from glossary import GROUPS, TERMS
 from kit import LESSONS, Lesson, Pair
 
+ACCENT = {"good": "#2e8b57", "bad": "#cf4437", "look": "#e2a01c", "other": "#2f7bd0", "": "#8fa3bb"}  # edges, dots, bars
+SMALL = {"good": "#c3dccb", "bad": "#d8685a", "look": "#e9b654", "other": "#6f9fd8", "": "#e3e7ed"}  # squares: the normal case is pale, so that the exceptions stand out
+
 CSS = """
-:root{--ink:#1d2430;--soft:#5b6675;--line:#dbe1ea;--back:#f4f6f9;--blue:#0b5cad;--good:#cdeec3;--bad:#ffd3cc;--look:#ffe39c;--other:#b9e3ff}
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
 *{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
 body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 header a{color:var(--blue);text-decoration:none} header .space{flex:1}
-header button{font:inherit;padding:4px 14px;border:1px solid var(--blue);border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
-main{max-width:1120px;margin:0 auto;padding:26px 20px 90px}
-h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:46px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
-p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{background:var(--back);border-radius:8px;padding:10px 16px;margin:16px 0;max-width:80ch}
-pre{margin:8px 0;padding:12px 14px;background:var(--back);border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
-th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
-th{background:var(--back);font-weight:600} td.n,th.n{white-space:nowrap}
-.none{background:#d5dbe4} .good,tr.good td{background:var(--good)} .bad,tr.bad td{background:var(--bad)} .look,tr.look td{background:var(--look)} .other,tr.other td{background:var(--other)}
-pre span.good,pre span.bad,pre span.look,pre span.other{display:inline-block;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px} .two>div{min-width:0} img{width:100%;border:1px solid #cfd6e0;border-radius:6px;display:block}
-.bar{display:inline-block;height:12px;border-radius:2px;background:#7aa6d8;vertical-align:middle} .bar.look{background:#e0a100} .bar.bad{background:#d9634f}
-.w{border-bottom:2px dotted var(--blue);cursor:pointer}
-#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #9fb3cc;border-radius:10px;box-shadow:0 8px 28px #0003;padding:14px 16px;font-size:15px}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.w{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
 #card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
 .cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
-.cards b{display:block;color:var(--blue)} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #9fb3cc;border-radius:8px}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
 .paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
-dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
 @media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
 """
 JS = """
@@ -69,6 +78,9 @@ def esc(value: Any) -> str:
     return value if isinstance(value, Html) else html.escape(str(value), quote=False)
 
 
+# ---- Text ------------------------------------------------------------------------------------------------------------
+
+
 def _words(text: str, lang: str) -> str:
     """{{key}} and {{key|shown}} open the glossary; [text](file), `code` and **bold** work as in Markdown."""
 
@@ -86,32 +98,21 @@ def bi(en: str, zh: str) -> Html:
     return Html(f'<span lang="en">{_words(en, "en")}</span><span lang="zh-CN">{_words(zh, "zh")}</span>')
 
 
-def table(head: Sequence[Any], rows: Sequence[tuple[str, Sequence[Any]]]) -> Html:
-    """Each row is (color, cells); the color is "good", "bad", "look", "other" or ""."""
-
-    def cell(v: Any, tag: str = "td") -> str:
-        parts = re.findall(r"<span lang=[^>]*>(.*?)</span>(?=<span lang=|$)", v) if isinstance(v, Html) else [str(v)]
-        seen = [re.sub(r"<[^>]+>", "", p) for p in parts]
-        wide = max((sum(1 + (ord(c) > 0x2E7F) for c in s) for s in seen), default=99)  # a Chinese character is as wide as two letters
-        return f"<{tag}{' class=n' if wide <= 24 else ''}>{esc(v)}</{tag}>"
-
-    top = "".join(cell(h, "th") for h in head)
-
-    body = "".join(f'<tr class="{color}">{"".join(map(cell, cells))}</tr>' for color, cells in rows)
-    return Html(f'<div class="scroll"><table><tr>{top}</tr>{body}</table></div>')
+def sub(en: str, zh: str) -> Html:
+    return Html(f"<h3>{bi(en, zh)}</h3>")
 
 
-def pre(text: str, marks: dict[str, str] | None = None) -> Html:
-    """Text as it is; a line that holds a key of `marks` gets that color."""
-    out = []
-    for line in text.splitlines():
-        color = next((c for word, c in (marks or {}).items() if word in line), "")
-        out.append(f'<span class="{color}">{esc(line)}</span>' if color else esc(line))
-    return Html("<pre>" + "\n".join(out) + "</pre>")
+def dot(color: str, text: Any) -> Html:
+    """A small colored dot in front of a word."""
+    return Html(f'<span class="dot {color}"></span>{esc(text)}')
 
 
-def record(data: Any) -> Html:
-    return pre(json.dumps(data, ensure_ascii=False, indent=2))
+def verdict(right: bool, text: Any) -> Html:
+    return dot("good" if right else "bad", text)
+
+
+def join(*parts: Any) -> Html:
+    return Html("".join(esc(p) for p in parts))
 
 
 def two(left: Any, right: Any, wide_left: bool = False) -> Html:
@@ -119,21 +120,172 @@ def two(left: Any, right: Any, wide_left: bool = False) -> Html:
     return Html(f'<div class="two"{style}><div>{esc(left)}</div><div>{esc(right)}</div></div>')
 
 
-def sub(en: str, zh: str) -> Html:
-    return Html(f"<h3>{bi(en, zh)}</h3>")
+def folded(title: Pair, content: Any) -> Html:
+    return Html(f"<details><summary>{bi(*title)}</summary>{esc(content)}</details>")
 
 
-def join(*parts: Any) -> Html:
-    return Html("".join(esc(p) for p in parts))
+def pre(text: str, marks: Sequence[tuple[str, str]] = ()) -> Html:
+    """Text as it is. `marks` are pieces of it to point out: (piece, color). Longer pieces win."""
+    if not marks:
+        return Html(f"<pre>{esc(text)}</pre>")
+    colors, out, at = dict(marks), [], 0
+    for m in re.finditer("|".join(re.escape(p) for p in sorted(colors, key=len, reverse=True)), text):
+        out += [esc(text[at : m.start()]), f'<mark class="{colors[m[0]]}">{esc(m[0])}</mark>']
+        at = m.end()
+    return Html("<pre>" + "".join(out) + esc(text[at:]) + "</pre>")
 
 
-def bar(share: float, color: str = "", width: int = 260) -> Html:
-    return Html(f'<span class="bar {color}" style="width:{max(2, round(share * width))}px"></span>')
+def record(data: Any) -> Html:
+    return pre(json.dumps(data, ensure_ascii=False, indent=2))
 
 
 def picture(path: Path, alt: str) -> Html:
     return Html(f'<img alt="{html.escape(alt)}" src="data:image/jpeg;base64,{base64.b64encode(path.read_bytes()).decode()}">')
 
+
+def table(head: Sequence[Any], rows: Sequence[tuple[str, Sequence[Any]]]) -> Html:
+    """Each row is (color, cells); the color shows as a thin edge on the left."""
+
+    def cell(v: Any, tag: str = "td") -> str:
+        parts = (re.findall(r"<span lang=[^>]*>(.*?)</span>(?=<span lang=|$)", v) if isinstance(v, Html) else []) or [str(v).replace("&nbsp;", " ")]
+        seen = [re.sub(r"<[^>]+>", "", p) for p in parts]
+        wide = max(sum(1 + (ord(c) > 0x2E7F) for c in s) for s in seen)  # a Chinese character is as wide as two letters
+        return f"<{tag}{' class=n' if wide <= 24 else ''}>{esc(v)}</{tag}>"
+
+    top = "".join(cell(h, "th") for h in head)
+    body = "".join(f'<tr class="{color}">{"".join(map(cell, cells))}</tr>' for color, cells in rows)
+    return Html(f'<div class="scroll"><table><tr>{top}</tr>{body}</table></div>')
+
+
+# ---- Charts ----------------------------------------------------------------------------------------------------------
+
+
+def bar(share: float, color: str = "", width: int = 260) -> Html:
+    return Html(f'<span class="bar" style="width:{max(2, round(share * width))}px;background:{ACCENT[color]}"></span>')
+
+
+def key(*items: tuple[str, Pair]) -> Html:
+    """What the colors of the squares mean."""
+    return Html('<p class="key">' + "".join(f'<span><i style="background:{SMALL[color]}"></i>{bi(*text)}</span>' for color, text in items) + "</p>")
+
+
+def squares(rows: Sequence[tuple[Any, Sequence[str], Any]], per_line: int = 50) -> Html:
+    """One small square per case; each row is (label, colors, what comes behind). Long rows wrap."""
+    out = []
+    for label, colors, after in rows:
+        lines = -(-len(colors) // per_line)
+        rects = "".join(f'<rect x="{13 * (i % per_line)}" y="{13 * (i // per_line)}" width="9" height="9" rx="2" fill="{SMALL[c]}"/>' for i, c in enumerate(colors))
+        svg = f'<svg viewBox="0 0 {13 * per_line} {13 * lines}" role="img" style="width:100%;max-width:{13 * per_line}px;height:auto;display:block;margin-top:6px">{rects}</svg>'
+        out.append(f'<tr><td>{esc(label)}</td><td style="width:66%">{svg}</td><td>{esc(after)}</td></tr>')
+    return Html(f'<div class="scroll"><table>{"".join(out)}</table></div>')
+
+
+def dots(points: Sequence[tuple[float, float, str, str]], x_label: Pair, y_label: Pair, x_max: float, line: Sequence[tuple[float, float]] = ()) -> Html:
+    """A scatter chart: (x, share from 0 to 1, color, text on hover). `line` joins the best points."""
+    w, h, left, bottom = 1000, 430, 60, 46
+    fx = lambda x: left + (w - left - 16) * min(x, x_max) / x_max  # noqa: E731
+    fy = lambda y: 12 + (h - bottom - 12) * (1 - y)  # noqa: E731
+    out = [f'<svg viewBox="0 0 {w} {h}" role="img" style="width:100%;height:auto;font:15px system-ui">']
+    out += [
+        f'<line x1="{left}" x2="{w - 16}" y1="{fy(share):.0f}" y2="{fy(share):.0f}" stroke="#e9ecf1"/><text x="{left - 8}" y="{fy(share) + 5:.0f}" text-anchor="end" fill="#5b6675">{share:.0%}</text>'
+        for share in (0, 0.25, 0.5, 0.75, 1)
+    ]
+    out += [f'<text x="{fx(x):.0f}" y="{h - bottom + 22}" text-anchor="middle" fill="#5b6675">{x}</text>' for x in range(int(x_max) + 1)]
+    if line:
+        out.append('<polyline fill="none" stroke="#5b6675" stroke-width="1.5" points="' + " ".join(f"{fx(x):.1f},{fy(y):.1f}" for x, y in line) + '"/>')
+    out += [
+        f'<circle cx="{fx(x):.1f}" cy="{fy(y):.1f}" r="{5.5 if c else 2.8}" fill="{ACCENT[c]}" {"stroke=white stroke-width=2" if c else "fill-opacity=0.55"}><title>{html.escape(t)}</title></circle>'
+        for x, y, c, t in sorted(points, key=lambda p: bool(p[2]))
+    ]
+    for lang, i in (("en", 0), ("zh-CN", 1)):
+        out.append(f'<text lang="{lang}" x="{w - 16}" y="{h - 4}" text-anchor="end" fill="#5b6675">{x_label[i]}</text><text lang="{lang}" x="{left + 8}" y="30" fill="#5b6675">{y_label[i]}</text>')
+    return Html("".join(out) + "</svg>")
+
+
+def ranges(rows: Sequence[tuple[float, float]], limit: float) -> Html:
+    """Many 95% ranges under each other; those that miss zero are red."""
+    w, step = 480, 9
+    fx = lambda v: w / 2 + v / limit * (w / 2 - 8)  # noqa: E731
+    h = step * len(rows) + 10
+    out = [f'<svg viewBox="0 0 {w} {h}" role="img" style="width:100%;height:auto"><line x1="{w / 2}" x2="{w / 2}" y1="0" y2="{h}" stroke="#1d2430"/>']
+    for n, (low, high) in enumerate(rows):
+        color = ACCENT["bad"] if low > 0 or high < 0 else "#b9c4d3"
+        out.append(f'<line x1="{fx(low):.1f}" x2="{fx(high):.1f}" y1="{step * n + 8}" y2="{step * n + 8}" stroke="{color}" stroke-width="2.5" stroke-linecap="round"/>')
+    return Html("".join(out) + "</svg>")
+
+
+def columns(values: Sequence[float], labels: Sequence[str], colors: Sequence[str] | None = None, form: str = "{:,.0f}", every: int = 1, height: int = 170, top: float | None = None) -> Html:
+    """A column chart: thin bars from one baseline, the value above when there is room, a label below every n-th."""
+    w, base, most = 1000, height - 24, (top or max(values)) or 1
+    step = w / len(values)
+    thick = min(24.0, 0.7 * step)
+    out = [f'<svg viewBox="0 0 {w} {height}" role="img" style="width:100%;height:auto;font:13px system-ui"><line x1="0" x2="{w}" y1="{base}" y2="{base}" stroke="#cdd6e1"/>']
+    for i, v in enumerate(values):
+        h, middle = (base - 20) * v / most, (i + 0.5) * step
+        r = min(3.0, thick / 2, h)
+        shape = f"M{middle - thick / 2:.1f} {base}v{-(h - r):.1f}q0 {-r:.1f} {r:.1f} {-r:.1f}h{thick - 2 * r:.1f}q{r:.1f} 0 {r:.1f} {r:.1f}v{h - r:.1f}z"
+        out.append(f'<path d="{shape}" fill="{ACCENT[colors[i] if colors else ""]}"><title>{html.escape(labels[i])}: {form.format(v)}</title></path>')
+        if step > 34:
+            out.append(f'<text x="{middle:.1f}" y="{base - h - 5:.1f}" text-anchor="middle" fill="#1d2430">{form.format(v)}</text>')
+        if i % every == 0:
+            out.append(f'<text x="{middle:.1f}" y="{height - 7}" text-anchor="middle" fill="#5b6675">{html.escape(labels[i])}</text>')
+    return Html("".join(out) + "</svg>")
+
+
+# ---- A model's answer, readable --------------------------------------------------------------------------------------
+
+
+def _formula(text: str) -> str:
+    """LaTeX as it appears in the answers, written on one line: \\frac{a}{b} becomes a / b."""
+    for _ in range(3):
+        text = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}", lambda m: " / ".join(f"({p.strip()})" if re.search(r"\s[-+−]\s", p) else p.strip() for p in m.groups()), text)
+        text = re.sub(r"\\(?:text|textbf|mathbf|mathrm|boxed|operatorname)\{([^{}]*)\}", r"\1", text)
+    for tex, plain in (("\\times", "×"), ("\\approx", "≈"), ("\\cdot", "·"), ("\\div", "÷"), ("\\left", ""), ("\\right", ""), ("\\quad", "  ")):
+        text = text.replace(tex, plain)
+    for tex, plain in (("\\,", " "), ("\\;", " "), ("\\!", ""), ("\\%", "%"), ("\\$", "$"), ("\\\\", "\n"), ("&=", "=")):
+        text = text.replace(tex, plain)
+    return re.sub(r"\\(?:begin|end)\{[^}]*\}", "", text)
+
+
+def readable(text: str, box: bool = True) -> Html:
+    """Markdown of a model's answer as HTML: headings, bold, lists, tables and simple formulas. Everything else is escaped."""
+    text = re.sub(r"\n\s*\{\{?\s*\"sources\".*\Z", "", text, flags=re.S)  # some reference answers end with a machine-readable list
+    text = re.sub(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]", lambda m: "\n" + _formula(m[1] or m[2]).strip() + "\n", text, flags=re.S)
+    text = re.sub(r"\\\((.+?)\\\)|(?<![\\\w])\$([^$\n]*\\[^$\n]*?)(?<!\\)\$", lambda m: _formula(m[1] or m[2]), text)
+    out: list[str] = []
+    rows: list[list[str]] = []
+
+    def inline(s: str) -> str:
+        s = html.escape(_formula(s), quote=False)
+        return re.sub(r"`([^`]+)`", r"<code>\1</code>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s))
+
+    def close() -> None:
+        if rows:
+            body = "".join("<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in r) + "</tr>" for i, r in enumerate(rows) for tag in ["th" if i == 0 else "td"])
+            out.append(f'<div class="scroll"><table>{body}</table></div>')
+            rows.clear()
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("|") and line.endswith("|") and len(line) > 1:
+            cells = [c.strip() for c in line[1:-1].split("|")]
+            if not all(re.fullmatch(r":?-+:?", c) for c in cells):
+                rows.append(cells)
+            continue
+        close()
+        if not line or re.fullmatch(r"[-*_]{3,}", line):
+            continue
+        if m := re.match(r"#{1,6}\s+(.*)", line):
+            out.append(f"<h3>{inline(m[1])}</h3>")
+        elif m := re.match(r"[-*•]\s+(.*)", line):
+            out.append(f'<p style="margin:3px 0 3px 18px">• {inline(m[1])}</p>')
+        else:
+            out.append(f"<p>{inline(line)}</p>")
+    close()
+    return Html('<div class="paper">' + "".join(out) + "</div>" if box else "".join(out))
+
+
+# ---- Pages -----------------------------------------------------------------------------------------------------------
 
 Section = tuple[Pair, Pair, Html]
 
@@ -191,12 +343,12 @@ def glossary_page() -> Path:
         f"<h1>{bi('Glossary', '名词表')}</h1><p>{bi('Every technical word of the lessons in plain language, with an example from this project.', '课里用到的每个技术词，用大白话解释，再配一个这个项目里的例子。')}</p>",
         '<p><input id="find" type="search" aria-label="search" placeholder="Search / 搜索"></p>',
     ]
-    for key, (en, zh) in GROUPS.items():
+    for group, (en, zh) in GROUPS.items():
         parts.append(f"<section><h2>{bi(en, zh)}</h2><dl>")
         parts += [
             f'<div class="term" id="{t.key}"><dt>{bi(t.en, t.zh)}</dt><dd>{bi(t.means_en, t.means_zh)}</dd><dd class="ex">{bi("Example: " + t.example_en, "例：" + t.example_zh)}</dd></div>'
             for t in TERMS.values()
-            if t.group == key
+            if t.group == group
         ]
         parts.append("</dl></section>")
     parts.append(
@@ -206,148 +358,3 @@ def glossary_page() -> Path:
     path = LESSONS / "glossary.html"
     shell(path, ("Glossary", "名词表"), "".join(parts), f'<a href="index.html">{bi("All data pages", "全部数据网页")}</a>')
     return path
-
-
-def dots(points: Sequence[tuple[float, float, str]], x_label: Pair, y_label: Pair, x_max: float, line: Sequence[tuple[float, float]] = ()) -> Html:
-    """A scatter chart: (x, share from 0 to 1, color). `line` joins some of the points."""
-    w, h, left, bottom = 1000, 430, 60, 46
-    fx = lambda x: left + (w - left - 16) * min(x, x_max) / x_max  # noqa: E731
-    fy = lambda y: 12 + (h - bottom - 12) * (1 - y)  # noqa: E731
-    colors = {"": "#9db8d6", "good": "#2f8f46", "bad": "#c9412b", "look": "#e0a100"}
-    out = [f'<svg viewBox="0 0 {w} {h}" role="img" style="width:100%;height:auto;font:15px system-ui">']
-    out += [
-        f'<line x1="{left}" x2="{w - 16}" y1="{fy(share):.0f}" y2="{fy(share):.0f}" stroke="#e3e8ef"/><text x="{left - 8}" y="{fy(share) + 5:.0f}" text-anchor="end" fill="#5b6675">{share:.0%}</text>'
-        for share in (0, 0.25, 0.5, 0.75, 1)
-    ]
-    step = 1 if x_max <= 10 else 5
-    out += [f'<text x="{fx(x):.0f}" y="{h - bottom + 22}" text-anchor="middle" fill="#5b6675">{x}</text>' for x in range(0, int(x_max) + 1, step)]
-    if line:
-        out.append('<polyline fill="none" stroke="#2f8f46" stroke-width="2" points="' + " ".join(f"{fx(x):.1f},{fy(y):.1f}" for x, y in line) + '"/>')
-    out += [f'<circle cx="{fx(x):.1f}" cy="{fy(y):.1f}" r="{4 if c else 2.6}" fill="{colors[c]}" fill-opacity="{1 if c else 0.6}"/>' for x, y, c in sorted(points, key=lambda p: bool(p[2]))]
-    for lang, i in (("en", 0), ("zh-CN", 1)):
-        out.append(f'<text lang="{lang}" x="{w - 16}" y="{h - 4}" text-anchor="end">{x_label[i]}</text><text lang="{lang}" x="{left + 8}" y="26">{y_label[i]}</text>')
-    return Html("".join(out) + "</svg>")
-
-
-def ranges(rows: Sequence[tuple[float, float]], limit: float) -> Html:
-    """Many 95% ranges under each other; those that do not contain zero are red."""
-    w, step = 480, 9
-    fx = lambda v: w / 2 + v / limit * (w / 2 - 8)  # noqa: E731
-    h = step * len(rows) + 10
-    out = [f'<svg viewBox="0 0 {w} {h}" role="img" style="width:100%;height:auto"><line x1="{w / 2}" x2="{w / 2}" y1="0" y2="{h}" stroke="#1d2430"/>']
-    for n, (low, high) in enumerate(rows):
-        color = "#c9412b" if low > 0 or high < 0 else "#7aa6d8"
-        out.append(f'<line x1="{fx(low):.1f}" x2="{fx(high):.1f}" y1="{step * n + 8}" y2="{step * n + 8}" stroke="{color}" stroke-width="4"/>')
-    return Html("".join(out) + "</svg>")
-
-
-def squares(rows: Sequence[tuple[Any, Sequence[str], Any]], per_line: int = 50) -> Html:
-    """One small square per case, colored; each row is (label, colors, what comes behind). Long rows wrap."""
-    fills = {"good": "#5fb35f", "bad": "#e2705e", "look": "#f0b93a", "other": "#7db9e8", "": "#d5dbe4"}
-    out = []
-    for label, colors, after in rows:
-        lines = -(-len(colors) // per_line)
-        rects = "".join(f'<rect x="{12 * (i % per_line)}" y="{12 * (i // per_line)}" width="10" height="10" fill="{fills[c]}"/>' for i, c in enumerate(colors))
-        svg = f'<svg viewBox="0 0 {12 * per_line} {12 * lines}" role="img" style="width:100%;max-width:{12 * per_line}px;height:auto;display:block">{rects}</svg>'
-        out.append(f'<tr><td>{esc(label)}</td><td style="width:66%">{svg}</td><td>{esc(after)}</td></tr>')
-    return Html(f'<div class="scroll"><table>{"".join(out)}</table></div>')
-
-
-def legend(*items: tuple[str, Pair]) -> Html:
-    return Html("<p>" + " &nbsp; ".join(f'<span class="{color or "none"}" style="padding:1px 9px;border-radius:3px">{bi(*text)}</span>' for color, text in items) + "</p>")
-
-
-def folded(title: Pair, content: Any) -> Html:
-    return Html(f'<details><summary style="cursor:pointer;color:var(--blue)">{bi(*title)}</summary>{esc(content)}</details>')
-
-
-def marked(text: str, marks: Sequence[tuple[str, str]]) -> Html:
-    """Text with some exact pieces colored: marks = [(piece, color)]. Longer pieces win."""
-    if not marks:
-        return pre(text)
-    colors = dict(marks)
-    pattern = "|".join(re.escape(p) for p in sorted(colors, key=len, reverse=True))
-    out, at = [], 0
-    for m in re.finditer(pattern, text):
-        out += [esc(text[at : m.start()]), f'<mark class="{colors[m[0]]}" style="color:inherit">{esc(m[0])}</mark>']
-        at = m.end()
-    return Html("<pre>" + "".join(out) + esc(text[at:]) + "</pre>")
-
-
-def columns(values: Sequence[float], labels: Sequence[str], colors: Sequence[str] | None = None, form: str = "{:,.0f}", every: int = 1, height: int = 170, top: float | None = None) -> Html:
-    """A column chart: one bar per value, the value above it, a label below every n-th."""
-    w, base, most = 1000, height - 24, (top or max(values)) or 1
-    step = w / len(values)
-    fills = {"": "#7aa6d8", "good": "#5fb35f", "bad": "#d9634f", "look": "#e0a100", "other": "#b9c4d3"}
-    out = [f'<svg viewBox="0 0 {w} {height}" role="img" style="width:100%;height:auto;font:13px system-ui"><line x1="0" x2="{w}" y1="{base}" y2="{base}" stroke="#9aa6b5"/>']
-    for i, v in enumerate(values):
-        h, color = (base - 20) * v / most, fills[colors[i] if colors else ""]
-        out.append(f'<rect x="{i * step + 0.12 * step:.1f}" y="{base - h:.1f}" width="{0.76 * step:.1f}" height="{h:.1f}" fill="{color}"/>')
-        if step > 34:
-            out.append(f'<text x="{(i + 0.5) * step:.1f}" y="{base - h - 5:.1f}" text-anchor="middle" fill="#1d2430">{form.format(v)}</text>')
-        if i % every == 0:
-            out.append(f'<text x="{(i + 0.5) * step:.1f}" y="{height - 7}" text-anchor="middle" fill="#5b6675">{html.escape(labels[i])}</text>')
-    return Html("".join(out) + "</svg>")
-
-
-def _formula(text: str) -> str:
-    """LaTeX as it appears in the answers, written on one line: \\frac{a}{b} becomes a / b."""
-    for _ in range(3):
-        text = re.sub(r"\\d?frac\{([^{}]*)\}\{([^{}]*)\}", lambda m: " / ".join(f"({p.strip()})" if re.search(r"\s[-+−]\s", p) else p.strip() for p in m.groups()), text)
-        text = re.sub(r"\\(?:text|textbf|mathbf|mathrm|boxed|operatorname)\{([^{}]*)\}", r"\1", text)
-    for tex, plain in (
-        ("\\times", "×"),
-        ("\\approx", "≈"),
-        ("\\cdot", "·"),
-        ("\\div", "÷"),
-        ("\\left", ""),
-        ("\\right", ""),
-        ("\\quad", "  "),
-        ("\\,", " "),
-        ("\\;", " "),
-        ("\\!", ""),
-        ("\\%", "%"),
-        ("\\$", "$"),
-        ("\\\\", "\n"),
-        ("&=", "="),
-    ):
-        text = text.replace(tex, plain)
-    return re.sub(r"\\(?:begin|end)\{[^}]*\}", "", text)
-
-
-def readable(text: str, box: bool = True) -> Html:
-    """Markdown of a model's answer as HTML: headings, bold, lists, tables and simple formulas. Everything else is escaped."""
-    text = re.sub(r"\n\s*\{\{?\s*\"sources\".*\Z", "", text, flags=re.S)  # some reference answers end with a machine-readable list
-    text = re.sub(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]", lambda m: "\n" + _formula(m[1] or m[2]).strip() + "\n", text, flags=re.S)
-    text = re.sub(r"\\\((.+?)\\\)|(?<![\\\w])\$([^$\n]*\\[^$\n]*?)(?<!\\)\$", lambda m: _formula(m[1] or m[2]), text)
-    out: list[str] = []
-    rows: list[list[str]] = []
-
-    def inline(s: str) -> str:
-        s = html.escape(_formula(s), quote=False)
-        return re.sub(r"`([^`]+)`", r"<code>\1</code>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s))
-
-    def close() -> None:
-        if rows:
-            body = "".join("<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in r) + "</tr>" for i, r in enumerate(rows) for tag in ["th" if i == 0 else "td"])
-            out.append(f'<div class="scroll"><table>{body}</table></div>')
-            rows.clear()
-
-    for raw in text.splitlines():
-        line = raw.strip()
-        if line.startswith("|") and line.endswith("|") and len(line) > 1:
-            cells = [c.strip() for c in line[1:-1].split("|")]
-            if not all(re.fullmatch(r":?-+:?", c) for c in cells):
-                rows.append(cells)
-            continue
-        close()
-        if not line or re.fullmatch(r"[-*_]{3,}", line):
-            continue
-        if m := re.match(r"#{1,6}\s+(.*)", line):
-            out.append(f"<h3>{inline(m[1])}</h3>")
-        elif m := re.match(r"[-*•]\s+(.*)", line):
-            out.append(f'<p style="margin:3px 0 3px 18px">• {inline(m[1])}</p>')
-        else:
-            out.append(f"<p>{inline(line)}</p>")
-    close()
-    return Html('<div class="paper">' + "".join(out) + "</div>" if box else "".join(out))

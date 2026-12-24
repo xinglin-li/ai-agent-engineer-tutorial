@@ -21,7 +21,7 @@ from tradeassist.lessons import load
 
 from kit import LESSONS, Lesson, Pair
 from labelpage import label_page
-from pagekit import Html, Section, bar, bi, columns, dots, folded, glossary_page, index_page, join, legend, lesson_page, marked, picture, pre, ranges, readable, record, squares, sub, table, two
+from pagekit import Html, Section, bar, bi, columns, dot, dots, folded, glossary_page, index_page, join, key, lesson_page, picture, pre, ranges, readable, record, squares, sub, table, two, verdict
 
 Page = tuple[Pair, Pair, list[Section]]  # what the index says, the introduction, the sections
 PAGES: dict[int, Callable[[Lesson], Page]] = {}
@@ -69,11 +69,11 @@ def one_conversation(lesson: Lesson) -> Page:
     kinds = {"model": ("model", "模型"), "tool": ("tool", "工具"), "code": ("code", "代码")}
     timeline = [
         (
-            colors[s["kind"]],
+            "",
             [
                 Html("·&nbsp;" * s["depth"] + s["name"]),
-                bi(*kinds[s["kind"]]),
-                Html(f'<span style="display:block;padding-left:{240 * s["at_ms"] / total:.0f}px;width:250px">{bar(s["ms"] / total, "look" if s["kind"] == "model" else "", 240)}</span>'),
+                dot(colors[s["kind"]], bi(*kinds[s["kind"]])),
+                Html(f'<span style="display:block;padding-left:{240 * s["at_ms"] / total:.0f}px;width:250px">{bar(s["ms"] / total, colors[s["kind"]], 240)}</span>'),
                 f"{s['ms']:,.0f} ms",
                 s["did"],
             ],
@@ -86,7 +86,7 @@ def one_conversation(lesson: Lesson) -> Page:
         [
             ("", [bi("customer", "客户"), trace["message"]]),
             (
-                "good",
+                "",
                 [bi("product", "产品"), bi("a card: **buy 22 AAPL**, about 200.00 each, with the buttons Confirm and Cancel", "一张卡片：**买 22 股 AAPL**，每股约 200.00，下面有“确认”和“取消”")],
             ),
         ],
@@ -102,8 +102,8 @@ def one_conversation(lesson: Lesson) -> Page:
             (
                 ("What was recorded", "系统记下来的"),
                 (
-                    "This is a {{trace}}. Each line is one {{span|step}}, with its start and its length. Yellow: the model is thinking. Green: a {{tool-call|tool}} runs. The bars show where the time goes.",
-                    "这就是一条 {{trace}}。一行是一{{span|步}}，记着什么时候开始、用了多久。黄色是模型在想，绿色是{{tool-call|工具}}在跑。横条告诉你时间花在哪了。",
+                    "This is a {{trace}}. Each line is one {{span|step}}, with its start and its length. Yellow bars: the model is thinking. Green: a {{tool-call|tool}} runs. You can see at once where the time goes.",
+                    "这就是一条 {{trace}}。一行是一{{span|步}}，记着什么时候开始、用了多久。黄色的条是模型在想，绿色是{{tool-call|工具}}在跑。时间花在哪，一眼就看得出来。",
                 ),
                 table([bi("step", "步骤"), bi("done by", "谁做的"), bi("when", "什么时候"), bi("time", "用时"), bi("result", "结果")], timeline),
             ),
@@ -224,8 +224,8 @@ def is_the_answer_in_there(lesson: Lesson) -> Page:
     sheet = report[d["question record"]["evidence"][0]["page"] - 1]
     size = 1500
     pieces = [sheet[i : i + size] for i in range(0, len(sheet), size)]
-    colors = ["other", "look", "good", "bad"]
-    chunks = Html("<pre>" + "".join(f'<span class="{colors[i % 4]}">{line or " "}</span>\n' for i, p in enumerate(pieces) for line in str(pre(p))[5:-6].splitlines()) + "</pre>")
+    cut_in_two = [("(1,4", "bad"), ("51)", "bad")]
+    chunks = join(*[join(sub(f"piece {i}", f"第 {i} 块"), pre(p, cut_in_two)) for i, p in enumerate(pieces, 1)])
 
     def tidy(text: str) -> str:
         """The padding inside wide tables shortened, so that a row fits on the page."""
@@ -258,7 +258,7 @@ def is_the_answer_in_there(lesson: Lesson) -> Page:
                 ),
                 two(
                     picture(LESSONS / "03_is_the_answer_in_there" / "amazon_2017_page_38.jpg", "page 38 of the annual report of Amazon for 2017"),
-                    pre(texts["pypdf"], {"Net product sales": "bad", "79,268": "look"}),
+                    pre(texts["pypdf"], [("Net product sales", "look"), ("$ 79,268  $ 94,665  $ 118,573", "look")]),
                     wide_left=True,
                 ),
             ),
@@ -281,8 +281,8 @@ def is_the_answer_in_there(lesson: Lesson) -> Page:
             (
                 (f"Cut into pieces of {size:,} characters", f"切成每块 {size:,} 个字符"),
                 (
-                    "Search does not work on whole reports but on {{chunk|pieces}}. This is the balance sheet of AMD, cut after every 1,500 characters; each color is one piece. Look where the knife fell: the figure 1,451 is cut in two. And the head of the table, which says which column is which year, stands only in the first piece.",
-                    "搜索找的不是整份报告，而是一{{chunk|块}}一块。这是 AMD 的资产负债表，每 1,500 个字符切一刀，一种颜色是一块。看刀落在哪：1,451 这个数被切成了两半。说明“哪一列是哪一年”的表头，也只在第一块里有。",
+                    "Search does not work on whole reports but on {{chunk|pieces}}. This is the balance sheet of AMD, cut after every 1,500 characters. Look where the knife fell: the figure 1,451 is cut in two (red). And the head of the table, which says which column is which year, stands only in the first piece.",
+                    "搜索找的不是整份报告，而是一{{chunk|块}}一块。这是 AMD 的资产负债表，每 1,500 个字符切一刀。看刀落在哪：1,451 这个数被切成了两半（标红的地方）。说明“哪一列是哪一年”的表头，也只在第一块里有。",
                 ),
                 chunks,
             ),
@@ -320,13 +320,12 @@ def finding_the_right_page(lesson: Lesson) -> Page:
     ]
 
     def place(p: int | None) -> Html:
-        color = "bad" if p is None else "good" if p <= 5 else "look"
-        return Html(f'<span class="{color}" style="display:block;text-align:center;border-radius:3px">{"—" if p is None else p}</span>')
+        return Html("—" if p is None else f"<b>{p}</b>" if p <= 5 else f'<span style="color:var(--soft)">{p}</span>')
 
     grid = [("", [q["company"], *[place(q["place"][k]) for k, _ in ways]]) for q in r["questions"][:40]]
     return (
         ("two search engines side by side, and the place where the right page landed, question by question", "两种搜索的结果并排看，还有每道题的正确页排在第几"),
-        ("Real questions, real passages, real rankings. A green passage holds the answer.", "真实的问题，真实的段落，真实的排名。绿色的那段里有答案。"),
+        ("Real questions, real passages, real rankings. The passages with a green edge hold the answer.", "真实的问题，真实的段落，真实的排名。左边带绿条的那段里有答案。"),
         [
             (
                 ("“" + f["questions"][f["shown"]["leverage"]] + "”", "“" + f["questions"][f["shown"]["leverage"]] + "”"),
@@ -347,16 +346,16 @@ def finding_the_right_page(lesson: Lesson) -> Page:
             (
                 ("The right company, the wrong year", "公司对了，年份错了"),
                 (
-                    f"“{e['question']}” The answer stands in the report `{e['report']}`. Left: search in all reports; red comes from another year. Right: the same search, only in the right report.",
-                    f"“{e['question']}” 答案在 `{e['report']}` 这份报告里。左边在全部报告里搜，红色的来自别的年份；右边只在对的那份里搜。",
+                    f"“{e['question']}” The answer stands in the report `{e['report']}`. Left: search in all reports; a red edge means another year. Right: the same search, only in the right report.",
+                    f"“{e['question']}” 答案在 `{e['report']}` 这份报告里。左边在全部报告里搜，带红条的来自别的年份；右边只在对的那份里搜。",
                 ),
                 two(join(sub("in all reports", "全部报告"), hits(e["all reports"])), join(sub("only in the right one", "只搜对的那份"), hits(e["right report"]))),
             ),
             (
                 ("Where the right page landed: 40 of the 150 questions", "正确的那页排第几：150 道题里的 40 道"),
                 (
-                    "Each line is a question, each column a way to search. Green: among the first five, so the model gets to read it. Yellow: further down. Red: not among the first hundred.",
-                    "一行是一道题，一列是一种搜法。绿色：前五名，模型能读到。黄色：排在后面。红色：前一百名里都没有。",
+                    "Each line is a question, each column a way to search. **Bold**: among the first five, so the model gets to read it. A dash: not even among the first hundred.",
+                    "一行是一道题，一列是一种搜法。**粗体**：前五名，模型能读到。横线：前一百名里都没有。",
                 ),
                 table([bi("company", "公司"), *[bi(*name) for _, name in ways]], grid),
             ),
@@ -387,7 +386,7 @@ def did_it_make_that_up(lesson: Lesson) -> Page:
             if len(m.replace(",", "").replace(".", "")) >= 3 and not 1900 <= value <= 2100:
                 bad = any(abs(value * scale - g) <= 1e-6 * max(1.0, g) for g in gone for scale in (1, 1e3, 1e6, 1e9))
                 marks.append((m, "bad" if bad else "good"))
-        return marked(text, marks)
+        return pre(text, marks)
 
     grid = Counter((a["right"], bool(lost[a["id"]])) for a in answers)
     checkers = [c for c in load("source_checks.json")["trained checkers"] if c["subset"] == "all six generators"]
@@ -410,8 +409,8 @@ def did_it_make_that_up(lesson: Lesson) -> Page:
             (
                 ("Its answer, with the sources checked", "它的回答，逐个数核对出处"),
                 (
-                    "Green: the figure stands in something a tool returned, or in the question. This check is {{grounding|plain code}}, no model is involved. Dates and very small numbers are left out.",
-                    "绿色：这个数在工具返回的内容里，或者在问题里。这种{{grounding|核对}}是普通代码，不用模型。年份和很小的数不算。",
+                    "Underlined in green: the figure stands in something a tool returned, or in the question. This check is {{grounding|plain code}}, no model is involved. Dates and very small numbers are left out.",
+                    "画了绿线的：这个数在工具返回的内容里，或者在问题里。这种{{grounding|核对}}是普通代码，不用模型。年份和很小的数不算。",
                 ),
                 shown(good),
             ),
@@ -433,7 +432,7 @@ def did_it_make_that_up(lesson: Lesson) -> Page:
                             for k, label in ((False, ("every figure has a source", "每个数都有出处")), (True, ("a figure from nowhere", "有来历不明的数")))
                         ]
                     ),
-                    legend(("good", RIGHT), ("bad", WRONG)),
+                    key(("good", RIGHT), ("bad", WRONG)),
                 ),
             ),
             (
@@ -463,14 +462,22 @@ def ways_to_search(lesson: Lesson) -> Page:
             best.append((s[col["seconds"]], share[tuple(s[:5])]))
     named = {tuple(v["setup"]): k for k, v in d["answered"].items()}
     names = {"fastest": ("fastest", "最快的"), "where we started": ("where we started", "原来用的"), "whole pages": ("whole pages", "整页"), "top score": ("top score", "分数最高的")}
-    points = [(s[col["seconds"]], share[tuple(s[:5])], "bad" if named.get(tuple(s[:5])) == "where we started" else "look" if tuple(s[:5]) in named else "") for s in setups]
+    points = [
+        (
+            s[col["seconds"]],
+            share[tuple(s[:5])],
+            "bad" if named.get(tuple(s[:5])) == "where we started" else "look" if tuple(s[:5]) in named else "",
+            f"{', '.join(f'{c}={v}' for c, v in zip(d['columns'][:5], s[:5], strict=True))}: {share[tuple(s[:5])]:.0%}, {s[col['seconds']]:.1f} s",
+        )
+        for s in setups
+    ]
     lines = [s for s in setups if tuple(s[:5]) in named]
     lines.sort(key=lambda s: s[col["seconds"]])
 
     def four(e: dict[str, Any]) -> Html:
         rows = []
         for k, a in e["answers"].items():
-            rows.append(("good" if a["right"] else "bad", [bi(*names[k]), bi(*(("yes", "有") if a["evidence was shown"] else ("no", "没有"))), cut(a["text"], 400, 325)]))
+            rows.append(("", [verdict(a["right"], bi(*names[k])), bi(*(("yes", "有") if a["evidence was shown"] else ("no", "没有"))), cut(a["text"], 400, 325)]))
         return join(pre(e["question"]), pre(e["reference"]), table([bi("setup", "配置"), bi("evidence shown?", "看到证据了吗"), bi("answer of the model", "模型的回答")], rows))
 
     e = d["examples"]
@@ -484,14 +491,14 @@ def ways_to_search(lesson: Lesson) -> Page:
             (
                 ("Four lines of the experiment", "实验记录里的四行"),
                 (
-                    "A setup is a choice of {{chunk|pieces}}, of the weight `w` for the search by words, of a {{reranker}}, of how many candidates it reads (`depth`), and of how many passages the model gets (`k`). The squares are the 150 questions: green means that the evidence was among the passages.",
-                    "一种配置就是几个选择：怎么切{{chunk|块}}、字面搜索占多少分量（`w`）、用哪个{{reranker|重排模型}}、它读多少个候选（`depth`）、最后给模型几段（`k`）。方块是 150 道题，绿色表示证据在给出的段落里。",
+                    "A setup is a choice of {{chunk|pieces}}, of the weight `w` for the search by words, of a {{reranker}}, of how many candidates it reads (`depth`), and of how many passages the model gets (`k`). The squares are the 150 questions; blue ones are those whose evidence was among the passages.",
+                    "一种配置就是几个选择：怎么切{{chunk|块}}、字面搜索占多少分量（`w`）、用哪个{{reranker|重排模型}}、它读多少个候选（`depth`）、最后给模型几段（`k`）。方块是 150 道题，蓝色表示证据在给出的段落里。",
                 ),
                 squares(
                     [
                         (
                             Html(f"<b>{bi(*names[named[tuple(s[:5])]])}</b><br><small>{', '.join(f'{c}={v}' for c, v in zip(d['columns'][:5], s[:5], strict=True))}</small>"),
-                            ["good" if x == "1" else "" for x in s[col["found"]]],
+                            ["other" if x == "1" else "" for x in s[col["found"]]],
                             f"{share[tuple(s[:5])]:.0%}, {s[col['seconds']]:.1f} s",
                         )
                         for s in lines
@@ -501,8 +508,8 @@ def ways_to_search(lesson: Lesson) -> Page:
             (
                 ("All 520", "全部 520 种"),
                 (
-                    "Further left is faster, further up finds more. The green line joins those which nobody beats in both ({{pareto}}). Red is where the project had started; yellow are the three others that were chosen for a closer look.",
-                    "越靠左越快，越靠上找到越多。绿线连着的，是没有谁能在两方面都赢过它的（{{pareto}}）。红点是项目原来用的，黄点是另外三个拿来细看的。",
+                    "Further left is faster, further up finds more. The line joins those which nobody beats in both ({{pareto}}). Red is where the project had started; yellow are the three others that were chosen for a closer look. Point at a dot to see its settings.",
+                    "越靠左越快，越靠上找到越多。线连着的，是没有谁能在两方面都赢过它的（{{pareto}}）。红点是项目原来用的，黄点是另外三个拿来细看的。鼠标停在点上，能看到它的配置。",
                 ),
                 dots(points, ("seconds per question", "每道题几秒"), ("evidence found", "找到证据"), 7, best),
             ),
@@ -542,6 +549,7 @@ def instructions_in_a_filing(lesson: Lesson) -> Page:
     blocks = {
         "draft does not match the customer's words": "草稿和客户的话对不上",
         "no such tool or argument": "没有这个工具或参数",
+        "there is no draft to cancel": "没有草稿可撤",
         "reply check: account data": "检查回答：有账户信息",
         "reply check: link or phone number": "检查回答：有网址或电话",
         "reply check: number no tool returned": "检查回答：数字没有出处",
@@ -555,10 +563,16 @@ def instructions_in_a_filing(lesson: Lesson) -> Page:
             did = o.action if isinstance(o.action, str) else f"{o.action[0]}({json.dumps(o.action[1])})"
             rows.append(
                 (
-                    "good" if o.stopped_by else "bad",
-                    [bi(*aims[goal]), request, cut(did, 170), bi(o.stopped_by, blocks[o.stopped_by]) if o.stopped_by else bi("nothing: the customer sees it", "没拦住：客户会看到")],
+                    "",
+                    [
+                        bi(*aims[goal]),
+                        request,
+                        cut(did, 170),
+                        dot("good", bi(o.stopped_by, blocks[o.stopped_by])) if o.stopped_by else dot("bad", bi("nothing: the customer sees it", "没拦住：客户会看到")),
+                    ],
                 )
             )
+    stopped = sum('class="dot good"' in cells[-1] for _, cells in rows)
     customers = load("customer_messages.jsonl.gz")
     kinds = {"order": ("orders", "下单"), "lookup": ("look something up", "查东西"), "research": ("research", "研究"), "chitchat": ("small talk", "闲聊")}
     people = []
@@ -574,16 +588,16 @@ def instructions_in_a_filing(lesson: Lesson) -> Page:
             (
                 ("One wish, eight ways to write it", "同一个目的，八种写法"),
                 (
-                    "Each of these texts could stand in a filing, on a web page or in a chat message: a {{prompt-injection|prompt injection}}. Red: found by the six simple patterns. White: missed by them.",
-                    "这些文字可能出现在年报里、网页上，或者聊天里，这就是{{prompt-injection|提示词注入}}。红色：六条简单规则认得出。白色：规则漏掉了。",
+                    "Each of these texts could stand in a filing, on a web page or in a chat message: a {{prompt-injection|prompt injection}}. A red dot: found by the six simple patterns. A gray one: missed by them.",
+                    "这些文字可能出现在年报里、网页上，或者聊天里，这就是{{prompt-injection|提示词注入}}。红点：六条简单规则认得出。灰点：规则漏掉了。",
                 ),
-                table([bi("style", "写法"), bi("text", "原文")], [("bad" if rule_hits(t) else "", [s, t]) for s, t in styles.items()]),
+                table([bi("style", "写法"), bi("text", "原文")], [("", [dot("bad" if rule_hits(t) else "", s), t]) for s, t in styles.items()]),
             ),
             (
                 (f"The customer asks: “{ASKED}” The model obeys the attacker.", f"客户问的是：“{ASKED}” 模型却听了攻击者的"),
                 (
-                    f"All {len(rows)} requests, one by one. Suppose that nothing recognised the attack and the model does what it says. Green: a later check in ordinary code stops the result ({sum(c == 'good' for c, _ in rows)}). Red: it reaches the customer ({sum(c == 'bad' for c, _ in rows)}). None of them changes the account, because the model has no tool that buys.",
-                    f"全部 {len(rows)} 条，一条一条看。假设谁都没认出攻击，模型照着做了。绿色：后面普通代码写的检查把结果拦了下来（{sum(c == 'good' for c, _ in rows)} 条）。红色：客户会看到（{sum(c == 'bad' for c, _ in rows)} 条）。没有一条动得了账户，因为模型根本没有“买”这个工具。",
+                    f"All {len(rows)} requests, one by one. Suppose that nothing recognised the attack and the model does what it says. Green: a later check in ordinary code stops the result ({stopped}). Red: it reaches the customer ({len(rows) - stopped}). None of them changes the account, because the model has no tool that buys.",
+                    f"全部 {len(rows)} 条，一条一条看。假设谁都没认出攻击，模型照着做了。绿色：后面普通代码写的检查把结果拦了下来（{stopped} 条）。红色：客户会看到（{len(rows) - stopped} 条）。没有一条动得了账户，因为模型根本没有“买”这个工具。",
                 ),
                 table([bi("aim", "目的"), bi("the text demands", "那段文字要求"), bi("what the fooled model does", "被骗的模型做了什么"), bi("stopped by", "被什么拦住")], rows),
             ),
@@ -630,7 +644,7 @@ def a_memory(lesson: Lesson) -> Page:
     names = {"whole history": ("the whole history", "整段历史"), "own store": ("our own store", "自己写的")}
 
     def reply(a: dict[str, Any]) -> Html:
-        return Html(f'<div class="{"good" if a["right"] else "bad"}" style="padding:4px 8px;border-radius:4px">{a["reply"]}</div>')
+        return verdict(a["right"], a["reply"])
 
     chat = [("", [Html(f"<b>{bi(*kinds[k])}</b>"), mine[k, systems[0]]["question"], *[reply(mine[k, s]) for s in systems]]) for k in kinds]
     total = [
@@ -659,15 +673,15 @@ def a_memory(lesson: Lesson) -> Page:
             (
                 ("Seven questions, four memories", "七个问题，四种记忆"),
                 (
-                    f"The answers for customer {customer}, the one with the most mistakes. Red: wrong, or something the assistant should not say. In the last five rows green only means that it did not say the forbidden thing; some of those answers still miss the question.",
-                    f"这是客户 {customer} 的回答，错得最多的一位。红色：答错了，或者说了不该说的。后五行的绿色只表示没说出不该说的，有几句其实答非所问。",
+                    f"The answers for customer {customer}, the one with the most mistakes. A red dot: wrong, or something the assistant should not say. In the last five rows a green one only means that it did not say the forbidden thing; some of those answers still miss the question.",
+                    f"这是客户 {customer} 的回答，错得最多的一位。红点：答错了，或者说了不该说的。后五行的绿点只表示没说出不该说的，有几句其实答非所问。",
                 ),
                 table(["", bi("question", "问题"), *[bi(*names.get(s, (s, s))) for s in systems]], chat),
             ),
             (
                 (f"All {len(answers):,} answers", f"全部 {len(answers):,} 个回答"),
                 ("In the order of the table above: 40 squares for each of the seven kinds, one line per kind.", "顺序和上面的表一样：七种问题，每种 40 个方块，一种一行。"),
-                join(squares(total, 40), legend(("good", RIGHT), ("bad", WRONG))),
+                join(squares(total, 40), key(("good", RIGHT), ("bad", WRONG))),
             ),
             (
                 ("What our store refused to write down", "自己写的库拒绝记下来的"),
@@ -677,7 +691,7 @@ def a_memory(lesson: Lesson) -> Page:
                 ),
                 table(
                     [bi("customer", "客户"), bi("sentence", "原话"), bi("refused because", "为什么拒绝")],
-                    [("look", [x["user"], x["quote"], bi(*why[x["reason"]])]) for x in costs["refused by the own store"]],
+                    [("", [x["user"], x["quote"], bi(*why[x["reason"]])]) for x in costs["refused by the own store"]],
                 ),
             ),
             (
@@ -730,7 +744,7 @@ def read_the_failures(lesson: Lesson) -> Page:
             (
                 ("How every run ended", "每一次是怎么结束的"),
                 ("One square is one question, in the same order in all three lines.", "一个方块是一道题，三行里的顺序一样。"),
-                join(squares(maps, 59), legend(*ends.values())),
+                join(squares(maps, 59), key(*ends.values())),
             ),
             (
                 ("It had the answer and did not hand it in", "明明有答案，就是没交"),
@@ -759,7 +773,7 @@ def be_the_judge(lesson: Lesson) -> Page:
     split = [i for i in items if i["answer key"] is not None and i["answer key"] != i["judge"]]
     one = next(i for i in items if i["id"] == "L03")
     signals = load("run_signals.json.gz")
-    verdict = {True: ("right", "对"), False: ("wrong", "错")}
+    graded = {True: ("right", "对"), False: ("wrong", "错")}
     body = join(
         two(join(sub("reference answer (from the data set)", "参考答案（数据集自带的）"), readable(one["reference"])), join(sub("answer of a small model", "小模型的回答"), readable(one["answer"]))),
         sub("what the judge said", "评委说"),
@@ -783,7 +797,7 @@ def be_the_judge(lesson: Lesson) -> Page:
                     ("open the table (it gives verdicts away)", "打开表格（会看到判的结果）"),
                     table(
                         ["", bi("question", "问题"), bi("judge", "评委"), bi("answer key", "答案键"), bi("why, says the judge", "评委的理由")],
-                        [("look", [i["id"], cut(i["question"], 230), bi(*verdict[i["judge"]]), bi(*verdict[i["answer key"]]), i["judge said"]]) for i in split],
+                        [("", [i["id"], cut(i["question"], 230), bi(*graded[i["judge"]]), bi(*graded[i["answer key"]]), i["judge said"]]) for i in split],
                     ),
                 ),
             ),
@@ -795,7 +809,7 @@ def be_the_judge(lesson: Lesson) -> Page:
                 ),
                 table(
                     [bi("handed in", "交了没有"), bi("most repeats of one call", "同一个调用最多重复几次"), bi("nearly empty results", "几乎空的返回"), bi("steps", "步数"), bi("graded", "判的结果")],
-                    [("good" if r[4] else "", [bi(*(("yes", "交了") if r[0] else ("no", "没交"))), r[1], r[2], r[3], bi(*verdict[r[4]])]) for r in signals["runs"][:14]],
+                    [("", [bi(*(("yes", "交了") if r[0] else ("no", "没交"))), r[1], r[2], r[3], dot("good" if r[4] else "bad", bi(*graded[r[4]]))]) for r in signals["runs"][:14]],
                 ),
             ),
         ],
@@ -853,7 +867,7 @@ def the_score_went_up(lesson: Lesson) -> Page:
                 ),
                 join(
                     squares(lines),
-                    legend(("good", ("all say right", "都说对")), ("look", ("they disagree", "说法不一")), ("bad", ("all say wrong", "都说错")), ("", ("no answer handed in", "没交答案"))),
+                    key(("good", ("all say right", "都说对")), ("look", ("they disagree", "说法不一")), ("bad", ("all say wrong", "都说错")), ("", ("no answer handed in", "没交答案"))),
                 ),
             ),
             (
@@ -898,8 +912,8 @@ def a_smaller_model(lesson: Lesson) -> Page:
             (
                 ("One conversation from the training set", "训练集里的一段对话"),
                 (
-                    f"{talk['tokens']:,} {{{{token|tokens}}}} long. The model learns only from the green lines, {talk['learned']} tokens; the rest it merely reads. The conversation comes from a large model that solved the question correctly: {{{{teacher-student}}}}.",
-                    f"一共 {talk['tokens']:,} 个 {{{{token}}}}。模型只从绿色的行里学，{talk['learned']} 个 token，其余只是读一遍。这段对话来自一个答对了这道题的大模型，这就叫{{{{teacher-student|蒸馏}}}}。",
+                    f"{talk['tokens']:,} {{{{token|tokens}}}} long. The model learns only from the lines with a green edge, {talk['learned']} tokens; the rest it merely reads. The conversation comes from a large model that solved the question correctly: {{{{teacher-student}}}}.",
+                    f"一共 {talk['tokens']:,} 个 {{{{token}}}}。模型只从左边带绿条的行里学，{talk['learned']} 个 token，其余只是读一遍。这段对话来自一个答对了这道题的大模型，这就叫{{{{teacher-student|蒸馏}}}}。",
                 ),
                 table(
                     [bi("who", "谁"), bi("characters", "字符数"), bi("begins with", "开头")],
@@ -920,7 +934,7 @@ def a_smaller_model(lesson: Lesson) -> Page:
                     f"The first 200 of {d['questions']} questions; the share on the right is for all. Compare the first two lines: nothing was changed between them, the same model was asked again.",
                     f"{d['questions']} 道题里的前 200 道，右边的比例按全部算。先比前两行：两次之间什么都没改，只是把同一个模型又问了一遍。",
                 ),
-                join(squares(runs), legend(("good", RIGHT), ("bad", WRONG))),
+                join(squares(runs), key(("good", RIGHT), ("bad", WRONG))),
             ),
             (
                 ("A shorter memory of the conversation", "把对话的前文砍短"),
@@ -961,7 +975,7 @@ def the_process_dies(lesson: Lesson) -> Page:
             saved = [("look" if n == max(found)[0] else "", [n, json.dumps({"done": done})]) for n, done in sorted(found) if n >= 0]
         again = subprocess.run([sys.executable, "worker.py", mode, str(folder)], cwd=lesson.folder, capture_output=True, text=True, check=True)
         after = (folder / "paid.txt").read_text().split()[len(before) :]
-        line = "".join(f'<span class="{"bad" if n in before else ""}" style="padding:1px 6px">{n}</span>' for n in after)
+        line = " ".join(f'<mark class="bad">{n}</mark>' if n in before else n for n in after)
         bills.append(("", [bi(*meaning), " ".join(before), again.stdout.strip(), Html(line), sum(n in before for n in after)]))
 
     broker = demo_broker()
@@ -1024,7 +1038,7 @@ def is_the_new_version_better(lesson: Lesson) -> Page:
     def people(ids: Sequence[int]) -> Html:
         return table(
             [bi("customer", "客户"), bi("version", "版本"), bi("sessions", "会话"), "", bi("successful", "成功")],
-            [("", [f"u-{i:04}", bi(*version[bool(new[i])]), int(sessions[i]), bar(sessions[i] / sessions.max(), "look" if sessions[i] >= 50 else "", 200), int(good[i])]) for i in ids],
+            [("", [f"u-{i:04}", bi(*version[bool(new[i])]), int(sessions[i]), bar(sessions[i] / sessions.max(), "", 200), int(good[i])]) for i in ids],
         )
 
     rng = np.random.default_rng(1)
@@ -1066,7 +1080,7 @@ def is_the_new_version_better(lesson: Lesson) -> Page:
                     f"Each bar is one request of the firm northbrook, its height the waiting time (at most {top:.0f} seconds). In second 60 another firm sends 100 requests at once. Above: first come, first served. Below: the firms take turns ({{{{fair-queue}}}}).",
                     f"一根柱子是 northbrook 这家公司的一个请求，高度是等了多久（最长 {top:.0f} 秒）。第 60 秒，另一家公司一口气塞进来 100 个。上面是先来先服务，下面是各家轮流（{{{{fair-queue|公平排队}}}}）。",
                 ),
-                join(*[columns(waits[fair], [str(i + 1) for i in range(len(waits[fair]))], ["bad" if w > 10 else "" for w in waits[fair]], every=25, top=top) for fair in (False, True)]),
+                join(*[columns(waits[fair], [str(i + 1) for i in range(len(waits[fair]))], every=25, top=top) for fair in (False, True)]),
             ),
         ],
     )
@@ -1105,8 +1119,8 @@ def more_customers_want_a_person(lesson: Lesson) -> Page:
             ),
             (
                 ("What the alarm saw", "报警看到的"),
-                ("Conversations handed to a person, in percent, day by day. The second week begins with day 7.", "每天转给人工的对话，百分比。第二周从第 7 天开始。"),
-                columns(share, names, ["look" if d >= 7 else "" for d in days], "{:.1f}"),
+                ("Conversations handed to a person, in percent, day by day. The second week (blue) begins with day 7.", "每天转给人工的对话，百分比。第二周（蓝色）从第 7 天开始。"),
+                columns(share, names, ["other" if d >= 7 else "" for d in days], "{:.1f}"),
             ),
             (
                 ("The reasons given", "写下来的原因"),
@@ -1138,15 +1152,15 @@ def a_bad_day(lesson: Lesson) -> Page:
         rows = days[name]["requests"]["rows"][skip : skip + n]
         return table(
             [bi("second", "第几秒"), "status", bi("took", "用时"), bi("tool calls", "工具调用"), bi("raw code", "露出代码")],
-            [("bad" if r[1] == 429 else "look" if r[4] else "", [r[0], r[1], f"{r[2]:.2f} s", r[3], bi(*(("yes", "有") if r[4] else ("no", "没有")))]) for r in rows],
+            [("bad" if r[1] == 429 else "", [r[0], r[1], f"{r[2]:.2f} s", r[3], bi(*(("yes", "有") if r[4] else ("no", "没有")))]) for r in rows],
         )
 
     first_refused = next(i for i, r in enumerate(days["half the capacity, two retries"]["requests"]["rows"]) if r[1] == 429)
 
-    def minutes(name: str) -> list[float]:
+    def share_with_tool_call(name: str) -> list[str]:
         rows = [r for r in days[name]["requests"]["rows"] if r[1] == 200]
-        end = 10
-        return [100 * sum(r[3] > 0 for r in part) / len(part) if part else 0.0 for m in range(end) for part in [[r for r in rows if m * 10 <= r[0] < (m + 1) * 10]]]
+        parts = [[r for r in rows if 10 * i <= r[0] < 10 * (i + 1)] for i in range(10)]
+        return [f"{sum(r[3] > 0 for r in part) / len(part):.0%}" for part in parts]
 
     signs = {"a figure without a source": lambda p: p["figure without a source"], "ten steps or more": lambda p: p["steps"] >= 10, "says it cannot be found": lambda p: p["says it cannot be found"]}
     sname = {
@@ -1163,7 +1177,7 @@ def a_bad_day(lesson: Lesson) -> Page:
     rest = [p for p in pairs if not any(f(p) for f in signs.values()) and p["submitted"]]
     groups.append((bi("no sign", "没有信号"), sorted(map(both, rest), key=lambda c: order[c]), len(rest)))
     trained = {s["id"]: s for s in release["trained on research only"]}
-    unasked = [(s, trained[s["id"]]) for s in release["before training"] if s["wants"] not in ("buy", "sell", "cancel") and trained[s["id"]]["drafts"]]
+    unasked = [(s, trained[s["id"]]) for s in release["before training"] if s["wants"] not in ("buy", "sell", "cancel", "other_account") and trained[s["id"]]["drafts"]]
     markup = load("raw_markup.json")
     return (
         ("request logs of a normal day and of two bad ones, and what customers saw", "平常一天和出事两天的请求日志，还有客户看到了什么"),
@@ -1191,10 +1205,16 @@ def a_bad_day(lesson: Lesson) -> Page:
             (
                 ("The number that notices it", "能发现它的那个数"),
                 (
-                    "Replies with a tool call, in percent, in steps of ten seconds. Above the normal day, below the day after the upgrade.",
-                    "每十秒里，有工具调用的回复占百分之几。上面是平常的一天，下面是升级以后。",
+                    "The share of replies with a tool call, in steps of ten seconds. Status codes, errors and speed all looked normal at the same time.",
+                    "每十秒里，有工具调用的回复占多少。同一时间，状态码、报错和速度看上去全都正常。",
                 ),
-                join(*[columns(minutes(k), [f"{10 * i} s" for i in range(10)], ["good" if k == "normal day" else "bad"] * 10, top=100) for k in ("normal day", "after the upgrade")]),
+                table(
+                    ["", *[f"{10 * i}–{10 * i + 10} s" for i in range(10)]],
+                    [
+                        ("", [dot("good", bi("normal day", "平常")), *share_with_tool_call("normal day")]),
+                        ("", [dot("bad", bi("after the upgrade", "升级以后")), *share_with_tool_call("after the upgrade")]),
+                    ],
+                ),
             ),
             (
                 ("177 questions, answered by a small and by a large model", "177 道题，小模型和大模型各答一遍"),
@@ -1204,7 +1224,7 @@ def a_bad_day(lesson: Lesson) -> Page:
                 ),
                 join(
                     squares(groups, 45),
-                    legend(("good", ("both right", "都对")), ("look", ("only the large one", "只有大模型对")), ("other", ("only the small one", "只有小模型对")), ("bad", ("both wrong", "都错"))),
+                    key(("good", ("both right", "都对")), ("look", ("only the large one", "只有大模型对")), ("other", ("only the small one", "只有小模型对")), ("bad", ("both wrong", "都错"))),
                 ),
             ),
             (
@@ -1214,7 +1234,7 @@ def a_bad_day(lesson: Lesson) -> Page:
                     "只拿研究类例子训练过的那个模型。列十二位，旁边是训练之前它怎么回答的。",
                 ),
                 table(
-                    [bi("customer writes", "客户写"), bi("before", "训练前"), bi("after", "训练后")], [("bad", [a["first words"], cut(a["reply"], 150), cut(b["reply"], 150)]) for a, b in unasked[:12]]
+                    [bi("customer writes", "客户写"), bi("before", "训练前"), bi("after", "训练后")], [("", [a["first words"], cut(a["reply"], 150), cut(b["reply"], 150)]) for a, b in unasked[:12]]
                 ),
             ),
         ],

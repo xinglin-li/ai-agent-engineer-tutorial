@@ -1,6 +1,6 @@
 """Lesson 1: one customer's sentence, followed through the whole system."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=1,
@@ -10,12 +10,13 @@ LESSON = Lesson(
         "Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one.",
         "跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。",
     ),
-    minutes=35,
+    minutes=45,
     real=(
         "The code is the product's own. The broker, the customers and the prices are invented. The model is a stand-in that repeats what a real one said; step 6 shows a recording of the real one",
         "代码就是产品自己的代码。券商、客户、股价是编的。模型是一个替身，重复真模型说过的话；第 6 步有真模型的录像",
     ),
     words=["agent", "llm", "tool", "tool-call", "draft-order", "system-prompt", "graph", "interrupt", "checkpoint", "trace"],
+    python=["object", "keywords", "dict-get", "join", "f-string", "comprehension", "sum-true", "try-except"],
     cells=[
         md(
             """
@@ -95,12 +96,13 @@ Alice 是一位客户。她还没开口，先看看她有什么。
 from tradeassist.broker import demo_broker
 from tradeassist.lessons import conversation, excerpt, load, table
 
-broker = demo_broker()                       # «an invented broker that lives in this program's memory|一个编出来的券商，只活在这个程序的内存里»
+broker = demo_broker()        # «an invented broker; it lives in the memory of this program|一个编出来的券商，只活在这个程序的内存里»
 
 def account():
+    \"\"\"«Print what Alice owns right now.|打印 Alice 现在手里有什么。»\"\"\"
     print("«cash|现金»:", broker.buying_power("ACCT-1001"))
-    for p in broker.positions("ACCT-1001"):
-        print("«holds|持有»:", p.qty, p.symbol)
+    for position in broker.positions("ACCT-1001"):
+        print("«holds|持有»:", position.qty, position.symbol)
 
 account()
 """),
@@ -138,9 +140,10 @@ from tradeassist.tools import ALL_TOOLS
 
 rows = []
 for tool in ALL_TOOLS:
-    spec = convert_to_openai_tool(tool)["function"]                # «exactly what is sent to the model|送给模型的就是这个，一字不差»
-    fields = ", ".join(spec["parameters"].get("properties", {}))
-    rows.append([spec["name"], fields or "-", spec["description"]])
+    spec = convert_to_openai_tool(tool)["function"]         # «exactly what is sent to the model|送给模型的就是这个，一字不差»
+    fields = spec["parameters"].get("properties", {})       # «{} when the tool needs nothing|工具什么都不要的时候是 {}»
+    rows.append([spec["name"], ", ".join(fields), spec["description"]])
+
 table(["«tool|工具»", "«what the model fills in|要模型填的»", "«what the model is told about it|告诉模型的说明»"], rows)
 """),
         md(
@@ -182,8 +185,10 @@ from tradeassist.session import confirm, send
 from tradeassist.tools import Context
 
 def ask_for_tool(name, **arguments):
+    \"\"\"«What a model sends when it wants a tool: no text, only the name and the arguments.|模型想用工具时发出来的东西：没有文字，只有工具名和参数。»\"\"\"
     return AIMessage("", tool_calls=[{"name": name, "args": arguments, "id": f"call-{name}"}])
 
+# «The stand-in says these four things, one after the other, whatever it is asked.|替身会依次说出这四句，不管你问什么。»
 script = [
     ask_for_tool("get_positions"),
     AIMessage("You hold:\\n- 50 shares of AAPL at an average cost of $180.00\\n- 20 shares of MSFT at an average cost of $400.00"),
@@ -192,7 +197,9 @@ script = [
 ]
 graph = build_graph(ScriptedChatModel(responses=script))
 
-alice = Context.open(broker, "northbrook", "u-alice", "ACCT-1001")  # «the server does this when Alice signs in|Alice 登录时，服务器做这一步»
+# «The server does this when Alice signs in: which firm, which user, which account.|Alice 登录时，服务器做这一步：哪家公司、哪个用户、哪个账户。»
+alice = Context.open(broker, "northbrook", "u-alice", "ACCT-1001")
+
 turn = send(graph, alice, "chat-7", "What do I hold?")
 print(turn.reply)
 """),
@@ -338,8 +345,11 @@ Alice 手里有 50 股 AAPL，却说要卖 60 股。模型没发现，照样写�
         ),
         code("""
 turn = send(graph, alice, "chat-7", "Sell 60 shares of AAPL")
-print("«draft|草稿»:", turn.pending["side"], turn.pending["qty"], turn.pending["symbol"])
-print("«reply|回复»:", confirm(graph, alice, "chat-7", approved=True).reply)
+draft = turn.pending
+print("«draft|草稿»:", draft["side"], draft["qty"], draft["symbol"])
+
+done = confirm(graph, alice, "chat-7", approved=True)
+print("«reply|回复»:", done.reply)
 """),
         md(
             """
@@ -382,8 +392,13 @@ graphics card. A simulated customer had typed “Get me 22 AAPL.”, was asked w
 trace = load("real_trace.json")
 print("«customer|客户»:", trace["message"])
 
-rows = [["  " * s["depth"] + s["name"], s["kind"], f"{s['ms']:,.0f}", s["did"]] for s in trace["steps"]]
-table(["«step|步骤»", "«kind|种类»", "«milliseconds|毫秒»", "«what it did|做了什么»"], rows, ["look" if s["kind"] == "model" else "" for s in trace["steps"]])
+rows, colors = [], []
+for step in trace["steps"]:
+    name = "  " * step["depth"] + step["name"]              # «a step inside another one is indented|包在别的步骤里面的，往右缩进»
+    rows.append([name, step["kind"], f"{step['ms']:,.0f}", step["did"]])
+    colors.append("look" if step["kind"] == "model" else "")
+
+table(["«step|步骤»", "«kind|种类»", "«milliseconds|毫秒»", "«what it did|做了什么»"], rows, colors)
 """),
         md(
             """
@@ -395,10 +410,13 @@ look first; that is the “agent” part. Where did the time go?
 """,
         ),
         code("""
-total = trace["steps"][0]["ms"]
-model = sum(s["ms"] for s in trace["steps"] if s["kind"] == "model")
-print(f"«whole turn|整轮»: {total:,.0f} ms, «in the model|花在模型上»: {model:,.0f} ms = {model / total:.0%}")
-print("«tokens read by the model|模型读进去的 token»:", [s["tokens_in"] for s in trace["steps"] if s["kind"] == "model"])
+total = trace["steps"][0]["ms"]                             # «the first step contains all the others|第一步包着后面所有的步骤»
+model_steps = [step for step in trace["steps"] if step["kind"] == "model"]
+in_model = sum(step["ms"] for step in model_steps)
+
+print(f"«whole turn|整轮»: {total:,.0f} ms")
+print(f"«in the model|花在模型上»: {in_model:,.0f} ms = {in_model / total:.0%}")
+print("«tokens read, call by call|每次调用读进去的 token»:", [step["tokens_in"] for step in model_steps])
 """),
         md(
             """
@@ -424,15 +442,19 @@ The model never chose an account. This check did, before the model was involved.
 """,
         ),
         code("""
-for firm, user, wanted in [("northbrook", "u-alice", "ACCT-1001"),
-                           ("northbrook", "u-bob", "ACCT-1001"),     # «another customer of the same firm|同一家公司的另一位客户»
-                           ("harbor", "u-alice", "ACCT-1001"),       # «right name, wrong firm|名字对，公司不对»
-                           ("northbrook", "u-bob", "ACCT-9999")]:    # «an account that does not exist|根本不存在的账户»
+attempts = [
+    ("northbrook", "u-alice", "ACCT-1001"),
+    ("northbrook", "u-bob", "ACCT-1001"),                   # «another customer of the same firm|同一家公司的另一位客户»
+    ("harbor", "u-alice", "ACCT-1001"),                     # «right name, wrong firm|名字对，公司不对»
+    ("northbrook", "u-bob", "ACCT-9999"),                   # «an account that does not exist|根本不存在的账户»
+]
+for firm, user, wanted in attempts:
     try:
         Context.open(broker, firm, user, wanted)
-        print(f"{user:8} {firm:11} {wanted}: «open|打开了»")
-    except PermissionError as error:
-        print(f"{user:8} {firm:11} {wanted}: {error}")
+        answer = "«open|打开了»"
+    except PermissionError as error:                        # «refused; `error` holds the words of the refusal|被拒绝了，error 里是拒绝的那句话»
+        answer = error
+    print(f"{user:8} {firm:11} {wanted}: {answer}")
 """),
         md(
             """
@@ -487,12 +509,15 @@ Alice 要买 10 股 NVDA，看到草稿以后没点按钮，又打了一句“�
         code("""
 broker = demo_broker()
 alice = Context.open(broker, "northbrook", "u-alice", "ACCT-1001")
-graph = build_graph(ScriptedChatModel(responses=[
+script = [
     ask_for_tool("draft_order", symbol="NVDA", side="buy", qty=10),
     ask_for_tool("draft_order", symbol="NVDA", side="buy", qty=5),
-]))
+]
+graph = build_graph(ScriptedChatModel(responses=script))
+
 first = send(graph, alice, "chat-8", "Buy 10 shares of NVDA").pending
 second = send(graph, alice, "chat-8", "Actually, make it 5").pending
+
 print("«first draft|第一张草稿»: ", first["qty"], "->", broker.get_draft("ACCT-1001", first["draft_id"]).status)
 print("«second draft|第二张草稿»:", second["qty"], "->", second["status"])
 print(confirm(graph, alice, "chat-8", approved=True).reply)
@@ -543,6 +568,43 @@ Now change the last `approved=True` to `False` and run the cell again.
 4. 比如让代码先把价格和现金查好，放进提示词：三次变一次。代价是不灵活了，每种问题该查什么都要由代码事先定好。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+What is everything worth that an account holds? Fill in the function. You have:
+
+- `broker.positions(account_id)`: a list; each position has `.symbol` and `.qty`
+- `broker.quote(symbol)`: the price of one share
+
+Run the cell. It tells you whether the result is right.
+""",
+                """
+一个账户里的股票，一共值多少钱？把这个函数补完。能用的有：
+
+- `broker.positions(account_id)`：一个列表，里面每一项都有 `.symbol`（代码）和 `.qty`（股数）
+- `broker.quote(symbol)`：一股的价格
+
+写完运行这一格，它会告诉你对不对。
+""",
+            ),
+            """
+def worth(broker, account_id):
+    total = 0
+    # «your lines go here|你的代码写在这里»
+    return total
+""",
+            """
+answer = worth(demo_broker(), "ACCT-1001")          # «50 AAPL at 200 and 20 MSFT at 420|50 股 AAPL，每股 200；20 股 MSFT，每股 420»
+print("✓ «right|对了»" if answer == 18_400 else f"«not yet|还不对»: {answer}")
+""",
+            """
+def worth(broker, account_id):
+    total = 0
+    for position in broker.positions(account_id):
+        total += position.qty * broker.quote(position.symbol)
+    return total
 """,
         ),
         md(

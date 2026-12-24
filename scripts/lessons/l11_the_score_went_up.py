@@ -1,6 +1,6 @@
 """Lesson 11: an incident in which the measuring instrument had changed."""
 
-from kit import Lesson, code, md
+from kit import Lesson, code, exercise, md
 
 LESSON = Lesson(
     number=11,
@@ -10,7 +10,7 @@ LESSON = Lesson(
         "Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate.",
         "查一个好消息：周一早上质量分涨了，大家都想庆祝。",
     ),
-    minutes=35,
+    minutes=45,
     real=("The 600 answers and every verdict on them are real. The weekend story around them is invented", "600 条回答和每一次判决都是真的，周末那段故事是编的"),
     words=["llm-judge", "judge-drift", "incident", "noise", "false-alarm", "paired"],
     cells=[
@@ -43,10 +43,11 @@ The product manager is already writing an e-mail to the whole company. You have 
         code("""
 from tradeassist.lessons import load, table
 
-answers = load("judge_passes.json.gz")               # «600 stored answers; the texts never changed|存下来的 600 条回答，文字从来没变过»
+answers = load("judge_passes.json.gz")                      # «600 stored answers; the texts never changed|存下来的 600 条回答，文字从来没变过»
+print(answers[0]["right"])                                  # «the verdicts of four judges on one and the same answer|四个评委对同一条回答的判决»
 
 def share(judge):
-    return sum(a["right"][judge] for a in answers) / len(answers)
+    return sum(answer["right"][judge] for answer in answers) / len(answers)
 
 print(f"«last week|上周»: {share('judge'):.1%}    «this week|这周»: {share('judge, short prompt'):.1%}")
 """),
@@ -79,17 +80,29 @@ Take answers that have **not changed** and grade them again. If the score moves,
 """,
         ),
         code("""
-filled = [a for a in answers if not a["empty"]]                         # «empty answers are never shown to a judge|没交答案的从来不给评委看»
+filled = [answer for answer in answers if not answer["empty"]]               # «empty answers are never shown to a judge|没交答案的从来不给评委看»
 
 def flips(before, after):
-    up = sum(a["right"][after] and not a["right"][before] for a in filled)
-    down = sum(a["right"][before] and not a["right"][after] for a in filled)
+    \"\"\"«How many verdicts went from wrong to right, and how many the other way.|有几条从错变成对，有几条反过来。»\"\"\"
+    up = down = 0
+    for answer in filled:
+        old, new = answer["right"][before], answer["right"][after]
+        if new and not old:
+            up += 1
+        if old and not new:
+            down += 1
     return up, down
 
-tests = [("«same judge, same instructions, asked again|同一个评委、同样的指令，再问一遍»", "judge", "judge, asked again"),
-         ("«a judge less than half the size, same instructions|换成不到一半大的评委，指令不变»", "large judge", "judge"),
-         ("«same judge, the “cleaned up” instructions|同一个评委，用“精简”过的指令»", "judge", "judge, short prompt")]
-table(["", "«wrong → right|错变对»", "«right → wrong|对变错»"], [[name, *flips(b, a)] for name, b, a in tests], ["", "", "bad"])
+tests = [
+    ("«same judge, same instructions, asked again|同一个评委、同样的指令，再问一遍»", "judge", "judge, asked again"),
+    ("«a judge less than half the size, same instructions|换成不到一半大的评委，指令不变»", "large judge", "judge"),
+    ("«same judge, the “cleaned up” instructions|同一个评委，用“精简”过的指令»", "judge", "judge, short prompt"),
+]
+rows = []
+for name, before, after in tests:
+    up, down = flips(before, after)
+    rows.append([name, up, down])
+table(["", "«wrong → right|错变对»", "«right → wrong|对变错»"], rows, ["", "", "bad"])
 """),
         md(
             """
@@ -112,10 +125,15 @@ So the {{judge-drift|judge drifted}}. The agent did not improve.
 """,
         ),
         code("""
-changed = [a for a in filled if a["right"]["judge, short prompt"] and not a["right"]["judge"]]
+changed = []
+for answer in filled:
+    if answer["right"]["judge, short prompt"] and not answer["right"]["judge"]:
+        changed.append(answer)
+
 rows = []
-for a in changed[:3]:
-    rows += [["«before: wrong|之前：错»", a["reasons"]["judge"]], ["«after: right|之后：对»", a["reasons"]["judge, short prompt"]]]
+for answer in changed[:3]:
+    rows.append(["«before: wrong|之前：错»", answer["reasons"]["judge"]])
+    rows.append(["«after: right|之后：对»", answer["reasons"]["judge, short prompt"]])
 table(["", "«the judge's reason|评委的理由»"], rows, ["bad", "good"] * 3)
 """),
         md(
@@ -136,12 +154,15 @@ It is only 1.7 points. And the six versions of the agent keep their order:
 """,
         ),
         code("""
-versions = list(dict.fromkeys(a["version"] for a in answers))
-rows = []
-for v in versions:
-    mine = [a for a in answers if a["version"] == v]
-    rows.append([v, sum(a["right"]["judge"] for a in mine), sum(a["right"]["judge, short prompt"] for a in mine)])
-rows.sort(key=lambda r: -r[1])
+from collections import Counter
+
+old, new = Counter(), Counter()                             # «version of the agent -> right answers|agent 的版本 -> 答对几条»
+for answer in answers:
+    old[answer["version"]] += answer["right"]["judge"]      # «True counts as 1|True 算 1»
+    new[answer["version"]] += answer["right"]["judge, short prompt"]
+
+rows = [[version, old[version], new[version]] for version in old]
+rows.sort(key=lambda row: row[1], reverse=True)             # «the best first|好的排前面»
 table(["«version of the agent|agent 的版本»", "«old instructions|旧指令»", "«new instructions|新指令»"], rows)
 """),
         md(
@@ -168,9 +189,14 @@ Keep a fixed set of answers and grade it every week. If the verdicts change, the
 import math
 
 n = len(filled)
-rate = 2 / n                                                            # «a cautious guess: twice the noise we saw|保守一点：按看到的噪声的两倍算»
+rate = 2 / n                                                # «a cautious guess: twice the noise we saw|保守一点：按看到的噪声的两倍算»
+
+def chance_of_exactly(k):
+    \"\"\"«The chance that exactly k of the n verdicts flip by luck.|n 条里正好有 k 条碰巧翻过来，机会有多大。»\"\"\"
+    return math.comb(n, k) * rate**k * (1 - rate) ** (n - k)
+
 for limit in (3, 6, 9):
-    fewer = sum(math.comb(n, i) * rate**i * (1 - rate) ** (n - i) for i in range(limit))
+    fewer = sum(chance_of_exactly(k) for k in range(limit))
     print(f"«alarm at|报警线» {limit} «flips: false alarm in|条：平静的一周里误报» {1 - fewer:.1%}")
 """),
         md(
@@ -208,15 +234,25 @@ Grading all 435 every week costs money. Suppose you may keep only 50. Which 50? 
         code("""
 import random
 
-hard = [a for a in filled if a["right"]["large judge"] != a["right"]["judge"]]
-easy = [a for a in filled if a not in hard]
-moved = lambda chosen: sum(a["right"]["judge"] != a["right"]["judge, short prompt"] for a in chosen)
+hard, easy = [], []                                         # «hard: the two judges do not agree|难判的：两个评委意见不同»
+for answer in filled:
+    if answer["right"]["large judge"] != answer["right"]["judge"]:
+        hard.append(answer)
+    else:
+        easy.append(answer)
+
+def moved(chosen):
+    \"\"\"«How many of these answers get another verdict from the new instructions.|这些回答里，有几条在新指令下换了判决。»\"\"\"
+    return sum(answer["right"]["judge"] != answer["right"]["judge, short prompt"] for answer in chosen)
 
 rng = random.Random(1)
 at_random = [moved(rng.sample(filled, 50)) for _ in range(2000)]
 prefer_hard = [moved(hard + rng.sample(easy, 50 - len(hard))) for _ in range(2000)]
-for name, found in (("«50 at random|随机 50 条»", at_random), (f"«the {len(hard)} hard ones + {50 - len(hard)} at random|{len(hard)} 条难判的 + 随机 {50 - len(hard)} 条»", prefer_hard)):
-    print(f"{name}: «changes noticed on average|平均发现» {sum(found) / 2000:.1f}, «none at all in|一条都没发现的» {sum(f == 0 for f in found) / 2000:.0%}")
+
+ways = {"«50 at random|随机 50 条»": at_random, f"«the {len(hard)} hard ones + {50 - len(hard)} at random|{len(hard)} 条难判的 + 随机 {50 - len(hard)} 条»": prefer_hard}
+for name, found in ways.items():
+    nothing = sum(f == 0 for f in found) / len(found)
+    print(f"{name}: «changes noticed on average|平均发现» {sum(found) / len(found):.1f}, «none at all in|一条都没发现的» {nothing:.0%}")
 """),
         md(
             """
@@ -248,6 +284,35 @@ for name, found in (("«50 at random|随机 50 条»", at_random), (f"«the {len
 3. 每换一次，和以前所有数的比较就断了。评委要少换、有计划地换，换的时候把旧回答重判一遍。
 
 </details>
+""",
+        ),
+        *exercise(
+            (
+                """
+The score moved by ten answers, but far more than ten verdicts changed: ups and downs cancel each other out in the total. So an alarm should count *flips*. Write `flipped(before, after)`: the positions at which two lists of verdicts differ.
+""",
+                """
+总分只动了 10 条，可是换了结论的远不止 10 条：变好的和变差的在总数里互相抵消了。所以报警应该数**翻转**。写出 `flipped(before, after)`：两列判决里，不一样的位置有哪些。
+""",
+            ),
+            """
+def flipped(before, after):
+    # «your lines go here|你的代码写在这里»
+    return []
+""",
+            """
+old = [answer["right"]["judge"] for answer in filled]
+new = [answer["right"]["judge, short prompt"] for answer in filled]
+places = flipped(old, new)
+print("✓ «right|对了»:" if len(places) == 18 else "«not yet|还不对»:", len(places), "«flips, but the score moved by only|条翻转，分数却只动了»", sum(new) - sum(old))
+""",
+            """
+def flipped(before, after):
+    places = []
+    for i, (a, b) in enumerate(zip(before, after)):
+        if a != b:
+            places.append(i)
+    return places
 """,
         ),
         md(
