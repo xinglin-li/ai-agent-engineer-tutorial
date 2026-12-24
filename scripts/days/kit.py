@@ -269,9 +269,13 @@ def python_rows(notes: list[Note], lang: str) -> list[str]:
 
 def python_table(notes: list[Note], lang: str) -> str:
     i = LANGS.index(lang)
-    head = ("## Python you will meet\n\n| | What it does | Example | Gives |", "## 会用到的 Python 写法\n\n| | 做什么 | 例子 | 得到 |")[i]
+    names = (", ".join(n.name_en for n in notes), "、".join(n.name_zh for n in notes))[i]
+    title = (f"## Python you will meet\n\nNew today: {names}.", f"## 会用到的 Python 写法\n\n今天新出现的：{names}。")[i]
+    summary = ("Open this when you get stuck: what each one does, with an example", "看不懂的时候点开：每一种做什么，配一个例子")[i]
+    head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
     more = ("Everything explained on earlier days: [Python notes](../../docs/python.md).", "前几天讲过的写法：[Python 小抄](../../docs/python.zh-CN.md)。")[i]
-    return "\n".join([head, "|---|---|---|---|", *python_rows(notes, lang)]) + f"\n\n{more}"
+    table = "\n".join([head, "|---|---|---|---|", *python_rows(notes, lang)])
+    return f"{title}\n\n<details><summary>{summary}</summary>\n\n{table}\n\n</details>\n\n{more}"
 
 
 # ---- A notebook ------------------------------------------------------------------------------------------------------
