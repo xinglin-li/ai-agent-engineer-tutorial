@@ -1,0 +1,23 @@
+name: I had to read this twice · 这句没看懂
+description: A sentence, a word, a piece of code or a table that is hard to follow. That is a bug here. / 哪句话、哪个词、哪段代码或哪张表不好懂，在这里就算 bug。
+labels: [unclear]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where? · 在哪？
+      description: The day and the step, or a link. / 第几天、第几步，或者贴个链接。
+      placeholder: Day 7, step 3
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Copy the sentence or the code · 把那句话或那段代码贴过来
+    validations:
+      required: true
+  - type: textarea
+    id: thought
+    attributes:
+      label: What did you think it meant, and where did you get stuck? · 你当时以为是什么意思？卡在哪？
+      description: One line is enough. You do not need to know the right answer. / 写一句就行，不需要知道正确答案。

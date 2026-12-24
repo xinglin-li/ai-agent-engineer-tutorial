@@ -1,0 +1,27 @@
+name: Something is wrong · 有个地方是错的
+description: A wrong number, a cell that fails, a dead link, an explanation that is not true. / 数字不对、格子跑不通、链接打不开、解释有误。
+labels: [mistake]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where? · 在哪？
+      placeholder: Day 3, the cell that loads the model
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect? · 实际是什么样？你以为应该是什么样？
+      description: For a cell that fails, paste the last lines of the error. / 格子跑不通的话，把报错的最后几行贴上来。
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you use the tutorial? · 你是怎么用这门教程的？
+      options:
+        - reading on GitHub · 在 GitHub 上读
+        - the web pages in days/ · days/ 里的网页
+        - Jupyter on my computer · 自己电脑上的 Jupyter
+        - Google Colab
