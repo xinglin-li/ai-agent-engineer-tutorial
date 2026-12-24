@@ -9,6 +9,7 @@ DAY = Day(
         "Compare four ways to remember a customer, then investigate a complaint: “I never told you that.”",
         "比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。”",
     ),
+    topics="long-term memory · Mem0 · memory poisoning",
     minutes=55,
     real=(
         "The 40 customers and their chats are written by a program, so the truth is known. What was remembered and answered came from real models and from the real Mem0 and Graphiti libraries",

@@ -1195,6 +1195,46 @@ _add(
     "“Net margin of these four companies?” becomes four lookups.",
     "“这四家公司的净利率各是多少？”拆成四次查询。",
 )
+_add(
+    "multi-agent",
+    "running",
+    "team of agents (multi-agent)",
+    "多 agent 团队（multi-agent）",
+    "Several agents that share one task. Each has a conversation, instructions and tools of its own, and they pass results to each other.",
+    "几个 agent 分担一个任务。每个都有自己的对话、说明和工具，做完把结果交给别人。",
+    "“Net margin of these four companies?” One agent looks up four companies in one long conversation; a team gives each company to a researcher of its own.",
+    "“这四家公司的净利率各是多少？”一个 agent 在一段长对话里查完四家；团队则给每家公司派一个研究员。",
+)
+_add(
+    "supervisor",
+    "running",
+    "supervisor",
+    "主管（supervisor）",
+    "An agent that does not do the work itself. It hands out tasks to other agents, reads what comes back, and decides what comes next.",
+    "自己不干活的 agent：把任务派给别的 agent，看交回来的结果，再决定下一步。",
+    "Our supervisor has a tool named `task`. Each call starts a researcher with an empty conversation.",
+    "我们的主管手里有个叫 `task` 的工具，每调用一次，就有一个研究员从空白对话开始干活。",
+)
+_add(
+    "fan-out",
+    "running",
+    "in parallel (fan-out)",
+    "并行（fan-out）",
+    "Several pieces of work are done at the same time, and then everybody waits for the last one.",
+    "几份活同时做，然后一起等最慢的那一份。",
+    "Four lookups of 20, 25, 30 and 60 seconds take 135 seconds one after the other, and 60 in parallel.",
+    "四次查询分别要 20、25、30、60 秒，一个接一个做要 135 秒，同时做要 60 秒。",
+)
+_add(
+    "best-of-three",
+    "measuring",
+    "best of three (self-consistency)",
+    "答三次，取最一致的（self-consistency）",
+    "The same agent answers the same question several times, and the answer that the others agree with most is taken. Nobody needs to know the right one.",
+    "同一个 agent 把同一道题答几遍，取和其他几遍最一致的那个。不需要事先知道正确答案。",
+    "Three tries give 14.2%, 14.2% and 9.8%: the answer is 14.2%.",
+    "三次分别答 14.2%、14.2%、9.8%，就取 14.2%。",
+)
 
 # ---- Finance and filings -----------------------------------------------------------------------------------------------
 _add(

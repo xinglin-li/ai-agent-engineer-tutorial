@@ -8,6 +8,8 @@
 
 You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
 
+You will meet: the agent loop, tool calling, LangGraph, MCP, RAG, long-term memory, evaluation and LLM judges, A/B tests, LoRA and 4-bit models, prompt injection and guardrails, crash recovery, and teams of agents. Each of them on the day you need it.
+
 **20 workdays · 90+ cards to know by heart · 120 words explained · 23 experiments with all their results**
 
 [![Day 17: a customer has bought twice. You find the mistake, repair it, kill the program on purpose, read the data it left, tell the team, and keep a card.](docs/images/day.gif)](days/17_the_process_dies/day17.ipynb)
@@ -55,11 +57,11 @@ What an agent is made of, and how a real one is put together.
 
 | Day | | What you do | Minutes |
 |---|---|---|---|
-| 1 | [One conversation, from question to trade](days/01_one_conversation/day01.ipynb) | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | 45 |
-| 2 | [Write the agent loop yourself](days/02_write_the_loop_yourself/day02.ipynb) | Build a working agent in plain Python, without any framework, and then try to break it. | 60 |
-| 3 | [A real model on your own computer](days/03_a_real_model/day03.ipynb) | Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one. | 70 |
-| 4 | [Another team's tools: MCP](days/04_another_teams_tools/day04.ipynb) | Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you. | 60 |
-| 5 | [A day of customers: what the dashboard sees, and what really happened](days/05_a_day_of_customers/day05.ipynb) | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | 50 |
+| 1 | [One conversation, from question to trade](days/01_one_conversation/day01.ipynb)<br><sub>LangGraph · tool calling · human in the loop</sub> | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | 45 |
+| 2 | [Write the agent loop yourself](days/02_write_the_loop_yourself/day02.ipynb)<br><sub>agent loop · JSON Schema · step limits</sub> | Build a working agent in plain Python, without any framework, and then try to break it. | 60 |
+| 3 | [A real model on your own computer](days/03_a_real_model/day03.ipynb)<br><sub>tokens · temperature · chat template · model choice</sub> | Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one. | 70 |
+| 4 | [Another team's tools: MCP](days/04_another_teams_tools/day04.ipynb)<br><sub>MCP · JSON-RPC · tool poisoning</sub> | Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you. | 60 |
+| 5 | [A day of customers: what the dashboard sees, and what really happened](days/05_a_day_of_customers/day05.ipynb)<br><sub>simulated users · success metrics</sub> | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | 50 |
 
 ### Week 2 · Finding the facts
 
@@ -67,11 +69,11 @@ Search, sources and memory: getting the right text in front of the model.
 
 | Day | | What you do | Minutes |
 |---|---|---|---|
-| 6 | [Is the answer in there at all? From a PDF to searchable pieces](days/06_is_the_answer_in_there/day06.ipynb) | Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost. | 50 |
-| 7 | [Finding the right page: search, how to score it, and a leak](days/07_finding_the_right_page/day07.ipynb) | Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes. | 70 |
-| 8 | [Did the model make that number up?](days/08_did_it_make_that_up/day08.ipynb) | Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot. | 55 |
-| 9 | [520 ways to set up search, and why not to trust the winner](days/09_ways_to_search/day09.ipynb) | Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck. | 50 |
-| 10 | [An assistant that remembers things nobody said](days/10_a_memory_nobody_asked_for/day10.ipynb) | Compare four ways to remember a customer, then investigate a complaint: “I never told you that.” | 55 |
+| 6 | [Is the answer in there at all? From a PDF to searchable pieces](days/06_is_the_answer_in_there/day06.ipynb)<br><sub>RAG · PDF parsing · chunking</sub> | Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost. | 50 |
+| 7 | [Finding the right page: search, how to score it, and a leak](days/07_finding_the_right_page/day07.ipynb)<br><sub>BM25 · embeddings · reranking · nDCG</sub> | Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes. | 70 |
+| 8 | [Did the model make that number up?](days/08_did_it_make_that_up/day08.ipynb)<br><sub>hallucination · grounding · layered checks</sub> | Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot. | 55 |
+| 9 | [520 ways to set up search, and why not to trust the winner](days/09_ways_to_search/day09.ipynb)<br><sub>RAG tuning · Pareto front · winner's curse</sub> | Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck. | 50 |
+| 10 | [An assistant that remembers things nobody said](days/10_a_memory_nobody_asked_for/day10.ipynb)<br><sub>long-term memory · Mem0 · memory poisoning</sub> | Compare four ways to remember a customer, then investigate a complaint: “I never told you that.” | 55 |
 
 ### Week 3 · Is it any good?
 
@@ -79,11 +81,11 @@ Measuring quality without fooling yourself.
 
 | Day | | What you do | Minutes |
 |---|---|---|---|
-| 11 | [Read the failures first](days/11_read_the_failures_first/day11.ipynb) | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 55 |
-| 12 | [Be the judge: label fifty answers](days/12_be_the_judge/day12.ipynb) | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | 70 |
-| 13 | [The score went up, and nothing had improved](days/13_the_score_went_up/day13.ipynb) | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | 45 |
-| 14 | [Is the new version really better? Testing on live customers](days/14_is_the_new_version_better/day14.ipynb) | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | 55 |
-| 15 | [Cheaper, without getting worse](days/15_a_smaller_cheaper_model/day15.ipynb) | Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive. | 55 |
+| 11 | [Read the failures first](days/11_read_the_failures_first/day11.ipynb)<br><sub>error analysis · harness · tool errors</sub> | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 55 |
+| 12 | [Be the judge: label fifty answers](days/12_be_the_judge/day12.ipynb)<br><sub>LLM as a judge · labeling · kappa</sub> | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | 70 |
+| 13 | [The score went up, and nothing had improved](days/13_the_score_went_up/day13.ipynb)<br><sub>judge drift · regression set</sub> | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | 45 |
+| 14 | [Is the new version really better? Testing on live customers](days/14_is_the_new_version_better/day14.ipynb)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | 55 |
+| 15 | [Cheaper, without getting worse](days/15_a_smaller_cheaper_model/day15.ipynb)<br><sub>LoRA · quantization · prompt caching · GRPO</sub> | Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive. | 55 |
 
 ### Week 4 · Keeping it alive
 
@@ -91,10 +93,10 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 
 | Day | | What you do | Minutes |
 |---|---|---|---|
-| 16 | [Somebody hid instructions in a document](days/16_instructions_in_a_filing/day16.ipynb) | Assume the model has been completely fooled, and find out what still protects the customer. | 55 |
-| 17 | [The process dies in the middle of an order](days/17_the_process_dies/day17.ipynb) | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | 50 |
-| 18 | [More customers ask for a person](days/18_more_customers_want_a_person/day18.ipynb) | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | 50 |
-| 19 | [A bad day at the model provider, and a release that looked fine](days/19_a_bad_day_at_the_provider/day19.ipynb) | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | 60 |
+| 16 | [Somebody hid instructions in a document](days/16_instructions_in_a_filing/day16.ipynb)<br><sub>prompt injection · guardrails · least privilege</sub> | Assume the model has been completely fooled, and find out what still protects the customer. | 55 |
+| 17 | [The process dies in the middle of an order](days/17_the_process_dies/day17.ipynb)<br><sub>durable execution · idempotency · race conditions</sub> | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | 50 |
+| 18 | [More customers ask for a person](days/18_more_customers_want_a_person/day18.ipynb)<br><sub>monitoring · incident analysis · rollback</sub> | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | 50 |
+| 19 | [A bad day at the model provider, and a release that looked fine](days/19_a_bad_day_at_the_provider/day19.ipynb)<br><sub>cascades · rate limits · failover · release checks</sub> | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | 60 |
 | 20 | One agent, or several? | being written | |
 
 <!-- /days -->

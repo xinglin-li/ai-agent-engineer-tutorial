@@ -9,6 +9,7 @@ DAY = Day(
         "Assume the model has been completely fooled, and find out what still protects the customer.",
         "假设模型已经被彻底骗了，看看还有什么能保护客户。",
     ),
+    topics="prompt injection · guardrails · least privilege",
     minutes=55,
     real=(
         "The attacks are written by hand, with addresses and phone numbers that lead nowhere. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card",

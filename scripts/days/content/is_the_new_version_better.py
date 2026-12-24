@@ -9,6 +9,7 @@ DAY = Day(
         "Run an experiment whose true result you know, and see which ways of reading it find effects that are not there.",
         "做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。",
     ),
+    topics="A/B tests · CUPED · canary · fair queues",
     minutes=55,
     real=("The customers are simulated, on purpose: only then do you know the true answer and can check the method", "客户是模拟的，这是故意的：只有这样才知道真正的答案，才能检查方法对不对"),
     words=["ab-test", "standard-error", "confidence-interval", "false-alarm", "srm", "cuped", "shadow", "canary", "percentile", "fair-queue"],

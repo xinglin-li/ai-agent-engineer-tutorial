@@ -9,6 +9,7 @@ DAY = Day(
         "A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted.",
         "一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。",
     ),
+    topics="LLM as a judge · labeling · kappa",
     minutes=70,
     real=("Everything: real answers of two models, real verdicts of a third. The labels are yours", "全是真的：两个模型真的回答，第三个模型真的判决。标签由你来打"),
     words=["llm-judge", "label", "reference-answer", "answer-key", "stratified", "agreement-kappa", "confidence-interval"],

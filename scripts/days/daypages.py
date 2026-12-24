@@ -170,7 +170,7 @@ HOME = """<style>
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px;margin:44px 0 6px;padding:0;list-style:none} .steps li{border-top:2px solid var(--line);padding-top:10px;margin:0;font-size:15px} .steps b{display:block;margin-bottom:2px} .bar1{height:6px;border-radius:3px;background:#e9ecf1;max-width:420px;margin:18px 0 4px;overflow:hidden} .bar1 i{display:block;height:100%;background:var(--good);width:0}
 .week{margin-top:46px} .week h2{margin:0} .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:14px;margin-top:14px}
 .days a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none;min-height:150px} .days a:hover{border-color:var(--blue)}
-.days small{color:var(--soft)} .days b{margin:3px 0 6px;line-height:1.4} .days a.yes{border-color:#a9cdb7} .days a.yes small:first-child:after{content:' ✓';color:var(--good);font-weight:700} .more a{margin-right:22px}
+.days small{color:var(--soft)} .days .topics{color:var(--blue);line-height:1.45;margin-bottom:10px} .days small:last-child{margin-top:auto} .days b{margin:3px 0 6px;line-height:1.4} .days a.yes{border-color:#a9cdb7} .days a.yes small:first-child:after{content:' ✓';color:var(--good);font-weight:700} .more a{margin-right:22px}
 .top{display:grid;grid-template-columns:3fr 2fr;gap:50px;align-items:center} .chat a{display:block;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 16px;margin:12px 0;color:inherit;text-decoration:none;font-size:15px} .chat a:nth-child(2){margin-left:26px} .chat a:hover{border-color:var(--blue)} .chat small{color:var(--soft);display:block}
 @media(max-width:820px){.top{grid-template-columns:1fr;gap:10px} .steps{grid-template-columns:1fr 1fr;gap:18px 24px}}
 </style>"""
@@ -181,7 +181,7 @@ def home_page(days: Sequence[Day]) -> None:
     weeks = ""
     for week, (name, about, slugs) in enumerate(WEEKS, 1):
         cards = "".join(
-            f'<a href="{d.folder.name}/index.html" data-slug="{d.slug}"><small>{bi(f"Day {d.number}", f"第 {d.number} 天")}</small><b>{bi(*d.title)}</b><small>{bi(f"{d.minutes} min", f"{d.minutes} 分钟")}</small></a>'
+            f'<a href="{d.folder.name}/index.html" data-slug="{d.slug}"><small>{bi(f"Day {d.number}", f"第 {d.number} 天")}</small><b>{bi(*d.title)}</b><small class="topics">{html.escape(d.topics)}</small><small>{bi(f"{d.minutes} min", f"{d.minutes} 分钟")}</small></a>'
             for d in days
             if d.slug in slugs
         )

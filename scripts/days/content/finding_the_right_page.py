@@ -9,6 +9,7 @@ DAY = Day(
         "Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes.",
         "在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。",
     ),
+    topics="BM25 · embeddings · reranking · nDCG",
     minutes=70,
     real=(
         "The reports, the questions and all search results are real. The two firms and their notes in the last part are invented",

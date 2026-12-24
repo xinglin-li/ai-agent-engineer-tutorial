@@ -111,6 +111,7 @@ class Day:
     slug: str
     title: Pair
     goal: Pair  # one sentence: what you will do and find out
+    topics: str  # what somebody would search for, the same in both languages
     minutes: int
     real: Pair  # what is real today and what is invented
     words: list[str]  # glossary keys explained at the top

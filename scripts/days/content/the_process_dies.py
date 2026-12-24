@@ -9,6 +9,7 @@ DAY = Day(
         "Kill the program at the worst possible moment, start it again, and count how often the customer has bought.",
         "在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。",
     ),
+    topics="durable execution · idempotency · race conditions",
     minutes=50,
     real=("The flow and the broker are the product's own code. The crashes are made on purpose, on your computer", "流程和券商都是产品自己的代码，崩溃是在你的电脑上故意制造的"),
     words=["idempotency-key", "checkpoint", "durable", "retry", "race-condition", "fill"],

@@ -9,6 +9,7 @@ DAY = Day(
         "Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost.",
         "把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。",
     ),
+    topics="RAG · PDF parsing · chunking",
     minutes=50,
     real=(
         "Everything: a real annual report, real questions, and the real output of five programs",

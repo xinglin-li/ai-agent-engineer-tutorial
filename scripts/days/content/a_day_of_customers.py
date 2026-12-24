@@ -9,6 +9,7 @@ DAY = Day(
         "Watch one trading day from both sides, and find the sessions your dashboard gets wrong.",
         "从两边看同一个交易日，把看板数错的那些会话找出来。",
     ),
+    topics="simulated users · success metrics",
     minutes=50,
     real=(
         "The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited",

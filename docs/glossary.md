@@ -2,7 +2,7 @@
 
 English · [中文](glossary.zh-CN.md)
 
-Every technical word used in the tutorial: 121 terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.
+Every technical word used in the tutorial: 125 terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.
 
 [The product](#product) · [Models and how they run](#models) · [Finding documents](#finding) · [Checking answers](#checking) · [Safety and privacy](#safety) · [Measuring and comparing](#measuring) · [Training a model](#training) · [Running a service](#running) · [Finance and filings](#finance)
 
@@ -132,6 +132,7 @@ Every technical word used in the tutorial: 121 terms in plain language, each wit
 | <a id="cuped"></a>**CUPED** | Using what you knew about each customer before the experiment to take out part of the noise. | With it, a real gain was found in 35% of the experiments instead of 30%: free, but no miracle. |
 | <a id="mix-rate"></a>**mix and rate** | Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate). | Of a 3.9-point rise, 2.6 were mix and 1.3 were rate. |
 | <a id="percentile"></a>**p50 and p95** | Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get. | The trained model in our experiments: p50 4 seconds, p95 26 seconds. The usual customer was fine, the unlucky one had left. |
+| <a id="best-of-three"></a>**best of three (self-consistency)** | The same agent answers the same question several times, and the answer that the others agree with most is taken. Nobody needs to know the right one. | Three tries give 14.2%, 14.2% and 9.8%: the answer is 14.2%. |
 
 <a id="training"></a>
 
@@ -175,6 +176,9 @@ Every technical word used in the tutorial: 121 terms in plain language, each wit
 | <a id="fair-queue"></a>**fair queue** | A waiting line that takes turns between customers, so one big customer cannot fill it. | A burst of 100 requests: others wait 2.2 seconds instead of 61. |
 | <a id="slice"></a>**slice** | A part of the cases looked at by itself: one tenant, one kind of request, one way of asking. | The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4 ([day 19](../days/19_a_bad_day_at_the_provider/day19.ipynb)). |
 | <a id="planner"></a>**planner** | The step that splits a question into pieces that can be worked on at the same time. | “Net margin of these four companies?” becomes four lookups. |
+| <a id="multi-agent"></a>**team of agents (multi-agent)** | Several agents that share one task. Each has a conversation, instructions and tools of its own, and they pass results to each other. | “Net margin of these four companies?” One agent looks up four companies in one long conversation; a team gives each company to a researcher of its own. |
+| <a id="supervisor"></a>**supervisor** | An agent that does not do the work itself. It hands out tasks to other agents, reads what comes back, and decides what comes next. | Our supervisor has a tool named `task`. Each call starts a researcher with an empty conversation. |
+| <a id="fan-out"></a>**in parallel (fan-out)** | Several pieces of work are done at the same time, and then everybody waits for the last one. | Four lookups of 20, 25, 30 and 60 seconds take 135 seconds one after the other, and 60 in parallel. |
 
 <a id="finance"></a>
 

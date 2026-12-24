@@ -69,7 +69,7 @@ def day_table(lang: str) -> None:
     for week, (name, about, slugs) in enumerate(WEEKS, 1):
         parts.append((f"### Week {week} · {name[0]}\n\n{about[0]}\n", f"### 第 {week} 周 · {name[1]}\n\n{about[1]}\n")[i])
         parts.append(("| Day | | What you do | Minutes |", "| 天 | | 做什么 | 分钟 |")[i] + "\n|---|---|---|---|")
-        parts += [f"| {d.number} | [{d.title[i]}](days/{d.folder.name}/{file_name(d.slug, lang)}) | {d.goal[i]} | {d.minutes} |" for d in all_days() if d.slug in slugs]
+        parts += [f"| {d.number} | [{d.title[i]}](days/{d.folder.name}/{file_name(d.slug, lang)})<br><sub>{d.topics}</sub> | {d.goal[i]} | {d.minutes} |" for d in all_days() if d.slug in slugs]
         written = {d.slug for d in all_days()}
         parts += [f"| {number(slug)} | {PLANNED[slug][i]} | {('being written', '正在写')[i]} | |" for slug in slugs if slug not in written]
         parts.append("")

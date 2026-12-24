@@ -9,6 +9,7 @@ DAY = Day(
         "Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one.",
         "加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。",
     ),
+    topics="tokens · temperature · chat template · model choice",
     minutes=70,
     real=("Everything. Two real models answered, on two ordinary processor cores without a graphics card", "全是真的。回答的是两个真模型，跑在两个普通的处理器核上，没有显卡"),
     needs=(

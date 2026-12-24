@@ -9,6 +9,7 @@ DAY = Day(
         "Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked.",
         "跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。",
     ),
+    topics="cascades · rate limits · failover · release checks",
     minutes=60,
     real=("Real models answered everything. The customers are simulated, and the bad days were caused on purpose", "回答全是真模型给的。客户是模拟的，出事的日子是故意弄出来的"),
     words=["cascade", "rate-limit", "retry", "failover", "percentile", "parser-tool-call", "release-check", "slice", "adapter"],
