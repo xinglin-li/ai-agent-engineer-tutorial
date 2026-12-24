@@ -7,9 +7,15 @@
 - `ask_supervisor`: the model decides at every turn what to hand out, through the `task` tool of deepagents. A researcher is
   the research agent itself and answers in words.
 
-A researcher sees only its own request and its own tool results, so no context carries every filing. What that costs is
-the hand-off: a figure can be asked for wrongly, found wrongly, or lost when the answer is written. `where_it_went_wrong`
-tells these apart for questions with a known answer per company.
+A researcher sees its own request, the user's question and its own tool results, so no context carries every filing. What
+that costs is the hand-off: a figure can be asked for wrongly, found wrongly, or lost when the answer is written.
+`where_it_went_wrong` tells these apart for questions with a known answer per company.
+
+Five rules around the models come from reading the failures of a first test run, and hold for one agent and for teams:
+a request carries the user's own words (four researchers once came back with the figures of a company nobody had asked
+for); an answer in plain words counts when the reminder to submit it was ignored; whoever has one call left is told to
+hand in what it has; the last calls of a budget are kept for whoever writes the answer; and a lookup that stopped says
+what it had tried, because "did not finish" made a supervisor ask the same thing until the budget was gone.
 """
 
 from __future__ import annotations
@@ -18,9 +24,10 @@ import json
 import operator
 import re
 import time
+from collections import Counter
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Annotated, Any, NotRequired, TypedDict
 
 from langchain.agents import AgentState, create_agent
@@ -51,10 +58,12 @@ from tradeassist.research.wide_questions import PartsTask, grade_parts
 
 MOST_LOOKUPS = 12
 NO_STEP_LIMIT = 500  # the shared budget of model calls ends a run, not its own step limit
+KEPT_BACK = 3  # calls no researcher may use, so that somebody can still write the answer
 
 PLANNER_PROMPT = """You plan the research for a financial question. Answer as if the current date is {as_of}.
 List the lookups that can run at the same time, one per company or independent item. Each goes to a researcher who sees only
 that request, so it must be complete on its own: the company, the figure with its definition, the period and the date.
+Write tickers and names exactly as the question does, and do not add a company name yourself. Ask for figures as filed.
 Do not list arithmetic or comparisons; they are done afterwards from the findings.
 When the question is about one company, or one step needs the result of another, list a single lookup: the question itself."""
 
@@ -63,6 +72,16 @@ RESEARCHER_PROMPT = SYSTEM_PROMPT.replace(
     FINISH, "When you have the answer, call submit_finding with it; nothing else reaches your team."
 )
 FINDING_REMINDER = "Your finding reaches the team only through submit_finding. Call it now with your complete finding."
+LAST_CALL = (
+    "This is your last step. Call submit_final_result now with the best answer you have, and say what is missing."
+)
+LAST_FINDING = "This is your last step. Call submit_finding now with what you have found, and say what is missing."
+REQUEST = """Your part: {part}
+
+It belongs to this question of the user, which you can use to check names, definitions and dates:
+{question}
+
+Work only on your part; colleagues do the rest. Give every figure exactly as filed, with all its digits."""
 
 WRITER_PROMPT = """You write the final answer to a financial question from the findings of your researchers.
 Answer as if the current date is {as_of}. Use only their findings and add no figures of your own; calculate does arithmetic
@@ -73,7 +92,7 @@ it; nothing else reaches the user."""
 SUPERVISOR_PROMPT = """You lead a team that answers financial questions. Answer as if the current date is {as_of}.
 You cannot look anything up yourself: hand lookups to researchers with the task tool. A researcher handles one company or one
 independent item and sees only your description, so include the company, the figure with its definition, the period and the
-date. Start researchers whose work does not depend on each other in the same message; when a step needs an earlier result,
+date. Write tickers and names exactly as the question does, and do not add a company name yourself. Start researchers whose work does not depend on each other in the same message; when a step needs an earlier result,
 wait for it. calculate does arithmetic on their findings. Follow the format the question asks for, give percentages to two
 decimal places, and list the sources. When you have the answer, call submit_final_result with it; nothing else reaches the
 user."""
@@ -97,7 +116,9 @@ class Plan(BaseModel):
 
 class Figure(BaseModel):
     name: str = Field(description="What the figure is, e.g. 'net profit margin'")
-    value: str = Field(description="The figure with its sign and unit, e.g. '12.34%' or '$1,234 million'")
+    value: str = Field(
+        description="The figure exactly as filed, with all its digits, its sign and its unit, e.g. '$1,234,567 thousand'"
+    )
     period: str = Field(description="The period or date it is for, e.g. 'fiscal year ended 2024-12-31'")
     source: str = Field(description="The filing URL, or the XBRL tag and accession number")
 
@@ -116,7 +137,7 @@ class Lookup:
 
     subject: str
     request: str
-    answer: str  # in words; empty when the researcher did not finish
+    answer: str  # in words; empty when the researcher stopped without a result
     figures: list[dict[str, str]]  # the hand-off as fields; empty when the researcher answers in words only
     error: str | None
     seconds: float
@@ -125,8 +146,8 @@ class Lookup:
 
 @dataclass(frozen=True)
 class TeamResult:
-    final: str | None
-    error: str | None
+    final: str | None  # the answer, also when it came in plain words
+    error: str | None  # "no_submit" for such an answer, or why there is none
     calls: int  # model calls of everyone, from the shared budget
     lead: list[ResearchResult]  # whoever talks to the user: the agent alone, the planner and writer, or the supervisor
     lookups: list[Lookup] = field(default_factory=list)
@@ -164,6 +185,7 @@ class _TeamState(TypedDict):
 
 class _Handed(TypedDict):
     ask: Ask
+    question: str
 
 
 class Team:
@@ -171,11 +193,17 @@ class Team:
 
     def __init__(self, model: BaseChatModel, lookup_steps: int = 16) -> None:
         self.model, self.lookup_steps = model, lookup_steps
-        self.single = build_research_graph(model)
+        self.single = build_research_graph(model, last_call=LAST_CALL)
         self.researcher = build_research_graph(
-            model, tools=[*RESEARCH_TOOLS[:-1], submit_finding], prompt=RESEARCHER_PROMPT, reminder=FINDING_REMINDER
+            model,
+            tools=[*RESEARCH_TOOLS[:-1], submit_finding],
+            prompt=RESEARCHER_PROMPT,
+            reminder=FINDING_REMINDER,
+            last_call=LAST_FINDING,
         )
-        self.writer = build_research_graph(model, tools=[calculate, submit_final_result], prompt=WRITER_PROMPT)
+        self.writer = build_research_graph(
+            model, tools=[calculate, submit_final_result], prompt=WRITER_PROMPT, last_call=LAST_CALL
+        )
         self.planner = model.with_structured_output(Plan, include_raw=True)
         self.planned = self._planned()
 
@@ -187,10 +215,13 @@ class Team:
             return {"plan": asks, "lead": [run]}
 
         def hand_out(state: _TeamState) -> str | list[Send]:
-            return "alone" if len(state["plan"]) < 2 else [Send("look_up", {"ask": a}) for a in state["plan"]]
+            if len(state["plan"]) < 2:
+                return "alone"
+            return [Send("look_up", {"ask": a, "question": state["question"]}) for a in state["plan"]]
 
         def one_lookup(state: _Handed, runtime: Runtime[ResearchContext]) -> dict[str, Any]:
-            return {"lookups": [look_up(self, runtime.context, state["ask"].request, state["ask"].subject)]}
+            ask = state["ask"]
+            return {"lookups": [look_up(self, runtime.context, ask.request, state["question"], ask.subject)]}
 
         def write(state: _TeamState, runtime: Runtime[ResearchContext]) -> dict[str, Any]:
             return {"lead": [write_answer(self, runtime.context, state["question"], state["lookups"])]}
@@ -232,16 +263,32 @@ def make_plan(team: Team, ctx: ResearchContext, question: str) -> tuple[list[Ask
     return asks, ResearchResult(text, 0, 1, error, None, [], used, said, sent, sent)
 
 
-def look_up(team: Team, ctx: ResearchContext, request: str, subject: str = "", fields: bool = True) -> Lookup:
+def look_up(
+    team: Team, ctx: ResearchContext, request: str, question: str, subject: str = "", fields: bool = True
+) -> Lookup:
     """One researcher on one request. With `fields` it hands over figures as fields; without, it answers in words."""
     began = time.monotonic()
     graph, prompt = (team.researcher, RESEARCHER_PROMPT) if fields else (team.single, SYSTEM_PROMPT)
-    run = run_task(graph, ctx, request, team.lookup_steps, prompt)
-    found: dict[str, Any] = {"answer": run.final or "", "figures": []}
+    part = f"{subject}: {request}" if subject else request
+    message = REQUEST.format(part=part, question=question)
+    run = run_task(graph, replace(ctx, keep_back=KEPT_BACK), message, team.lookup_steps, prompt)
+    found: dict[str, Any] = {"answer": run.final or run.text or "", "figures": []}
     if fields and run.final:
         found = json.loads(run.final)
+    error = run.error if not found["answer"] and not found["figures"] else None
     seconds = round(time.monotonic() - began, 2)
-    return Lookup(subject, request, found["answer"], found["figures"], run.error, seconds, run)
+    return Lookup(subject, request, found["answer"], found["figures"], error, seconds, run)
+
+
+def _unfinished(x: Lookup) -> str:
+    """What whoever asked can use when a lookup has no result: what it tried, and what it saw last."""
+    tried = ", ".join(f"{name} ({n})" for name, n in Counter(x.run.tools).most_common()) or "nothing"
+    results = [str(m["content"]) for m in x.run.messages if m["role"] == "tool"]
+    last = f" The last thing it saw: {' '.join(results[-1].split())[:300]}" if results else ""
+    return (
+        f"This lookup stopped without a result ({x.error}). It had tried: {tried}.{last} Asked again in the same words "
+        "it will stop in the same way: ask for less, ask differently, or answer without it."
+    )
 
 
 def _findings(lookups: Sequence[Lookup], fields: bool) -> str:
@@ -249,7 +296,7 @@ def _findings(lookups: Sequence[Lookup], fields: bool) -> str:
     for i, x in enumerate(lookups, 1):
         lines = [f"{i}. {x.subject or x.request}"]
         if x.error:
-            lines.append(f"This lookup did not finish ({x.error}).")
+            lines.append(_unfinished(x))
         else:
             if fields:
                 lines += [f"- {f['name']}: {f['value']} ({f['period']}; {f['source']})" for f in x.figures]
@@ -272,7 +319,7 @@ def _used(ctx: ResearchContext, runs: Sequence[ResearchResult]) -> int:
 
 def ask_single(team: Team, ctx: ResearchContext, question: str) -> TeamResult:
     run = run_task(team.single, ctx, question, NO_STEP_LIMIT)
-    return TeamResult(run.final, run.error, _used(ctx, [run]), [run])
+    return TeamResult(run.final or run.text, run.error, _used(ctx, [run]), [run])
 
 
 def ask_planned(team: Team, ctx: ResearchContext, question: str) -> TeamResult:
@@ -281,7 +328,7 @@ def ask_planned(team: Team, ctx: ResearchContext, question: str) -> TeamResult:
     lead, lookups = state["lead"], state["lookups"]
     plan = [a.model_dump() for a in state["plan"]]
     used = _used(ctx, [*lead, *(x.run for x in lookups)])
-    return TeamResult(lead[-1].final, lead[-1].error, used, lead, lookups, plan)
+    return TeamResult(lead[-1].final or lead[-1].text, lead[-1].error, used, lead, lookups, plan)
 
 
 class _LeadState(AgentState[Any]):
@@ -298,6 +345,8 @@ class _SameRules(AgentMiddleware[_LeadState, ResearchContext]):
     def wrap_model_call(self, request: Any, handler: Callable[[Any], Any]) -> Any:
         budget = request.runtime.context.budget
         if budget is not None:
+            if budget.left() <= 1:
+                request = request.override(messages=[*request.messages, HumanMessage(LAST_CALL)])
             budget.take()
         return handler(request)
 
@@ -323,9 +372,9 @@ def ask_supervisor(team: Team, ctx: ResearchContext, question: str) -> TeamResul
     lookups: list[Lookup] = []
 
     def researcher(state: dict[str, Any]) -> dict[str, Any]:
-        found = look_up(team, ctx, str(state["messages"][-1].content), fields=False)
+        found = look_up(team, ctx, str(state["messages"][-1].content), question, fields=False)
         lookups.append(found)
-        return {"messages": [AIMessage(found.answer or f"This lookup did not finish ({found.error}).")]}
+        return {"messages": [AIMessage(found.answer or _unfinished(found))]}
 
     helper: CompiledSubAgent = {"name": "researcher", "description": RESEARCHER, "runnable": RunnableLambda(researcher)}
     graph = create_agent(
@@ -336,7 +385,8 @@ def ask_supervisor(team: Team, ctx: ResearchContext, question: str) -> TeamResul
         context_schema=ResearchContext,
     )
     lead = run_task(graph, ctx, question, NO_STEP_LIMIT, SUPERVISOR_PROMPT)
-    return TeamResult(lead.final, lead.error, _used(ctx, [lead, *(x.run for x in lookups)]), [lead], lookups)
+    used = _used(ctx, [lead, *(x.run for x in lookups)])
+    return TeamResult(lead.final or lead.text, lead.error, used, [lead], lookups)
 
 
 @dataclass(frozen=True)

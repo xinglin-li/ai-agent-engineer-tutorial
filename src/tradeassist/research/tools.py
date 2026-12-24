@@ -47,11 +47,15 @@ class Budget:
         self.calls, self.used = calls, 0
         self._lock = threading.Lock()
 
-    def take(self) -> None:
+    def left(self, keep: int = 0) -> int:
+        """Calls that may still be made by an agent that has to leave `keep` of them to somebody else."""
+        return self.calls - keep - self.used
+
+    def take(self, keep: int = 0) -> None:
         """Count one call before it is made; raises when none is left."""
         with self._lock:
-            if self.used >= self.calls:
-                raise BudgetSpent(f"all {self.calls} model calls are used")
+            if self.left(keep) <= 0:
+                raise BudgetSpent(f"{self.used} of {self.calls} model calls are used, {keep} are kept back")
             self.used += 1
 
 
@@ -69,6 +73,7 @@ class ResearchContext:
     top_k: int = 6
     vector_cache: dict[str, np.ndarray] = field(default_factory=dict)  # embeddings per accession; share it across tasks
     budget: Budget | None = None  # None leaves only the step limit of each run
+    keep_back: int = 0  # calls of the budget this agent may not use: they belong to whoever writes the answer
 
     def index_for(self, accessions: list[str]) -> ResearchIndex | None:
         """An index over the tenant-visible chunks of these filings; None when there are none."""

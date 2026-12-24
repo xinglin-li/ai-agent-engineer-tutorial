@@ -880,7 +880,7 @@ def read_the_failures(day: Day) -> Page:
     lost = next(r for r in runs if r["end"] == "never submitted" and "MSFT" in r["question"])
     stuck = max((r for r in runs if r["version"] == "first tools"), key=lambda r: most_repeated(r)[1])
     call, times = most_repeated(stuck)
-    order = {q: i for i, q in enumerate(sorted({r["id"] for r in runs}, key=lambda q: [next(r["end"] for r in runs if r["id"] == q and r["version"] == v) != "right" for v in reversed(versions)]))}
+    order = {q: i for i, q in enumerate(sorted(sorted({r["id"] for r in runs}), key=lambda q: [next(r["end"] for r in runs if r["id"] == q and r["version"] == v) != "right" for v in reversed(versions)]))}
     maps = []
     for v in versions:
         mine = sorted((r for r in runs if r["version"] == v), key=lambda r: order[r["id"]])

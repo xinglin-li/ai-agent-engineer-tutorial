@@ -38,8 +38,9 @@ def _balance(year: int, value: float) -> dict[str, object]:
     return row
 
 
-def _store() -> CorpusStore:
-    """Six companies, 2021 to 2024: revenue grows 10%, then 30%, then 5% plus the company's number in percent."""
+def _store(more: dict[str, dict[str, list[dict[str, object]]]] | None = None) -> CorpusStore:
+    """Six companies, 2021 to 2024: revenue grows 10%, then 30%, then 5% plus the company's number in percent. `more` are
+    figures a company files under further names."""
     store = CorpusStore()
     for i, ticker in enumerate(["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"], 1):
         revenue = [100e6, 110e6, 143e6, 143e6 * (1.05 + i / 100)]
@@ -48,6 +49,7 @@ def _store() -> CorpusStore:
             "NetIncomeLoss": [_year(2024, revenue[-1] * i / 50)],
             "AssetsCurrent": [_balance(2022 + k, 50e6 * (1 + k + i / 10)) for k in range(3)],
             "LiabilitiesCurrent": [_balance(2022 + k, 50e6) for k in range(3)],
+            **(more or {}).get(ticker, {}),
         }
         units = {tag: {"label": tag, "units": {"USD": rows}} for tag, rows in facts.items()}
         store.add_facts(str(i), ticker, {"facts": {"us-gaap": units}})
@@ -99,6 +101,32 @@ def test_every_company_is_graded_on_its_own_figure() -> None:
     graded = grade_parts(item, swapped)
     assert graded.right == {a: False, b: False, c: True} and not graded.all_right
     assert graded.share == pytest.approx(1 / 3)
+
+
+def test_a_percentage_may_be_written_without_its_sign() -> None:
+    # The question says “in percent”, so 6.70 is the same answer as 6.70%. It is not the same as $6.70 or 6.70 million.
+    item = generate_wide(_known(), AS_OF, width=1, n=2, seed=0)[1]
+    ticker, figure = next(iter(item.truth.items()))
+    assert "net profit margin" in item.task.question and figure.endswith("%")
+    assert grade_parts(item, figure.rstrip("%")).all_right
+    assert grade_parts(item, f"{ticker}: {figure.rstrip('%')}").all_right
+    assert not grade_parts(item, f"${figure.rstrip('%')}").all_right
+    assert not grade_parts(item, f"{figure.rstrip('%')} million").all_right
+
+
+def test_a_figure_with_two_readings_is_never_asked_for() -> None:
+    # Some companies file two revenue figures for one year. Then two answers are right and only one would be counted.
+    more = {
+        "AAA": {"Revenues": [_year(2023, 143e6), _year(2024, 170e6)]},  # for 2024 this one is 12% higher
+        "BBB": {"Revenues": [_year(2023, 143e6), _year(2024, 143e6 * 1.07)]},  # this one says the same
+        "CCC": {"ProfitLoss": [_year(2024, 143e6 * 1.08 * 3 / 50 * 1.2)]},  # profit with the share of minority owners
+    }
+    store = _store(more)
+    assert set(measures(store, "AAA", AS_OF)) == {"ratio"}
+    assert measures(store, "BBB", AS_OF) == _known()["BBB"] and len(_known()["BBB"]) == 3
+    assert set(measures(store, "CCC", AS_OF)) == {"growth", "ratio"}
+    asked = {t for item in generate_steps(store, TICKERS, AS_OF, n=6, seed=0) for t in item.task.tickers}
+    assert asked == set(TICKERS) - {"AAA"}  # one of AAA's three growth rates has two readings
 
 
 def test_a_company_the_answer_leaves_out_is_wrong() -> None:

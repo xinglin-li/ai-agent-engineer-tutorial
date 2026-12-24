@@ -74,6 +74,7 @@ class ResearchState(TypedDict):
     docs: Annotated[dict[str, str], _merge_docs]
     final: Annotated[str | None, _keep_final]
     reminded: bool
+    limit: int  # model calls this run may make
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,7 @@ class ResearchResult:
     tool_calls: int
     steps: int
     error: str | None
-    text: str | None = None  # the last assistant text, kept when the model answered without submitting
+    text: str | None = None  # the last assistant text, kept when the model ended with words and without submitting
     tools: list[str] = field(default_factory=list)  # tool names in call order
     tokens: int = 0  # prompt plus completion tokens over all model calls, when the server reports them
     messages: list[dict[str, Any]] = field(default_factory=list)  # the conversation in OpenAI chat format
@@ -140,18 +141,24 @@ def build_research_graph(
     tools: Sequence[BaseTool] = RESEARCH_TOOLS,
     prompt: str = SYSTEM_PROMPT,
     reminder: str = SUBMIT_REMINDER,
+    last_call: str | None = None,
 ) -> Any:
     """`view` decides what the model is shown at each step, for example trimmed tool results. The state, and so the
     record of the run, keeps every message in full. Other `tools` and another `prompt` make a member of a team; one of
-    the tools has to set `final`, which ends the run."""
+    the tools has to set `final`, which ends the run. `last_call` is said to the model when it has one call left, so that
+    it hands in what it has instead of being cut off."""
     bound = model.bind_tools(tools)
 
     def agent(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict[str, Any]:
-        if runtime.context.budget is not None:
-            runtime.context.budget.take()
+        budget, keep = runtime.context.budget, runtime.context.keep_back
+        left = state["limit"] - _steps(state["messages"])
+        if budget is not None:
+            left = min(left, budget.left(keep))
+            budget.take(keep)
         system = SystemMessage(prompt.format(as_of=runtime.context.as_of.isoformat()))
         shown = view(state["messages"]) if view else state["messages"]
-        return {"messages": [bound.invoke([system, *shown])]}
+        said = [HumanMessage(last_call)] if last_call and left <= 1 else []
+        return {"messages": [*said, bound.invoke([system, *shown, *said])]}
 
     def after_agent(state: ResearchState) -> str:
         last = state["messages"][-1]
@@ -181,7 +188,13 @@ def run_task(
 ) -> ResearchResult:
     """Run one task. Each agent step and each tool step counts towards `max_steps` agent turns. `prompt` is the one the
     graph was built with, for the record of the conversation."""
-    state: ResearchState = {"messages": [HumanMessage(question)], "docs": {}, "final": None, "reminded": False}
+    state: ResearchState = {
+        "messages": [HumanMessage(question)],
+        "docs": {},
+        "final": None,
+        "reminded": False,
+        "limit": max_steps,
+    }
     messages: list[AnyMessage] = []
     final: str | None = None
     error: str | None = None
@@ -202,8 +215,9 @@ def run_task(
         record({"final": final, "error": error})
     if error is None and not final:
         error = "no_submit"
-    last = messages[-1] if messages else None
-    text = str(last.content) if isinstance(last, AIMessage) and error == "no_submit" else None
+    last = next((m for m in reversed(messages) if isinstance(m, AIMessage)), None)
+    in_words = last is not None and not last.tool_calls and error in ("no_submit", "step_limit", "budget")
+    text = str(last.content) if last is not None and in_words else None
     return ResearchResult(
         final if error is None else None,
         _tool_calls(messages),

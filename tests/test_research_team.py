@@ -148,22 +148,84 @@ def test_an_unusable_plan_falls_back_to_the_single_agent(ctx: ResearchContext) -
     assert ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION).final == "ok"
 
 
-def test_the_writer_is_told_which_lookup_did_not_finish(ctx: ResearchContext) -> None:
+def test_a_researcher_is_told_whose_figure_it_is_and_what_the_user_asked(ctx: ResearchContext) -> None:
+    # In our first test run the planner named the company beside the request and not in it. The code passed on only the
+    # request, and four researchers for four companies all came back with the figures of a fifth one.
+    asked = []
+
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        if role == "planner":
+            request = "The current ratio for the most recent fiscal year"
+            return _say(_call("Plan", lookups=[{"subject": t, "request": request} for t in ("AAA", "BBB")]))
+        if role == "researcher":
+            asked.append(str(messages[1].content))
+            return _finding(_company(messages))
+        return _say(_call("submit_final_result", final_result="x"))
+
+    ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION)
+    assert sorted(text.splitlines()[0] for text in asked) == [
+        f"Your part: {t}: The current ratio for the most recent fiscal year" for t in ("AAA", "BBB")
+    ]
+    assert all(QUESTION in text for text in asked)
+
+
+def test_an_answer_in_plain_words_counts_for_everybody(ctx: ResearchContext) -> None:
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        if role == "planner":
+            return _plan("AAA", "BBB")
+        return AIMessage("AAA had 10.00%." if role == "researcher" else "AAA 10.00%, BBB 20.00%")  # never the tool
+
+    team = Team(ByRole(reply=reply))
+    planned = ask_planned(team, ctx, QUESTION)
+    assert planned.final == "AAA 10.00%, BBB 20.00%" and planned.error == "no_submit"  # the slip stays on record
+    assert planned.lookups[0].answer == "AAA had 10.00%." and planned.lookups[0].error is None
+    single = ask_single(team, ctx, QUESTION)
+    assert single.final == "AAA 10.00%, BBB 20.00%" and single.error == "no_submit"
+
+
+def test_the_writer_learns_what_an_unfinished_lookup_had_tried(ctx: ResearchContext) -> None:
     shown = []
 
     def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
         if role == "planner":
             return _plan("AAA", "BBB")
         if role == "researcher" and _company(messages) == "BBB":
-            return AIMessage("I am not sure.")  # never submits a finding
+            return _say(_call("calculate", expression=f"{len(messages)}*2"))  # calculates until it is stopped
         if role == "researcher":
             return _finding("AAA")
         shown.append(str(messages[-1].content))
         return _say(_call("submit_final_result", final_result="AAA 10.00%; BBB could not be found"))
 
-    result = ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION)
-    assert result.lookups[1].error == "no_submit" and result.final is not None
-    assert "2. BBB\nThis lookup did not finish (no_submit)." in shown[0]
+    result = ask_planned(Team(ByRole(reply=reply), lookup_steps=4), ctx, QUESTION)
+    assert result.lookups[1].error == "step_limit" and result.final is not None
+    unfinished = shown[0].split("2. BBB")[1]
+    assert "stopped without a result (step_limit)" in unfinished and "calculate (4)" in unfinished
+    assert "Asked again in the same words it will stop in the same way" in unfinished
+
+
+def test_whoever_has_one_call_left_is_told_to_hand_in(ctx: ResearchContext) -> None:
+    told = {}
+
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        if role == "planner":
+            return _plan("AAA", "BBB")
+        if "last step" in str(messages[-1].content):
+            told[role] = str(messages[-1].content)
+            return (
+                _finding(_company(messages))
+                if role == "researcher"
+                else _say(_call("submit_final_result", final_result="late"))
+            )
+        return _say(_call("calculate", expression=f"{len(messages)}+1"))
+
+    team = Team(ByRole(reply=reply), lookup_steps=5)
+    result = ask_planned(team, ctx, QUESTION)
+    assert [x.error for x in result.lookups] == [None, None] and [x.run.steps for x in result.lookups] == [5, 5]
+    assert "submit_finding" in told["researcher"]
+    ctx.budget = Budget(6)  # the agent alone has no step limit of its own, only the budget
+    alone = ask_single(team, ctx, QUESTION)
+    assert alone.final == "late" and alone.error is None and alone.calls == 6
+    assert "submit_final_result" in told["single"]
 
 
 @needs_deepagents
@@ -190,25 +252,43 @@ def test_the_supervisor_model_hands_out_the_work_itself(ctx: ResearchContext) ->
 
 
 @needs_deepagents
+def test_a_lookup_that_failed_tells_the_supervisor_something_it_can_use(ctx: ResearchContext) -> None:
+    seen = []
+
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        if role == "single":
+            assert QUESTION in str(messages[1].content)  # the researcher sees the user's own words too
+            return _say(_call("calculate", expression=f"{len(messages)}+1"))
+        if messages[-1].type != "tool":
+            return _say(_call("task", description="Net margin of AAA", subagent_type="researcher"))
+        seen.append(str(messages[-1].content))
+        return _say(_call("submit_final_result", final_result="AAA is not available"))
+
+    ask_supervisor(Team(ByRole(reply=reply), lookup_steps=3), ctx, QUESTION)
+    assert "stopped without a result (step_limit)" in seen[0] and "calculate (3)" in seen[0]
+
+
+@needs_deepagents
 def test_the_supervisor_is_reminded_once_to_submit(ctx: ResearchContext) -> None:
     replies = iter([AIMessage("BBB."), AIMessage("Still BBB."), AIMessage("never asked")])
     result = ask_supervisor(Team(ByRole(reply=lambda role, messages: next(replies))), ctx, QUESTION)
-    assert result.final is None and result.error == "no_submit"
+    assert result.final == "Still BBB." and result.error == "no_submit"
     assert next(replies).content == "never asked"
 
 
-def test_everyone_spends_from_one_budget(ctx: ResearchContext) -> None:
+def test_everyone_spends_from_one_budget_and_the_last_calls_are_kept_for_the_answer(ctx: ResearchContext) -> None:
     def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
         if role == "planner":
             return _plan("AAA", "BBB")
         if role == "researcher":
             return _say(_call("calculate", expression=f"{len(messages)}+1"))  # keeps calculating
-        return _say(_call("submit_final_result", final_result="late"))
+        return _say(_call("submit_final_result", final_result="what we have"))
 
-    ctx.budget = Budget(9)
+    ctx.budget = Budget(12)
     result = ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION)
-    assert result.final is None and result.error == "budget" and result.calls == 9
     assert {x.error for x in result.lookups} == {"budget"}
+    # 1 for the plan, 8 for the researchers, 3 kept back; the writer needs one of those
+    assert result.final == "what we have" and result.error is None and result.calls == 10
 
 
 @needs_deepagents
@@ -220,11 +300,11 @@ def test_the_supervisor_and_its_researchers_share_the_budget_too(ctx: ResearchCo
             )
         return _say(_call("submit_final_result", final_result="AAA margin 10.00%"))
 
-    ctx.budget = Budget(5)
+    ctx.budget = Budget(7)
     result = ask_supervisor(Team(ByRole(reply=reply)), ctx, QUESTION)
-    assert result.error == "budget" and result.calls == 5
-    # supervisor, lookup, supervisor, lookup, supervisor: the third lookup finds nothing left, and so does the supervisor
-    assert [x.error for x in result.lookups] == [None, None, "budget"]
+    assert result.error == "budget" and result.calls == 7
+    # supervisor, lookup, supervisor, lookup, supervisor; three calls are kept for the supervisor, which wastes them too
+    assert [x.error for x in result.lookups] == [None, None, "budget", "budget", "budget"]
 
 
 def test_tokens_add_up_over_the_whole_team(ctx: ResearchContext) -> None:
@@ -267,13 +347,13 @@ def test_the_writing_step_can_be_run_again_from_a_saved_record(ctx: ResearchCont
         if role == "planner":
             return _plan("AAA", "BBB")
         if role == "researcher" and _company(messages) == "BBB":
-            return AIMessage("I am not sure.")
+            return _say(_call("calculate", expression=f"{len(messages)}*2"))
         if role == "researcher":
             return _finding("AAA")
         shown.append(str(messages[-1].content))
         return _say(_call("submit_final_result", final_result="x"))
 
-    team = Team(ByRole(reply=reply))
+    team = Team(ByRole(reply=reply), lookup_steps=3)
     tasks = [_item().task]
     [record] = run_arm(tasks, ask_planned, team, lambda t: ctx, "planned", calls_for=lambda t: 30, workers=1)
     write_answer(team, ctx, QUESTION, saved_lookups(TeamRecord(**json.loads(json.dumps(record.__dict__)))))

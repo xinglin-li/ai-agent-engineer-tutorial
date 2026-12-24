@@ -4,8 +4,10 @@
 split them. "Steps" questions stay with one company and need the result of the first step (the year revenue grew fastest)
 before the second (the current ratio at that year's end), so splitting them buys nothing.
 
-Truth is computed from XBRL as filed by the question date, like `xbrl_questions`. Every figure is graded on its own, next to
-the company it belongs to: an answer with the right numbers beside the wrong names is wrong.
+Truth is computed from XBRL as filed by the question date, like `xbrl_questions`. Some companies file two different figures
+under two names of the same thing (total revenue, and revenue from contracts with customers). Then two answers are right, so
+such a figure is not asked for. Every figure is graded on its own, next to the company it belongs to: an answer with the
+right numbers beside the wrong names is wrong.
 """
 
 from __future__ import annotations
@@ -17,8 +19,8 @@ from dataclasses import dataclass
 from datetime import date
 
 from tradeassist.research.datasets import ResearchTask
-from tradeassist.research.grade import numeric_match
-from tradeassist.research.store import CorpusStore
+from tradeassist.research.grade import extract_numbers, numeric_match
+from tradeassist.research.store import CorpusStore, Fact
 from tradeassist.research.xbrl_questions import NET_INCOME, REVENUE, _annual, _day, _growth, _instant
 
 ASK = {
@@ -60,18 +62,33 @@ def _current_ratio(store: CorpusStore, ticker: str, end: date, as_of: date) -> f
     return assets.value / liabilities.value if assets and liabilities and liabilities.value else None
 
 
+def _readings(store: CorpusStore, ticker: str, tags: Sequence[str], end: date, as_of: date) -> list[list[Fact]]:
+    """The annual values under every tag that has one for the fiscal year ending on `end`, newest first."""
+    series = (store.series(ticker, tag, annual=True, as_of=as_of, first_reported=False, limit=4) for tag in tags)
+    return [values for values in series if any(f.end == end for f in values)]
+
+
+def _agreed(values: Sequence[float | None]) -> float | None:
+    """The one figure all readings give, to within the 1% the grader allows; None when they give different ones."""
+    known = [v for v in values if v is not None]
+    if not known or any(abs(v - known[0]) > 0.01 * abs(known[0]) for v in known):
+        return None
+    return known[0]
+
+
 def measures(store: CorpusStore, ticker: str, as_of: date) -> dict[str, float]:
-    """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks is left out."""
+    """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks, or files in two
+    versions, is left out."""
     revenue = _annual(store, ticker, REVENUE, as_of)
     if revenue is None:
         return {}
-    latest = revenue[1][0]
-    income = _annual(store, ticker, NET_INCOME, as_of)
-    same_year = next((f for f in income[1] if f.end == latest.end), None) if income else None
+    end = revenue[1][0].end
+    revenues = [revenue[1], *(r for r in _readings(store, ticker, REVENUE, end, as_of) if r[0].end == end)]
+    profits = [next(f.value for f in r if f.end == end) for r in _readings(store, ticker, NET_INCOME, end, as_of)]
     found = {
-        "growth": _growth(revenue[1]),
-        "margin": same_year.value / latest.value * 100 if same_year and latest.value else None,
-        "ratio": _current_ratio(store, ticker, latest.end, as_of),
+        "growth": _agreed([_growth(r) for r in revenues]),
+        "margin": _agreed([p / r[0].value * 100 for p in profits for r in revenues if r[0].value]),
+        "ratio": _current_ratio(store, ticker, end, as_of),
     }
     return {k: v for k, v in found.items() if v is not None}
 
@@ -146,8 +163,11 @@ def generate_steps(store: CorpusStore, tickers: Sequence[str], as_of: date, n: i
     out: list[PartsTask] = []
     for ticker in order:
         revenue = _annual(store, ticker, REVENUE, as_of)
-        values = revenue[1] if revenue else []
-        growth = [_growth(values[k : k + 2]) for k in range(3)]
+        if revenue is None:
+            continue
+        values = revenue[1]
+        others = [r for r in _readings(store, ticker, REVENUE, values[0].end, as_of) if r[0].end == values[0].end]
+        growth = [_agreed([_growth(r[k : k + 2]) for r in (values, *others)]) for k in range(3)]
         rates = [g for g in growth if g is not None]
         if len(rates) < 3 or sorted(rates)[-1] - sorted(rates)[-2] < 1:
             continue  # a missing year, or no clear fastest one
@@ -181,8 +201,22 @@ def _beside(names: Sequence[str], answer: str) -> dict[str, str]:
     return text
 
 
+def _says(figure: str, text: str) -> bool:
+    """Whether the text gives this figure. The questions ask for growth and margin "in percent", so 6.70 is as good as
+    6.70%; an amount of money or a number of millions is not."""
+    if numeric_match(f"**{figure}**", text) == 1.0:
+        return True
+    bare = [n for n in extract_numbers(text) if n.unit == "" and not n.scaled and n.decimal]
+    percent = float(figure.rstrip("%"))
+    return figure.endswith("%") and any(
+        abs(abs(n.value) - abs(percent)) <= 0.01 * abs(percent) and not (n.signed == 1 and percent < 0)
+        for n in bare
+        if not (n.signed == -1 and percent > 0)
+    )
+
+
 def grade_parts(item: PartsTask, answer: str) -> PartsGrade:
     beside = _beside(list(item.truth), answer) if len(item.task.tickers) > 1 else dict.fromkeys(item.truth, answer)
-    right = {part: numeric_match(f"**{figure}**", beside[part]) == 1.0 for part, figure in item.truth.items()}
+    right = {part: _says(figure, beside[part]) for part, figure in item.truth.items()}
     named = HIGHEST.findall(answer)
     return PartsGrade(right, None if item.best is None else bool(named) and named[-1] == item.best)
