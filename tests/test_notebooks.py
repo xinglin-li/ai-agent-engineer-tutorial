@@ -51,7 +51,9 @@ def test_an_experiment_is_saved_with_the_results_of_our_run_or_says_that_there_a
 
 
 def test_the_results_name_nobody_and_no_folder_of_our_computers() -> None:
-    private = re.compile(r"[A-Z]:\\\\|/Users/\w|/home/\w|\b[\w.+-]+@(?!v?\d)[\w-]+\.(?:com|org|net)\b|\bhf_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9]{20,}")
+    private = re.compile(
+        r"[A-Z]:\\\\|/Users/\w|/home/\w|\b[\w.+-]+@(?!v?\d)[\w-]+\.(?:com|org|net)\b|\bhf_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9]{20,}"
+    )
     for path in NOTEBOOKS:
         found = private.findall(path.read_text(encoding="utf-8"))
         assert found == [], path.name
@@ -364,3 +366,12 @@ def test_twentieth_notebook_covers_the_lesson() -> None:
         "20-results.json",
     ]:
         assert needle in text, needle
+
+
+def test_no_result_brings_scripts_along() -> None:
+    """Colab adds buttons and scripts to its tables. On our pages they do nothing but complain."""
+    for path in NOTEBOOKS:
+        for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:
+            for output in cell.get("outputs", []):
+                shown = "".join(output.get("data", {}).get("text/html", []))
+                assert "<script" not in shown and "colab-df" not in shown, path.name

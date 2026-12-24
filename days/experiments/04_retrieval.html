@@ -146,10 +146,7 @@ NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, data, packages</h2>
 <span class="n">bm25_fb</span><span class="p">,</span> <span class="n">bm25_fq</span> <span class="o">=</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">fb_chunks</span><span class="p">),</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">fq_docs</span><span class="p">)</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">bm25_fb</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
             <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">bm25_fq</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)))]</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out>
-  <div id="df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de">
-    <div>
-<table>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -172,49 +169,7 @@ NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, data, packages</h2>
       <td>0.515</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><h2>3. Search by meaning</h2>
+</table></div></div><h2>3. Search by meaning</h2>
 <p>An embedding model turns a text into a list of numbers; texts that mean something similar get similar numbers. All texts are turned once, then each question is compared with all of them. These models want a fixed sentence in front of a question (<code>PREFIX</code>).</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">PREFIX</span> <span class="o">=</span> <span class="s2">"Represent this sentence for searching relevant passages: "</span>
 <span class="n">dense</span> <span class="o">=</span> <span class="p">{}</span>
@@ -227,10 +182,7 @@ NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, data, packages</h2>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="n">fb_i</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
                     <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="n">fq_i</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">))))</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>bge-small embedded in 289 s
-bge-base embedded in 787 s</pre>
-  <div id="df-f3475eff-dbbf-4216-9e99-fcaf87684887">
-    <div>
-<table>
+bge-base embedded in 787 s</pre><table>
   <thead>
     <tr>
       <th></th>
@@ -271,49 +223,7 @@ bge-base embedded in 787 s</pre>
       <td>0.7415</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-f3475eff-dbbf-4216-9e99-fcaf87684887')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-f3475eff-dbbf-4216-9e99-fcaf87684887 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-f3475eff-dbbf-4216-9e99-fcaf87684887');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><h2>4. Mix the lists, then look again</h2>
+</table></div></div><h2>4. Mix the lists, then look again</h2>
 <p>For mixing only the <em>places</em> in the two lists count, so it does not matter that the scores of the two methods cannot be compared. The reranker reads question and text together, which is slower and usually more precise.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">fused</span><span class="p">(</span><span class="n">fb_or_fq</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
     <span class="n">b</span> <span class="o">=</span> <span class="n">bm25_fb</span> <span class="k">if</span> <span class="n">fb_or_fq</span> <span class="o">==</span> <span class="s2">"fb"</span> <span class="k">else</span> <span class="n">bm25_fq</span>
@@ -331,10 +241,7 @@ bge-base embedded in 787 s</pre>
         <span class="k">return</span> <span class="n">ids</span><span class="p">(</span><span class="n">rerank</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">candidates</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">))))</span>
 
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">reranked</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="s2">"fb"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">reranked</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="s2">"fq"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">)))</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out>
-  <div id="df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5">
-    <div>
-<table>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -402,49 +309,7 @@ bge-base embedded in 787 s</pre>
       <td>0.6413</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><p><strong>How to read it.</strong> <code>hit@5</code>: is the right page among the first five? <code>ndcg@10</code>: how good is the order of the first ten, from 0 to 1? The careful second look costs ten to thirty times the time here and wins almost nothing. These two rerankers are small and a few years old; newer ones do better (notebooks 09 and 16).</p>
+</table></div></div><p><strong>How to read it.</strong> <code>hit@5</code>: is the right page among the first five? <code>ndcg@10</code>: how good is the order of the first ten, from 0 to 1? The careful second look costs ten to thirty times the time here and wins almost nothing. These two rerankers are small and a few years old; newer ones do better (notebooks 09 and 16).</p>
 <h2>5. Question by question</h2>
 <p>Two averages side by side hide a lot. So we compare on the same questions: how many does one method win, how many does it lose, and in what range could the true difference lie (95% interval)?</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">paired_table</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">metric_by_task</span><span class="p">):</span>
@@ -462,10 +327,7 @@ bge-base embedded in 787 s</pre>
     <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 
 
-<span class="n">paired_table</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span></pre></div><div class=out>
-  <div id="df-e01a7f7c-d345-4822-a8d4-34070e0a06b7">
-    <div>
-<table>
+<span class="n">paired_table</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -580,49 +442,7 @@ bge-base embedded in 787 s</pre>
       <td>0.0000</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-e01a7f7c-d345-4822-a8d4-34070e0a06b7')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-e01a7f7c-d345-4822-a8d4-34070e0a06b7 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-e01a7f7c-d345-4822-a8d4-34070e0a06b7');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><p>Beating the simplest method is easy. The comparison that matters for the product is against the <em>best single</em> method: do mixing or a second look add anything to <code>bge-base</code>?</p>
+</table></div></div><p>Beating the simplest method is easy. The comparison that matters for the product is against the <em>best single</em> method: do mixing or a second look add anything to <code>bge-base</code>?</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">paired_table</span><span class="p">(</span><span class="s2">"bge-base"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span></pre></div></div><h2>6. Who may see what, again</h2>
 <p>Search by meaning must also leave out other firms' notes before it picks the best ones.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.notes</span><span class="w"> </span><span class="kn">import</span> <span class="n">tenant_notes</span>

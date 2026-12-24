@@ -192,10 +192,7 @@ NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, packages, model server</h2>
 <span class="n">by_kind</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">sessions</span><span class="o">=</span><span class="p">(</span><span class="s2">"session_id"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">true</span><span class="o">=</span><span class="p">(</span><span class="s2">"true_success"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span>
                                  <span class="n">observed</span><span class="o">=</span><span class="p">(</span><span class="s2">"observed_success"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">by_kind</span><span class="p">[</span><span class="s2">"gap"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">by_kind</span><span class="p">[</span><span class="s2">"observed"</span><span class="p">]</span> <span class="o">-</span> <span class="n">by_kind</span><span class="p">[</span><span class="s2">"true"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">by_kind</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"gap"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 108, 'observed_only': 1, 'true_only': 9, 'neither': 2}</pre>
-  <div id="df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4">
-    <div>
-<table>
+<span class="n">by_kind</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"gap"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 108, 'observed_only': 1, 'true_only': 9, 'neither': 2}</pre><table>
   <thead>
     <tr>
       <th></th>
@@ -270,49 +267,7 @@ NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, packages, model server</h2>
       <td>0.00</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">tp</span> <span class="o">=</span> <span class="p">((</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</table></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">tp</span> <span class="o">=</span> <span class="p">((</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="n">precision</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># when the metric says success, how often is it true</span>
 <span class="n">recall</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>         <span class="c1"># of the true successes, how many does it count</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"proxy precision </span><span class="si">{</span><span class="n">precision</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, recall </span><span class="si">{</span><span class="n">recall</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -381,10 +336,7 @@ I will draft a market order to buy 75 shares of JPM for you to review. Confirm i
 <span class="n">rule</span> <span class="o">=</span> <span class="n">run_day</span><span class="p">(</span><span class="n">build_graph</span><span class="p">(</span><span class="n">RuleAgentModel</span><span class="p">(</span><span class="n">error_rate</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">)),</span> <span class="n">broker_r</span><span class="p">,</span> <span class="n">people_r</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
 <span class="n">rule_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">intent</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="s2">"rule_true"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">true_success</span><span class="p">}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rule</span><span class="p">])</span>
 <span class="n">compare</span> <span class="o">=</span> <span class="n">by_kind</span><span class="p">[[</span><span class="s2">"true"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"true"</span><span class="p">:</span> <span class="s2">"qwen_true"</span><span class="p">})</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rule_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
-<span class="n">compare</span></pre></div><div class=out>
-  <div id="df-de69fd48-2e05-43c9-8fbe-8db55875e40e">
-    <div>
-<table>
+<span class="n">compare</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -439,49 +391,7 @@ I will draft a market order to buy 75 shares of JPM for you to review. Confirm i
       <td>0.94</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-de69fd48-2e05-43c9-8fbe-8db55875e40e')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-de69fd48-2e05-43c9-8fbe-8db55875e40e button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-de69fd48-2e05-43c9-8fbe-8db55875e40e');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><h2>8. Keep the results</h2>
+</table></div></div><h2>8. Keep the results</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">write_jsonl</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/day-02.jsonl"</span><span class="p">))</span>
 <span class="n">mlflow</span><span class="o">.</span><span class="n">flush_trace_async_logging</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"saved: /content/day-02.jsonl and /content/mlflow-02.db"</span><span class="p">)</span></pre></div><div class=out><pre>Drive is not mounted: download /content/day-02.jsonl and /content/mlflow-02.db from the file browser</pre></div></div><h2>Check yourself</h2>

@@ -160,10 +160,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
     <span class="s2">"usearch hnsw m=16 i8"</span><span class="p">:</span> <span class="n">usearch_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">),</span>
 <span class="p">}</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"build s"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">build_seconds</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"memory MB"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">memory_bytes</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)}</span>
-              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"faiss flat"</span><span class="p">:</span> <span class="n">flat</span><span class="p">,</span> <span class="o">**</span><span class="n">indexes</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()])</span></pre></div><div class=out>
-  <div id="df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57">
-    <div>
-<table>
+              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"faiss flat"</span><span class="p">:</span> <span class="n">flat</span><span class="p">,</span> <span class="o">**</span><span class="n">indexes</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()])</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -222,49 +219,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
       <td>50.9</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><h2>4. Look around a little, or a lot</h2>
+</table></div></div><h2>4. Look around a little, or a lot</h2>
 <p>Every index has a knob for how much it looks at. More means better results and more time. Each line is one setting; <code>frontier</code> marks those for which no other setting is both better and faster.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indexes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -284,10 +239,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
         <span class="n">frontier</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
         <span class="n">best_latency</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"p50 ms"</span><span class="p">]</span>
 <span class="n">sweep</span><span class="p">[</span><span class="s2">"frontier"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"*"</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">frontier</span> <span class="k">else</span> <span class="s2">""</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">sweep</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
-<span class="n">sweep</span></pre></div><div class=out>
-  <div id="df-905b82ef-ae36-4ecd-8ad3-53a1797376e3">
-    <div>
-<table>
+<span class="n">sweep</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -742,49 +694,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
       <td></td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-905b82ef-ae36-4ecd-8ad3-53a1797376e3')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-905b82ef-ae36-4ecd-8ad3-53a1797376e3 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-905b82ef-ae36-4ecd-8ad3-53a1797376e3');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><p><strong>How to read it.</strong> The first setting that finds more than 95% of the true neighbours needs 0.23 ms instead of 6.8. That is thirty times faster, and at this size nobody would feel it.</p>
+</table></div></div><p><strong>How to read it.</strong> The first setting that finds more than 95% of the true neighbours needs 0.23 ms instead of 6.8. That is thirty times faster, and at this size nobody would feel it.</p>
 <h2>5. Does the user notice?</h2>
 <p>For each index, the fastest setting that still finds 95% of the true neighbours. Compared question by question with exact search.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">good</span> <span class="o">=</span> <span class="n">sweep</span><span class="p">[</span><span class="n">sweep</span><span class="p">[</span><span class="s2">"ann_recall@10"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">]</span>
@@ -798,10 +708,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
     <span class="n">p</span> <span class="o">=</span> <span class="n">paired</span><span class="p">(</span><span class="n">ndcg_by_query</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">)),</span> <span class="n">EXACT_NDCG</span><span class="p">)</span>
     <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="s2">"width"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"width"</span><span class="p">],</span> <span class="s2">"p50 ms"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"p50 ms"</span><span class="p">],</span> <span class="s2">"ndcg diff vs exact"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"mean_diff"</span><span class="p">],</span>
                 <span class="s2">"95</span><span class="si">% i</span><span class="s2">nterval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_low'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_high'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="s2">"wins"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wins"</span><span class="p">],</span> <span class="s2">"losses"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"losses"</span><span class="p">]})</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></pre></div><div class=out>
-  <div id="df-945e5e90-7253-4314-a555-34aff5ab9519">
-    <div>
-<table>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -886,49 +793,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
       <td>260</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-945e5e90-7253-4314-a555-34aff5ab9519')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-945e5e90-7253-4314-a555-34aff5ab9519 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-945e5e90-7253-4314-a555-34aff5ab9519');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><h2>6. With a filter: a customer who owns 1% of the documents</h2>
+</table></div></div><h2>6. With a filter: a customer who owns 1% of the documents</h2>
 <p>Each text now belongs to somebody: 1% to a small customer, 10% to a medium one, the rest to a large one. Three ways to search only in one's own documents:</p>
 <ul>
 <li><code>post</code>: search everything, then throw away what belongs to others;</li>
@@ -957,10 +822,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
                      <span class="s2">"filled of 10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">((</span><span class="n">got</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span>
                      <span class="s2">"recall vs exact filtered"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ann_recall</span><span class="p">(</span><span class="n">got</span><span class="p">,</span> <span class="n">exact_f</span><span class="p">,</span> <span class="n">K</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"ms per query"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ms</span><span class="p">,</span> <span class="mi">3</span><span class="p">)})</span>
 <span class="n">filtered</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-<span class="n">filtered</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"strategy"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"tenant"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"recall vs exact filtered"</span><span class="p">)</span></pre></div><div class=out>
-  <div id="df-415dbbdc-3525-4dec-8cab-14a4690a8c56">
-    <div>
-<table>
+<span class="n">filtered</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"strategy"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"tenant"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"recall vs exact filtered"</span><span class="p">)</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th>tenant</th>
@@ -1013,53 +875,8 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
       <td>0.010</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-415dbbdc-3525-4dec-8cab-14a4690a8c56')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-415dbbdc-3525-4dec-8cab-14a4690a8c56 button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-415dbbdc-3525-4dec-8cab-14a4690a8c56');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><p><strong>How to read it.</strong> The numbers are the share of the correct results that came back. For the large customer every way works. For the small one, <code>post 10x</code> finds 9%, and the usual setting of HNSW 48%. Nobody sees an error message; the small customer just has a bad search.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">filtered</span></pre></div><div class=out>
-  <div id="df-8b626748-4473-4c52-acad-aef24caf1a7b">
-    <div>
-<table>
+</table></div></div><p><strong>How to read it.</strong> The numbers are the share of the correct results that came back. For the large customer every way works. For the small one, <code>post 10x</code> finds 9%, and the usual setting of HNSW 48%. Nobody sees an error message; the small customer just has a bad search.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">filtered</span></pre></div><div class=out><table>
   <thead>
     <tr>
       <th></th>
@@ -1235,49 +1052,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
       <td>0.530</td>
     </tr>
   </tbody>
-</table>
-</div>
-    <div>
-      
-  <div>
-    <button onclick="convertToInteractive('df-8b626748-4473-4c52-acad-aef24caf1a7b')"
-            title="Convert this dataframe to an interactive table."
-           >
-      
-  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
-    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
-  </svg>
-    </button>
-    
-  <script>
-      const buttonEl =
-        document.querySelector('#df-8b626748-4473-4c52-acad-aef24caf1a7b button.colab-df-convert');
-      buttonEl.style.display =
-        google.colab.kernel.accessAllowed ? 'block' : 'none';
-
-      async function convertToInteractive(key) {
-        const element = document.querySelector('#df-8b626748-4473-4c52-acad-aef24caf1a7b');
-        const dataTable =
-          await google.colab.kernel.invokeFunction('convertToInteractive',
-                                                    [key], {});
-        if (!dataTable) return;
-
-        const docLinkHtml = 'Like what you see? Visit the ' +
-          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
-          + ' to learn more about interactive tables.';
-        element.innerHTML = '';
-        dataTable['output_type'] = 'display_data';
-        await google.colab.output.renderOutput(dataTable, element);
-        const docLink = document.createElement('div');
-        docLink.innerHTML = docLinkHtml;
-        element.appendChild(docLink);
-      }
-    </script>
-  </div>
-  
-    </div>
-  </div>
-  </div></div><p>A good vector database decides from case to case: if the filter leaves only a few texts, compare with all of those; if it leaves many, use the index. An ordinary database has made the same choice for decades.</p>
+</table></div></div><p>A good vector database decides from case to case: if the filter leaves only a few texts, compare with all of those; if it leaves many, use the index. An ordinary database has made the same choice for decades.</p>
 <h2>Check yourself</h2>
 <ol>
 <li>Exact search takes 7 ms here. When would you switch to an approximate index?</li>
