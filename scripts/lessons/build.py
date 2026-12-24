@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from kit import FILE, LANGS, Lesson, notebook, run, save  # noqa: E402
+from kit import FILE, GLOSSARY, LANGS, ROOT, Lesson, glossary_markdown, notebook, run, save  # noqa: E402
 
 
 def modules() -> list[str]:
@@ -49,9 +49,9 @@ def main(args: list[str]) -> None:
     with ProcessPoolExecutor(max_workers=4) as pool:
         for line in pool.map(build_notebook, *zip(*jobs, strict=True)) if jobs else []:
             print(line, flush=True)
-    if (HERE / "pages.py").exists():
-        pages = importlib.import_module("pages")
-        pages.build(all_lessons())
+    importlib.import_module("pages").build(all_lessons())
+    for lang in LANGS:
+        (ROOT / "docs" / GLOSSARY[lang].rsplit("/", 1)[1]).write_text(glossary_markdown(lang), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

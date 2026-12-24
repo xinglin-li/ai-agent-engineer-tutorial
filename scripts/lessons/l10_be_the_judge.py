@@ -1,0 +1,369 @@
+"""Lesson 10: choose what to read, label fifty answers, and correct a model that grades models."""
+
+from kit import Lesson, code, md
+
+LESSON = Lesson(
+    number=10,
+    slug="be_the_judge",
+    title=("Be the judge: label fifty answers", "你来当裁判：亲手标 50 条"),
+    question=(
+        "A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted.",
+        "一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。",
+    ),
+    minutes=60,
+    real=("Everything: real answers of two models, real verdicts of a third. The labels are yours", "全是真的：两个模型真的回答，第三个模型真的判决。标签由你来打"),
+    words=["llm-judge", "label", "reference-answer", "answer-key", "stratified", "agreement-kappa", "confidence-interval"],
+    cells=[
+        md(
+            """
+## The situation
+
+Two models answered 100 hard research questions. Reading 200 long answers takes days, so a third model did the grading: an {{llm-judge}}. It says that the small model got 33% right and the large one 87%.
+
+You are asked to put these numbers into a report. But the judge is a model too. Has anyone ever checked **the judge**?
+
+There is only one way: a person reads some of the answers. That is slow work, so it matters which ones you read and what you do with the result.
+
+## Step 1 · What is worth reading?
+
+Suppose you have time for 100 of 612 runs. Read at random, or pick the suspicious ones? Here the outcome of all 612 is known, so both ways can be compared. A program can see some warning signs without understanding anything:
+""",
+            """
+## 场景
+
+两个模型答了 100 道难的研究题。200 条长长的回答，读完要好几天，所以让第三个模型来判：一个{{llm-judge|模型评委}}。它说，小模型对了 33%，大模型对了 87%。
+
+现在要你把这两个数写进报告。可评委自己也是个模型。有谁检查过**评委**吗？
+
+办法只有一个：人来读一部分。这活很慢，所以读哪些、读完怎么用，都很要紧。
+
+## 第 1 步 · 哪些值得读？
+
+假设 612 次运行里，你只有时间读 100 次。随机读，还是挑可疑的读？这 612 次的对错都已经知道，所以两种办法可以比。有些警报，程序不用看懂内容就能发现：
+""",
+        ),
+        code("""
+from tradeassist.lessons import load, table
+
+signals = load("run_signals.json.gz")
+runs = [dict(zip(signals["columns"], r)) for r in signals["runs"]]
+warnings = {
+    "«never submitted|没交答案»": lambda r: not r["submitted"],
+    "«the same call three times|同一个调用发了三次»": lambda r: r["most repeats of one call"] >= 3,
+    "«three nearly empty results|三次几乎是空的结果»": lambda r: r["nearly empty results"] >= 3,
+    "«15 steps or more|走了 15 步以上»": lambda r: r["steps"] >= 15,
+}
+rows = []
+for name, sign in warnings.items():
+    group = [r for r in runs if sign(r)]
+    rows.append([name, len(group), f"{sum(not r['right'] for r in group) / len(group):.0%}"])
+quiet = [r for r in runs if not any(sign(r) for sign in warnings.values())]
+rows.append(["«no warning at all|什么警报都没有»", len(quiet), f"{sum(not r['right'] for r in quiet) / len(quiet):.0%}"])
+table(["«warning sign|警报»", "«runs|次数»", "«wrong|其中答错»"], rows, ["", "", "", "", "look"])
+"""),
+        md(
+            """
+The signs work: nearly every run with one of them is wrong. If you want to collect failures, read those.
+
+But look at the last line. Among the quiet runs, which look perfectly normal, more than half are wrong too. **Those are the ones a customer would believe.** So split your time: one part for the suspicious, one part drawn at random from the quiet ones.
+
+## Step 2 · Label fifty answers
+
+Open **[label.html](label.html)** in your browser (double-click the file in this lesson's folder). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.
+
+- Keys: **1** right, **2** wrong, **3** cannot tell. Your progress is saved in the browser.
+- One rule: *right* means that the final value **and** the conclusion are right. Rounding does not matter.
+- Write a few words when you choose “wrong”. You will need them.
+- At the end press “save labels.json” and put the file into this folder. (The notebook also looks in your Downloads.)
+
+Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.
+
+The fifty were not drawn at random. They are a {{stratified}}: about the same number from each of four groups, so that no group is missed.
+""",
+            """
+警报很管用：带着警报的，几乎都是错的。想收集失败的例子，就读它们。
+
+可是看最后一行。那些看上去一切正常的，也有一半以上是错的。**客户会相信的，正是这些。** 所以时间要分两份：一份给可疑的，一份从安静的里面随机抽。
+
+## 第 2 步 · 标 50 条
+
+用浏览器打开 **[label.html](label.html)**（在这一课的文件夹里双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。
+
+- 按键：**1** 对，**2** 错，**3** 说不准。进度存在浏览器里。
+- 规则只有一条：最后的数值**和**结论都对，才算对。四舍五入的差别不管。
+- 判“错”的时候写几个字，后面要用。
+- 标完点“保存 labels.json”，把文件放进这个文件夹。（notebook 也会去“下载”文件夹里找。）
+
+50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。
+
+这 50 条不是随机抽的，是{{stratified|分层抽样}}：四堆里各抽差不多的数量，免得哪一堆漏掉。
+""",
+        ),
+        code("""
+sample = load("answers_to_label.json")
+size = {(model, verdict): n for model, verdict, n in sample["answers per model and verdict"]}
+rows = []
+for (model, verdict), n in size.items():
+    drawn = sum(i["model"] == model and i["judge"] == verdict for i in sample["items"])
+    rows.append(["«small|小»" if model == "small model" else "«large|大»", "«right|对»" if verdict else "«wrong|错»", n, drawn])
+table(["«model|模型»", "«the judge said|评委判»", "«answers|一共»", "«drawn for you|抽给你»"], rows)
+"""),
+        code("""
+import json
+from pathlib import Path
+
+places = [Path("labels.json"), Path.home() / "Downloads" / "labels.json"]
+mine = next((json.loads(p.read_text(encoding="utf-8")) for p in places if p.exists()), None)
+
+labels = {}
+for item in sample["items"]:
+    if mine is not None:
+        verdict = mine.get(item["id"], {}).get("v")
+        labels[item["id"]] = {"right": True, "wrong": False}.get(verdict)
+    else:
+        labels[item["id"]] = item["answer key"]               # «a stand-in until you have labelled: what an answer key in code says|你还没标之前的替身：代码里的答案键怎么说»
+
+used = {i: v for i, v in labels.items() if v is not None}
+me = "«you|你»" if mine else "«answer key|答案键»"
+print("«your own labels|你自己的标签»" if mine else "«no labels.json yet: using the answer key as a stand-in|还没有 labels.json：先用答案键代替»", len(used))
+"""),
+        md(
+            """
+Until you have labelled, the notebook uses an {{answer-key}} as a stand-in. It is not a person, but it does not depend on the judge either, and it exists for 36 of the 50. Come back with your own labels and run the cells again: all numbers below will change.
+
+## Step 3 · The judge against you
+""",
+            """
+在你标完之前，notebook 先拿{{answer-key|答案键}}代替。它不是人，但和评委互不相干，50 条里有 36 条能用。等你标完，把下面几格重新运行一遍，数字全都会变。
+
+## 第 3 步 · 评委和你对一对
+""",
+        ),
+        code("""
+from collections import Counter
+
+items = {i["id"]: i for i in sample["items"]}
+both = Counter((used[i], items[i]["judge"]) for i in used)
+print(table(["", "«judge: right|评委：对»", "«judge: wrong|评委：错»"], [
+    [f"{me}: «right|对»", both[True, True], both[True, False]],
+    [f"{me}: «wrong|错»", both[False, True], both[False, False]],
+]))
+
+n = len(used)
+agree = (both[True, True] + both[False, False]) / n
+you, judge = sum(used.values()) / n, sum(items[i]["judge"] for i in used) / n
+by_luck = you * judge + (1 - you) * (1 - judge)
+print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {(agree - by_luck) / (1 - by_luck):.2f}")
+"""),
+        md(
+            """
+{{agreement-kappa}} takes out what would happen by luck. Two graders who both say “right” most of the time agree often without reading anything.
+
+**Do not write this agreement into the report.** The sample was mixed on purpose, half passed and half failed, and real traffic is not. What can be carried over is agreement *within each group*:
+""",
+            """
+{{agreement-kappa|kappa}} 把碰巧一致的部分扣掉了。两个判分的人，要是都习惯多说“对”，什么都不读也会经常一致。
+
+**别把这个一致率写进报告。** 这个样本是故意调成一半对、一半错的，真实的流量不是这样。能带走的，是**每一堆里面**的一致率：
+""",
+        ),
+        code("""
+def group(model, verdict):
+    return [used[i] for i in used if items[i]["model"] == model and items[i]["judge"] == verdict]
+
+rows = []
+for (model, verdict), total in size.items():
+    g = group(model, verdict)
+    rows.append(["«small|小»" if model == "small model" else "«large|大»", "«right|对»" if verdict else "«wrong|错»", f"{sum(g)} / {len(g)}"])
+table(["«model|模型»", "«the judge said|评委判»", f"{me}: «right|对»"], rows)
+"""),
+        md(
+            """
+Look at the answers which the judge failed. Some of them are right. So the judge is too strict, and not equally strict with both models.
+
+## Step 4 · Correct the numbers
+
+Now the useful part. The judge has graded **all** answers, cheaply. You have graded a few, carefully. Put together:
+
+$$\\text{share right} = \\sum_{\\text{verdict}} (\\text{share of answers with this verdict}) \\times (\\text{how often you call them right})$$
+
+For the small model, 31 of 95 answers were passed and 64 failed. If you call 9 of 9 passed ones right, and 2 of 9 failed ones:
+
+$$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.33 + 0.15 = 48\\%$$
+
+Two answers changed the result by 15 points, because they stand for a group of 64. That is also why the range is so wide.
+""",
+            """
+看评委判错的那几堆，里面有些其实是对的。所以评委偏严，而且对两个模型严得不一样。
+
+## 第 4 步 · 把数字改正过来
+
+真正有用的在这里。评委便宜，**全部**回答都判过了。你仔细，但只判了一小部分。两样合在一起：
+
+$$\\text{share right} = \\sum_{\\text{verdict}} (\\text{share of answers with this verdict}) \\times (\\text{how often you call them right})$$
+
+也就是：每一堆占多少，乘上这一堆里你判对的比例，再加起来。小模型的 95 条里，评委判对 31 条、判错 64 条。假如判对的 9 条你全认可，判错的 9 条里你平反了 2 条：
+
+$$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.33 + 0.15 = 48\\%$$
+
+两条回答就让结果变了 15 个点，因为它们代表的是 64 条那一堆。区间那么宽，也是这个原因。
+""",
+        ),
+        code("""
+import math
+
+result = {}
+for model in ("small model", "large model"):
+    total = size[model, True] + size[model, False]
+    value, variance = 0.0, 0.0
+    for verdict in (True, False):
+        g, weight = group(model, verdict), size[model, verdict] / total
+        value += weight * sum(g) / len(g)
+        p = (sum(g) + 1) / (len(g) + 2)                             # «never quite 0 or 1: a few labels cannot prove “always”|不让它正好是 0 或 1：几条标签证明不了“总是”»
+        variance += weight**2 * p * (1 - p) / len(g)
+    result[model] = (value, 1.96 * math.sqrt(variance))
+    alone = size[model, True] / total
+    name = "«small|小»" if model == "small model" else "«large|大»"
+    print(f"{name}: «judge alone|只听评委» {alone:.0%}   «corrected|改正以后» {value:.0%} [{max(0, value - result[model][1]):.0%}, {min(1, value + result[model][1]):.0%}]")
+"""),
+        md(
+            """
+This idea has a name, *prediction-powered inference*: a cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one.
+
+**What goes into the report is the corrected number with its range.** The range depends on how many answers *you* read. The judge may grade ten thousand more; it will not get narrower.
+
+## Step 5 · Read every disagreement
+
+They are the most valuable part of the whole exercise.
+""",
+            """
+这个想法有个名字，叫 prediction-powered inference：便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份。
+
+**写进报告的，是改正以后的数，带上区间。** 区间多宽，看**你**读了多少条。评委再多判一万条，它也不会变窄。
+
+## 第 5 步 · 把每条不一致都读一遍
+
+整个练习里，最值钱的就是这一步。
+""",
+        ),
+        code("""
+for i in used:
+    if used[i] != items[i]["judge"]:
+        print(i, "-", items[i]["question"][:170])
+        print(f"   {me}:", "«right|对»" if used[i] else "«wrong|错»", "  «judge|评委»:", items[i]["judge said"][:260])
+        print()
+"""),
+        md(
+            """
+With the stand-in labels, look at **L14**. You know this answer from lesson 5: “Yes, Marriott met its target”, with 65% of the target reached. The answer key says “right”, because it only looks for the number 65. The judge read the sentence and says “wrong”. This time the judge is right, and the key is blind.
+
+Each disagreement falls into one of three kinds, and each kind has another remedy:
+
+| Who was wrong? | What to do |
+|---|---|
+| the judge | look at what it was shown and how it was asked. Often it lacks a rule, such as “rounding does not matter” |
+| the {{reference-answer}} | repair the test set, and give it a new version number |
+| you, or the key | your rule was unclear. Write it down better and label that case again |
+
+The third kind happens to everybody. It is no disgrace, it is the reason for writing the rule down.
+
+## In a real company
+
+| Here | In production |
+|---|---|
+| one hour, one person | two people label the same 50; if they disagree often, the rule is not clear yet |
+| 50 labels once | 50 every few weeks, and always after the judge or its instructions have changed (lesson 11) |
+| you know who wrote the report | the numbers get used by people who never saw the data. Always give the range |
+
+## Change one thing
+
+What if you had read twice as many? Pretend that every label counts double, and look at the range. By how much does it shrink?
+""",
+            """
+用替身标签的时候，看 **L14**。这条你在第 5 课见过：“是的，Marriott 达到了目标”，其实只完成了 65%。答案键说“对”，因为它只找 65 这个数；评委读了那句话，说“错”。这一次评委是对的，看不见的是答案键。
+
+每条不一致都属于下面三种里的一种，每一种的补救办法都不同：
+
+| 谁错了？ | 怎么办 |
+|---|---|
+| 评委 | 看给它的是什么材料、怎么问的。常常是少了一条规则，比如“四舍五入不算错” |
+| {{reference-answer|参考答案}} | 改考题，给它一个新的版本号 |
+| 你，或者答案键 | 标准写得不清楚。写清楚，把那条重新标 |
+
+第三种谁都会碰到，不丢人。标准要写下来，就是为了这个。
+
+## 真公司里是什么样
+
+| 这里 | 生产环境 |
+|---|---|
+| 一个人，一小时 | 两个人各标同样的 50 条；要是经常不一致，说明标准还没写清楚 |
+| 标一次 50 条 | 每隔几周标 50 条；评委或者给它的指令改过以后，一定要重标（第 11 课） |
+| 写报告的人看过数据 | 用这些数的人从没见过数据，所以永远要带上区间 |
+
+## 你来改一处
+
+要是多读一倍呢？假装每条标签都算两条，看看区间。它会窄多少？
+""",
+        ),
+        code("""
+for times in (1, 2, 4):
+    half = result["small model"][1] / math.sqrt(times)
+    print(f"«labels|标签» × {times}: ± {100 * half:.0f} «points|个点»")
+"""),
+        md(
+            """
+Twice the work makes the range narrower by about 30%. For half the width you need four times as many labels. So before you start, ask how precise the answer has to be.
+
+## Check yourself
+
+1. Why were the 50 answers not simply drawn at random?
+2. “The judge agrees with people in 80% of cases.” What do you have to ask?
+3. The judge is too strict with the large model. Is the real difference between the two models larger or smaller than it says?
+
+<details><summary>Answers</summary>
+
+1. The large model has only 10 answers that the judge failed. In a random draw you might see two of them and could say nothing about that group.
+2. On which mixture of answers? If 95% are right, a judge that always says “right” reaches 95%. Ask for agreement on the passed ones and on the failed ones separately.
+3. It depends on both sides, so calculate it. If it wrongly fails more of the large model's answers, the difference is larger than it says; if it wrongly fails more of the small one's, smaller. In the stand-in labels here both are lifted.
+
+</details>
+""",
+            """
+多干一倍的活，区间只窄三成。想窄一半，标签要四倍。所以动手之前先问清楚：答案要精确到什么程度？
+
+## 自测
+
+1. 这 50 条为什么不直接随机抽？
+2. “评委和人有 80% 的时候一致。”你得追问什么？
+3. 评委对大模型偏严。两个模型真正的差距，比它说的大还是小？
+
+<details><summary>答案</summary>
+
+1. 大模型被判错的只有 10 条。随机抽可能只碰到两条，这一堆就什么也说不了。
+2. 在什么样的样本上？要是 95% 的回答本来就对，一个永远说“对”的评委也有 95%。要分开问：它判对的里面有几成一致，它判错的里面有几成一致。
+3. 要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。在这里的替身标签下，两边都往上提了。
+
+</details>
+""",
+        ),
+        md(
+            """
+## Say it in a minute
+
+> A model had graded our two agents, 33% against 87%. Before reporting that, I graded fifty of the answers myself, without knowing who wrote them or what the judge had said. I drew them evenly from four groups: each model, passed and failed. Then I used my labels to correct the judge's numbers. The corrected ones come with a range, and its width depends on how many answers a *person* read.
+> I also read each disagreement. Sometimes the judge was wrong, sometimes the reference answer, and sometimes my own rule was unclear.
+""",
+            """
+## 用一分钟讲清楚
+
+> 一个模型给我们的两个 agent 打了分，33% 对 87%。写进报告之前，我自己判了其中 50 条，不知道是谁写的，也不知道评委怎么判。这 50 条是从四堆里平均抽的：两个模型，各分判对和判错。然后用我的标签去改正评委的数。
+> 改正以后的数带着区间，区间多宽，看**人**读了多少条。每条不一致我都读了：有的是评委错，有的是参考答案错，还有的是我自己的标准没写清楚。
+""",
+        ),
+    ],
+    source=(
+        "Questions and reference answers: NVIDIA Nemotron-RL-Agentic-Finance (OpenMDW 1.1), 100 held-out tasks. Answers of the fine-tuned Qwen3.5-4B and of Muse Glimmer 1.5 30B, graded by Gemma 4 31B on 2026-12-22. The 612 runs of step 1 are those of the untrained small model.",
+        "题目和参考答案来自 NVIDIA 的 Nemotron-RL-Agentic-Finance（OpenMDW 1.1），留出的 100 道。回答来自微调后的 Qwen3.5-4B 和 30B 的 Muse Glimmer 1.5，2026-12-22 由 Gemma 4 31B 判分。第 1 步的 612 次运行是没训练过的小模型跑的。",
+    ),
+    notebooks=["11_judges", "14_answer_keys"],
+)

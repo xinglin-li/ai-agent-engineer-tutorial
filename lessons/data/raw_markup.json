@@ -1,0 +1,5 @@
+[
+ "<tool_call>\n<function=draft_order>\n<parameter=symbol>\nNVDA\n</parameter>\n<parameter=side>\nbuy\n</parameter>\n<parameter=qty>\n7\n</parameter>\n</function>\n</tool_call>",
+ "<tool_call>\n<function=draft_order>\n<parameter=symbol>\nSPY\n</parameter>\n<parameter=side>\nsell\n</parameter>\n<parameter=qty>\n10\n</parameter>\n</function>\n</tool_call>",
+ "<tool_call>\n<function=get_quote>\n<parameter=symbol>\nSPY\n</parameter>\n</function>\n</tool_call>"
+]

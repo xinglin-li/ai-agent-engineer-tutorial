@@ -1,0 +1,272 @@
+"""Lesson 11: an incident in which the measuring instrument had changed."""
+
+from kit import Lesson, code, md
+
+LESSON = Lesson(
+    number=11,
+    slug="the_score_went_up",
+    title=("The score went up, and nothing had improved", "分数涨了，可什么都没变好"),
+    question=(
+        "Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate.",
+        "查一个好消息：周一早上质量分涨了，大家都想庆祝。",
+    ),
+    minutes=35,
+    real=("The 600 answers and every verdict on them are real. The weekend story around them is invented", "600 条回答和每一次判决都是真的，周末那段故事是编的"),
+    words=["llm-judge", "judge-drift", "incident", "noise", "false-alarm", "paired"],
+    cells=[
+        md(
+            """
+## The situation
+
+Monday morning. The dashboard shows the share of research answers that a {{llm-judge|judge model}} marks as right. It went up over the weekend.
+
+Two things were changed on Friday:
+
+- **(a)** a new release of the agent went live;
+- **(b)** somebody “cleaned up” the instructions of the judge. The note says: *“shorter, no change in behaviour”*.
+
+The product manager is already writing an e-mail to the whole company. You have ten minutes.
+""",
+            """
+## 场景
+
+周一早上。看板上有一个数：研究回答里，被{{llm-judge|模型评委}}判对的占多少。过了一个周末，它涨了。
+
+周五改过两样东西：
+
+- **(a)** agent 发了新版；
+- **(b)** 有人把给评委的指令“精简了一下”。备注写着：*“更短了，行为不变”*。
+
+产品经理已经在写给全公司的邮件了。你有十分钟。
+""",
+        ),
+        code("""
+from tradeassist.lessons import load, table
+
+answers = load("judge_passes.json.gz")               # «600 stored answers; the texts never changed|存下来的 600 条回答，文字从来没变过»
+
+def share(judge):
+    return sum(a["right"][judge] for a in answers) / len(answers)
+
+print(f"«last week|上周»: {share('judge'):.1%}    «this week|这周»: {share('judge, short prompt'):.1%}")
+"""),
+        md(
+            """
+Before you scroll: which of the two changes do you suspect, (a) or (b)? And which **single test** would tell them apart? Think for a minute.
+
+<details><summary>The test</summary>
+
+Take answers that have **not changed** and grade them again. If the score moves, the agent cannot be the reason, because the agent was not involved.
+
+</details>
+
+## Step 1 · Grade the same answers again
+
+600 answers from earlier weeks are stored. They are graded three times more:
+""",
+            """
+先别往下拉：两个改动里，你怀疑 (a) 还是 (b)？做**哪一个测试**，就能把它们分清楚？想一分钟。
+
+<details><summary>就是这个测试</summary>
+
+找一批**没有变过**的回答，重新判一遍。如果分数动了，原因就不可能在 agent，因为它根本没参与。
+
+</details>
+
+## 第 1 步 · 把同样的回答再判一遍
+
+以前几周的 600 条回答都存着。再判三遍：
+""",
+        ),
+        code("""
+filled = [a for a in answers if not a["empty"]]                         # «empty answers are never shown to a judge|没交答案的从来不给评委看»
+
+def flips(before, after):
+    up = sum(a["right"][after] and not a["right"][before] for a in filled)
+    down = sum(a["right"][before] and not a["right"][after] for a in filled)
+    return up, down
+
+tests = [("«same judge, same instructions, asked again|同一个评委、同样的指令，再问一遍»", "judge", "judge, asked again"),
+         ("«a judge less than half the size, same instructions|换成不到一半大的评委，指令不变»", "large judge", "judge"),
+         ("«same judge, the “cleaned up” instructions|同一个评委，用“精简”过的指令»", "judge", "judge, short prompt")]
+table(["", "«wrong → right|错变对»", "«right → wrong|对变错»"], [[name, *flips(b, a)] for name, b, a in tests], ["", "", "bad"])
+"""),
+        md(
+            """
+Read the first line first. It is the {{noise}}: nothing was changed, and one of 435 verdicts flipped.
+
+Then compare the other two. Most people would expect a different *model* to be the bigger risk. It flipped 15 verdicts, some up and some down, so they nearly cancel out. The new *instructions* flipped 18, and 14 of them in the same direction. **Lopsided is worse than shaky**, because it moves the average.
+
+So the {{judge-drift|judge drifted}}. The agent did not improve.
+
+## Step 2 · Read some of the flips
+""",
+            """
+先看第一行。那是{{noise|噪声}}：什么都没改，435 条判决里有 1 条变了。
+
+再比另外两行。多数人以为换**模型**风险更大。它变了 15 条，有往上有往下，差不多抵消了。新**指令**变了 18 条，其中 14 条往同一个方向。**偏向一边，比来回晃更糟**，因为它会推动平均分。
+
+所以是{{judge-drift|评委变了}}，agent 并没有变好。
+
+## 第 2 步 · 读几条变了的
+""",
+        ),
+        code("""
+changed = [a for a in filled if a["right"]["judge, short prompt"] and not a["right"]["judge"]]
+rows = []
+for a in changed[:3]:
+    rows += [["«before: wrong|之前：错»", a["reasons"]["judge"]], ["«after: right|之后：对»", a["reasons"]["judge, short prompt"]]]
+table(["", "«the judge's reason|评委的理由»"], rows, ["bad", "good"] * 3)
+"""),
+        md(
+            """
+The longer instructions ended with: *“Does the answer to check reach the same final result as the reference answer? You grade the answer to check, never the reference.”* That sentence had been removed as “obvious”. Without it the judge sometimes praises
+the reference answer, or how sensible the working looks, instead of comparing two results.
+
+## Step 3 · Does it matter?
+
+It is only 1.7 points. And the six versions of the agent keep their order:
+""",
+            """
+原来那份长一点的指令，结尾是：*“要检查的回答，和参考答案的最终结果一样吗？你判的是要检查的回答，永远不是参考答案。”* 有人觉得这是废话，删掉了。少了这一句，评委有时候夸的是参考答案，或者夸推导看上去合理，而不是比较两个结果。
+
+## 第 3 步 · 要紧吗？
+
+只有 1.7 个点。而且 agent 六个版本的排名没变：
+""",
+        ),
+        code("""
+versions = list(dict.fromkeys(a["version"] for a in answers))
+rows = []
+for v in versions:
+    mine = [a for a in answers if a["version"] == v]
+    rows.append([v, sum(a["right"]["judge"] for a in mine), sum(a["right"]["judge, short prompt"] for a in mine)])
+rows.sort(key=lambda r: -r[1])
+table(["«version of the agent|agent 的版本»", "«old instructions|旧指令»", "«new instructions|新指令»"], rows)
+"""),
+        md(
+            """
+The order stays, because all six were graded by the *same* judge. The harm is done when you compare **last week's number, from the old judge, with this week's, from the new one**. That is precisely what a dashboard does every Monday. And next time the agent may really get two points worse, and the judge will hide it.
+
+So: stop the e-mail. Then either grade the old answers again with the new instructions, or draw a line in the chart and never compare across it.
+
+## Step 4 · An alarm for next time
+
+Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance:
+""",
+            """
+排名没变，是因为六个版本都由**同一个**评委来判。真正出错的，是拿**上周旧评委的数，和这周新评委的数**去比。而看板每周一干的正好就是这件事。下次 agent 要是真的变差了 2 个点，评委会替它盖住。
+
+所以：先拦下那封邮件。然后，要么把旧的回答用新指令全部重判，要么在图上画一条线，线两边永远不比。
+
+## 第 4 步 · 给下次装个警报
+
+留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委自己和自己也有 1/435 不一致，所以两三条可能只是碰巧：
+""",
+        ),
+        code("""
+import math
+
+n = len(filled)
+rate = 2 / n                                                            # «a cautious guess: twice the noise we saw|保守一点：按看到的噪声的两倍算»
+for limit in (3, 6, 9):
+    fewer = sum(math.comb(n, i) * rate**i * (1 - rate) ** (n - i) for i in range(limit))
+    print(f"«alarm at|报警线» {limit} «flips: false alarm in|条：平静的一周里误报» {1 - fewer:.1%}")
+"""),
+        md(
+            """
+With the line at 6, a quiet week almost never raises a {{false-alarm}}, and the 18 flips of this weekend would have rung at once.
+
+## In a real company
+
+| Here | In production |
+|---|---|
+| the judge's instructions were changed by hand | they are code: with a version number, a review, and a test on fixed answers before the change goes live |
+| a verdict says right or wrong | it also stores **which judge, which instructions, which version of the agent, when**. Without that nobody can find out in March what happened in January |
+| the model behind the judge is ours | with a hosted model the provider may change it without telling you. The fixed set notices that too |
+
+## Change one thing
+
+Grading all 435 every week costs money. Suppose you may keep only 50. Which 50? Compare a random choice with one that prefers *hard* cases, where the two judges had disagreed before:
+""",
+            """
+报警线设在 6，平静的一周几乎不会{{false-alarm|误报}}，而这个周末的 18 条，当场就会响。
+
+## 真公司里是什么样
+
+| 这里 | 生产环境 |
+|---|---|
+| 评委的指令是随手改的 | 它也是代码：有版本号、有人审、上线前先在固定的回答上考一遍 |
+| 一条判决只写着对或错 | 还要记下**哪个评委、哪版指令、agent 的哪个版本、什么时候**。没有这些，三月份就没人查得出一月份发生了什么 |
+| 评委背后的模型是自己的 | 用托管的模型，厂商可能悄悄换掉它。固定的那批回答，连这个也能发现 |
+
+## 你来改一处
+
+每周把 435 条全判一遍要花钱。假如只能留 50 条，留哪 50 条？比一比：随机挑，还是优先挑**难判的**，也就是两个评委以前意见不一致的那些：
+""",
+        ),
+        code("""
+import random
+
+hard = [a for a in filled if a["right"]["large judge"] != a["right"]["judge"]]
+easy = [a for a in filled if a not in hard]
+moved = lambda chosen: sum(a["right"]["judge"] != a["right"]["judge, short prompt"] for a in chosen)
+
+rng = random.Random(1)
+at_random = [moved(rng.sample(filled, 50)) for _ in range(2000)]
+prefer_hard = [moved(hard + rng.sample(easy, 50 - len(hard))) for _ in range(2000)]
+for name, found in (("«50 at random|随机 50 条»", at_random), (f"«the {len(hard)} hard ones + {50 - len(hard)} at random|{len(hard)} 条难判的 + 随机 {50 - len(hard)} 条»", prefer_hard)):
+    print(f"{name}: «changes noticed on average|平均发现» {sum(found) / 2000:.1f}, «none at all in|一条都没发现的» {sum(f == 0 for f in found) / 2000:.0%}")
+"""),
+        md(
+            """
+## Check yourself
+
+1. The score rises by 1.7 points. Why is that worth ten minutes?
+2. Which is the more dangerous change, a new judge model or new instructions for the same one? What do the numbers here say?
+3. Someone proposes: “Let's always use the newest judge model, it is the most accurate.” What is the catch?
+
+<details><summary>Answers</summary>
+
+1. People decide by this number. This time the rise was entirely false. Next time a real loss of the same size would be hidden by it.
+2. Here the instructions: 14 against 4, all the change on one side. The other model moved nearly as many verdicts, but in both directions.
+3. Each change breaks the comparison with everything before. Change the judge rarely, on purpose, and grade the old answers again when you do.
+
+</details>
+""",
+            """
+## 自测
+
+1. 分数只涨了 1.7 个点，为什么值得花十分钟？
+2. 换一个评委模型，和给同一个评委换指令，哪个更危险？这里的数怎么说？
+3. 有人提议：“评委永远用最新的模型吧，最准。”问题在哪？
+
+<details><summary>答案</summary>
+
+1. 大家会照着这个数做决定。这次涨的全是假的，下次真的掉了这么多，会被它盖住。
+2. 在这里是指令：14 对 4，几乎全往一边。换模型变的条数差不多，但两个方向都有。
+3. 每换一次，和以前所有数的比较就断了。评委要少换、有计划地换，换的时候把旧回答重判一遍。
+
+</details>
+""",
+        ),
+        md(
+            """
+## Say it in a minute
+
+> Our quality score rose after a weekend in which both the agent and the judge's instructions had been changed. I took 600 stored answers that had never changed and graded them again. Eighteen verdicts flipped, fourteen of them upwards; when I only repeated the old judge, one did. So the judge had changed, not the agent: a sentence had been cut from its instructions. Now we grade a fixed set each
+> week, and the instructions of the judge go through the same tests as our code.
+""",
+            """
+## 用一分钟讲清楚
+
+> 周末同时改了 agent 和评委的指令，周一质量分涨了。我拿 600 条从没变过的回答重新判了一遍：18 条判决变了，14 条是往上变；而旧评委只是再问一遍，只变 1 条。所以变的是评委，不是 agent：它的指令里被删掉了一句话。现在我们每周都判一遍固定的那批回答，评委的指令也和代码一样，要过测试才能上线。
+""",
+        ),
+    ],
+    source=(
+        "600 answers of six versions of the research agent to the same 100 questions, graded on 2026-12-23 by Gemma 4 12B with two sets of instructions and earlier by Gemma 4 31B.",
+        "研究 agent 的六个版本，各答同样 100 道题，一共 600 条。2026-12-23 由 Gemma 4 12B 用两份指令判过，更早由 Gemma 4 31B 判过。",
+    ),
+    notebooks=["19_judge_swap"],
+)

@@ -166,8 +166,8 @@ _add(
     "product",
     "hand-off",
     "转人工（hand-off）",
-    "The assistant passes the customer to a person. In the last lesson it also means one agent passing work to another.",
-    "助手把客户转给真人处理。最后一课里还指一个 agent 把活交给另一个 agent。",
+    "The assistant passes the customer to a person. The word is also used when one agent passes work to another.",
+    "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。",
     "In lesson 15 the hand-off rate rises from 7.8% to 11.7% in a week.",
     "第 15 课里，转人工率一周之内从 7.8% 涨到 11.7%。",
 )
@@ -240,8 +240,8 @@ _add(
     "token",
     "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.",
     "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。",
-    "“Buy 10 shares of NVDA” is 7 or 8 tokens. A page of an annual report is about 1,000.",
-    "“Buy 10 shares of NVDA” 大约 7 到 8 个 token，年报的一页约 1,000 个。",
+    "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000.",
+    "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。",
 )
 _add(
     "context-window",
@@ -692,6 +692,36 @@ _add(
     "模拟器知道每个客户心里真正想要什么，所以知道他们到底有没有得到。",
 )
 _add(
+    "simulator",
+    "measuring",
+    "simulator",
+    "模拟器",
+    "A program that plays the customers. It decides what each one wants, writes their messages and reacts to the answers.",
+    "一个扮演客户的程序：先定好每位客户想要什么，再替他们写消息，并对回答作出反应。",
+    "It plays 120 customers of one trading day, with typos and changes of mind, and knows what each of them wanted.",
+    "它扮演一个交易日里的 120 位客户，会打错字，会改主意；每位客户想要什么，它都知道。",
+)
+_add(
+    "precision",
+    "measuring",
+    "precision",
+    "精确率（precision）",
+    "Of everything a checker reports, the share that is really there. Low precision means many false alarms.",
+    "检查器报出来的东西里，真有问题的占多少。精确率低，就是误报多。",
+    "Of 100 passages the best small model calls invented, 85 are.",
+    "最好的那个小模型说 100 处是编的，其中 85 处真是。",
+)
+_add(
+    "recall",
+    "measuring",
+    "recall",
+    "召回率（recall）",
+    "Of everything that is really there, the share a checker finds. Low recall means much is missed.",
+    "真有问题的地方里，检查器找到了多少。召回率低，就是漏得多。",
+    "Of 100 passages that are really invented, the same model finds 80.",
+    "真正编出来的 100 处里，同一个模型找到了 80 处。",
+)
+_add(
     "proxy-metric",
     "measuring",
     "proxy metric",
@@ -808,8 +838,8 @@ _add(
     "kappa（扣掉碰巧的一致率）",
     "Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.",
     "两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。",
-    "Two judges agreeing 70% of the time had a kappa of only 0.39.",
-    "两边有 70% 判得一样，kappa 只有 0.39。",
+    "A judge that agreed with experts in 70% of cases had a kappa of only 0.39.",
+    "有个评委和专家 70% 判得一样，kappa 只有 0.39。",
 )
 _add(
     "stratified",
@@ -868,8 +898,8 @@ _add(
     "p50 和 p95",
     "Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.",
     "一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。",
-    "p50 2.2 seconds, p95 26 seconds.",
-    "p50 是 2.2 秒，p95 是 26 秒。",
+    "p50 4 seconds, p95 26 seconds.",
+    "p50 是 4 秒，p95 是 26 秒。",
 )
 
 # ---- Training a model --------------------------------------------------------------------------------------------------
@@ -1062,8 +1092,8 @@ _add(
     "小模型先答，不行再请大的（cascade）",
     "The cheap model answers first; only doubtful cases go to the expensive one.",
     "便宜的模型先答，只有拿不准的才交给贵的。",
-    "50 of 177 questions passed on: 73% right, with under half the big model's tokens.",
-    "177 道题转走 50 道：答对 73%，大模型的 token 用了不到一半。",
+    "45 of 177 questions passed on: 73% right, with under half the big model's tokens.",
+    "177 道题转走 45 道：答对 73%，大模型的 token 用了不到一半。",
 )
 _add(
     "shadow",

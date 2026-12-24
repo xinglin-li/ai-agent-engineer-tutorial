@@ -30,7 +30,7 @@ team = ["deepagents==0.7.53"]
 [dependency-groups]
 dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
 # To open the lessons: uv run --group lessons jupyter lab lessons
-lessons = ["jupyterlab==4.7.0"]
+lessons = ["jupyterlab==4.7.0", "langgraph-checkpoint-sqlite==3.2.0"]
 
 [build-system]
 requires = ["hatchling"]

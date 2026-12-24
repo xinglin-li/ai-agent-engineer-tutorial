@@ -1,0 +1,344 @@
+"""Lesson 14: an experiment on customers, four ways to fool yourself, and a queue."""
+
+from kit import Lesson, code, md
+
+LESSON = Lesson(
+    number=14,
+    slug="is_the_new_version_better",
+    title=("Is the new version really better? Testing on live customers", "新版真的更好吗？在真实客户身上做实验"),
+    question=(
+        "Run an experiment whose true result you know, and see which ways of reading it find effects that are not there.",
+        "做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。",
+    ),
+    minutes=45,
+    real=("The customers are simulated, on purpose: only then do you know the true answer and can check the method", "客户是模拟的，这是故意的：只有这样才知道真正的答案，才能检查方法对不对"),
+    words=["ab-test", "standard-error", "confidence-interval", "false-alarm", "srm", "cuped", "shadow", "canary", "percentile", "fair-queue"],
+    cells=[
+        md(
+            """
+## The situation
+
+A new version has passed every test in the laboratory. Real customers behave differently, so it is tried on them: half get the new version, half keep the old one, chosen at random. That is an {{ab-test}}. After two weeks you compare.
+
+It sounds simple. The trouble is that experiments *always* show a difference, because chance does. This lesson uses invented traffic with a known truth. So we can ask a question that is impossible in real life: **how often does our method see an effect when there is none?**
+
+## Step 1 · The data
+
+2,000 customers, two weeks.
+""",
+            """
+## 场景
+
+新版本在实验室里什么考试都过了。可真实的客户不一样，所以拿到他们身上试：随机挑一半人用新版，另一半照旧。这叫 {{ab-test}}。两周以后来比。
+
+听着简单。麻烦在于，实验**永远**会显示出差别，因为碰巧也会有差别。这一课用的是编出来的流量，真相已知，所以可以问一个现实里没法问的问题：**根本没有效果的时候，我们的方法有多少次会“看到”效果？**
+
+## 第 1 步 · 数据
+
+2,000 位客户，两个星期。
+""",
+        ),
+        code("""
+import math
+
+import numpy as np
+
+from tradeassist.lessons import table
+
+def two_weeks(rng, effect=0.0, people=2000):
+    \"\"\"Each customer has a success rate of their own; most come a few times, some very often.\"\"\"
+    skill = rng.beta(6, 3, people)
+    sessions = 1 + rng.negative_binomial(0.6, 0.08, people)
+    before = rng.binomial(20, skill) / 20                          # «success rate in the month before the experiment|实验前一个月的成功率»
+    new = rng.random(people) < 0.5                                 # «a coin for each customer|每位客户抛一次硬币»
+    good = rng.binomial(sessions, np.clip(skill + effect * new, 0, 1))
+    return new, sessions, good, before
+
+new, sessions, good, before = two_weeks(np.random.default_rng(1))
+order = np.argsort(-sessions)
+rows = [[f"u-{i:04}", "«new|新版»" if new[i] else "«old|旧版»", int(sessions[i]), int(good[i])] for i in [*order[:3], *order[1000:1003]]]
+print(f"{sessions.sum():,} «sessions; the busiest tenth of the customers made|次会话；最活跃的一成客户占了» {np.sort(sessions)[-200:].sum() / sessions.sum():.0%}")
+table(["«customer|客户»", "«version|版本»", "«sessions|会话»", "«successful|成功»"], rows, ["look"] * 3 + [""] * 3)
+"""),
+        md(
+            """
+Note the yellow customers. A few people come fifty times or more, most come a few times.
+
+## Step 2 · The most common mistake
+
+In the log, each *session* is one line. So it is natural to count lines: “15,830 observations!” But fifty sessions of the same person are not fifty independent opinions. Here both ways of calculating, on an experiment in which **nothing was changed**:
+""",
+            """
+注意黄色的几位。有少数人来了五十次以上，多数人只来几次。
+
+## 第 2 步 · 最常犯的错
+
+日志里，一行是一次**会话**。很自然就会去数行数：“我们有 15,830 个样本！”可同一个人的五十次会话，不是五十个独立的意见。下面两种算法都算一遍，用的是一个**什么都没改**的实验：
+""",
+        ),
+        code("""
+def by_session(new, n, good):
+    \"\"\"Wrong: treats every session as if it came from somebody else.\"\"\"
+    a, b = good[new].sum() / n[new].sum(), good[~new].sum() / n[~new].sum()
+    return a - b, math.sqrt(a * (1 - a) / n[new].sum() + b * (1 - b) / n[~new].sum())
+
+def rate(n, good):
+    \"\"\"Success rate of a group, and how far it would move with other customers of the same kind.\"\"\"
+    r = good.sum() / n.sum()
+    return r, math.sqrt(np.var(good - r * n, ddof=1) / len(n)) / n.mean()
+
+def by_customer(new, n, good):
+    (a, sa), (b, sb) = rate(n[new], good[new]), rate(n[~new], good[~new])
+    return a - b, math.hypot(sa, sb)
+
+for name, method in (("«counting sessions|按会话算»", by_session), ("«counting customers|按客户算»", by_customer)):
+    difference, error = method(new, sessions, good)
+    print(f"{name}: {difference:+.3f}, «95% range|95% 区间» [{difference - 1.96 * error:+.3f}, {difference + 1.96 * error:+.3f}]")
+"""),
+        md(
+            """
+The difference is the same. The *range* is not: the first is much too narrow, so chance looks like an effect. How often? Repeat the experiment without any change 1,000 times, and count how often each method shouts “found something!”:
+""",
+            """
+算出来的差一样，**区间**不一样：第一种窄得多，碰巧就被看成了效果。会有多少次？把这个“什么都没改”的实验重复 1,000 遍，数一数两种算法各有多少次喊“有发现！”：
+""",
+        ),
+        code("""
+rng = np.random.default_rng(1)
+alarms = {"by_session": 0, "by_customer": 0}
+for _ in range(1000):
+    new, sessions, good, before = two_weeks(rng)
+    for method in (by_session, by_customer):
+        difference, error = method(new, sessions, good)
+        alarms[method.__name__] += abs(difference) > 1.96 * error
+for name, count in alarms.items():
+    print(f"{name:12} «false alarms|误报» {count / 10:.1f}%")
+"""),
+        md(
+            """
+A 95% method may be wrong in 5% of cases. Counting customers keeps that promise. Counting sessions breaks it: **one in four worthless changes would be celebrated.** The rule: *what you toss the coin for, you count.*
+
+## Step 3 · Look at the split before you look at the result
+
+Half and half was planned. This is what came out, for two experiments:
+""",
+            """
+95% 的方法，允许 5% 的时候出错。按客户算守住了这个承诺，按会话算没守住：**每四个毫无用处的改动，就有一个会被拿去庆祝。** 规矩是：**抛硬币抛的是什么，就数什么。**
+
+## 第 3 步 · 看结果之前，先看人数
+
+本来计划一半一半。下面是两个实验真正分出来的：
+""",
+        ),
+        code("""
+for name, a, b in (("«experiment A|实验 A»", 10_083, 9_917), ("«experiment B|实验 B»", 9_512, 10_071)):
+    z = abs(a - b) / math.sqrt(a + b)
+    chance = math.erfc(z / math.sqrt(2))
+    print(f"{name}: {a:,} / {b:,}   «chance of such a split or worse|碰巧分成这样或更偏的机会»: {chance:.5f}")
+"""),
+        md(
+            """
+B is a {{srm}}. A fair coin does that about once in 15,000 experiments. In this story the new version crashed for some customers *before it could write its log*. They are missing from the data, and those who remain look wonderful. No number from such an experiment may be used, however good it is.
+
+## Step 4 · Use what you knew before
+
+Some customers always succeed, some seldom. That spread has nothing to do with the new version, but it blurs the comparison. We knew it before the experiment, so it can be taken out. This is {{cuped}}:
+""",
+            """
+B 就是{{srm|分组比例不对}}。公平的硬币，大约 15,000 次实验才会碰上一次这么偏。在这个故事里，新版在一些客户那里**还没来得及写日志就崩了**。这些人没进数据，剩下的看起来棒极了。这种实验，再漂亮的数也不能用。
+
+## 第 4 步 · 把早就知道的用上
+
+有的客户总是成功，有的很少成功。这种差异和新版没关系，却把比较弄模糊了。实验之前我们就知道，所以可以把它去掉。这叫 {{cuped}}：
+""",
+        ),
+        code("""
+def compare(new, value):
+    difference = value[new].mean() - value[~new].mean()
+    return difference, math.sqrt(value[new].var(ddof=1) / new.sum() + value[~new].var(ddof=1) / (~new).sum())
+
+rng, found = np.random.default_rng(3), [0, 0]
+for _ in range(400):
+    new, sessions, good, before = two_weeks(rng, effect=0.02)          # «this time the new version really is 2 points better|这次新版真的好 2 个点»
+    now = good / sessions
+    slope = np.cov(now, before)[0, 1] / before.var(ddof=1)
+    adjusted = now - slope * (before - before.mean())                  # «take out what the past explains|减掉用过去就能解释的部分»
+    for k, value in enumerate((now, adjusted)):
+        difference, error = compare(new, value)
+        found[k] += difference - 1.96 * error > 0
+print(f"«a real gain of 2 points is found in|真的好 2 个点，能发现的机会»: {found[0] / 4:.0f}% «plainly|直接比», {found[1] / 4:.0f}% «with the past taken out|去掉过去的影响以后»")
+"""),
+        md(
+            """
+A little better, for free. But notice the size of both numbers: with 2,000 customers a real gain of two points is *missed* in two of three experiments. “We saw no effect” often means “we asked too few people”.
+
+## Step 5 · Not everybody at once
+
+What if the new version is dangerous? Then you do not begin with half of the customers. First it runs in the {{shadow|shadow}}: it sees real messages, nobody sees its answers. Then 5% of the customers, then 50%. And there is a rule written down *beforehand*: stop when wrong orders are surely more than
+half a point more frequent than before.
+""",
+            """
+好了一点，而且白送。可是看看这两个数有多小：只有 2,000 位客户的话，真的好 2 个点，三次实验里有两次**看不出来**。“没看到效果”，常常只是“问的人太少”。
+
+## 第 5 步 · 别一下子给所有人
+
+万一新版有危险呢？那就不能一上来给一半客户。先在{{shadow|影子}}里跑：它看得到真实的消息，但没人看得到它的回答。然后给 5% 的客户，再到 50%。还要**事先**写好一条规则：错单比原来多出半个百分点以上，而且有把握，就停。
+""",
+        ),
+        code("""
+def stages(name, true_rate, rng, old_rate=0.010, limit=0.005):
+    print(name)
+    for stage, n in (("«shadow|影子»", 2_000), ("5%", 3_000), ("50%", 30_000)):
+        a, b = rng.binomial(n, true_rate) / n, rng.binomial(n, old_rate) / n
+        error = math.sqrt(a * (1 - a) / n + b * (1 - b) / n)
+        low, high = a - b - 1.96 * error, a - b + 1.96 * error
+        verdict = "«STOP|停»" if low > limit else "«safe: give it to everybody|安全：给所有人»" if high < limit else "«cannot tell yet: go on, keep watching|还说不准：继续，盯着»"
+        print(f"   {stage:7} {a:.2%} / {b:.2%}   [{100 * low:+.2f}, {100 * high:+.2f}] «points|个点»   {verdict}")
+        if low > limit:
+            break
+
+rng = np.random.default_rng(4)
+stages("«version A, in truth exactly as good as the old one|A 版，其实和旧版一样好»", 0.010, rng)
+stages("«version B, in truth 1.5 points worse|B 版，其实差 1.5 个点»", 0.025, rng)
+"""),
+        md(
+            """
+Version B is caught in the shadow, before a single customer meets it. Now look at version A at 5%: the range lies entirely above zero, so it *seems* to be worse, by chance. Whoever stops at “significantly worse” throws away good versions, especially when looking every day. The rule asks instead: is it worse **by an amount that matters**?
+
+## Step 6 · One customer blocks the line
+
+Not all trouble comes from the model. Four requests can be answered at a time. The firm `northbrook` sends one every two seconds. In second 60 the firm `harbor` drops 100 at once.
+""",
+            """
+B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，**看上去**变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的**程度要不要紧**？
+
+## 第 6 步 · 一位客户把队伍堵死了
+
+麻烦不全来自模型。同时只能回答四个请求。`northbrook` 这家每两秒来一个。第 60 秒，`harbor` 一口气塞进来 100 个。
+""",
+        ),
+        code("""
+import heapq
+
+def waiting_times(fair):
+    rng = np.random.default_rng(5)
+    jobs = [(t, "northbrook", rng.exponential(2) + 1) for t in np.cumsum(rng.exponential(2, 150))] + [(60.0, "harbor", rng.exponential(2) + 1) for _ in range(100)]
+    jobs.sort(key=lambda j: j[0])                                   # «by time of arrival|按到达的时间排»
+    line, running, now = [], [], 0.0
+    used = {"northbrook": 0.0, "harbor": 0.0}                       # «seconds of work each firm has received|每家已经用掉的秒数»
+    waited = {"northbrook": [], "harbor": []}
+    while jobs or line or running:
+        while jobs and jobs[0][0] <= now:
+            job = jobs.pop(0)
+            busy = {j[1] for j in line} | {r[1] for r in running}
+            if job[1] not in busy and busy:                         # «being idle earns no credit|闲着不攒优先级»
+                used[job[1]] = max(used[job[1]], min(used[f] for f in busy))
+            line.append(job)
+        while line and len(running) < 4:
+            job = min(line, key=lambda j: (used[j[1]], j[0])) if fair else line[0]
+            line.remove(job)
+            used[job[1]] += job[2]
+            waited[job[1]].append(now - job[0])
+            heapq.heappush(running, (now + job[2], job[1]))
+        coming = [r[0] for r in running[:1]] + [j[0] for j in jobs[:1]]      # «the next thing that happens: a request is finished, or a new one arrives|下一件事：有一个答完了，或者来了新的»
+        now = min(coming) if coming else now
+        while running and running[0][0] <= now:
+            heapq.heappop(running)
+    return waited
+
+rows = [[name, *(f"{np.percentile(w, 95):.1f}" for w in waiting_times(fair).values())] for name, fair in (("«first come, first served|先来先服务»", False), ("«the firms take turns|各家轮流»", True))]
+table(["«95 of 100 wait less than (seconds)|100 个里有 95 个，等不到这么多秒»", "northbrook", "harbor"], rows, ["bad", "good"])
+"""),
+        md(
+            """
+“First come, first served” sounds fair, and lets one customer push everybody else's wait from two seconds to a minute. With a {{fair-queue}} the small customers hardly notice, and harbor's big batch, which nobody is sitting in front of, takes half a minute longer.
+
+## In a real company
+
+| Here | In production |
+|---|---|
+| the truth is known | it is not. Try your method on data where nothing was changed (an “A/A test”) before you trust it |
+| one number is compared | one main number, chosen beforehand, and a few safety numbers. With twenty numbers one will look “significant” by chance |
+| two weeks in one second | patience. Whoever looks daily and stops at the first good day finds effects that are not there |
+
+## Change one thing
+
+How many customers would be needed to find the two points reliably? Set `people` to 4,000 and 8,000.
+""",
+            """
+“先来先服务”听着公平，却让一位客户把所有人的等待从两秒拖到一分钟。换成{{fair-queue|公平排队}}，小客户几乎没感觉；harbor 那一大批本来就没人坐在屏幕前等，多花半分钟。
+
+## 真公司里是什么样
+
+| 这里 | 生产环境 |
+|---|---|
+| 真相已知 | 不知道。先拿“什么都没改”的数据试一遍你的方法（叫 A/A 实验），再去信它 |
+| 只比一个数 | 事先定好一个主要的数，再加几个安全的数。要是看二十个数，总有一个会碰巧“显著” |
+| 两周的事一秒跑完 | 要有耐心。天天看、哪天好看就停，一定会“发现”不存在的效果 |
+
+## 你来改一处
+
+要多少客户，才能稳稳地发现那 2 个点？把 `people` 改成 4,000 和 8,000。
+""",
+        ),
+        code("""
+people = 4000
+
+rng, hits = np.random.default_rng(6), 0
+for _ in range(200):
+    new, sessions, good, before = two_weeks(rng, effect=0.02, people=people)
+    difference, error = compare(new, good / sessions)
+    hits += difference - 1.96 * error > 0
+print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits / 2:.0f}%")
+"""),
+        md(
+            """
+## Check yourself
+
+1. An experiment gives each *customer* a version at random. Why must you not count sessions?
+2. The split is off, but the new version looks much better. Your boss wants to launch. What do you say?
+3. What can the shadow never tell you?
+
+<details><summary>Answers</summary>
+
+1. Sessions of one person resemble each other. Counting them as independent makes the range too narrow, and chance looks like an effect. Here that gave 24% false alarms instead of 5%.
+2. The missing customers may be exactly those for whom the new version crashed. The rest looks good for that reason. Repair it and begin again.
+3. How people react: whether they correct it, give up, or ask differently. Nobody sees the answers.
+
+</details>
+""",
+            """
+## 自测
+
+1. 实验是给每位**客户**随机分一个版本。为什么不能按会话来数？
+2. 分组人数不对，可新版看上去好得多。老板想上线。你怎么说？
+3. 影子模式永远告诉不了你什么？
+
+<details><summary>答案</summary>
+
+1. 同一个人的会话彼此很像。当成独立的来数，区间就太窄，碰巧就会被看成效果。在这里误报是 24%，不是 5%。
+2. 少掉的那些客户，可能正是新版崩掉的那些人。剩下的好看，就是因为这个。修好了重新开始。
+3. 人会怎么反应：会不会改、会不会放弃、会不会换个问法。没有人看到那些回答。
+
+</details>
+""",
+        ),
+        md(
+            """
+## Say it in a minute
+
+> I give each customer a version at random, and then I count customers, not sessions. In a simulation where nothing had changed, counting sessions raised a false alarm in 24% of experiments instead of 5%. Before I read a result I check whether the split is right, because a version that crashes loses exactly the customers who would complain. I start in the shadow, then 5%, then half, with a stopping rule written down beforehand: stop if it is worse by
+> an amount that matters.
+""",
+            """
+## 用一分钟讲清楚
+
+> 我给每位客户随机分一个版本，然后按客户来数，不按会话。在一个什么都没改的模拟里，按会话数，24% 的实验会误报，本来应该是 5%。看结果之前，我先看分组人数对不对，因为会崩的版本，丢掉的正是会抱怨的那些客户。上线先进影子，再给 5%，再给一半，停不停的规则事先写好：差到要紧的程度，就停。
+""",
+        ),
+    ],
+    source=(
+        "Everything is simulated when you run the cells, with fixed seeds, so you get the numbers printed here.",
+        "全部是你运行时当场模拟的，随机种子固定，所以你得到的数和这里印的一样。",
+    ),
+)

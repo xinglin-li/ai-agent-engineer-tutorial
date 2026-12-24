@@ -2,7 +2,7 @@
 
 A lesson module (`l01_one_conversation.py` ...) defines LESSON. Its cells hold both languages:
 
-- `md(en, zh)` is a text cell; `{{bm25}}` or `{{bm25|keyword search}}` links a word to the glossary;
+- `md(en, zh)` is a text cell; `{{bm25}}` or `{{bm25|keyword search}}` links a word to the glossary, `{{!key}}` shows {{key}};
 - `code(source)` is a code cell shared by both; `«English|中文»` inside it picks one.
 
 Everything a reader sees in both languages comes from the same source, so the code and the numbers cannot drift apart.
@@ -15,8 +15,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import nbformat
-from glossary import TERMS
 from nbclient import NotebookClient
+
+from glossary import GROUPS, TERMS
 
 ROOT = Path(__file__).resolve().parents[2]
 LESSONS = ROOT / "lessons"
@@ -68,7 +69,8 @@ def link_terms(text: str, lang: str) -> str:
         term = TERMS[m[1]]
         return f"[{m[2] or (term.en if lang == 'en' else term.zh)}]({GLOSSARY[lang]}#{term.key})"
 
-    return re.sub(r"\{\{([\w-]+)(?:\|([^}]*))?\}\}", one, text)
+    linked = re.sub(r"\{\{([\w-]+)(?:\|([^}]*))?\}\}", one, text)
+    return re.sub(r"\{\{!([^}]*)\}\}", r"{{\1}}", linked)  # {{!key}} is shown as {{key}}
 
 
 def words_table(keys: list[str], lang: str) -> str:
@@ -137,3 +139,23 @@ def save(nb: nbformat.NotebookNode, path: Path) -> None:
     if found:
         raise ValueError(f"{path.name}: a local path is in the notebook: ...{text[max(0, found.start() - 80) : found.end() + 80]}")
     path.write_bytes(text.encode("utf-8"))
+
+
+def glossary_markdown(lang: str) -> str:
+    """docs/glossary.md and docs/glossary.zh-CN.md: every term with an anchor, so that notebooks can link to it."""
+    i = LANGS.index(lang)
+    out = [
+        ("# Glossary", "# 名词表")[i],
+        ("English · [中文](glossary.zh-CN.md)", "[English](glossary.md) · 中文")[i],
+        (
+            f"Every technical word used in the lessons: {len(TERMS)} terms in plain language, each with an example from this project. The same list as a page you can search: `lessons/glossary.html`.",
+            f"课里用到的每个技术词，一共 {len(TERMS)} 个，用大白话解释，各配一个这个项目里的例子。能搜索的网页版：`lessons/glossary.html`。",
+        )[i],
+        " · ".join(f"[{name[i]}](#{key})" for key, name in GROUPS.items()),
+    ]
+    for key, name in GROUPS.items():
+        out.append(f'<a id="{key}"></a>\n\n## {name[i]}')
+        head = ("| Word | What it means | In this project |", "| 词 | 意思 | 在这个项目里 |")[i]
+        rows = [f'| <a id="{t.key}"></a>**{(t.en, t.zh)[i]}** | {(t.means_en, t.means_zh)[i]} | {(t.example_en, t.example_zh)[i]} |' for t in TERMS.values() if t.group == key]
+        out.append("\n".join([head, "|---|---|---|", *rows]))
+    return "\n\n".join(out) + "\n"

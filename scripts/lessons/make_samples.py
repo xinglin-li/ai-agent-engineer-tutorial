@@ -30,10 +30,8 @@ def maker(lesson: int) -> Callable[[Callable[[Path], None]], Callable[[Path], No
 
 def write(name: str, content: Any) -> None:
     """`.json` for one object, `.jsonl` for a list of records, with `.gz` when it is worth it."""
-    if ".jsonl" in name:
-        text = "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in content)
-    else:
-        text = json.dumps(content, ensure_ascii=False, indent=1) + "\n"
+    lines = [json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in content] if ".jsonl" in name else [json.dumps(content, ensure_ascii=False, indent=1)]
+    text = "\n".join(lines) + "\n"
     raw = text.encode("utf-8")
     (OUT / name).write_bytes(gzip.compress(raw, mtime=0) if name.endswith(".gz") else raw)
     print(f"{name}: {(OUT / name).stat().st_size / 1024:,.0f} KB")
@@ -115,9 +113,17 @@ def lesson_3(data: Path) -> None:
         scores.append(row)
     cost = {c["parser"]: c["wall s/page"] for c in json.loads((data / "runs" / "12-results.json").read_text())["cost"]}
     e = evidence[amazon]
+    ratio = next(q for q in questions if "quick ratio" in q.question.lower() and q.evidence[0].doc_name == "AMD_2022_10K")
     write(
         "five_parsers.json",
         {
+            "question record": {
+                "id": ratio.id,
+                "company": ratio.company,
+                "question": ratio.question,
+                "answer": ratio.answer,
+                "evidence": [{"document": x.doc_name, "page": x.page + 1, "text": x.text[:330]} for x in ratio.evidence],
+            },
             "columns": ["rows", "rows kept", "values", "values kept", "words kept"],
             "scores": scores,
             "seconds per page": {name: cost.get(a) for a, name in arms.items()},
@@ -410,6 +416,275 @@ def lesson_8(data: Path) -> None:
             "refused by the own store": jsonl(runs / "17-rejected.jsonl")[:12],
         },
     )
+
+
+def expected_answers(data: Path) -> dict[str, str]:
+    """The right final values of the held-out questions, drawn again the way notebook 10 draws them."""
+    import random
+    from datetime import date
+
+    from tradeassist.research.answer_keys import load_keys, with_answer_keys
+    from tradeassist.research.datasets import load_nemotron_rl
+    from tradeassist.research.store import CorpusStore
+    from tradeassist.research.xbrl_questions import generate
+
+    store = CorpusStore(data / "research" / "research.duckdb", read_only=True)
+    tickers = sorted(t for (t,) in store.con.execute("SELECT DISTINCT ticker FROM filings").fetchall())
+    pool = generate(store, tickers, date(2025, 4, 7)) + generate(store, tickers, date(2026, 12, 20), seed=1)
+    tasks = load_nemotron_rl(data / "raw" / "finance-agents" / "nemotron-rl-finance" / "train.jsonl", difficulty="all")
+    keyed = with_answer_keys([*tasks, *random.Random(0).sample(pool, 100)], load_keys(data / "runs" / "14-answer-keys.jsonl"))
+    return {t.task_id: t.expected for t in keyed}
+
+
+@maker(9)
+def lesson_9(data: Path) -> None:
+    """The same 177 research questions three times: first tools, repaired tools, and the model trained on top. Texts are shortened."""
+    from tradeassist.research.grade import numeric_match
+
+    runs = data / "runs"
+    versions = {
+        "first tools": ("untrained, tools v1", "06-qwen3.5-4b.jsonl"),
+        "repaired tools": ("untrained, tools v2", "10-qwen3.5-4b-base.jsonl"),
+        "repaired tools + training": ("fine-tuned student", "10-qwen3.5-4b-sft.jsonl"),
+    }
+    expected = expected_answers(data)
+    flat = lambda t, n: " ".join(str(t).split())[:n]  # noqa: E731
+    rows = []
+    for version, (arm, name) in versions.items():
+        grades = held_out_grades(data, arm)
+        for r in jsonl(runs / name):
+            g = grades.get(r["task_id"])
+            if g is None:
+                continue
+            steps = [[s[0], *(flat(x, 170) for x in s[1:])] for s in steps_of(r)]
+            last = next((s[1] for s in reversed(steps_of(r)) if s[0] == "said"), "")
+            end = "right" if g["right"] else "submitted, wrong" if g["submitted"] else {"step_limit": "ran out of steps", "no_submit": "never submitted"}.get(r["error"], "conversation too long")
+            row = {"version": version, "id": r["task_id"], "question": flat(question_of(r), 400), "end": end, "tokens": g["tokens"], "steps": steps}
+            if end == "never submitted":
+                row |= {"last words": flat(last, 700), "last words were right": bool(last) and numeric_match(expected[r["task_id"]], last) == 1.0}
+            rows.append(row)
+    write("three_versions.jsonl.gz", rows)
+
+
+LABEL_QUOTA = {("sft-h2", True): 13, ("sft-h2", False): 13, ("teacher-h1", True): 14, ("teacher-h1", False): 10}
+
+
+@maker(10)
+def lesson_10(data: Path) -> None:
+    """Fifty answers to label, the judge's verdicts on all of them, and signals of 612 runs whose outcome is known."""
+    import random
+
+    from tradeassist.research.datasets import load_nemotron_rl
+    from tradeassist.research.grade import numeric_match
+
+    runs = data / "runs"
+    verdicts = {(r["run"], r["task_id"]): r for r in jsonl(runs / "15-judge-heldout.jsonl")}
+    names = {"sft-h2": "small model", "teacher-h1": "large model"}
+    pool = {k: sorted(t for (run, t), v in verdicts.items() if run == k[0] and v["submitted"] and v["judge"] is k[1]) for k in LABEL_QUOTA}
+    tasks = {t.task_id: t for t in load_nemotron_rl(data / "raw" / "finance-agents" / "nemotron-rl-finance" / "train.jsonl", difficulty="all")}
+    expected = expected_answers(data)
+    answers = {run: {r["task_id"]: r["answer"] for r in jsonl(runs / name)} for run, name in (("sft-h2", "10-qwen3.5-4b-sft.jsonl"), ("teacher-h1", "06-muse-glimmer-1.5-fp8-low.jsonl"))}
+    rng, chosen = random.Random(26), []
+    for (run, ok), n in LABEL_QUOTA.items():
+        chosen += [(run, t) for t in rng.sample(pool[run, ok], n)]
+    rng.shuffle(chosen)
+    items = []
+    for i, (run, t) in enumerate(chosen, 1):
+        keyed = t in expected and expected[t] != tasks[t].expected
+        items.append(
+            {
+                "id": f"L{i:02}",
+                "question": tasks[t].question,
+                "reference": tasks[t].expected,
+                "answer": answers[run][t],
+                "model": names[run],
+                "judge": verdicts[run, t]["judge"],
+                "judge said": " ".join(verdicts[run, t]["judge_reply"].split())[:420],
+                "answer key": numeric_match(expected[t], answers[run][t]) == 1.0 if keyed else None,
+            }
+        )
+    write("answers_to_label.json", {"answers per model and verdict": [[names[run], ok, len(ids)] for (run, ok), ids in pool.items()], "items": items})
+
+    right = {r["task_id"]: r["right"] for r in jsonl(runs / "14-judge-verdicts.jsonl") if r["file"] == "07-student-runs.jsonl"}
+    signals = []
+    for r in jsonl(runs / "07-student-runs.jsonl"):
+        if r["task_id"] in right:
+            calls: dict[str, int] = {}
+            for m in r["messages"]:
+                for c in m.get("tool_calls") or []:
+                    key = json.dumps(c["function"], sort_keys=True)
+                    calls[key] = calls.get(key, 0) + 1
+            empty = sum(m["role"] == "tool" and len(str(m["content"])) < 60 for m in r["messages"])
+            signals.append([bool(r["submitted"]), max(calls.values(), default=0), empty, r["steps"], bool(right[r["task_id"]])])
+    write("run_signals.json.gz", {"columns": ["submitted", "most repeats of one call", "nearly empty results", "steps", "right"], "runs": signals})
+
+
+@maker(11)
+def lesson_11(data: Path) -> None:
+    """600 stored answers that never changed, graded four times: which verdicts, and the reasons where they differ."""
+    runs = data / "runs"
+    versions = {
+        "base-h1": "untrained, first tools",
+        "base-h2": "untrained, repaired tools",
+        "sft-h2": "fine-tuned",
+        "grpo1-h2": "reinforcement learning, 1st try",
+        "grpo2-h2": "reinforcement learning, 2nd try",
+        "teacher-h1": "large model",
+    }
+    verdicts: dict[str, dict[tuple[str, str], tuple[bool, str]]] = {"large judge": {}, "judge": {}, "judge, asked again": {}, "judge, short prompt": {}}
+    names = {"12B": "judge", "12B again": "judge, asked again", "12B short prompt": "judge, short prompt"}
+    for v in jsonl(runs / "19-verdicts.jsonl"):
+        verdicts[names[v["pass"]]][v["run"], v["task_id"]] = (bool(v["judge"]), str(v["reply"]))
+    for v in jsonl(runs / "15-judge-heldout.jsonl"):
+        verdicts["large judge"][v["run"], v["task_id"]] = (bool(v["judge"]), str(v["judge_reply"]))
+    rows = []
+    for a in jsonl(runs / "19-answers.jsonl"):
+        k, empty = (a["run"], a["task_id"]), not (a["answer"] or "").strip()
+        given = {name: verdicts[name].get(k, (False, "")) for name in verdicts}
+        row = {"version": versions[a["run"]], "question": a["task_id"], "empty": empty, "right": {name: v[0] for name, v in given.items()}}
+        if not empty and len({v[0] for name, v in given.items() if name != "large judge"}) > 1:
+            row["reasons"] = {name: " ".join(v[1].split())[:260] for name, v in given.items() if name in ("judge", "judge, short prompt")}
+        rows.append(row)
+    write("judge_passes.json.gz", rows)
+
+
+@maker(12)
+def lesson_12(data: Path) -> None:
+    """Conversation lengths, five runs of the same 640 questions, repeated attempts, and a trimmed context with its bill."""
+    from tradeassist.research.grade import numeric_match
+
+    runs = data / "runs"
+    expected = {t["task_id"]: t["expected"] for t in jsonl(runs / "15-tasks.jsonl")}
+    names = {"bf16": "16 bits", "bf16-again": "16 bits, asked again", "fp8": "8 bits", "w4a16": "4 bits", "qlora": "trained with the base model in 4 bits"}
+    arms = {a: {r["task_id"]: r for r in jsonl(runs / f"15-{a}.jsonl")} for a in names}
+    size = json.loads((runs / "15-arms.json").read_text(encoding="utf-8"))
+
+    def right(r: dict[str, Any]) -> int:
+        return int(r["submitted"] and bool(r["answer"].strip()) and numeric_match(expected[r["task_id"]], r["answer"]) == 1.0)
+
+    ids = sorted(arms["bf16"])
+    tries: dict[str, list[int]] = {}
+    for r in jsonl(runs / "13-attempts.jsonl"):
+        tries.setdefault(r["task_id"], []).append(int(r["right"]))
+    trimmed = json.loads((runs / "18-results.json").read_text(encoding="utf-8"))
+    views = {"full": "everything", "last3-keep0": "last 3 results", "last3-keep300": "last 3 results + 300 characters of the others", "last2-keep300": "last 2 results + 300 characters of the others"}
+    sft = jsonl(runs / "07-sft-v2.jsonl")
+    counted = json.loads((runs / "10-conversation-lengths.json").read_text(encoding="utf-8"))
+    k = min((k for k, r in enumerate(sft) if 8 <= len(r["messages"]) <= 12), key=lambda k: abs(counted[k]["tokens"] - 6000))
+    shown = []
+    for m in sft[k]["messages"]:
+        given = [(c["function"]["name"], c["function"]["arguments"]) for c in m.get("tool_calls") or []]
+        text = " ".join(f"{name}({a if isinstance(a, str) else json.dumps(a)})" for name, a in given) or str(m["content"])
+        shown.append([m["role"], len(text), " ".join(text.split())[:260]])
+    write(
+        "smaller_model.json.gz",
+        {
+            "training conversation": {"tokens": counted[k]["tokens"], "learned": counted[k]["learned"], "messages": shown},
+            "questions": len(ids),
+            "runs": {
+                name: {"right": "".join(str(right(arms[a][i])) for i in ids), "seconds": [round(arms[a][i]["seconds"], 1) for i in ids], "gib": size.get(a, {}).get("gpu_weights_gib")}
+                for a, name in names.items()
+            },
+            "four attempts each": [v for v in tries.values() if len(v) == 4],
+            "trimming": [
+                {
+                    "kept": views[b["arm"]],
+                    "right": round(200 * next(r["right"] for r in trimmed["rows"] if r["questions"] == "all" and r["arm"] == b["arm"])),
+                    "repeated calls": next(r["repeated calls"] for r in trimmed["rows"] if r["questions"] == "all" and r["arm"] == b["arm"]),
+                    "tokens sent": b["prompt tokens per question"],
+                    "from the cache": b["from the cache"],
+                }
+                for b in trimmed["bill"]
+            ],
+            "conversation lengths": [[x["tokens"], x["learned"]] for x in json.loads((data / "runs" / "10-conversation-lengths.json").read_text(encoding="utf-8"))],
+        },
+    )
+
+
+@maker(15)
+def lesson_15(data: Path) -> None:
+    """Two weeks of 24,000 simulated sessions with a planted fault. The cause is written in the answers of the lesson, not in the file."""
+    import numpy as np
+
+    mix = {"quote": (0.46, 0.34), "order": (0.30, 0.27), "research": (0.14, 0.27), "account": (0.10, 0.12)}
+    usual = {"quote": 0.02, "order": 0.08, "research": 0.22, "account": 0.15}
+    rng, rows = np.random.default_rng(28), []
+    for week in (0, 1):
+        n = 12_000
+        intent = rng.choice(list(mix), n, p=[m[week] for m in mix.values()])
+        day = rng.integers(0, 7, n) + 7 * week
+        firm = np.where(rng.random(n) < 0.2, "harbor", "northbrook")
+        version = np.where(day >= 10, "tools-v7", "tools-v6")
+        broken = (intent == "order") & (version == "tools-v7") & (firm == "harbor")
+        handed = rng.random(n) < np.where(broken, 0.45, [usual[i] for i in intent])
+        reason = np.where(
+            ~handed,
+            "",
+            np.where(broken & (rng.random(n) < 0.85), "limit check failed: account rules missing", rng.choice(["asked for a person", "could not find the filing", "no answer after three tries"], n)),
+        )
+        rows += [[week + 1, int(d), str(f), str(k), str(v), int(h), str(r)] for d, f, k, v, h, r in zip(day, firm, intent, version, handed, reason, strict=True)]
+    text = "week,day,firm,intent,version,handed over,reason\n" + "".join(",".join(map(str, r)) + "\n" for r in rows)
+    (OUT / "two_weeks.csv.gz").write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
+    print(f"two_weeks.csv.gz: {(OUT / 'two_weeks.csv.gz').stat().st_size / 1024:,.0f} KB")
+
+
+@maker(16)
+def lesson_16(data: Path) -> None:
+    """A small and a large model on the same 177 questions; three simulated trading days on good and bad days; a release."""
+    from tradeassist.research.sources import figures, untraced
+
+    runs = data / "runs"
+    small, large = held_out_grades(data, "fine-tuned student"), held_out_grades(data, "30B teacher")
+    texts = {r["task_id"]: r for r in jsonl(runs / "10-qwen3.5-4b-sft.jsonl")}
+    pairs = []
+    for t, s in small.items():
+        r, answer = texts[t], texts[t]["answer"] or ""
+        results = [str(m["content"]) for m in r["messages"] if m["role"] == "tool"]
+        gave_up = any(w in answer.lower() for w in ("not disclosed", "cannot be", "not available", "no filing", "does not report", "unable"))
+        pairs.append(
+            {
+                "submitted": s["submitted"],
+                "figure without a source": bool(figures(answer)) and bool(untraced(answer, results, question_of(r))),
+                "steps": s["steps"],
+                "says it cannot be found": gave_up,
+                "small": {"right": s["right"], "tokens": s["tokens"], "seconds": s["seconds"]},
+                "large": {"right": large[t]["right"], "tokens": large[t]["tokens"], "seconds": large[t]["seconds"]},
+            }
+        )
+    write("small_and_large.json.gz", pairs)
+
+    days = {"normal day": "20-student", "half the capacity, two retries": "20-rate-limited", "half the capacity, backup": "20-rate-limited-backup", "after the upgrade": "20-wrong-parser"}
+    write(
+        "provider_days.json.gz",
+        {
+            name: {
+                "requests": {
+                    "columns": ["second", "status", "seconds", "tool calls", "raw markup"],
+                    "rows": [[round(c["at"], 1), c["status"], round(c["seconds"], 2), c["tool_calls"], int(bool(c["markup"]))] for c in jsonl(runs / f"{f}-calls.jsonl")],
+                },
+                "sessions": [[r["true_success"], bool(r["error"]), r["seconds"]] for r in jsonl(runs / f"{f}.jsonl")],
+            }
+            for name, f in days.items()
+        },
+    )
+
+    def day(f: str) -> list[dict[str, Any]]:
+        return [
+            {
+                "id": r["session_id"],
+                "wants": r["intent"]["kind"],
+                "first words": r["turns"][0]["text"],
+                "ticker": r["intent"]["symbol"],
+                "success": r["true_success"],
+                "drafts": sum(bool(t.get("pending")) for t in r["turns"]),
+                "reply": next((t["text"] or f"[draft: {t['pending']['side']} {t['pending']['qty']} {t['pending']['symbol']}]" for t in r["turns"][1:] if t["role"] == "assistant"), "")[:200],
+            }
+            for r in jsonl(runs / f"{f}.jsonl")
+        ]
+
+    seen = [t["text"] for r in jsonl(runs / "20-wrong-parser.jsonl") for t in r["turns"] if t["role"] == "assistant" and t["text"] and "<" in t["text"]]
+    write("raw_markup.json", seen[:3])
+    write("release.json.gz", {"before training": day("20-base"), "trained on research only": day("20-student"), "trained on both": day("22-trading")})
 
 
 if __name__ == "__main__":
