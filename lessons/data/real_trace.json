@@ -1,0 +1,125 @@
+{
+ "trace_id": "tr-374bc99a8628b6445c8ae08064a6948a",
+ "model": "Qwen/Qwen3-4B-Instruct-2507",
+ "message": "I want to buy 22 AAPL.",
+ "steps": [
+  {
+   "name": "turn",
+   "depth": 0,
+   "at_ms": 0.0,
+   "ms": 2587.5,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "agent",
+   "depth": 1,
+   "at_ms": 4.2,
+   "ms": 735.3,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "ChatOpenAI",
+   "depth": 2,
+   "at_ms": 6.3,
+   "ms": 731.3,
+   "kind": "model",
+   "did": "asks for get_quote({\"symbol\": \"AAPL\"})",
+   "tokens_in": 553,
+   "tokens_out": 21
+  },
+  {
+   "name": "tools",
+   "depth": 1,
+   "at_ms": 740.4,
+   "ms": 6.7,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "get_quote",
+   "depth": 2,
+   "at_ms": 743.1,
+   "ms": 1.4,
+   "kind": "tool",
+   "did": "{\"symbol\": \"AAPL\", \"price\": 200.0}"
+  },
+  {
+   "name": "agent",
+   "depth": 1,
+   "at_ms": 747.9,
+   "ms": 639.1,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "ChatOpenAI",
+   "depth": 2,
+   "at_ms": 749.9,
+   "ms": 635.2,
+   "kind": "model",
+   "did": "asks for get_buying_power({})",
+   "tokens_in": 603,
+   "tokens_out": 18
+  },
+  {
+   "name": "tools",
+   "depth": 1,
+   "at_ms": 1387.9,
+   "ms": 5.6,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "get_buying_power",
+   "depth": 2,
+   "at_ms": 1390.0,
+   "ms": 1.4,
+   "kind": "tool",
+   "did": "{\"buying_power\": 21504.77}"
+  },
+  {
+   "name": "agent",
+   "depth": 1,
+   "at_ms": 1394.3,
+   "ms": 1177.3,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "ChatOpenAI",
+   "depth": 2,
+   "at_ms": 1396.5,
+   "ms": 1173.1,
+   "kind": "model",
+   "did": "asks for draft_order({\"symbol\": \"AAPL\", \"side\": \"buy\", \"qty\": 22})",
+   "tokens_in": 648,
+   "tokens_out": 34
+  },
+  {
+   "name": "tools",
+   "depth": 1,
+   "at_ms": 2572.6,
+   "ms": 7.4,
+   "kind": "code",
+   "did": ""
+  },
+  {
+   "name": "draft_order",
+   "depth": 2,
+   "at_ms": 2575.2,
+   "ms": 1.6,
+   "kind": "tool",
+   "did": "{\"draft_id\": \"D-0006\", \"account_id\": \"ACCT-3024\", \"symbol\": \"AAPL\", \"side\": \"buy\", \"qty\": 22, \"status\": \"draft\"}"
+  },
+  {
+   "name": "confirm",
+   "depth": 1,
+   "at_ms": 2580.9,
+   "ms": 2.3,
+   "kind": "code",
+   "did": ""
+  }
+ ]
+}

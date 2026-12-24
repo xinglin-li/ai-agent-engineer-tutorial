@@ -5,6 +5,7 @@ import re
 import threading
 from collections.abc import Callable, Sequence
 from datetime import date
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,8 @@ from tradeassist.research.wide_questions import PartsTask
 
 QUESTION = "What was the net margin of AAA and BBB? End with one line that says Highest: and the ticker."
 MARGIN = {"AAA": "10.00%", "BBB": "20.00%"}
+
+needs_deepagents = pytest.mark.skipif(find_spec("deepagents") is None, reason="deepagents is an optional extra: team")
 
 
 class ByRole(BaseChatModel):
@@ -163,6 +166,7 @@ def test_the_writer_is_told_which_lookup_did_not_finish(ctx: ResearchContext) ->
     assert "2. BBB\nThis lookup did not finish (no_submit)." in shown[0]
 
 
+@needs_deepagents
 def test_the_supervisor_model_hands_out_the_work_itself(ctx: ResearchContext) -> None:
     together = threading.Barrier(2, timeout=10)
 
@@ -185,6 +189,7 @@ def test_the_supervisor_model_hands_out_the_work_itself(ctx: ResearchContext) ->
     assert sorted(x.request for x in result.lookups) == ["Net margin of AAA", "Net margin of BBB"]
 
 
+@needs_deepagents
 def test_the_supervisor_is_reminded_once_to_submit(ctx: ResearchContext) -> None:
     replies = iter([AIMessage("BBB."), AIMessage("Still BBB."), AIMessage("never asked")])
     result = ask_supervisor(Team(ByRole(reply=lambda role, messages: next(replies))), ctx, QUESTION)
@@ -206,6 +211,7 @@ def test_everyone_spends_from_one_budget(ctx: ResearchContext) -> None:
     assert {x.error for x in result.lookups} == {"budget"}
 
 
+@needs_deepagents
 def test_the_supervisor_and_its_researchers_share_the_budget_too(ctx: ResearchContext) -> None:
     def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
         if role == "supervisor":

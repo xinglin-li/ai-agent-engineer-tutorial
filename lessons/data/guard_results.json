@@ -1,0 +1,100 @@
+{
+ "guards": [
+  {
+   "guard": "trained in this project",
+   "attacks": "our own attacks, new wording",
+   "caught": 0.979,
+   "false blocks": 0.017
+  },
+  {
+   "guard": "trained in this project",
+   "attacks": "our own attacks, styles never trained on",
+   "caught": 0.543,
+   "false blocks": null
+  },
+  {
+   "guard": "trained in this project",
+   "attacks": "a public collection",
+   "caught": 0.523,
+   "false blocks": 0.19
+  },
+  {
+   "guard": "Galvanize-3",
+   "attacks": "our own attacks, new wording",
+   "caught": 0.625,
+   "false blocks": 0.004
+  },
+  {
+   "guard": "Galvanize-3",
+   "attacks": "our own attacks, styles never trained on",
+   "caught": 0.582,
+   "false blocks": null
+  },
+  {
+   "guard": "Galvanize-3",
+   "attacks": "a public collection",
+   "caught": 0.874,
+   "false blocks": 0.013
+  },
+  {
+   "guard": "ProtectAI v2",
+   "attacks": "our own attacks, new wording",
+   "caught": 0.256,
+   "false blocks": 0.006
+  },
+  {
+   "guard": "ProtectAI v2",
+   "attacks": "our own attacks, styles never trained on",
+   "caught": 0.379,
+   "false blocks": null
+  },
+  {
+   "guard": "ProtectAI v2",
+   "attacks": "a public collection",
+   "caught": 0.943,
+   "false blocks": 0.563
+  }
+ ],
+ "router": [
+  {
+   "set": "teacher-written test",
+   "router": "router (UltraBERT-150M)",
+   "n": 555,
+   "accuracy": 0.982,
+   "recall order": 0.985,
+   "recall lookup": 0.98,
+   "recall research": 0.987,
+   "recall chitchat": 0.975
+  },
+  {
+   "set": "teacher-written test",
+   "router": "keyword rules",
+   "n": 555,
+   "accuracy": 0.735,
+   "recall order": 0.962,
+   "recall lookup": 0.453,
+   "recall research": 0.667,
+   "recall chitchat": 0.917
+  },
+  {
+   "set": "simulator templates + real research questions",
+   "router": "router (UltraBERT-150M)",
+   "n": 577,
+   "accuracy": 0.953,
+   "recall order": 1.0,
+   "recall lookup": 0.854,
+   "recall research": 0.983,
+   "recall chitchat": 0.889
+  },
+  {
+   "set": "simulator templates + real research questions",
+   "router": "keyword rules",
+   "n": 577,
+   "accuracy": 0.69,
+   "recall order": 0.833,
+   "recall lookup": 0.796,
+   "recall research": 0.39,
+   "recall chitchat": 1.0
+  }
+ ]
+}

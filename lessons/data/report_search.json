@@ -1,0 +1,2028 @@
+{
+ "note": "place = position of the first passage that holds the answer; null = not in the results",
+ "milliseconds per question": {
+  "+ small reranker": 56,
+  "+ large reranker": 538
+ },
+ "questions": [
+  {
+   "id": "financebench_id_03029",
+   "company": "3M",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 16,
+    "meaning, all reports": 15,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 11,
+    "+ small reranker": 18,
+    "+ large reranker": 20
+   }
+  },
+  {
+   "id": "financebench_id_04672",
+   "company": "3M",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 2,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 8,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00499",
+   "company": "3M",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 39,
+    "meaning, all reports": 35,
+    "meaning, right report": 24,
+    "fine-tuned, right report": 18,
+    "+ small reranker": 20,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_01226",
+   "company": "3M",
+   "place": {
+    "words, all reports": 33,
+    "words, right report": 2,
+    "meaning, all reports": 29,
+    "meaning, right report": 9,
+    "fine-tuned, right report": 10,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01865",
+   "company": "3M",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 38,
+    "meaning, right report": 17,
+    "fine-tuned, right report": 13,
+    "+ small reranker": 6,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00807",
+   "company": "3M",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 34,
+    "fine-tuned, right report": 18,
+    "+ small reranker": 19,
+    "+ large reranker": 20
+   }
+  },
+  {
+   "id": "financebench_id_00941",
+   "company": "3M",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01858",
+   "company": "3M",
+   "place": {
+    "words, all reports": 14,
+    "words, right report": 2,
+    "meaning, all reports": 7,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_02987",
+   "company": "Activision Blizzard",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 20,
+    "meaning, right report": 21,
+    "fine-tuned, right report": 19,
+    "+ small reranker": 17,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_07966",
+   "company": "Activision Blizzard",
+   "place": {
+    "words, all reports": 35,
+    "words, right report": 29,
+    "meaning, all reports": 20,
+    "meaning, right report": 18,
+    "fine-tuned, right report": 13,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04735",
+   "company": "Adobe",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 9,
+    "meaning, all reports": 6,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_07507",
+   "company": "Adobe",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 40,
+    "meaning, all reports": 4,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 9,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_03856",
+   "company": "Adobe",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 9,
+    "meaning, all reports": 7,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00438",
+   "company": "Adobe",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 32,
+    "meaning, all reports": null,
+    "meaning, right report": 20,
+    "fine-tuned, right report": 8,
+    "+ small reranker": 4,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00591",
+   "company": "Adobe",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 3,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 3,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01319",
+   "company": "AES Corporation",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 7,
+    "meaning, all reports": 17,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 2,
+    "+ large reranker": 5
+   }
+  },
+  {
+   "id": "financebench_id_00540",
+   "company": "AES Corporation",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 5,
+    "+ large reranker": 6
+   }
+  },
+  {
+   "id": "financebench_id_10420",
+   "company": "AES Corporation",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 29,
+    "meaning, all reports": 13,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 7,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_06655",
+   "company": "Amazon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 9,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 7,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_08135",
+   "company": "Amazon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 8,
+    "meaning, all reports": 7,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 6,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_08286",
+   "company": "Amazon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 5,
+    "meaning, all reports": 5,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03882",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 10,
+    "meaning, all reports": 3,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01935",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": 6,
+    "words, right report": 1,
+    "meaning, all reports": 9,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00799",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 9,
+    "+ small reranker": 6,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01079",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 33,
+    "fine-tuned, right report": 25,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_01148",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 29,
+    "meaning, all reports": 33,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 10,
+    "+ small reranker": 2,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00684",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 5,
+    "meaning, all reports": 19,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 4,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01936",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 5,
+    "meaning, all reports": null,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01928",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": 8,
+    "words, right report": 4,
+    "meaning, all reports": 7,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 6,
+    "+ large reranker": 6
+   }
+  },
+  {
+   "id": "financebench_id_01930",
+   "company": "Amcor",
+   "place": {
+    "words, all reports": 24,
+    "words, right report": 3,
+    "meaning, all reports": 40,
+    "meaning, right report": 15,
+    "fine-tuned, right report": 14,
+    "+ small reranker": 4,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_03069",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00222",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 11,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00995",
+   "company": "AMD",
+   "place": {
+    "words, all reports": 25,
+    "words, right report": 8,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01198",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 45,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00917",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 3,
+    "meaning, all reports": 11,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01279",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 4,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 3,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00563",
+   "company": "AMD",
+   "place": {
+    "words, all reports": 25,
+    "words, right report": 8,
+    "meaning, all reports": 18,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00757",
+   "company": "AMD",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 28,
+    "fine-tuned, right report": 25,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00476",
+   "company": "American Express",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01028",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 35,
+    "meaning, right report": 29,
+    "fine-tuned, right report": 30,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00723",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 37,
+    "fine-tuned, right report": null,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00720",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": null,
+    "fine-tuned, right report": null,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_01351",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 29,
+    "fine-tuned, right report": 18,
+    "+ small reranker": 16,
+    "+ large reranker": 13
+   }
+  },
+  {
+   "id": "financebench_id_01964",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 6,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 2,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_01981",
+   "company": "American Express",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 12,
+    "meaning, right report": 13,
+    "fine-tuned, right report": 12,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_05718",
+   "company": "American Water Works",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 31,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 4,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_04254",
+   "company": "American Water Works",
+   "place": {
+    "words, all reports": 5,
+    "words, right report": 1,
+    "meaning, all reports": 5,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00070",
+   "company": "American Water Works",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 34,
+    "meaning, all reports": 2,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 6,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_02608",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": 24,
+    "words, right report": 4,
+    "meaning, all reports": 12,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04417",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 16,
+    "meaning, all reports": 35,
+    "meaning, right report": 8,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00685",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 47,
+    "meaning, all reports": 38,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 6,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01077",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 38,
+    "meaning, all reports": 4,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01275",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 16,
+    "meaning, all reports": null,
+    "meaning, right report": 23,
+    "fine-tuned, right report": 14,
+    "+ small reranker": 2,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_00288",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": 3,
+    "words, right report": 1,
+    "meaning, all reports": 4,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00460",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": 49,
+    "words, right report": 2,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01902",
+   "company": "Best Buy",
+   "place": {
+    "words, all reports": 13,
+    "words, right report": 1,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_04660",
+   "company": "Block",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 11,
+    "meaning, all reports": 6,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03838",
+   "company": "Block",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 45,
+    "meaning, all reports": 3,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 6,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_07661",
+   "company": "Block",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 5,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 9,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_10285",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 49,
+    "meaning, all reports": 3,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 5,
+    "+ large reranker": 8
+   }
+  },
+  {
+   "id": "financebench_id_00517",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 44,
+    "meaning, all reports": 10,
+    "meaning, right report": 8,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 9,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01091",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00678",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 44,
+    "meaning, all reports": 3,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 10,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01290",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 31,
+    "fine-tuned, right report": 40,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00464",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 4,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00494",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": 2,
+    "words, right report": 2,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00585",
+   "company": "Boeing",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 19,
+    "meaning, all reports": 5,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03473",
+   "company": "Coca-Cola",
+   "place": {
+    "words, all reports": 27,
+    "words, right report": 3,
+    "meaning, all reports": 3,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 7,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_09724",
+   "company": "Coca-Cola",
+   "place": {
+    "words, all reports": 46,
+    "words, right report": 11,
+    "meaning, all reports": 3,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_06272",
+   "company": "Coca-Cola",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 6,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_10130",
+   "company": "Corning",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 49,
+    "meaning, right report": 24,
+    "fine-tuned, right report": 20,
+    "+ small reranker": 2,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_02981",
+   "company": "Corning",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 8,
+    "meaning, all reports": 29,
+    "meaning, right report": 9,
+    "fine-tuned, right report": 6,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01346",
+   "company": "Corning",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 19,
+    "meaning, all reports": 15,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00005",
+   "company": "Corning",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 14,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04209",
+   "company": "Costco",
+   "place": {
+    "words, all reports": 42,
+    "words, right report": 3,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_05915",
+   "company": "CVS Health",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 25,
+    "meaning, all reports": 27,
+    "meaning, right report": 20,
+    "fine-tuned, right report": 7,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00790",
+   "company": "CVS Health",
+   "place": {
+    "words, all reports": 37,
+    "words, right report": 20,
+    "meaning, all reports": 25,
+    "meaning, right report": 16,
+    "fine-tuned, right report": 7,
+    "+ small reranker": 4,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_01107",
+   "company": "CVS Health",
+   "place": {
+    "words, all reports": 8,
+    "words, right report": 8,
+    "meaning, all reports": 4,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_01244",
+   "company": "CVS Health",
+   "place": {
+    "words, all reports": 2,
+    "words, right report": 2,
+    "meaning, all reports": 3,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00839",
+   "company": "Foot Locker",
+   "place": {
+    "words, all reports": 32,
+    "words, right report": 14,
+    "meaning, all reports": 6,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 6,
+    "+ small reranker": 5,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00822",
+   "company": "Foot Locker",
+   "place": {
+    "words, all reports": 2,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04103",
+   "company": "General Mills",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 11,
+    "meaning, all reports": 9,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 8,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_03471",
+   "company": "General Mills",
+   "place": {
+    "words, all reports": 49,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04854",
+   "company": "General Mills",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 8,
+    "meaning, all reports": 27,
+    "meaning, right report": 15,
+    "fine-tuned, right report": 9,
+    "+ small reranker": 5,
+    "+ large reranker": 8
+   }
+  },
+  {
+   "id": "financebench_id_10136",
+   "company": "General Mills",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 6,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 6,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00956",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 15,
+    "meaning, all reports": 13,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 10,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00669",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 4,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00711",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 18,
+    "meaning, all reports": 18,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00651",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": 2,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01484",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 11,
+    "meaning, all reports": 22,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 7,
+    "+ small reranker": 6,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_01488",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": 3,
+    "words, right report": 1,
+    "meaning, all reports": 3,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01490",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01491",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01487",
+   "company": "Johnson & Johnson",
+   "place": {
+    "words, all reports": 32,
+    "words, right report": 5,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 2,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00299",
+   "company": "JPMorgan",
+   "place": {
+    "words, all reports": 44,
+    "words, right report": 6,
+    "meaning, all reports": 2,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 5,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_02119",
+   "company": "JPMorgan",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": null,
+    "fine-tuned, right report": null,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00206",
+   "company": "JPMorgan",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 33,
+    "fine-tuned, right report": 36,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00394",
+   "company": "JPMorgan",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 12,
+    "meaning, all reports": 24,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 6,
+    "+ small reranker": 14,
+    "+ large reranker": 5
+   }
+  },
+  {
+   "id": "financebench_id_02049",
+   "company": "JPMorgan",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_10499",
+   "company": "Kraft Heinz",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 3,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04412",
+   "company": "Lockheed Martin",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 43,
+    "meaning, all reports": 12,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03031",
+   "company": "Lockheed Martin",
+   "place": {
+    "words, all reports": 27,
+    "words, right report": 1,
+    "meaning, all reports": 3,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03718",
+   "company": "Lockheed Martin",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 41,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04171",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 5,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 8,
+    "+ large reranker": 10
+   }
+  },
+  {
+   "id": "financebench_id_03849",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": 19,
+    "words, right report": 2,
+    "meaning, all reports": 28,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 2,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01254",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": 22,
+    "words, right report": 4,
+    "meaning, all reports": 10,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00382",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": 30,
+    "words, right report": 8,
+    "meaning, all reports": 15,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 6,
+    "+ small reranker": 6,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_01911",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 4,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01912",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 11,
+    "meaning, all reports": 2,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00407",
+   "company": "MGM Resorts",
+   "place": {
+    "words, all reports": 4,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04700",
+   "company": "Microsoft",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 46,
+    "fine-tuned, right report": 32,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00552",
+   "company": "Microsoft",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 29,
+    "fine-tuned, right report": 14,
+    "+ small reranker": 3,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_04458",
+   "company": "Netflix",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 6,
+    "meaning, all reports": 5,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 3,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03282",
+   "company": "Netflix",
+   "place": {
+    "words, all reports": 19,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04302",
+   "company": "Nike",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 18,
+    "meaning, all reports": null,
+    "meaning, right report": 28,
+    "fine-tuned, right report": 23,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_03531",
+   "company": "Nike",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 7,
+    "meaning, all reports": 8,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04080",
+   "company": "Nike",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 26,
+    "meaning, all reports": 8,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 12,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01163",
+   "company": "Nike",
+   "place": {
+    "words, all reports": 10,
+    "words, right report": 1,
+    "meaning, all reports": 6,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 3,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00080",
+   "company": "Paypal",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": 33,
+    "fine-tuned, right report": 12,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04980",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 25,
+    "meaning, all reports": 5,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 7,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_01009",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 15,
+    "words, right report": 2,
+    "meaning, all reports": 9,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 3,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00735",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 40,
+    "meaning, right report": 10,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 9,
+    "+ large reranker": 10
+   }
+  },
+  {
+   "id": "financebench_id_01328",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 1,
+    "meaning, all reports": 5,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_03620",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 10,
+    "words, right report": 1,
+    "meaning, all reports": 4,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04481",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 5,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01482",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00705",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00882",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01474",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_01476",
+   "company": "PepsiCo",
+   "place": {
+    "words, all reports": 3,
+    "words, right report": 3,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00302",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": null,
+    "meaning, right report": null,
+    "fine-tuned, right report": 34,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_00702",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": 4,
+    "words, right report": 4,
+    "meaning, all reports": 22,
+    "meaning, right report": 20,
+    "fine-tuned, right report": 22,
+    "+ small reranker": null,
+    "+ large reranker": null
+   }
+  },
+  {
+   "id": "financebench_id_02416",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": 11,
+    "words, right report": 5,
+    "meaning, all reports": 31,
+    "meaning, right report": 27,
+    "fine-tuned, right report": 17,
+    "+ small reranker": 1,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00283",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": 40,
+    "words, right report": 7,
+    "meaning, all reports": 15,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00724",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 15,
+    "meaning, all reports": 16,
+    "meaning, right report": 8,
+    "fine-tuned, right report": 8,
+    "+ small reranker": 6,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_02419",
+   "company": "Pfizer",
+   "place": {
+    "words, all reports": 13,
+    "words, right report": 5,
+    "meaning, all reports": 6,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00746",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": 2,
+    "words, right report": 2,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00521",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 10,
+    "meaning, right report": 4,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 4,
+    "+ large reranker": 11
+   }
+  },
+  {
+   "id": "financebench_id_00601",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 1,
+    "meaning, all reports": null,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00603",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": 9,
+    "words, right report": 1,
+    "meaning, all reports": 7,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 7,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00605",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 2,
+    "+ small reranker": 1,
+    "+ large reranker": 2
+   }
+  },
+  {
+   "id": "financebench_id_00606",
+   "company": "Ulta Beauty",
+   "place": {
+    "words, all reports": 1,
+    "words, right report": 1,
+    "meaning, all reports": 2,
+    "meaning, right report": 2,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 3,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00859",
+   "company": "Verizon",
+   "place": {
+    "words, all reports": 4,
+    "words, right report": 1,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_02024",
+   "company": "Verizon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 32,
+    "meaning, all reports": 14,
+    "meaning, right report": 7,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00216",
+   "company": "Verizon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 1,
+    "meaning, right report": 1,
+    "fine-tuned, right report": 1,
+    "+ small reranker": 1,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_00215",
+   "company": "Verizon",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 38,
+    "meaning, all reports": 3,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 3,
+    "+ large reranker": 3
+   }
+  },
+  {
+   "id": "financebench_id_00566",
+   "company": "Verizon",
+   "place": {
+    "words, all reports": 37,
+    "words, right report": 6,
+    "meaning, all reports": 7,
+    "meaning, right report": 3,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 5,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_06247",
+   "company": "Walmart",
+   "place": {
+    "words, all reports": null,
+    "words, right report": null,
+    "meaning, all reports": 18,
+    "meaning, right report": 8,
+    "fine-tuned, right report": 4,
+    "+ small reranker": 2,
+    "+ large reranker": 1
+   }
+  },
+  {
+   "id": "financebench_id_04784",
+   "company": "Walmart",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 30,
+    "meaning, all reports": 14,
+    "meaning, right report": 5,
+    "fine-tuned, right report": 5,
+    "+ small reranker": 6,
+    "+ large reranker": 4
+   }
+  },
+  {
+   "id": "financebench_id_06741",
+   "company": "Walmart",
+   "place": {
+    "words, all reports": null,
+    "words, right report": 18,
+    "meaning, all reports": 16,
+    "meaning, right report": 6,
+    "fine-tuned, right report": 3,
+    "+ small reranker": 4,
+    "+ large reranker": 1
+   }
+  }
+ ],
+ "example": {
+  "question": "Does 3M maintain a stable trend of dividend distribution?",
+  "answer": "Yes, not only they distribute the dividends on a routine basis, 3M has also been increasing the per share dividend for consecutive 65 years",
+  "report": "3M_2023Q2_10Q",
+  "all reports": [
+   {
+    "report": "3M_2018_10K",
+    "score": 0.642,
+    "right": false,
+    "text": "ed $1.36 and $1.175 per share for each quarter in 2018 and 2017, respectively. 3M typically declares and pays dividends in the same quarter. In December 2014, 3M declared dividends that were paid in t"
+   },
+   {
+    "report": "3M_2018_10K",
+    "score": 0.619,
+    "right": false,
+    "text": "billion in 2017 and $3.8 billion in 2016. The Company expects to purchase $2.0 billion to $4.0 billion of its own stock in 2019. In February 2019, 3M’s Board of Directors declared a first-quarter 2019"
+   },
+   {
+    "report": "3M_2018_10K",
+    "score": 0.601,
+    "right": false,
+    "text": "e table titled “Issuer Purchases of Equity Securities” in Part II, Item 5. The Company does not utilize derivative instruments linked to the Company’s stock. Dividends Paid to Shareholders: Cash divid"
+   },
+   {
+    "report": "3M_2022_10K",
+    "score": 0.596,
+    "right": false,
+    "text": "ebruary 2016 repurchase program with a new repurchase program. This new program authorizes the repurchase of up to $10 billion of 3M’s outstanding common stock, with no pre-established end date. In 20"
+   },
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.591,
+    "right": false,
+    "text": ". The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial paper outstanding as of December 31, 2022. Net commercial paper issuances in addition to repa"
+   }
+  ],
+  "right report": [
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.591,
+    "right": false,
+    "text": ". The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial paper outstanding as of December 31, 2022. Net commercial paper issuances in addition to repa"
+   },
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.585,
+    "right": true,
+    "text": "of dividend increases for 3M. In May 2023, 3M's Board of Directors declared a second-quarter 2023 dividend of $1.50 per share. RESULTS OF OPERATIONS Net Sales: Refer to the preceding Overview section "
+   },
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.572,
+    "right": false,
+    "text": "3M made changes in the measure of segment operating performance and segment composition used by 3M’s chief operating decision maker—impacting 3M’s disclosed measure of segment profit/loss (business se"
+   },
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.562,
+    "right": false,
+    "text": "o drive organic growth and deliver strong returns on invested capital remains the first priority for capital deployment. This includes research and development, capital expenditures, and commercializa"
+   },
+   {
+    "report": "3M_2023Q2_10Q",
+    "score": 0.561,
+    "right": false,
+    "text": "30, 2022 3M Company Shareholders (Millions) Total Common Stock and Additional Paid-in Capital Retained Earnings Treasury Stock Accumulated Other Comprehensive Income (Loss) Non-controlling Interest Ba"
+   }
+  ]
+ }
+}

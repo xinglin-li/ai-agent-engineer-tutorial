@@ -1,0 +1,50 @@
+[
+ {
+  "parser": "pypdf",
+  "cut": "page",
+  "chunks": 11948,
+  "median length": 3365,
+  "still there after parsing": 1.0,
+  "in one chunk": 1.0
+ },
+ {
+  "parser": "pypdf",
+  "cut": "fixed",
+  "chunks": 31292,
+  "median length": 1500,
+  "still there after parsing": 1.0,
+  "in one chunk": 0.673
+ },
+ {
+  "parser": "pypdf",
+  "cut": "paragraph",
+  "chunks": 17752,
+  "median length": 1708,
+  "still there after parsing": 1.0,
+  "in one chunk": 0.92
+ },
+ {
+  "parser": "pdfplumber",
+  "cut": "page",
+  "chunks": 11948,
+  "median length": 3301,
+  "still there after parsing": 1.0,
+  "in one chunk": 1.0
+ },
+ {
+  "parser": "pdfplumber",
+  "cut": "fixed",
+  "chunks": 30725,
+  "median length": 1500,
+  "still there after parsing": 1.0,
+  "in one chunk": 0.66
+ },
+ {
+  "parser": "pdfplumber",
+  "cut": "paragraph",
+  "chunks": 11948,
+  "median length": 3301,
+  "still there after parsing": 1.0,
+  "in one chunk": 1.0
+ }
+]
