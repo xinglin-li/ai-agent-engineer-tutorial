@@ -24,6 +24,8 @@ dependencies = [
 # Approximate vector indexes, only for the ANN lesson and the "when does exact search stop being enough" experiment;
 # the product searches exactly (numpy) with filters, and uses no vector database.
 ann = ["faiss-cpu==1.16.1", "usearch==2.26.6"]
+# Only for the arm of notebook 23 in which the model hands out work to other agents (research/team.py).
+team = ["deepagents==0.7.53"]
 
 [dependency-groups]
 dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]

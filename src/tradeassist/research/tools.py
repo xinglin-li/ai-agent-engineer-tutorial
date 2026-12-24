@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
@@ -35,6 +36,25 @@ READER_MAX_CHARS = 120_000
 MAX_RESULTS = 40
 
 
+class BudgetSpent(Exception):
+    """The question has used all the model calls it was given."""
+
+
+class Budget:
+    """The model calls one question may make, shared by every agent that works on it."""
+
+    def __init__(self, calls: int) -> None:
+        self.calls, self.used = calls, 0
+        self._lock = threading.Lock()
+
+    def take(self) -> None:
+        """Count one call before it is made; raises when none is left."""
+        with self._lock:
+            if self.used >= self.calls:
+                raise BudgetSpent(f"all {self.calls} model calls are used")
+            self.used += 1
+
+
 @dataclass
 class ResearchContext:
     """Set by the serving code per task, never by the model."""
@@ -48,6 +68,7 @@ class ResearchContext:
     mode: Literal["rag", "reader"] = "rag"
     top_k: int = 6
     vector_cache: dict[str, np.ndarray] = field(default_factory=dict)  # embeddings per accession; share it across tasks
+    budget: Budget | None = None  # None leaves only the step limit of each run
 
     def index_for(self, accessions: list[str]) -> ResearchIndex | None:
         """An index over the tenant-visible chunks of these filings; None when there are none."""

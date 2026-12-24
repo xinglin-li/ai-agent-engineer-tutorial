@@ -13,9 +13,9 @@ And a model that answers in plain text is reminded, once, to submit.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
@@ -26,6 +26,7 @@ from langchain_core.messages import (
     ToolMessage,
     convert_to_openai_messages,
 )
+from langchain_core.tools import BaseTool
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -34,7 +35,7 @@ from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.runtime import Runtime
 from langgraph.types import Command
 
-from tradeassist.research.tools import RESEARCH_TOOLS, ResearchContext
+from tradeassist.research.tools import RESEARCH_TOOLS, BudgetSpent, ResearchContext
 from tradeassist.tracing import task_span
 
 SYSTEM_PROMPT = """You are a financial research agent. Answer the question using the tools provided.
@@ -85,6 +86,8 @@ class ResearchResult:
     tools: list[str] = field(default_factory=list)  # tool names in call order
     tokens: int = 0  # prompt plus completion tokens over all model calls, when the server reports them
     messages: list[dict[str, Any]] = field(default_factory=list)  # the conversation in OpenAI chat format
+    prompt_tokens: int = 0  # the part of `tokens` that was sent rather than written
+    longest_prompt: int = 0  # the most one call had to read
 
 
 def _note_repeats(
@@ -134,13 +137,19 @@ def build_research_graph(
     model: BaseChatModel,
     checkpointer: Any = None,
     view: Callable[[list[AnyMessage]], list[AnyMessage]] | None = None,
+    tools: Sequence[BaseTool] = RESEARCH_TOOLS,
+    prompt: str = SYSTEM_PROMPT,
+    reminder: str = SUBMIT_REMINDER,
 ) -> Any:
     """`view` decides what the model is shown at each step, for example trimmed tool results. The state, and so the
-    record of the run, keeps every message in full."""
-    bound = model.bind_tools(RESEARCH_TOOLS)
+    record of the run, keeps every message in full. Other `tools` and another `prompt` make a member of a team; one of
+    the tools has to set `final`, which ends the run."""
+    bound = model.bind_tools(tools)
 
     def agent(state: ResearchState, runtime: Runtime[ResearchContext]) -> dict[str, Any]:
-        system = SystemMessage(SYSTEM_PROMPT.format(as_of=runtime.context.as_of.isoformat()))
+        if runtime.context.budget is not None:
+            runtime.context.budget.take()
+        system = SystemMessage(prompt.format(as_of=runtime.context.as_of.isoformat()))
         shown = view(state["messages"]) if view else state["messages"]
         return {"messages": [bound.invoke([system, *shown])]}
 
@@ -151,14 +160,14 @@ def build_research_graph(
         return END if state.get("reminded") else "remind"
 
     def remind(state: ResearchState) -> dict[str, Any]:
-        return {"messages": [HumanMessage(SUBMIT_REMINDER)], "reminded": True}
+        return {"messages": [HumanMessage(reminder)], "reminded": True}
 
     def after_tools(state: ResearchState) -> str:
         return END if state.get("final") else "agent"
 
     graph = StateGraph(ResearchState, context_schema=ResearchContext)
     graph.add_node("agent", agent)
-    graph.add_node("tools", ToolNode(RESEARCH_TOOLS, handle_tool_errors=True, wrap_tool_call=_note_repeats))
+    graph.add_node("tools", ToolNode(tools, handle_tool_errors=True, wrap_tool_call=_note_repeats))
     graph.add_node("remind", remind)
     graph.add_edge(START, "agent")
     graph.add_conditional_edges("agent", after_agent, ["tools", "remind", END])
@@ -167,8 +176,11 @@ def build_research_graph(
     return graph.compile(checkpointer=checkpointer)
 
 
-def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 24) -> ResearchResult:
-    """Run one task. Each agent step and each tool step counts towards `max_steps` agent turns."""
+def run_task(
+    graph: Any, ctx: ResearchContext, question: str, max_steps: int = 24, prompt: str = SYSTEM_PROMPT
+) -> ResearchResult:
+    """Run one task. Each agent step and each tool step counts towards `max_steps` agent turns. `prompt` is the one the
+    graph was built with, for the record of the conversation."""
     state: ResearchState = {"messages": [HumanMessage(question)], "docs": {}, "final": None, "reminded": False}
     messages: list[AnyMessage] = []
     final: str | None = None
@@ -183,6 +195,8 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
                 final = update.get("final")
         except GraphRecursionError:
             error = "step_limit"
+        except BudgetSpent:
+            error = "budget"
         except Exception as err:  # a model or server failure (context overflow, timeout) ends this task, not the batch
             error = f"model_error: {type(err).__name__}: {str(err)[:200]}"
         record({"final": final, "error": error})
@@ -198,13 +212,15 @@ def run_task(graph: Any, ctx: ResearchContext, question: str, max_steps: int = 2
         text,
         [str(m.name) for m in messages if isinstance(m, ToolMessage)],
         sum(_tokens(m) for m in messages if isinstance(m, AIMessage)),
-        _chat(ctx, messages),
+        _chat(ctx, messages, prompt),
+        sum(prompts := [_tokens(m, "input_tokens") for m in messages if isinstance(m, AIMessage)]),
+        max(prompts, default=0),
     )
 
 
-def _chat(ctx: ResearchContext, messages: list[AnyMessage]) -> list[dict[str, Any]]:
+def _chat(ctx: ResearchContext, messages: list[AnyMessage], prompt: str) -> list[dict[str, Any]]:
     """The run as the model saw it, system prompt first, for training data and audits."""
-    system = SystemMessage(SYSTEM_PROMPT.format(as_of=ctx.as_of.isoformat()))
+    system = SystemMessage(prompt.format(as_of=ctx.as_of.isoformat()))
     return list(convert_to_openai_messages([system, *messages]))
 
 
@@ -216,6 +232,6 @@ def _steps(messages: list[AnyMessage]) -> int:
     return sum(isinstance(m, AIMessage) for m in messages)
 
 
-def _tokens(message: AIMessage) -> int:
+def _tokens(message: AIMessage, kind: Literal["total_tokens", "input_tokens"] = "total_tokens") -> int:
     usage = message.usage_metadata
-    return int(usage["total_tokens"]) if usage else 0
+    return int(usage[kind]) if usage else 0

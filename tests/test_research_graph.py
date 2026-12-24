@@ -1,5 +1,6 @@
 """Research graph: agent and tools loop until the answer is submitted; a step limit ends runaway runs."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
@@ -10,7 +11,7 @@ from tradeassist.research.edgar import FilingRef
 from tradeassist.research.filing_parse import ParsedFiling, Section
 from tradeassist.research.graph import TRIMMED, build_research_graph, run_task, trim_tool_results
 from tradeassist.research.store import CorpusStore
-from tradeassist.research.tools import ResearchContext
+from tradeassist.research.tools import Budget, BudgetSpent, ResearchContext, calculate, submit_final_result
 
 
 def _ctx() -> ResearchContext:
@@ -157,3 +158,65 @@ def test_the_model_sees_the_view_and_the_record_keeps_everything() -> None:
     assert result.final == "18.2%" and len(seen) == 3
     assert str(seen[-1][-1].content) == TRIMMED
     assert any("18.2%" in str(m["content"]) for m in result.messages if m["role"] == "tool")
+
+
+def test_a_shared_budget_ends_the_run_with_its_own_reason() -> None:
+    model = ScriptedChatModel(responses=[_call("calculate", {"expression": f"{i}+1"}, i) for i in range(9)])
+    ctx = _ctx()
+    ctx.budget = Budget(3)
+    result = run_task(build_research_graph(model), ctx, "Loop", max_steps=20)
+    assert result.error == "budget" and result.final is None and result.steps == 3
+    assert ctx.budget.used == 3
+
+
+def test_a_budget_is_never_overspent_by_agents_working_at_once() -> None:
+    budget = Budget(50)
+
+    def spend(_: int) -> int:
+        try:
+            budget.take()
+        except BudgetSpent:
+            return 0
+        return 1
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        assert sum(pool.map(spend, range(400))) == 50
+
+
+def test_prompt_tokens_are_counted_apart_and_the_longest_prompt_is_kept() -> None:
+    def used(message: AIMessage, prompt: int, reply: int) -> AIMessage:
+        message.usage_metadata = {"input_tokens": prompt, "output_tokens": reply, "total_tokens": prompt + reply}
+        return message
+
+    model = ScriptedChatModel(
+        responses=[
+            used(_call("calculate", {"expression": "1+1"}, 1), 100, 7),
+            used(_call("submit_final_result", {"final_result": "2"}, 2), 130, 5),
+        ]
+    )
+    result = run_task(build_research_graph(model), _ctx(), "1+1?")
+    assert (result.tokens, result.prompt_tokens, result.longest_prompt) == (242, 230, 130)
+
+
+def test_the_same_loop_runs_with_other_tools_and_instructions() -> None:
+    seen: list[list[AnyMessage]] = []
+
+    class Watched(ScriptedChatModel):
+        def invoke(self, messages: list[AnyMessage], *args: object, **kwargs: object) -> AIMessage:  # type: ignore[override]
+            seen.append(messages)
+            return super().invoke(messages)
+
+    model = Watched(
+        responses=[
+            _call("sec_filing_search", {"ticker": "LW"}, 1),
+            _call("submit_final_result", {"final_result": "ok"}, 2),
+        ]
+    )
+    writer = build_research_graph(
+        model, tools=[calculate, submit_final_result], prompt="Write the answer as of {as_of}."
+    )
+    result = run_task(writer, _ctx(), "Q", prompt="Write the answer as of {as_of}.")
+    assert str(seen[0][0].content) == "Write the answer as of 2025-04-07."
+    assert result.messages[0]["content"] == "Write the answer as of 2025-04-07."
+    assert "sec_filing_search is not a valid tool" in str(result.messages[3]["content"])  # not in this agent's tool set
+    assert result.final == "ok"
