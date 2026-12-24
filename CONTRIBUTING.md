@@ -26,6 +26,8 @@ uv run pytest
 
 Day 3 needs a real model, so its results are recorded: `scripts/days/record.py` explains how.
 
+The two pictures in the READMEs show the start page and day 17. When those change, `scripts/days/pictures.py` takes them again.
+
 ## How we write
 
 - Say what happens before you name it. The technical term comes second, and it is linked to the glossary.

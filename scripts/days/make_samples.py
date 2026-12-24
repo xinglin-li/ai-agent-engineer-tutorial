@@ -708,6 +708,103 @@ def a_bad_day_at_the_provider(data: Path) -> None:
     write("release.json.gz", {"before training": day("20-base"), "trained on research only": day("20-student"), "trained on both": day("22-trading")})
 
 
+TEAM_WAYS = {
+    "single": "one agent",
+    "planned": "team with a plan",
+    "supervisor": "team with a boss",
+    "again-1": "one agent, second try",
+    "again-2": "one agent, third try",
+}
+TEAM_EXAMPLE = ""  # the question that is shown step by step; empty: the first with four companies that both ways answered
+
+
+@maker("one_agent_or_several")
+def one_agent_or_several(data: Path) -> None:
+    """Day 20: 240 questions, each answered by one agent, by two kinds of team, and by the one agent twice more. One of them step by step."""
+    from datetime import date
+
+    from tradeassist.research.datasets import ResearchTask
+    from tradeassist.research.grade import numeric_match
+    from tradeassist.research.team import TeamRecord, where_it_went_wrong
+    from tradeassist.research.wide_questions import PartsTask, grade_parts
+
+    runs = data / "runs"
+    items = json.loads((runs / "23-items.json").read_text(encoding="utf-8"))
+    parts = {
+        i: PartsTask(ResearchTask(i, "xbrl", v["question"], date.fromisoformat(v["as_of"]), v["expected"], v["group"], tickers=tuple(v["tickers"])), v["truth"], v["best"])
+        for i, v in items.items()
+        if v["truth"]
+    }
+    flat = lambda t, n: " ".join(str(t).split())[:n]  # noqa: E731
+
+    def records(name: str) -> dict[str, TeamRecord]:
+        path = runs / f"23-{name}.jsonl"
+        return {r["task_id"]: TeamRecord(**r) for r in jsonl(path)} if path.exists() else {}
+
+    saved = {name: records(name) for name in TEAM_WAYS}
+    rows, lookups = [], []
+    for name, way in TEAM_WAYS.items():
+        for i, r in saved[name].items():
+            if not r.submitted or not r.answer.strip():
+                right, share = 0, 0.0
+            elif i in parts:
+                grade = grade_parts(parts[i], r.answer)
+                right, share = int(grade.all_right), round(grade.share, 3)
+            else:
+                right = int(numeric_match(items[i]["expected"], r.answer) == 1.0)
+                share = float(right)
+            tokens = {"sent": r.prompt_tokens, "computed": r.fresh_tokens, "written": r.tokens - r.prompt_tokens}
+            rows.append(
+                {"question": i, "way": way, "right": right, "figures right": share, "handed in": r.submitted, "calls": r.calls, **tokens, "longest": r.longest_prompt, "answer": flat(r.answer, 900)}
+            )
+            if name in ("planned", "supervisor") and r.lookups:
+                lost = where_it_went_wrong(parts[i], r) if i in parts and items[i]["group"].startswith("wide") else {}
+                for x in r.lookups:
+                    figures = [f"{f['name']}: {f['value']} ({f['period']})" for f in x["figures"]]
+                    lookups.append(
+                        {
+                            "question": i,
+                            "way": way,
+                            "about": x["subject"],
+                            "asked": flat(x["request"], 260),
+                            "found": figures,
+                            "said": flat(x["answer"], 260),
+                            "error": x["error"],
+                            "seconds": round(x["seconds"], 1),
+                            "steps": x["steps"],
+                        }
+                    )
+                rows[-1]["lost"] = lost
+
+    questions = [
+        {"id": i, "group": v["group"], "question": v["question"], "companies": v["tickers"], "truth": v["truth"] or v["expected"], "highest": v["best"]}
+        for i, v in items.items()
+        if i in saved["single"]
+    ]
+    alone: dict[str, dict[str, list[float]]] = {}
+    for name in ("single", "planned", "supervisor"):
+        for i, r in records(f"alone-{name}").items():
+            alone.setdefault(TEAM_WAYS[name], {}).setdefault(items[i]["group"], []).append(r.seconds)
+
+    def short(run: dict[str, Any]) -> list[list[str]]:
+        return [[s[0], *(flat(x, 420) for x in s[1:])] for s in steps_of(run)]
+
+    one, team = saved["single"], saved["planned"]
+    fits = [i for i in one if items[i]["group"] == "wide-4" and one[i].submitted and i in team and team[i].submitted and len(team[i].plan) == 4]
+    shown = TEAM_EXAMPLE or fits[0]
+    example = {
+        "question": items[shown]["question"],
+        "truth": items[shown]["truth"],
+        "one agent": {"steps": short({"messages": one[shown].messages}), "answer": one[shown].answer, "seconds": one[shown].seconds, "longest": one[shown].longest_prompt},
+        "plan": team[shown].plan,
+        "found": {x["subject"]: {"seconds": round(x["seconds"], 1), "figures": x["figures"], "steps": short({"messages": x["messages"]})} for x in team[shown].lookups},
+        "answer": team[shown].answer,
+        "seconds": team[shown].seconds,
+        "longest": team[shown].longest_prompt,
+    }
+    write("one_or_several.json.gz", {"questions": questions, "runs": rows, "lookups": lookups, "alone seconds": alone, "example": example})
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--data", type=Path, required=True)
