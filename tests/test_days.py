@@ -12,6 +12,7 @@ import io
 import json
 import re
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -63,6 +64,14 @@ def test_a_day_has_everything_a_day_needs(day: Any) -> None:
     assert 3 <= len(day.cards) <= 8
     assert day.source[0]
     assert day.source[1]
+
+
+def test_a_day_opened_on_colab_installs_what_the_days_need() -> None:
+    """On Colab there is no uv: the first cell installs the package with the extra `days`. It must match the group used by uv."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    extra, group = set(project["project"]["optional-dependencies"]["days"]), set(project["dependency-groups"]["days"])
+    assert extra == {p for p in group if not p.startswith("jupyterlab")}
+    assert '%pip install -q "../..[days]"' in kit.SETUP
 
 
 def test_no_placeholder_is_left() -> None:

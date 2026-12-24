@@ -277,13 +277,14 @@ def python_table(notes: list[Note], lang: str) -> str:
 # ---- A notebook ------------------------------------------------------------------------------------------------------
 
 SETUP = f"""
-# «Only for Google Colab: this fetches the project (about a minute). On your own computer the cell does nothing.|只给 Google Colab 用：把项目下载过来（大约一分钟）。在自己电脑上，这一格什么也不做。»
+# «Only for Google Colab: this fetches the project (about a minute). A red line about pandas may appear; it does no harm.|只给 Google Colab 用：把项目下载过来（大约一分钟）。可能会冒出一行关于 pandas 的红字，不影响。»
+# «On your own computer the cell does nothing.|在自己电脑上，这一格什么也不做。»
 import sys
 
 if "google.colab" in sys.modules:
     !git clone -q https://github.com/xinglin-li/{REPO}
     %cd {REPO}/days/FOLDER
-    %pip install -q ../..
+    %pip install -q "../..[days]"
 """
 
 

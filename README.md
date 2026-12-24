@@ -8,6 +8,8 @@
 
 You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
 
+**20 workdays · 90+ cards to know by heart · 120 words explained · 23 experiments with all their results**
+
 [![The start page of the tutorial](docs/images/home.png)](days/index.html)
 
 ## A taste of it

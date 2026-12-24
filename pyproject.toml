@@ -21,6 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# What the days need beyond the product. The first cell of a day installs this on Google Colab; uv users get the same from the group below.
+days = ["langgraph-checkpoint-sqlite==3.2.0", "mcp==2.4.1"]
 # Approximate vector indexes, only for the notebook on vector indexes and the "when does exact search stop being enough" experiment;
 # the product searches exactly (numpy) with filters, and uses no vector database.
 ann = ["faiss-cpu==1.16.1", "usearch==2.26.6"]
