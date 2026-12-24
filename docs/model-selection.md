@@ -1,6 +1,6 @@
 # Model selection
 
-Last updated: 2026-12-20
+Last updated: 2026-12-24
 
 Every component is chosen against what is current on the day of the choice, then measured on this project's own data. Vendor numbers are leads, not evidence: the same model's BFCL v4 score appears as 50.3, 56.8 and 63.9 in three different model cards.
 
@@ -43,6 +43,35 @@ Left out: models that vLLM 0.35 cannot serve yet, models under custom or non-com
 **Decision.** Qwen3.5-4B is the product model. It ties for the most successful sessions, every current model asks about half a message less than the 2025 baseline, and it is the smallest of the top three, which matters for fine-tuning: Unsloth's guide advises bf16 LoRA rather than 4-bit QLoRA for the Qwen3.5 family (about 10 GB for the 4B model). The newest model in the list was not the best on this task.
 
 **Limits.** Three models are within two sessions of the ceiling, so this test set no longer separates them; a harder set (rarer phrasings, multi-step requests, other-account and cancel cases) comes next. Qwen3.5-9B needs `--max-num-seqs 32` on an L4, because its hybrid attention layers need one cache block per running sequence.
+
+## After fine-tuning: one model or two (2026-12-24)
+
+The research student was trained on 1,111 conversations in which every assistant turn is a tool call. Put into the
+product, it drafted orders nobody asked for and almost never answered in words (notebook 20). Two repairs were measured on the
+same requests: apply the adapter only to research requests (notebook 21), or train again with 275 of the product's own
+successful sessions mixed in (notebook 22, `tradeassist-student@4`).
+
+| Setup | Trading, of 360 sessions | Drafts nobody asked for, of 173 sessions | Research, of 640 questions |
+|---|---|---|---|
+| Untrained Qwen3.5-4B | 351 | 0 | not run |
+| First student for everything | 225 | 91 | 557 |
+| Base for trading, adapter for research | 351 | 0 | the first student, 557 |
+| One student, mixed data | 350 | 5 | 544 |
+
+**The release check passed.** It was written before the training: both 95% intervals had to stay above −5 points.
+Trading against the untrained model came out at −0.3 points [−1.9, +1.4], research against the first student at −2.0
+[−3.6, −0.3].
+
+**What the averages hide.** Four of the five unwanted drafts answer one wording, "px SPY". The untrained model read it
+as a price question 4 times out of 4, the retrained one 0 out of 4, and no training conversation contained it. The
+research loss is small and real: answering the 640 questions twice with the first student moved 11 of them (6 won,
+5 lost), the retrained model lost 21 and won 8.
+
+**Decision.** Keep one server with the base model for trading and the adapter for research. It is level or better on
+both jobs, and the adapter costs 0.14 GiB of GPU memory. Version 4 stays registered for a server that cannot apply an
+adapter per request.
+
+**Limits.** The customers are simulated, and "px" appears in four sessions.
 
 ## Retrieval models
 
