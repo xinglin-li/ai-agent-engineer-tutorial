@@ -36,7 +36,6 @@ from kit import (  # noqa: E402
     save,
 )
 
-
 PLANNED = {"one_agent_or_several": ("One agent, or several?", "一个 agent，还是好几个？")}
 
 
