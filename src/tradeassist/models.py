@@ -44,13 +44,15 @@ def vllm_chat_model(
     thinking: bool | None = None,
     template_kwargs: dict[str, Any] | None = None,
     max_retries: int = 2,
+    max_tokens: int | None = None,
 ) -> ChatOpenAI:
     """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'.
 
     `thinking` switches a hybrid-reasoning model's thinking mode through its chat template (Qwen3.5 thinks
     by default); None leaves the template's default. `template_kwargs` passes other chat-template switches,
     such as Muse Glimmer's reasoning_effort. `max_retries` counts the client's own retries, with a growing wait, after a
-    429, a 5xx or a lost connection.
+    429, a 5xx or a lost connection. `max_tokens` cuts a reply off at that length; without it a reply that repeats itself
+    runs on until the context is full.
     """
     kwargs: dict[str, Any] = {} if thinking is None else {"enable_thinking": thinking}
     kwargs |= template_kwargs or {}
@@ -62,6 +64,7 @@ def vllm_chat_model(
         api_key=SecretStr("EMPTY"),
         extra_body=extra,
         max_retries=max_retries,
+        max_tokens=max_tokens,  # type: ignore[call-arg]  # an alias the type stubs do not list
     )
 
 

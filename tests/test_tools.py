@@ -72,6 +72,14 @@ def test_vllm_chat_model_can_turn_thinking_off() -> None:
     assert vllm_chat_model("http://localhost:8000/v1").extra_body is None
 
 
+def test_vllm_chat_model_can_limit_the_length_of_a_reply() -> None:
+    from tradeassist.models import vllm_chat_model
+
+    limited = vllm_chat_model("http://localhost:8000/v1", model="m", max_tokens=4096)
+    assert limited._get_request_payload("hi")["max_completion_tokens"] == 4096
+    assert "max_completion_tokens" not in vllm_chat_model("http://localhost:8000/v1")._get_request_payload("hi")
+
+
 def test_vllm_chat_model_passes_chat_template_kwargs() -> None:
     from tradeassist.models import vllm_chat_model
 
