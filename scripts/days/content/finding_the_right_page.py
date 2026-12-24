@@ -1,6 +1,6 @@
 """Search by words, by meaning, how to score it, what helps, and a leak between two customers."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="finding_the_right_page",
@@ -590,6 +590,21 @@ def mrr(way):
             ),
         ),
     ],
+    review=Review(
+        title=("Filter by firm after the search", "先搜，再按公司过滤"),
+        says=(
+            "The search gets simpler: one index, one query, and what the firm may not see is thrown away afterwards.",
+            "搜索变简单了：一个索引，一次查询，不该给这家公司看的，搜完再扔掉。",
+        ),
+        diff="""
+-hits = index.search(question, tenant=firm, k=3)
++hits = [hit for hit in index.search(question, tenant=None, k=3) if hit.tenant in ("public", firm)]
+""",
+        answer=(
+            "Nothing leaks this way, but the customers get less. Notes of the other firm take places among the best three, and after they are thrown away one or two are left. I tried it with the 64 requests of the incident: half of them got a single note and not one got three. The filter belongs inside the search. First leave out what this firm may not read, *then* take the best three.",
+            "这样不会泄露，可是客户拿到的变少了。前三名里混着另一家的笔记，扔掉以后只剩一两条。我拿事故里那 64 个请求试过：一半只拿到一条，没有一个拿满三条。过滤要放在搜索**里面**：先把这家不能看的排除掉，**再**取前三名。",
+        ),
+    ),
     source=(
         "Report questions: FinanceBench (CC BY-NC 4.0). Forum questions: FiQA (CC BY-SA 4.0). The rankings by meaning and the rerankers' scores were computed on a graphics card on 2026-12-22 with "
         "Harrier-0.6B and Yuanbao-Reranker-4B; the rankings by words were computed with this project's `BM25Index`. The firms' notes are written by a program.",

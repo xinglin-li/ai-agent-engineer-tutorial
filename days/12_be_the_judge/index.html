@@ -38,7 +38,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
 .k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
@@ -392,6 +392,18 @@ the lazy judge agrees in 90% of cases, and his kappa is 0.0</pre></div></div><de
     <span class="n">you_right</span><span class="p">,</span> <span class="n">judge_right</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">judges</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
     <span class="n">by_luck</span> <span class="o">=</span> <span class="n">you_right</span> <span class="o">*</span> <span class="n">judge_right</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">you_right</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">judge_right</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">agree</span> <span class="o">-</span> <span class="n">by_luck</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">by_luck</span><span class="p">)</span></pre></div></details>
+
+<h2>A pull request to review</h2>
+<blockquote>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>One model for both jobs</strong></p>
+<p>The model that answers can also be the judge. That saves us a server.</p>
+</blockquote>
+<div class="code diff"><pre><span class="gone">-judge = connect("a model from another family")</span>
+<span class="new">+judge = connect(AGENT_MODEL)</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<details><summary>What I would write</summary>
+
+<p>Nobody should mark their own homework. A model likes its own way of writing, and it has the same blind spots twice: what it did not know while answering, it does not know while judging. If the server costs too much, let us judge fewer answers, or take a smaller judge from another family. Whichever it is, it first has to be compared with labels from people, as we did today.</p>
+</details>
 
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
@@ -773,6 +785,18 @@ L47 - Calculate the ratio of 'For' votes to 'Against' votes for the advisory app
     <span class="n">you_right</span><span class="p">,</span> <span class="n">judge_right</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">judges</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
     <span class="n">by_luck</span> <span class="o">=</span> <span class="n">you_right</span> <span class="o">*</span> <span class="n">judge_right</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">you_right</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">judge_right</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">agree</span> <span class="o">-</span> <span class="n">by_luck</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">by_luck</span><span class="p">)</span></pre></div></details>
+
+<h2>同事的一个 PR，请你审</h2>
+<blockquote>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>一个模型干两份活</strong></p>
+<p>答题的模型自己也能当评委，省一台服务器。</p>
+</blockquote>
+<div class="code diff"><pre><span class="gone">-judge = connect("a model from another family")</span>
+<span class="new">+judge = connect(AGENT_MODEL)</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<details><summary>我会这样回</summary>
+
+<p>自己的作业不能自己批。模型偏爱自己的写法，而且盲区会重复两次：答题时不知道的，判分时照样不知道。嫌服务器贵，可以少判一些，或者换一个别家的小评委。不管用哪个，都得先像今天这样，和人标的结果对一遍。</p>
+</details>
 
 <h2>明天站会上怎么说</h2>
 <blockquote>

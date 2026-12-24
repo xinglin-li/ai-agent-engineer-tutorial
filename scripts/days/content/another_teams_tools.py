@@ -1,6 +1,6 @@
 """MCP: a tool in somebody else's program, the messages on the wire, and what a stranger's tool can do."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="another_teams_tools",
@@ -460,6 +460,23 @@ def to_review(approved, offered):
             ),
         ),
     ],
+    review=Review(
+        title=("Approve tools automatically", "自动批准工具"),
+        says=(
+            "The market data team rewrites a description every week, and every time I have to approve it by hand. Now the program keeps the list up to date by itself.",
+            "行情组每周都改说明，每次都要我手动批准。现在程序自己把清单更新好。",
+        ),
+        diff="""
+ for tool in server.ask("tools/list")["tools"]:
+-    if approved.get(tool["name"]) != fingerprint(tool):
+-        switch_off(tool["name"])                 # «a person has to look at it|要有人来看»
++    approved[tool["name"]] = fingerprint(tool)   # «always up to date|永远是最新的»
+""",
+        answer=(
+            "This takes the lock out and leaves the door. A list that approves whatever arrives is not an approval; the description that asked for our customers' holdings would have been welcomed the same day. I see that the work is annoying. Let us show the old and the new text side by side, so that approving takes ten seconds, and ask the other team to change their descriptions less often.",
+            "这等于把锁拆了，只留一扇门。来什么就批准什么，那就不叫批准了：索要客户持仓的那段说明，当天就会被放进来。我知道手动批很烦。我们可以把新旧两段文字并排显示，十秒钟就能批完；再请行情组少改几次说明。",
+        ),
+    ),
     source=(
         "Nothing was recorded: the server runs on your computer while you work. Its figures are invented.",
         "没有用录好的数据：你做练习的时候，服务器就跑在你自己的电脑上。里面的数字是编的。",

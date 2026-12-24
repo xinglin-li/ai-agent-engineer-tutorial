@@ -1,6 +1,6 @@
 """A small open model on an ordinary computer: tokens, chances, the text behind a chat, tool calls, an exam, and a newer model that fails it."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="a_real_model",
@@ -639,6 +639,21 @@ def chances(scores, temperature):
             ),
         ),
     ],
+    review=Review(
+        title=("Upgrade to the newer model", "升级到新模型"),
+        says=(
+            "Newer, bigger, same makers. One line. All tests pass.",
+            "更新、更大、同一家公司。只改一行，测试全过。",
+        ),
+        diff="""
+-MODEL = "Qwen/Qwen3-0.6B"
++MODEL = "Qwen/Qwen3.5-0.8B"
+""",
+        answer=(
+            "Not yet. Our tests run with a stand-in, so they say nothing about a real model; they would also pass with one that only speaks in rhymes. How did it do in the exam? (Four of twelve, against eleven for the one we have, and only one with our present parser.) A pull request that changes the model needs the exam result in its description, and the parser that belongs to the new model.",
+            "先别合。我们的测试用的是替身，关于真模型什么也没说：换一个只会作诗的模型，它们照样全过。考试考了多少？（十二道对四道，现在用的这个对十一道；配我们现在的解析器只对一道。）换模型的 PR，说明里要写上考试成绩，还要带上新模型配套的解析器。",
+        ),
+    ),
     source=(
         "Recorded on 2026-12-24 on a Google Colab machine with two processor cores and no graphics card: Qwen3-0.6B and Qwen3.5-0.8B (both Apache 2.0), transformers 5.27.1, temperature 0, without thinking. The maker describes Qwen3.5-0.8B as meant for prototypes, fine-tuning and research; the exam above says nothing about its larger relatives.",
         "2026-12-24 在一台 Google Colab 机器上录的，两个处理器核，没有显卡：Qwen3-0.6B 和 Qwen3.5-0.8B（都是 Apache 2.0），transformers 5.27.1，温度 0，不开思考。厂家自己写明，Qwen3.5-0.8B 的用途是做原型、微调和研究；上面这场考试，不代表它那些更大的亲戚。",

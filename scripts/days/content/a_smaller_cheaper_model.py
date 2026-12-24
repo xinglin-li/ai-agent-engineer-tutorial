@@ -1,6 +1,6 @@
 """Where the memory goes when a model is trained and served, and savings that are none."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="a_smaller_cheaper_model",
@@ -421,6 +421,21 @@ def cost(sent, from_cache, written):
             ),
         ),
     ],
+    review=Review(
+        title=("Tell the model what time it is", "告诉模型现在几点"),
+        says=(
+            "It kept getting the date wrong. Now the first line says it, to the second.",
+            "它老是弄错日期。现在第一行就写清楚，精确到秒。",
+        ),
+        diff="""
+-SYSTEM_PROMPT = "You are TradeAssist. ..."
++SYSTEM_PROMPT = f"It is {datetime.now():%Y-%m-%d %H:%M:%S}. You are TradeAssist. ..."
+""",
+        answer=(
+            "The cache only helps while the *beginning* of the prompt stays the same. With the seconds in front every request begins differently, and nothing can be taken from the cache any more. For our research agent that makes a question three times as expensive (29,212 units instead of 9,652). Put the date at the end, next to the customer's message, and leave out the time.",
+            "缓存管用的前提，是提示词的**开头**一直不变。把秒数放在最前面，每个请求的开头都不一样，缓存里的一点都用不上了。拿我们的研究 agent 来算，一道题要贵到三倍（从 9,652 变成 29,212）。日期放到最后，挨着客户的那句话；时分秒就别写了。",
+        ),
+    ),
     source=(
         "Qwen3.5-4B, trained and served on an A100 and an L4 between 2026-12-22 and 12-23. `smaller_model.json.gz` holds one line per question: right or wrong, and seconds.",
         "Qwen3.5-4B，2026-12-22 到 12-23 在 A100 和 L4 上训练、部署。`smaller_model.json.gz` 里每道题一条：对错和用时。",

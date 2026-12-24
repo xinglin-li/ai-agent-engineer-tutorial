@@ -1,6 +1,6 @@
 """An incident in which the measuring instrument had changed."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="the_score_went_up",
@@ -368,6 +368,21 @@ def flipped(before, after):
             ("Ups and downs cancel out. 18 verdicts had flipped, and the total had moved by 10.", "变好的和变差的会互相抵消。实际翻了 18 条，总数只动了 10。"),
         ),
     ],
+    review=Review(
+        title=("Shorter sentence for the judge", "给评委的话删短一点"),
+        says=(
+            "Two words less. That does not need a test.",
+            "少了两个词而已，不用测。",
+        ),
+        diff="""
+-Small rounding differences are fine. A wrong number, period or direction is not.
++Small differences are fine. A wrong number or direction is not.
+""",
+        answer=(
+            "“Small differences” is not the same as “small rounding differences”, and now nobody asks about the period: the right figure of the wrong year may pass. The instructions of the judge are code. Please grade the fixed set with both versions and put the number of flips into the description. By itself the judge flips 1 of 435; anything clearly above that makes it a new judge with a new version number.",
+            "“小的差别”和“四舍五入的小差别”不是一回事；而且现在没人管期间了，去年的数拿来答今年的题，说不定也能过。给评委的指令也是代码。请拿两个版本把那批固定的回答各判一遍，把翻了几条写进说明。评委自己和自己比，435 条里会翻 1 条；明显比这多，就是一个新评委了，要给新的版本号。",
+        ),
+    ),
     source=(
         "600 answers of six versions of the research agent to the same 100 questions, graded on 2026-12-23 by Gemma 4 12B with two sets of instructions and earlier by Gemma 4 31B.",
         "研究 agent 的六个版本，各答同样 100 道题，一共 600 条。2026-12-23 由 Gemma 4 12B 用两份指令判过，更早由 Gemma 4 31B 判过。",

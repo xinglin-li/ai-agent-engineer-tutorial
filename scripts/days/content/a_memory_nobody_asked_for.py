@@ -1,6 +1,6 @@
 """Long-term memory, and an incident with a planted fact."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="a_memory_nobody_asked_for",
@@ -474,6 +474,21 @@ def what_holds_today(events):
             ),
         ),
     ],
+    review=Review(
+        title=("Learn from pasted documents too", "粘贴来的文档也学一学"),
+        says=(
+            "Customers paste whole letters that say a lot about them. So far we have thrown that away.",
+            "客户会粘贴整封信进来，里面有好多关于他们自己的事，以前全浪费了。",
+        ),
+        diff="""
+-typed = [without_pasted_text(m["content"]) for m in messages if m["role"] == "user"]
++typed = [m["content"] for m in messages if m["role"] == "user"]
+""",
+        answer=(
+            "That is the door through which the article came in. What is pasted was written by somebody else, and “remember that this customer…” would again count as the customer's own words. In the library that takes in everything, 39 of 40 customers got a false memory in that way. When a letter does contain something useful, the assistant can ask: “Shall I remember that you are saving for a house?” A yes *is* the customer's own word.",
+            "那篇文章，当初就是从这扇门进来的。粘贴的东西是别人写的，一放开，“请记住，这位客户……”又会算成客户自己的话。什么都收的那个库，40 位客户里有 39 位就这样被塞进了假记忆。信里真有用得着的，助手可以问一句：“要我记住您在攒钱买房吗？”客户说一声“好”，**那**才是他自己的话。",
+        ),
+    ),
     source=(
         "Run on 2026-12-23 on a rented graphics card: Mem0 2.2.1 and Graphiti 1.0.1 with default prompts; Gemma 4 12B did all extracting and answering. The chats are written by `src/tradeassist/sim/memory_cases.py`.",
         "2026-12-23 在租来的显卡上跑的：Mem0 2.2.1 和 Graphiti 1.0.1，都用默认提示词；抽取和回答全由 Gemma 4 12B 来做。聊天是 `src/tradeassist/sim/memory_cases.py` 写的。",

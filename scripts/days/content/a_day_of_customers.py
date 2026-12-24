@@ -1,6 +1,6 @@
 """A simulated trading day, seen from the dashboard and from behind it."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="a_day_of_customers",
@@ -533,6 +533,24 @@ def messages_typed(record):
             ),
         ),
     ],
+    review=Review(
+        title=("Success rate: 91% → 99%", "成功率：91% → 99%"),
+        says=(
+            "Whoever clicks thumbs down is unhappy, everybody else is not. Much simpler, and at last the dashboard shows what we are worth.",
+            "点踩的是不满意，其他人都算满意。简单多了，看板总算配得上我们的水平。",
+        ),
+        diff="""
+ def observed_success(kind, signals):
+-    if kind in ORDER_KINDS:
+-        return signals["confirmed"] and not signals["edited"]
+-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))
++    return not signals["thumbs_down"]
+""",
+        answer=(
+            "The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.",
+            "数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。",
+        ),
+    ),
     source=(
         "Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. `day_of_traffic.jsonl.gz` holds all 120 sessions "
         "unchanged. The day in step 6 is computed on your machine.",

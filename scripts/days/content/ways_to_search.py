@@ -1,6 +1,6 @@
 """Choosing a set-up out of 520, and how much of the best score is luck."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="ways_to_search",
@@ -463,6 +463,21 @@ def beats(a, b):
             ),
         ),
     ],
+    review=Review(
+        title=("Switch on the winner", "用冠军配置"),
+        says=(
+            "It found the evidence for every single question we chose it on. Why wait?",
+            "拿来挑它的那些题，它每一道都找到了证据。还等什么？",
+        ),
+        diff="""
+-search = {"cut": "page", "weight of words": 0.1, "reranker": None, "passages": 5}
++search = {"cut": "page", "weight of words": 0.2, "reranker": "4B", "passages": 12}
+""",
+        answer=(
+            "On the questions it was *chosen* on, yes. On the other companies it finds 90%, which twelve passages without any reranker do as well. It needs almost six seconds for each question instead of one. And when both set-ups really answered all 150 questions, 48.7% were right against 48.0%. I will gladly approve it when the description shows better *answers*.",
+            "在拿来**挑**它的题上，确实如此。换到别的公司是 90%，而同样给 12 段、根本不用重排器，也有这个数。它每道题要将近六秒，不是一秒。两种配置真去答完 150 道题，一个对 48.7%，一个对 48.0%。哪天说明里写的是**答对的**变多了，我很乐意批准。",
+        ),
+    ),
     source=(
         "FinanceBench's 150 questions (CC BY-NC 4.0), scored and answered on a graphics card on 2026-12-23. The answers were written by the untrained Qwen3.5-4B and judged by Gemma 4 31B.",
         "FinanceBench 的 150 道题（CC BY-NC 4.0），2026-12-23 在显卡上打分、作答。回答由没训练过的 Qwen3.5-4B 写，Gemma 4 31B 来判。",

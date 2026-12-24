@@ -1,6 +1,6 @@
 """21 right answers out of 177, and why the first remedy was not training."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="read_the_failures_first",
@@ -474,6 +474,21 @@ def longest_streak(run):
             ),
         ),
     ],
+    review=Review(
+        title=("Give the agent more steps", "给 agent 多几步"),
+        says=(
+            "80 of 177 runs use up their steps. With 60 instead of 24 they can finish.",
+            "177 次里有 80 次把步数用完了。从 24 步加到 60 步，它们就做得完了。",
+        ),
+        diff="""
+-MAX_STEPS = 24
++MAX_STEPS = 60
+""",
+        answer=(
+            "I looked at how those 80 end. In 62 of them the last five calls are one and the same, because the error message does not say what to do instead. With 60 steps they would make that call forty times. That is a longer bill and not an answer. Repair the message first; then let us count again how many still run out.",
+            "我看了这 80 次是怎么收尾的：有 62 次，最后五个调用一模一样，因为报错没说该怎么办。给它 60 步，它就把同一个调用发上四十遍。账单变长了，答案还是没有。先把报错改好，再数一数还有多少次步数不够。",
+        ),
+    ),
     source=(
         "The questions: 77 from NVIDIA's Nemotron-RL-Agentic-Finance (OpenMDW 1.1) and 100 built from XBRL data. Runs of 2026-12-21 and 12-22 on a rented graphics card. Long tool results were cut to 170 characters. “Right” means that an answer key in code and a judge model agreed.",
         "题目：77 道来自 NVIDIA 的 Nemotron-RL-Agentic-Finance（OpenMDW 1.1），100 道是用 XBRL 数据出的。2026-12-21 和 12-22 在租来的显卡上跑的。工具返回的长文字截到了 170 个字符。“答对”是指代码里的答案键和评委模型都说对。",

@@ -38,7 +38,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
 .k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
@@ -288,6 +288,18 @@ the 15 hard ones + 35 at random: changes noticed on average 3.3, none at all in 
         <span class="k">if</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span><span class="p">:</span>
             <span class="n">places</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">places</span></pre></div></details>
+
+<h2>A pull request to review</h2>
+<blockquote>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Shorter sentence for the judge</strong></p>
+<p>Two words less. That does not need a test.</p>
+</blockquote>
+<div class="code diff"><pre><span class="gone">-Small rounding differences are fine. A wrong number, period or direction is not.</span>
+<span class="new">+Small differences are fine. A wrong number or direction is not.</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<details><summary>What I would write</summary>
+
+<p>“Small differences” is not the same as “small rounding differences”, and now nobody asks about the period: the right figure of the wrong year may pass. The instructions of the judge are code. Please grade the fixed set with both versions and put the number of flips into the description. By itself the judge flips 1 of 435; anything clearly above that makes it a new judge with a new version number.</p>
+</details>
 
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
@@ -561,6 +573,18 @@ week, and the instructions of the judge go through the same tests as our code.</
         <span class="k">if</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span><span class="p">:</span>
             <span class="n">places</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">places</span></pre></div></details>
+
+<h2>同事的一个 PR，请你审</h2>
+<blockquote>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>给评委的话删短一点</strong></p>
+<p>少了两个词而已，不用测。</p>
+</blockquote>
+<div class="code diff"><pre><span class="gone">-Small rounding differences are fine. A wrong number, period or direction is not.</span>
+<span class="new">+Small differences are fine. A wrong number or direction is not.</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<details><summary>我会这样回</summary>
+
+<p>“小的差别”和“四舍五入的小差别”不是一回事；而且现在没人管期间了，去年的数拿来答今年的题，说不定也能过。给评委的指令也是代码。请拿两个版本把那批固定的回答各判一遍，把翻了几条写进说明。评委自己和自己比，435 条里会翻 1 条；明显比这多，就是一个新评委了，要给新的版本号。</p>
+</details>
 
 <h2>明天站会上怎么说</h2>
 <blockquote>

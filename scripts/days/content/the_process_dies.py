@@ -1,6 +1,6 @@
 """The worst moment for a crash, a job that is killed, and five orders at once."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="the_process_dies",
@@ -471,6 +471,25 @@ def with_retries(call, tries=3):
             ),
         ),
     ],
+    review=Review(
+        title=("Keys must be unique", "编号必须唯一"),
+        says=(
+            "What if two orders get the same key? uuid4 never repeats itself. All tests are green.",
+            "万一两张单撞了编号呢？uuid4 永远不会重复。测试全绿。",
+        ),
+        diff="""
+     result = ctx.broker.execute(
+         ctx.account_id,
+         draft["draft_id"],
+-        idempotency_key=f"{thread_id}:{draft['draft_id']}",
++        idempotency_key=str(uuid.uuid4()),
+     )
+""",
+        answer=(
+            "A new number for every *attempt* is the one thing this key must never be. If the process dies after the purchase, this step runs again, makes up another number, and the broker takes it for another order. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.",
+            "**每次尝试**都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号，券商就当成另一张单。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。",
+        ),
+    ),
     source=(
         "Nothing here is recorded. The crashes, the restarts and the five simultaneous orders happen on your computer when you run the cells.",
         "今天没有用任何录好的数据。崩溃、重启、五张单同时来，都是你运行的时候在自己电脑上真的发生的。",

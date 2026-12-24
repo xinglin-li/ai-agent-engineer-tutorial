@@ -1,6 +1,6 @@
 """A small model that asks a big one, two bad days, and a release that looked fine."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="a_bad_day_at_the_provider",
@@ -465,6 +465,21 @@ def ask(question, first, backup):
             ),
         ),
     ],
+    review=Review(
+        title=("Try harder", "多试几次"),
+        says=(
+            "On the bad day too many requests failed. Now we try six times instead of two, one right after the other.",
+            "出事那天失败太多了。重试从 2 次改成 6 次，一次紧接一次。",
+        ),
+        diff="""
+-RETRIES = 2
++RETRIES = 6
+""",
+        answer=(
+            "The provider can answer a certain number of requests, and asking more often does not create more. On the bad day, with two retries, 60% of what we sent already came back refused; with six we only make the queue longer, for ourselves too. Two retries with growing pauses are right for a hiccup. When the provider says “too many requests”, switch to the backup at once: with that, not one conversation broke off.",
+            "厂商一共就答得了那么多，问得再勤也多不出来。出事那天只重试两次，我们发出去的已经有 60% 被退回；改成六次，不过是把队伍排得更长，自己也跟着等。偶尔抖一下，重试两次、间隔越来越长，正好。对方说“请求太多”，就马上切到备用：那样做的那一次，对话一段都没断。",
+        ),
+    ),
     source=(
         "Part 1: 177 held-out research questions, 2026-12-22. Parts 2 and 3: three simulated trading days with 120 conversations each, run with real models on 2026-12-23 and 12-24. The bad days were made with a small gateway that refuses requests, and with a server started with the wrong parser.",
         "第一部分：177 道留出的研究题，2026-12-22。第二、三部分：三个模拟交易日，每天 120 段对话，2026-12-23 和 12-24 用真模型跑的。出事的日子，一次是用一个会退回请求的小网关做的，一次是故意给服务器配了错的解析器。",

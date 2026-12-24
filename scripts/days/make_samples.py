@@ -711,7 +711,7 @@ def a_bad_day_at_the_provider(data: Path) -> None:
 TEAM_WAYS = {
     "single": "one agent",
     "planned": "team with a plan",
-    "supervisor": "team with a boss",
+    "supervisor": "team with a supervisor",
     "again-1": "one agent, second try",
     "again-2": "one agent, third try",
 }
@@ -802,7 +802,36 @@ def one_agent_or_several(data: Path) -> None:
         "seconds": team[shown].seconds,
         "longest": team[shown].longest_prompt,
     }
-    write("one_or_several.json.gz", {"questions": questions, "runs": rows, "lookups": lookups, "alone seconds": alone, "example": example})
+    write(
+        "one_or_several.json.gz",
+        {"first trial": first_trial_of_the_team(data), "questions": questions, "runs": rows, "lookups": lookups, "alone seconds": alone, "example": example},
+    )
+
+
+def first_trial_of_the_team(data: Path) -> dict[str, Any]:
+    """Two questions of the trial run that was read before the exam, and the same two after the repairs: four researchers with one
+    company, and a supervisor that repeats itself."""
+    items = json.loads((data / "runs" / "23-first-trial" / "items-first-trial.json").read_text(encoding="utf-8"))
+    four, stuck = "wide-4:ratio:AES-CAT-GIS-PFE:2023-04-07", "wide-1:margin:CB:2022-04-07"
+
+    def run(folder: str, name: str, question: str) -> dict[str, Any]:
+        path = next((data / "runs" / folder).glob(f"*-23-{name}.jsonl"))
+        return next(dict(r) for r in jsonl(path) if r["task_id"] == question)
+
+    def recording(folder: str) -> dict[str, Any]:
+        r = run(folder, "planned", four)
+        heard = {}
+        for x in r["lookups"]:
+            told = next(m["content"] for m in x["messages"] if m["role"] == "user")
+            source = next((f["source"] for f in x["figures"] if f["source"].startswith("http")), "")
+            heard[told] = {"figures": [f"{f['name']}: {f['value']}" for f in x["figures"]] or [x["answer"][:200]], "source": source.rsplit("/", 1)[-1]}
+        return {"plan": r["plan"], "heard": heard, "answer": r["answer"]}
+
+    trials = {"before": "23-first-trial", "after": "23-second-trial"}
+    return {
+        "four researchers": {"question": items[four]["question"], "truth": items[four]["truth"], **{when: recording(folder) for when, folder in trials.items()}},
+        "stuck": {"question": items[stuck]["question"], "truth": items[stuck]["truth"], **{when: steps_of(run(folder, "supervisor", stuck)) for when, folder in trials.items()}},
+    }
 
 
 if __name__ == "__main__":

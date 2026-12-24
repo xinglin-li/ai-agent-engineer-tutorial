@@ -1,6 +1,6 @@
 """An agent in plain Python: the loop, the tools, what goes wrong, and what a framework adds."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="write_the_loop_yourself",
@@ -546,6 +546,30 @@ def goes_in_circles(messages):
             ),
         ),
     ],
+    review=Review(
+        title=("Shorter error handling", "报错处理写短一点"),
+        says=(
+            "Two lines instead of six, and nothing can crash any more.",
+            "六行变两行，而且什么都不会崩了。",
+        ),
+        diff="""
+     try:
+         arguments = json.loads(wish["arguments"])
+         return tool(**arguments)
+-    except json.JSONDecodeError:
+-        return "Error: the arguments are not valid JSON."
+-    except TypeError:
+-        return f"Error: wrong arguments. {wish['name']} takes: {', '.join(inspect.signature(tool).parameters)}."
+-    except KeyError as error:
+-        return f"Error: unknown symbol {error}. Known symbols: {', '.join(PRICES)}."
++    except Exception:
++        return "Error."
+""",
+        answer=(
+            "Two things. The model can only correct itself when the message says what was wrong; after “Error.” it tries the same again. And `except Exception` swallows *our* mistakes as well: if the price service is down, we never hear of it, and the customer is told that there is no such stock. Keep the three messages, and let every other error reach the log.",
+            "两个问题。模型要能自己改正，报错得说清楚错在哪；只回一句“Error.”，它会原样再试一遍。还有，`except Exception` 会把**我们自己的**错也一起吞掉：报价服务挂了，我们毫不知情，客户却被告知没有这只股票。三条提示都留着，别的错误照样要进日志。",
+        ),
+    ),
     source=(
         "Everything was made here, except the lengths in step 6: they belong to a research conversation from the training set of notebook 07.",
         "都是现场做出来的，只有第 6 步的长度是录下来的：来自 notebook 07 训练集里的一段研究对话。",

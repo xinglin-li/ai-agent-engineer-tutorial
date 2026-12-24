@@ -1,6 +1,6 @@
 """Choose what to read, label fifty answers, and correct a model that grades models."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="be_the_judge",
@@ -489,6 +489,21 @@ def kappa(yours, judges):
             ),
         ),
     ],
+    review=Review(
+        title=("One model for both jobs", "一个模型干两份活"),
+        says=(
+            "The model that answers can also be the judge. That saves us a server.",
+            "答题的模型自己也能当评委，省一台服务器。",
+        ),
+        diff="""
+-judge = connect("a model from another family")
++judge = connect(AGENT_MODEL)
+""",
+        answer=(
+            "Nobody should mark their own homework. A model likes its own way of writing, and it has the same blind spots twice: what it did not know while answering, it does not know while judging. If the server costs too much, let us judge fewer answers, or take a smaller judge from another family. Whichever it is, it first has to be compared with labels from people, as we did today.",
+            "自己的作业不能自己批。模型偏爱自己的写法，而且盲区会重复两次：答题时不知道的，判分时照样不知道。嫌服务器贵，可以少判一些，或者换一个别家的小评委。不管用哪个，都得先像今天这样，和人标的结果对一遍。",
+        ),
+    ),
     source=(
         "Questions and reference answers: NVIDIA Nemotron-RL-Agentic-Finance (OpenMDW 1.1), 100 held-out tasks. Answers of the fine-tuned Qwen3.5-4B and of Muse Glimmer 1.5 30B, graded by Gemma 4 31B on 2026-12-22. The 612 runs of step 1 are those of the untrained small model.",
         "题目和参考答案来自 NVIDIA 的 Nemotron-RL-Agentic-Finance（OpenMDW 1.1），留出的 100 道。回答来自微调后的 Qwen3.5-4B 和 30B 的 Muse Glimmer 1.5，2026-12-22 由 Gemma 4 31B 判分。第 1 步的 612 次运行是没训练过的小模型跑的。",

@@ -1,6 +1,6 @@
 """Every figure of an answer, looked up in what the tools returned."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="did_it_make_that_up",
@@ -463,6 +463,21 @@ def as_number(text):
             ),
         ),
     ],
+    review=Review(
+        title=("Fewer false alarms", "少报几次假警"),
+        says=(
+            "The check keeps complaining about rounding. With a tolerance of 10% it is quiet at last.",
+            "检查老是因为四舍五入报警。放宽到 10% 的误差，总算清静了。",
+        ),
+        diff="""
+-    return any(math.isclose(v * unit, want, rel_tol=1e-9) for v in known for unit in UNITS)
++    return any(math.isclose(v * unit, want, rel_tol=0.10) for v in known for unit in UNITS)
+""",
+        answer=(
+            "It is quiet because it has stopped seeing. A report contains hundreds of numbers, and within 10% there is nearly always one that fits. I ran it on our 172 answers: the alarms go down from 34 to 5, and of the 22 wrong answers it used to catch, 4 are left. The invented price of the FedEx bond passes. Rounding is taken care of already: both sides are rounded to the digits of the answer before they are compared.",
+            "它清静，是因为瞎了。一份年报里有好几百个数，误差放到 10%，几乎总能碰上一个对得上的。我拿那 172 条回答跑了一遍：报警从 34 条降到 5 条，原来抓得到的 22 条错答，只剩 4 条；编出来的那个联邦快递债券价格，也放过去了。四舍五入早就处理过了：比之前，两边都先舍入到回答里的位数。",
+        ),
+    ),
     source=(
         "The 177 held-out questions come from NVIDIA's Nemotron-RL-Agentic-Finance (OpenMDW 1.1) and from this project's own questions built on XBRL data; 172 answers were submitted. The fine-tuned Qwen3.5-4B answered them on "
         "2026-12-22. Right or wrong: an answer key in code and a judge model had to agree. The trained checkers were tested on RAGTruth (MIT).",

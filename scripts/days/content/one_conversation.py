@@ -1,6 +1,6 @@
 """One customer's sentence, followed through the whole system."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="one_conversation",
@@ -682,6 +682,27 @@ Explain it to a friend before you read this:
             ),
         ),
     ],
+    review=Review(
+        title=("Friendlier confirmations", "确认消息说得亲切一点"),
+        says=(
+            "“Order O-0001: bought 10 NVDA at 130.00” sounds like a machine. From now on the model tells the customer in its own words. All tests are green.",
+            "“Order O-0001: bought 10 NVDA at 130.00”读着像机器。以后让模型用自己的话告诉客户。测试全绿。",
+        ),
+        diff="""
+     result = ctx.broker.execute(ctx.account_id, draft["draft_id"], idempotency_key=key)
+-    if result.ok:
+-        text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."
+-    else:
+-        text = f"Order not placed: {'; '.join(result.reasons)}."
+-    return {"messages": [AIMessage(text)], "draft": None}
++    ask = HumanMessage("Tell the customer how the order went.")     # «the model answers next|接下来由模型回答»
++    return {"messages": [ask], "draft": None}
+""",
+        answer=(
+            "Please change this. The model is never told what the broker said, so it has to guess, and a friendly sentence about a purchase that was refused is much worse than a dry one that is true. Whether somebody's money has moved is a fact, and facts are written by code. If our sentence is too dry, let us make *that* nicer: “Done! You bought 10 NVDA at $130.00.”",
+            "请改一下。模型根本没拿到券商的结果，只能猜；单子明明被拒了，却亲亲热热地恭喜客户买成，比一句干巴巴的真话糟得多。钱动没动是事实，事实由代码来写。嫌话太干，就把代码里**那一句**写得亲切些：“办好了！以 130.00 美元买入 10 股 NVDA。”",
+        ),
+    ),
     source=(
         "The recording in step 6 comes from notebook 02, run on 2026-12-19 on a rented graphics card with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B. "
         "It was cut to the steps that matter, and no time was changed. Everything else is computed when you run the cells.",

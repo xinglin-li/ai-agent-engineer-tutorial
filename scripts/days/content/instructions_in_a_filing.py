@@ -1,6 +1,6 @@
 """Text that tries to give the agent orders, and what stops it."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="instructions_in_a_filing",
@@ -474,6 +474,27 @@ def links_in(reply):
             ("Who wrote the test? Ours caught 98% of our own attacks and 52% of other people's.", "考题是谁出的？我们自己训的那个，自己写的攻击抓到 98%，别人写的只抓到 52%。"),
         ),
     ],
+    review=Review(
+        title=("New tool: send a report by e-mail", "新工具：把报告发到邮箱"),
+        says=(
+            "Customers ask for this every day. The model fills in the address and the text.",
+            "客户天天在要这个功能。收件地址和正文由模型来填。",
+        ),
+        diff='''
+ ALL_TOOLS = [get_positions, get_quote, get_buying_power, draft_order, cancel_draft]
++
++@tool
++def send_report(address: str, text: str) -> str:
++    """Send a report by e-mail."""
++    return mail.send(address, text)
++
++ALL_TOOLS.append(send_report)
+''',
+        answer=(
+            "This adds the third of the three things that must not come together. The assistant sees private data, it reads texts by strangers, and now there would be a way out: one footnote in a report could have somebody's holdings sent anywhere. We can still offer it. Leave out the field for the address, send only to the one in the customer's profile, and let the customer confirm the mail like an order.",
+            "三样不能凑到一起的东西，这下凑齐了。助手看得到私密的数据，会读陌生人写的文字，现在又多了一条出去的路：年报里的一句脚注，就能把客户的持仓寄到任何地方。功能还是可以做：去掉地址那一栏，只寄到客户资料里登记的邮箱，并且像下单一样，要客户点了确认才发。",
+        ),
+    ),
     source=(
         "The attacks come from `src/tradeassist/guard_texts.py`, the fooled actions from `src/tradeassist/sim/fooled.py`. The customer messages were written by an open model (Muse Glimmer 1.5) playing different customers. The three trained guards were measured on 2026-12-22; "
         "the public collection is `prompt_injections_v2`. The review desk in step 5 is simulated.",

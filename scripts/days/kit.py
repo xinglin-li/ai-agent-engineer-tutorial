@@ -67,6 +67,7 @@ COLLEAGUES: dict[str, Pair] = {
     "priya": ("Priya · compliance", "Priya · 合规"),
     "jonas": ("Jonas · servers", "Jonas · 运维"),
     "sofia": ("Sofia · product", "Sofia · 产品经理"),
+    "leo": ("Leo · engineer", "Leo · 工程师"),
     "alarm": ("Alarm", "报警系统"),
 }
 
@@ -99,6 +100,17 @@ class Message:
 
 
 @dataclass(frozen=True)
+class Review:
+    """A pull request of a colleague. It looks harmless, and the reader decides whether it goes in."""
+
+    title: Pair
+    says: Pair  # what the author writes about it
+    diff: str  # every line begins with a space, + or -; «English|中文» in comments
+    answer: Pair  # the comment one would write
+    author: str = "leo"
+
+
+@dataclass(frozen=True)
 class Card:
     """One thing to know by heart: a question and a short answer."""
 
@@ -117,6 +129,7 @@ class Day:
     words: list[str]  # glossary keys explained at the top
     cells: list[Cell]
     source: Pair  # where the data came from and how to make it again
+    review: Review
     inbox: list[Message] = field(default_factory=list)
     cards: list[Card] = field(default_factory=list)
     notebooks: list[str] = field(default_factory=list)  # GPU notebooks that produced the data
@@ -355,6 +368,24 @@ def _bottom(day: Day, before: Day | None, after: Day | None, lang: str) -> str:
     return "\n\n".join([*parts, " &nbsp;|&nbsp; ".join(way)])
 
 
+def pull_request(day: Day, lang: str) -> str:
+    """The colleague's change, the question, and the comment to write, folded away."""
+    i, r = LANGS.index(lang), day.review
+    head = ("## A pull request to review", "## 同事的一个 PR，请你审")[i]
+    what = (
+        "A *pull request* is a change that a colleague would like to add to the product. Somebody else reads it first, and that is you. Lines with a minus go, lines with a plus come.",
+        "**PR**（pull request）就是同事想合进产品的一处改动，合进去之前要有另一个人读过，这个人就是你。带减号的行会被删掉，带加号的行是新加的。",
+    )[i]
+    wants = ("would like to merge", "想合并")[i]
+    ask = ("Approve it, or ask for changes? Decide before you open the answer.", "批准，还是请他改？先自己决定，再打开答案。")[i]
+    summary = ("What I would write", "我会这样回")[i]
+    parts = [head, *([what] if day.number == 1 else [])]
+    parts.append(f"> **{COLLEAGUES[r.author][i]}** {wants}{(': ', '：')[i]}**{r.title[i]}**\n>\n> {r.says[i]}")
+    parts += [f"```diff\n{pick(r.diff, lang)}\n```", ask]
+    parts.append(f"<details><summary>{summary}</summary>\n\n{r.answer[i].strip()}\n\n</details>")
+    return "\n\n".join(parts)
+
+
 def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
     i = LANGS.index(lang)
     at = all_days.index(day)
@@ -371,6 +402,8 @@ def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
         if c.kind == "code" and not setup_done:
             cells.append(new_code(pick(SETUP, lang).replace("FOLDER", folder_name(day.slug)), metadata={"tags": ["setup"]}))
             setup_done = True
+        if c.kind == "markdown" and c.text[0].lstrip().startswith("## What you say in tomorrow's stand-up"):
+            cells.append(text(pull_request(day, lang)))
         cells.append(text(c.text[i]) if c.kind == "markdown" else new_code(c.text[i]))
     if day.cards:
         cells.append(text(cards(day, lang)))

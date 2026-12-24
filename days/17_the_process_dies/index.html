@@ -38,7 +38,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
 .k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
@@ -406,6 +406,22 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
             <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="n">tries</span><span class="p">:</span>
                 <span class="k">raise</span></pre></div></details>
 
+<h2>A pull request to review</h2>
+<blockquote>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Keys must be unique</strong></p>
+<p>What if two orders get the same key? uuid4 never repeats itself. All tests are green.</p>
+</blockquote>
+<div class="code diff"><pre>     result = ctx.broker.execute(
+         ctx.account_id,
+         draft["draft_id"],
+<span class="gone">-        idempotency_key=f"{thread_id}:{draft['draft_id']}",</span>
+<span class="new">+        idempotency_key=str(uuid.uuid4()),</span>
+     )</pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<details><summary>What I would write</summary>
+
+<p>A new number for every <em>attempt</em> is the one thing this key must never be. If the process dies after the purchase, this step runs again, makes up another number, and the broker takes it for another order. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.</p>
+</details>
+
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
 <p>The worst moment for a crash is right after the broker has bought and before we have written it down. After the restart that step runs again. So each order carries a number made from the conversation and the draft, and the broker answers a number it knows with its first answer. I tested it by killing the program at exactly that point: the step ran twice, the customer bought once and got the right message. With a new number on each try the money was right
@@ -671,7 +687,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 
     <span class="n">paid</span> <span class="o">=</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"paid.txt"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>  <span class="c1"># 每付一次钱，文件里就多一个编号</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">meaning</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">again</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="nb">len</span><span class="p">(</span><span class="n">paid</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">paid</span><span class="p">)</span> <span class="o">-</span> <span class="mi">8</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"什么时候存进度"</span><span class="p">,</span> <span class="s2">"重启以后"</span><span class="p">,</span> <span class="s2">"付了几步的钱"</span><span class="p">,</span> <span class="s2">"重复"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>什么时候存进度</th><th>重启以后</th><th>付了几步的钱</th><th>重复</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>exit: 整个做完才存</td><td>starting after step 0</td><td>13</td><td>5</td></tr><tr><td></td><td>async: 下一步跑着的时候存</td><td>starting after step 1</td><td>12</td><td>4</td></tr><tr><td><span class="dot good"></span></td><td>sync: 存好了才走下一步</td><td>starting after step 5</td><td>8</td><td>0</td></tr></tbody></table></div></div><p>“sync” 每步多花几毫秒，一点都不丢。“async” 是碰运气：每次运行这一格，那一行都可能不一样。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"什么时候存进度"</span><span class="p">,</span> <span class="s2">"重启以后"</span><span class="p">,</span> <span class="s2">"付了几步的钱"</span><span class="p">,</span> <span class="s2">"重复"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>什么时候存进度</th><th>重启以后</th><th>付了几步的钱</th><th>重复</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>exit: 整个做完才存</td><td>starting after step 0</td><td>13</td><td>5</td></tr><tr><td></td><td>async: 下一步跑着的时候存</td><td>starting after step 2</td><td>11</td><td>3</td></tr><tr><td><span class="dot good"></span></td><td>sync: 存好了才走下一步</td><td>starting after step 5</td><td>8</td><td>0</td></tr></tbody></table></div></div><p>“sync” 每步多花几毫秒，一点都不丢。“async” 是碰运气：每次运行这一格，那一行都可能不一样。</p>
 <p>不过，每步都存档，也<strong>不能</strong>代替第 1 步的编号。“券商已经买了”和“程序记下来了”之间，总有一条缝。存档只能把缝变窄，编号才能让它无害。</p>
 <h2>第 4 步 · 五张单同时来</h2>
 <p>又一个经典的坑。一个账户里有 25,000 美元，开在五台设备上，同时各买 13,000 的股票。第一种写法：先看余额，再发单：</p>
@@ -800,6 +816,22 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
         <span class="k">except</span> <span class="ne">ConnectionError</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">number</span> <span class="o">==</span> <span class="n">tries</span><span class="p">:</span>
                 <span class="k">raise</span></pre></div></details>
+
+<h2>同事的一个 PR，请你审</h2>
+<blockquote>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>编号必须唯一</strong></p>
+<p>万一两张单撞了编号呢？uuid4 永远不会重复。测试全绿。</p>
+</blockquote>
+<div class="code diff"><pre>     result = ctx.broker.execute(
+         ctx.account_id,
+         draft["draft_id"],
+<span class="gone">-        idempotency_key=f"{thread_id}:{draft['draft_id']}",</span>
+<span class="new">+        idempotency_key=str(uuid.uuid4()),</span>
+     )</pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<details><summary>我会这样回</summary>
+
+<p><strong>每次尝试</strong>都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号，券商就当成另一张单。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。</p>
+</details>
 
 <h2>明天站会上怎么说</h2>
 <blockquote>

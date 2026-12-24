@@ -38,7 +38,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
 .k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
@@ -406,6 +406,21 @@ imagine; reading real conversations finds the others.</li>
         <span class="k">if</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"user"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"["</span><span class="p">):</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">count</span></pre></div></details>
+
+<h2>A pull request to review</h2>
+<blockquote>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Success rate: 91% → 99%</strong></p>
+<p>Whoever clicks thumbs down is unhappy, everybody else is not. Much simpler, and at last the dashboard shows what we are worth.</p>
+</blockquote>
+<div class="code diff"><pre> def observed_success(kind, signals):
+<span class="gone">-    if kind in ORDER_KINDS:</span>
+<span class="gone">-        return signals["confirmed"] and not signals["edited"]</span>
+<span class="gone">-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</span>
+<span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<details><summary>What I would write</summary>
+
+<p>The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.</p>
+</details>
 
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
@@ -787,6 +802,21 @@ misunderstood and quietly left was counted as a success. So before I improve a n
         <span class="k">if</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"user"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"["</span><span class="p">):</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">count</span></pre></div></details>
+
+<h2>同事的一个 PR，请你审</h2>
+<blockquote>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>成功率：91% → 99%</strong></p>
+<p>点踩的是不满意，其他人都算满意。简单多了，看板总算配得上我们的水平。</p>
+</blockquote>
+<div class="code diff"><pre> def observed_success(kind, signals):
+<span class="gone">-    if kind in ORDER_KINDS:</span>
+<span class="gone">-        return signals["confirmed"] and not signals["edited"]</span>
+<span class="gone">-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</span>
+<span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<details><summary>我会这样回</summary>
+
+<p>数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。</p>
+</details>
 
 <h2>明天站会上怎么说</h2>
 <blockquote>

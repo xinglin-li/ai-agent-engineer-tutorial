@@ -38,7 +38,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
 .k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
@@ -564,6 +564,25 @@ flexibility, because code now decides what to look up for every question.</li>
     <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">broker</span><span class="o">.</span><span class="n">positions</span><span class="p">(</span><span class="n">account_id</span><span class="p">):</span>
         <span class="n">total</span> <span class="o">+=</span> <span class="n">position</span><span class="o">.</span><span class="n">qty</span> <span class="o">*</span> <span class="n">broker</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">symbol</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">total</span></pre></div></details>
+
+<h2>A pull request to review</h2>
+<p>A <em>pull request</em> is a change that a colleague would like to add to the product. Somebody else reads it first, and that is you. Lines with a minus go, lines with a plus come.</p>
+<blockquote>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Friendlier confirmations</strong></p>
+<p>“Order O-0001: bought 10 NVDA at 130.00” sounds like a machine. From now on the model tells the customer in its own words. All tests are green.</p>
+</blockquote>
+<div class="code diff"><pre>     result = ctx.broker.execute(ctx.account_id, draft["draft_id"], idempotency_key=key)
+<span class="gone">-    if result.ok:</span>
+<span class="gone">-        text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."</span>
+<span class="gone">-    else:</span>
+<span class="gone">-        text = f"Order not placed: {'; '.join(result.reasons)}."</span>
+<span class="gone">-    return {"messages": [AIMessage(text)], "draft": None}</span>
+<span class="new">+    ask = HumanMessage("Tell the customer how the order went.")     # the model answers next</span>
+<span class="new">+    return {"messages": [ask], "draft": None}</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<details><summary>What I would write</summary>
+
+<p>Please change this. The model is never told what the broker said, so it has to guess, and a friendly sentence about a purchase that was refused is much worse than a dry one that is true. Whether somebody's money has moved is a fact, and facts are written by code. If our sentence is too dry, let us make <em>that</em> nicer: “Done! You bought 10 NVDA at $130.00.”</p>
+</details>
 
 <h2>What you say in tomorrow's stand-up</h2>
 <p>Explain it to a friend before you read this:</p>
@@ -1101,6 +1120,25 @@ Order O-0001: bought 5 NVDA at 130.00.</pre></div></div><p>新消息会先把等
     <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">broker</span><span class="o">.</span><span class="n">positions</span><span class="p">(</span><span class="n">account_id</span><span class="p">):</span>
         <span class="n">total</span> <span class="o">+=</span> <span class="n">position</span><span class="o">.</span><span class="n">qty</span> <span class="o">*</span> <span class="n">broker</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">position</span><span class="o">.</span><span class="n">symbol</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">total</span></pre></div></details>
+
+<h2>同事的一个 PR，请你审</h2>
+<p><strong>PR</strong>（pull request）就是同事想合进产品的一处改动，合进去之前要有另一个人读过，这个人就是你。带减号的行会被删掉，带加号的行是新加的。</p>
+<blockquote>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>确认消息说得亲切一点</strong></p>
+<p>“Order O-0001: bought 10 NVDA at 130.00”读着像机器。以后让模型用自己的话告诉客户。测试全绿。</p>
+</blockquote>
+<div class="code diff"><pre>     result = ctx.broker.execute(ctx.account_id, draft["draft_id"], idempotency_key=key)
+<span class="gone">-    if result.ok:</span>
+<span class="gone">-        text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."</span>
+<span class="gone">-    else:</span>
+<span class="gone">-        text = f"Order not placed: {'; '.join(result.reasons)}."</span>
+<span class="gone">-    return {"messages": [AIMessage(text)], "draft": None}</span>
+<span class="new">+    ask = HumanMessage("Tell the customer how the order went.")     # 接下来由模型回答</span>
+<span class="new">+    return {"messages": [ask], "draft": None}</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<details><summary>我会这样回</summary>
+
+<p>请改一下。模型根本没拿到券商的结果，只能猜；单子明明被拒了，却亲亲热热地恭喜客户买成，比一句干巴巴的真话糟得多。钱动没动是事实，事实由代码来写。嫌话太干，就把代码里<strong>那一句</strong>写得亲切些：“办好了！以 130.00 美元买入 10 股 NVDA。”</p>
+</details>
 
 <h2>明天站会上怎么说</h2>
 <p>先自己讲一遍给朋友听，再看这段：</p>

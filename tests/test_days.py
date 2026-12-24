@@ -66,6 +66,22 @@ def test_a_day_has_everything_a_day_needs(day: Any) -> None:
     assert day.source[1]
 
 
+@pytest.mark.parametrize("day", DAYS, ids=lambda d: d.slug)
+def test_a_day_has_a_pull_request_to_review(day: Any) -> None:
+    """A colleague's change that looks harmless, shown as a diff, before the stand-up; the comment to write is folded away."""
+    review = day.review
+    assert all([*review.title, *review.says, *review.answer])
+    lines = review.diff.strip("\n").splitlines()
+    assert all(line == "" or line[0] in " +-" for line in lines), "every line of a diff begins with a space, + or -"
+    assert any(line.startswith("+") for line in lines)
+    for lang, name in (("en", f"day{day.number:02}.ipynb"), ("zh", f"day{day.number:02}.zh-CN.ipynb")):
+        cells = [_text(c) for c in json.loads((day.folder / name).read_text(encoding="utf-8"))["cells"]]
+        at = next(i for i, text in enumerate(cells) if "```diff" in text)
+        assert review.title[lang == "zh"] in cells[at]
+        assert cells[at].index("```diff") < cells[at].index("<details>")
+        assert any(("stand-up" in text or "站会" in text) for text in cells[at + 1 :])
+
+
 def test_a_day_opened_on_colab_installs_what_the_days_need() -> None:
     """On Colab there is no uv: the first cell installs the package with the extra `days`. It must match the group used by uv."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))

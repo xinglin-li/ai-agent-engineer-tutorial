@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer bought twice, the quality score fell overnight, a supplier has an offer that ends on Friday. You look at the real data, write some code, and tell the team what you found.
+**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer bought twice, the quality score fell overnight, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
 
 You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
 
@@ -109,8 +109,9 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 4. **The code**, in small steps, with the result under each.
 5. **In a real company.** What is different when it is not a tutorial.
 6. **Your turn.** Change something; then write a piece yourself. A check tells you whether it is right, and a solution is folded away below.
-7. **What you say in tomorrow's stand-up.** If you cannot say it in a few sentences, you have not understood it yet.
-8. **Know by heart.** Three to six cards for each day. [All of them](docs/must-know.md) on one page.
+7. **A pull request to review.** A colleague would like to merge something that looks harmless. Approve it, or ask for changes?
+8. **What you say in tomorrow's stand-up.** If you cannot say it in a few sentences, you have not understood it yet.
+9. **Know by heart.** Three to six cards for each day. [All of them](docs/must-know.md) on one page.
 
 ## What is real, and what is not
 

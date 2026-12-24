@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-**一门模拟上班的教程。** 你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分一夜之间掉了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，然后告诉团队你发现了什么。
+**一门模拟上班的教程。** 你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分一夜之间掉了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，审一审同事的 PR，然后告诉团队你发现了什么。
 
 会基础的 Python，有台笔记本就行。不需要显卡，不用注册账号，不用 API key，也不用懂机器学习。
 
@@ -109,8 +109,9 @@ agent 是什么做的，一个真的产品怎么搭起来。
 4. **代码**，一小步一小步来，每一步下面就是结果。
 5. **真公司里是什么样。** 不是教程的时候，有哪些不同。
 6. **轮到你了。** 先改一处，再自己写一段。有个小检查会告诉你写对没有，参考答案折叠在下面。
-7. **明天站会上怎么说。** 几句话说不清楚，就是还没弄懂。
-8. **必背。** 每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
+7. **同事的一个 PR。** 他想合进来一处看着人畜无害的改动。批准，还是请他改？
+8. **明天站会上怎么说。** 几句话说不清楚，就是还没弄懂。
+9. **必背。** 每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
 
 ## 哪些是真的，哪些是编的
 

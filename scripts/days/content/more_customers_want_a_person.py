@@ -1,6 +1,6 @@
 """An incident. The rate of hand-offs went up; was it the agent or the customers?"""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="more_customers_want_a_person",
@@ -373,6 +373,21 @@ def grew_most(log):
             ),
         ),
     ],
+    review=Review(
+        title=("Fewer alarms at night", "夜里少响几次"),
+        says=(
+            "The hand-off alarm rings too often. I have moved the line from 10% to 15%.",
+            "转人工的报警响得太勤。我把线从 10% 提到了 15%。",
+        ),
+        diff="""
+-ALARM_AT = 0.10          # «share of conversations handed over, all firms together|转人工的比例，所有公司加在一起»
++ALARM_AT = 0.15
+""",
+        answer=(
+            "With this line nobody would have noticed: the total only rose to 11.7%, while nearly half of harbor's orders ended with a person. A higher line does not make things calmer, it makes us blind. The alarm is annoying because it asks the wrong question. Let us watch each firm and each kind of request by itself, with a minimum number of cases, and wake somebody only for those.",
+            "按这条线，这次谁都不会发现：总数只涨到 11.7%，而 harbor 的下单有将近一半转给了人工。线提高了，不会更太平，只会看不见。它烦人，是因为问错了问题。应该一家公司一家公司、一类请求一类请求地看，再规定最少要有多少次才算数，只为这些叫醒人。",
+        ),
+    ),
     source=(
         "`two_weeks.csv.gz` is written by `scripts/days/make_samples.py`: 24,000 simulated conversations with a fault planted on day 10.",
         "`two_weeks.csv.gz` 由 `scripts/days/make_samples.py` 生成：24,000 次模拟的对话，第 10 天埋了一个故障。",

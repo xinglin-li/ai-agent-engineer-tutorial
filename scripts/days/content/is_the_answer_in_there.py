@@ -1,6 +1,6 @@
 """From a PDF to searchable pieces, and what gets lost on the way."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="is_the_answer_in_there",
@@ -458,6 +458,21 @@ def figures_of(label, text):
             ),
         ),
     ],
+    review=Review(
+        title=("Smaller chunks", "块切小一点"),
+        says=(
+            "500 characters instead of 1,500. Small chunks are easier to find, everybody says so.",
+            "从 1,500 个字符改成 500 个。小块更好搜，大家都这么说。",
+        ),
+        diff="""
+-chunks = chunk_fixed(report, size=1500, overlap=200)
++chunks = chunk_fixed(report, size=500, overlap=200)
+""",
+        answer=(
+            "Easier to find, perhaps. But what is in them when they are found? The question about AMD's quick ratio needs four numbers from one table. With 1,500 characters they are spread over two chunks, with 500 they still are, and we would have 1,374 chunks for this report instead of 317. Cut by page, all four stand together. Please add “answer in one piece” for all 150 questions to the description, before and after.",
+            "更好搜，也许吧。可搜到了，里面有什么呢？AMD 速动比率那道题，要用到同一张表里的四个数。1,500 个字符一块，它们散在两块里；500 个一块，照样散在两块里，而这份年报的块数从 317 变成了 1,374。按页切，四个数都在一起。请在说明里补上：全部 150 道题，“答案完整落在一块里”的比例，改前改后各是多少。",
+        ),
+    ),
     source=(
         "FinanceBench (Patronus AI, CC BY-NC 4.0): 150 questions on 84 company reports, with the page that answers each. The five programs read the 168 answer pages on 2026-12-21; "
         "the three that look at pictures ran on a graphics card. AMD's report was read with `pdfplumber`.",

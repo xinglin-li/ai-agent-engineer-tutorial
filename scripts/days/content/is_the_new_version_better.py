@@ -1,6 +1,6 @@
 """An experiment on customers, four ways to fool yourself, and a queue."""
 
-from kit import Card, Day, Message, code, exercise, md
+from kit import Card, Day, Message, Review, code, exercise, md
 
 DAY = Day(
     slug="is_the_new_version_better",
@@ -448,6 +448,22 @@ def split_is_fair(a, b):
             ),
         ),
     ],
+    review=Review(
+        title=("Finish experiments early", "实验提前收工"),
+        says=(
+            "The program looks at the result every morning and stops as soon as it is significant. That saves days.",
+            "程序每天早上看一眼结果，一显著就停，能省好几天。",
+        ),
+        diff="""
+-if day == 14:
++if result.is_significant:                 # «checked every morning|每天早上看一次»
+     report(result)
+""",
+        answer=(
+            "Fourteen looks are fourteen chances to be fooled. I tried it on invented data in which nothing had changed: with one look at the end, 6% of the experiments raise a false alarm; stopping at the first significant morning, 17%. If we want to stop early, there are methods that make every look stricter (*sequential tests*). Until we have one: fix the end beforehand, and stop early only when the new version does harm.",
+            "看十四次，就有十四次上当的机会。我拿什么都没改的假数据试过：只在最后看一次，6% 的实验会误报；哪天早上一显著就停，误报变成 17%。真想提前停，有专门的办法，每多看一次，标准就更严一点（叫**序贯检验**）。在用上它之前：结束的日子事先定死，只有新版在造成损害的时候才提前停。",
+        ),
+    ),
     source=(
         "Everything is simulated when you run the cells, with fixed seeds, so you get the numbers printed here.",
         "全部是你运行时当场模拟的，随机种子固定，所以你得到的数和这里印的一样。",
