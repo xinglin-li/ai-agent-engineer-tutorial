@@ -11,8 +11,8 @@ DAY = Day(
     ),
     minutes=55,
     real=(
-        "Everything: real company reports, and real answers of a real 4B model with every step it took",
-        "全是真的：真的公司财报，真的 4B 模型写的回答，每一步都留着",
+        "Everything: real company reports, and real answers of a real model (4 billion numbers, so it is called a 4B model) with every step it took",
+        "全是真的：真的公司财报，真的模型写的回答（它有 40 亿个数字，所以叫 4B 模型），每一步都留着",
     ),
     words=["hallucination", "grounding", "sec-edgar", "xbrl", "point-in-time", "llm-judge", "classifier"],
     inbox=[
@@ -20,8 +20,8 @@ DAY = Day(
             "tom",
             "9:03",
             (
-                "A customer says that our answer about the FedEx bond contains a price that he cannot find anywhere. Did the AI make it up?",
-                "有位客户说，我们关于联邦快递债券的回答里有个价格，他哪儿都查不到。是 AI 编的吗？",
+                "A customer says that our answer about the new FedEx bond (that is how a company borrows money from the public) contains a price that he cannot find anywhere. Did the AI make it up?",
+                "有位客户说，我们关于联邦快递新债券（公司向大家借钱的一种办法）的回答里有个价格，他哪儿都查不到。是 AI 编的吗？",
             ),
         ),
         Message(
@@ -150,7 +150,7 @@ table(["", "", ""], rows, colors)
 """),
         md(
             """
-Three times the tool said that there is no such filing (red): the document from July is not in our collection. The honest answer would have been “I cannot find it”. Instead, the model typed `500000000 * 1.05` into the calculator (yellow). Nobody had ever told it 1.05.
+Four times the tool said that there is no such filing (red): the document from July is not in our collection. The honest answer would have been “I cannot find it”. Instead, the model typed `500000000 * 1.05` into the calculator (yellow). Nobody had ever told it 1.05.
 
 And now look at the check again. `105` is reported, good. But 525,000,000 counts as **found**, because the calculator returned it. **An invented number that goes through a calculator comes out with a source.**
 
@@ -159,7 +159,7 @@ And now look at the check again. `105` is reported, good. But 525,000,000 counts
 One example is a story. There are 172 answers here, and for each we know whether it was right. If the check is any good, answers with a figure from nowhere should be wrong more often:
 """,
             """
-工具三次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 `500000000 * 1.05` 打进了计算器（黄色）。从来没有谁告诉过它 1.05。
+工具四次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 `500000000 * 1.05` 打进了计算器（黄色）。从来没有谁告诉过它 1.05。
 
 再看一眼刚才的检查。`105` 被报出来了，很好。可是 525,000,000 算**找得到**，因为计算器返回过它。**编的数，过一遍计算器，出来就有了“来源”。**
 
@@ -203,7 +203,7 @@ Read this one slowly before you go on.
 两个结果都要看：
 
 - **当警报用，非常好。** 带着“哪里都没有的数”的回答，三条里有两条是错的。
-- **当网用，洞很大。** 答错的十条里只抓到四条。另外六条，每一个数都是真的。
+- **想靠它一网打尽，还差得远。** 答错的十条里只抓到四条。另外六条，每一个数都是真的。
 
 数都是真的，答案怎么会错？
 
@@ -282,7 +282,7 @@ This is why checks are stacked, cheapest first:
 |---|---|
 | we know which answers were right | nobody does; a person reads a small random sample every week, and that is how you know that the layers still work |
 | checking after the fact | checking before the customer sees it. First let the model try again, telling it which figure has no source. If that fails, remove the sentence or mark it “not verified” |
-| one model | change the model and measure again. With the 30B model the same check says little: 12% against 9% wrong, because it rarely invents figures |
+| one model | change the model and measure again. With the large 30B model the same check says little: of the answers with an alarm 12% are wrong, of the others 9%. It rarely invents figures |
 """,
             """
 最好的那个也漏掉两成，摘要更是漏掉四成。所以名气和平均分说明不了多少，要拿**你自己那类**回答去考它。
@@ -302,7 +302,7 @@ This is why checks are stacked, cheapest first:
 |---|---|
 | 哪些回答是对的，我们知道 | 没有人知道；每周请人随机读一小批，靠它才知道这几层还管不管用 |
 | 事后检查 | 客户看到之前就查。先告诉模型哪个数没有来源，让它重写一次；还不行，就删掉那句，或者标上“未核实” |
-| 一个模型 | 换了模型要重新量。同样的检查放在 30B 模型上就没什么用：12% 对 9% 答错，因为它很少编数 |
+| 一个模型 | 换了模型要重新量。同样的检查放在 30B 的大模型上就没什么用：报警的回答里 12% 是错的，没报警的里也有 9%，因为它很少编数 |
 """,
         ),
         md(
@@ -345,7 +345,7 @@ One more. The hole was real, and closing it is right, because it costs nothing. 
 ## Check yourself
 
 1. Your manager reads “every link in our answers is real” and says: “So we have no hallucinations.” What do you say?
-2. The check flags one of three right-looking answers of the small model but hardly helps with the large one. What does that mean for the day you change models?
+2. The check helps a lot with the small model and hardly at all with the large one. What does that mean for the day you change models?
 3. An answer contains a figure without a source. Block it, rewrite it, or show it with a warning?
 
 <details><summary>Answers</summary>

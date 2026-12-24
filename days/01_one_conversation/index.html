@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 1 · One conversation, from question to trade</h1>
 <p><strong>Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 1</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The code is the product's own. The broker, the customers and the prices are invented. The model is a stand-in that repeats what a real one said; step 6 shows a recording of the real one</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Mei · team lead</strong>   9:02</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Every month I ask the same question: can the AI place an order that no customer has confirmed? Please don't answer “no” before you have seen the code.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -92,6 +92,11 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><span class="word" role="button" tabindex="0" data-w="llm">language model (LLM)</span></td>
   <td>A program that reads text and writes the text that should follow. It has no account access and no memory of its own.</td>
   <td>This project uses Qwen3.5-4B, small enough for one ordinary GPU.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="token">token</span></td>
+  <td>The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.</td>
+  <td>“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tool">tool</span></td>
@@ -134,9 +139,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>“Buy 10 NVDA”: 1 model call, 1 tool call, a stop, then <code>execute</code>.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -184,14 +189,14 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 <tr>
   <td><strong>several names at once</strong></td>
-  <td>When each item has several parts, a loop can name them all: <code>for firm, user in pairs</code>. A <code>*</code> spreads a list out inside another.</td>
+  <td>When each item has several parts, a loop can name them all: <code>for firm, user in pairs</code>. A <code>*</code> spreads a list out inside another: <code>[*[1, 2], 3]</code> is <code>[1, 2, 3]</code>.</td>
   <td><code>[user for firm, user in [('northbrook', 'alice'), ('harbor', 'carol')]]</code></td>
   <td><code>['alice', 'carol']</code></td>
 </tr>
 <tr>
   <td><strong>things with named parts</strong></td>
   <td>An object keeps its parts behind a dot: <code>position.qty</code>. A dictionary keeps them behind a key: <code>record[&quot;qty&quot;]</code>. Data from files comes as dictionaries, data from the product's code mostly as objects.</td>
-  <td><code>Position(&quot;AAPL&quot;, 50, 180.0).qty</code></td>
+  <td><code>from tradeassist.broker import Position<br>Position(&quot;AAPL&quot;, 50, 180.0).qty</code></td>
   <td><code>50</code></td>
 </tr>
 <tr>
@@ -207,7 +212,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>not a number</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>You have just joined the team behind <strong>TradeAssist</strong>, an assistant inside a stockbroker's app. Customers ask it things like
@@ -366,7 +371,7 @@ what comes out. Python ignores them when it runs.</p>
         text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."
     else:
         text = f"Order not placed: {'; '.join(result.reasons)}."
-    return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None, "order": result.to_dict()}</pre></div></div><table>
+    return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None, "order": result.to_dict()}</pre></div></div><div class="scroll"><table>
 <thead>
 <tr>
   <th>Line</th>
@@ -384,14 +389,14 @@ what comes out. Python ignores them when it runs.</p>
 </tr>
 <tr>
   <td><code>idempotency_key=...</code></td>
-  <td>a number that stays the same if this step runs twice, so Alice never buys twice. <a href="../17_the_process_dies/index.html">Day 17</a> is about this line</td>
+  <td>a label that stays the same if this step runs twice, so Alice never buys twice. <a href="../17_the_process_dies/index.html">Day 17</a> is about this line</td>
 </tr>
 <tr>
   <td><code>text = f&quot;Order ...&quot;</code></td>
   <td><strong>code</strong> writes the message, using the price the broker returned</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>A model asked to write that sentence might announce a purchase that never happened. Code can only report what the broker said.</p>
 <h2>Step 5 · A sale that must not happen</h2>
 <p>Alice holds 50 AAPL and asks to sell 60. The model does not notice and writes the draft. Alice does not notice either and confirms.</p>
@@ -463,7 +468,7 @@ u-alice  harbor      ACCT-1001: no access to this account
 u-bob    northbrook  ACCT-9999: no access to this account</pre></div></div><p>The last two answers are the same on purpose. If a missing account said “does not exist”, a stranger could try numbers and learn
 which accounts are real.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -492,7 +497,7 @@ which accounts are real.</p>
   <td>traces sent to a service where the team can search them</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>What stays the same is the division of labour: the model proposes, the person decides, code acts.</p>
 <h2>Change one thing</h2>
 <p>Alice asks for 10 NVDA, sees the draft, and instead of tapping a button she types “Actually, make it 5”. What should happen to the
@@ -560,8 +565,8 @@ flexibility, because code now decides what to look up for every question.</li>
 <blockquote>
 <p>The assistant is a flow with a few steps. A language model reads the customer's message and can look things up or write a draft. It has no
 way to place an order. When there is a draft, the flow stops and saves itself until the customer taps a button. Then ordinary code
-checks the order and sends it, and code writes the confirmation. So a wrong or tricked model costs the customer a moment of attention, not
-money.</p>
+checks the order and sends it, and code writes the confirmation. So the worst a wrong or tricked model can do is put a wrong draft in front
+of the customer. Money only moves after their click and our checks.</p>
 </blockquote>
 <h2>Know by heart</h2>
 <p>Cover the answer, say it aloud, then open it. All cards of all days are in <a href="../cards.html">cards.html</a>.</p>
@@ -591,12 +596,12 @@ money.</p>
 </details>
 
 <h2>Where today's data came from</h2>
-<p>The recording in step 6 comes from notebook 02, run on 2026-12-19 on a rented graphics card with Qwen3-4B-Instruct-2507. It was cut to the steps that matter, and no time was changed. Everything else is computed when you run the cells.</p>
+<p>The recording in step 6 comes from notebook 02, run on 2026-12-19 on a rented graphics card with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B. It was cut to the steps that matter, and no time was changed. Everything else is computed when you run the cells.</p>
 <p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/01_first_conversation.ipynb">01_first_conversation</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>. They need a GPU.</p>
 <p><a href="../02_write_the_loop_yourself/index.html">Day 2 · Write the agent loop yourself</a> →</p>
 </article><article lang="zh-CN"><h1>第 1 天 · 一次对话：从一句话到一张单</h1>
 <p><strong>跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 1 周</th>
@@ -613,7 +618,7 @@ money.</p>
   <td>代码就是产品自己的代码。券商、客户、股价是编的。模型是一个替身，重复真模型说过的话；第 6 步有真模型的录像</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Mei · 组长</strong>   9:02</p>
@@ -624,7 +629,7 @@ money.</p>
 <p>我每个月都问同一个问题：客户没确认，AI 有没有可能把单子下了？请你看过代码，再回答“不可能”。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -642,6 +647,11 @@ money.</p>
   <td><span class="word" role="button" tabindex="0" data-w="llm">语言模型（LLM）</span></td>
   <td>读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。</td>
   <td>这个项目用的是 Qwen3.5-4B，一块普通显卡就能跑。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="token">token</span></td>
+  <td>模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。</td>
+  <td>“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tool">工具（tool）</span></td>
@@ -684,9 +694,9 @@ money.</p>
   <td>“买 10 股 NVDA”：1 次模型调用，1 次工具调用，停下来，再跑 <code>execute</code>。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -734,14 +744,14 @@ money.</p>
 </tr>
 <tr>
   <td><strong>一次起好几个名字</strong></td>
-  <td>每一项都有几个部分时，循环里可以一次全起好名字：<code>for firm, user in pairs</code>。列表前面加 <code>*</code>，是把它摊开放进另一个里。</td>
+  <td>每一项都有几个部分时，循环里可以给它们一次都起上名字：<code>for firm, user in pairs</code>。列表前面加 <code>*</code>，是把它摊开放进另一个里：<code>[*[1, 2], 3]</code> 就是 <code>[1, 2, 3]</code>。</td>
   <td><code>[user for firm, user in [('northbrook', 'alice'), ('harbor', 'carol')]]</code></td>
   <td><code>['alice', 'carol']</code></td>
 </tr>
 <tr>
   <td><strong>带名字零件的东西</strong></td>
   <td>对象的零件用点来拿：<code>position.qty</code>。字典用键来拿：<code>record[&quot;qty&quot;]</code>。从文件读出来的多半是字典，产品代码给的多半是对象。</td>
-  <td><code>Position(&quot;AAPL&quot;, 50, 180.0).qty</code></td>
+  <td><code>from tradeassist.broker import Position<br>Position(&quot;AAPL&quot;, 50, 180.0).qty</code></td>
   <td><code>50</code></td>
 </tr>
 <tr>
@@ -757,7 +767,7 @@ money.</p>
   <td><code>not a number</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>你刚加入 <strong>TradeAssist</strong> 的团队。它是券商 app 里的一个助手，客户会问“我有哪些持仓？”，也会说“买 10 股 NVDA”。
@@ -906,7 +916,7 @@ If a request is missing the symbol, the side or the quantity, ask one short ques
         text = f"Order {result.order_id}: {verb} {draft['qty']} {draft['symbol']} at {result.fill_price:.2f}."
     else:
         text = f"Order not placed: {'; '.join(result.reasons)}."
-    return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None, "order": result.to_dict()}</pre></div></div><table>
+    return {"messages": [AIMessage(text, response_metadata=BY_CODE)], "draft": None, "order": result.to_dict()}</pre></div></div><div class="scroll"><table>
 <thead>
 <tr>
   <th>代码</th>
@@ -931,7 +941,7 @@ If a request is missing the symbol, the side or the quantity, ask one short ques
   <td>这句话由<strong>代码</strong>来写，价格用券商返回的那个</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>让模型来写这句话，它可能宣布一笔没发生过的交易。代码只会照券商说的写。</p>
 <h2>第 5 步 · 一笔不该成交的卖单</h2>
 <p>Alice 手里有 50 股 AAPL，却说要卖 60 股。模型没发现，照样写了草稿。Alice 也没发现，点了确认。</p>
@@ -998,7 +1008,7 @@ u-bob    northbrook  ACCT-1001: no access to this account
 u-alice  harbor      ACCT-1001: no access to this account
 u-bob    northbrook  ACCT-9999: no access to this account</pre></div></div><p>最后两种情况的回答一模一样，这是故意的。如果不存在的账户回答“没有这个账户”，外人就能一个个试，试出哪些账户是真的。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -1027,7 +1037,7 @@ u-bob    northbrook  ACCT-9999: no access to this account</pre></div></div><p>�
   <td>运行记录发到一个服务里，全队都能搜</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>不变的是分工：模型提建议，人来决定，代码去做。</p>
 <h2>你来改一处</h2>
 <p>Alice 要买 10 股 NVDA，看到草稿以后没点按钮，又打了一句“算了，5 股吧”。第一张草稿该怎么办？先想好，再运行。</p>
@@ -1091,7 +1101,7 @@ Order O-0001: bought 5 NVDA at 130.00.</pre></div></div><p>新消息会先把等
 <p>先自己讲一遍给朋友听，再看这段：</p>
 <blockquote>
 <p>这个助手是一条有几步的流程。语言模型读客户的话，可以查资料，可以写草稿，但没有办法下单。写好草稿，流程就停下来存档，等客户点按钮。
-客户点了，普通代码再检查一遍、发出去，成交的消息也由代码来写。所以模型错了，或者被人骗了，客户损失的是看一眼草稿的工夫，不是钱。</p>
+客户点了，普通代码再检查一遍、发出去，成交的消息也由代码来写。所以模型就算错了，或者被人骗了，最多是把一张错的草稿摆到客户面前。客户点了头、代码又查过，钱才会动。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
@@ -1121,11 +1131,12 @@ Order O-0001: bought 5 NVDA at 130.00.</pre></div></div><p>新消息会先把等
 </details>
 
 <h2>今天的数据是怎么来的</h2>
-<p>第 6 步的录像来自 notebook 02，2026-12-19 在租来的显卡上用 Qwen3-4B-Instruct-2507 跑的。只留了要看的步骤，时间没有改过。其余的都是你运行时当场算出来的。</p>
+<p>第 6 步的录像来自 notebook 02，2026-12-19 在租来的显卡上用 Qwen3-4B-Instruct-2507 跑的，那是产品换成 Qwen3.5-4B 之前用的模型。只留了要看的步骤，时间没有改过。其余的都是你运行时当场算出来的。</p>
 <p>用这些 notebook 做出来的：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/01_first_conversation.ipynb">01_first_conversation</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>。它们需要显卡。</p>
 <p><a href="../02_write_the_loop_yourself/index.html">第 2 天 · 自己手写一个 agent</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day01.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/01_one_conversation/day01.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day01.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/01_one_conversation/day01.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="one_conversation"><span lang="en" data-no="Mark day 1 as done" data-yes="✓ Day 1 is done"></span><span lang="zh-CN" data-no="标记第 1 天已完成" data-yes="✓ 第 1 天已完成"></span></button><a class="big" href="../02_write_the_loop_yourself/index.html"><span lang="en">Go on to day 2</span><span lang="zh-CN">继续第 2 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();

@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>05 · Vector indexes: exact, approximate, and filtered</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="05 · Vector indexes: exact, approximate, and filtered" data-zh="05 · 向量索引：精确的、近似的、带筛选的">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>05 · Vector indexes: exact, approximate, and filtered</h1>
+<p><strong>The question.</strong> When do you need a special index, and what does it cost?</p>
+<p><strong>What came out.</strong> Not at this size: comparing with all 57,638 texts takes 7 ms. An approximate index is 25 to 30 times faster and finds 96% of the same results. But for a customer who owns 1% of the documents it finds fewer than half.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>L4 for the embeddings, the rest on the processor, 10 min</td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../07_finding_the_right_page/index.html">Day 7 · Finding the right page: search, how to score it, and a leak</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-19, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/05_vector_indexes.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>The question behind it</h2>
+<p>Notebook 04 compared each question with <em>every</em> text. That always finds the nearest ones, and for 57,638 texts it is quick. Vector databases advertise something else: an <strong>approximate index</strong>, which looks at only a small part and is faster, but may miss something. What do you gain, and what do you pay?</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Index</th>
+  <th>The idea in one sentence</th>
+  <th>What you can set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Flat</td>
+  <td>compare with everything; exact</td>
+  <td>nothing</td>
+</tr>
+<tr>
+  <td>HNSW</td>
+  <td>a network of neighbours; walk from one to the next, always closer</td>
+  <td>how many neighbours, how far to look around (<code>efSearch</code>)</td>
+</tr>
+<tr>
+  <td>IVF</td>
+  <td>sort the texts into heaps first, then search only the nearest heaps</td>
+  <td>how many heaps to open (<code>nprobe</code>)</td>
+</tr>
+<tr>
+  <td>IVF-PQ</td>
+  <td>the same, with each text squeezed into a few bytes</td>
+  <td>also how few bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>We measure how many of the true ten nearest come back (<strong>ANN recall</strong>), the time per question, the memory, and at the end the thing that counts: does the user notice?</p>
+<p>The last part is where many products go wrong: <strong>searching with a filter</strong>. One customer owns 1% of the documents.</p>
+<h2>1. Code, data, embeddings</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">DATA</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_DATA_HOME"</span><span class="p">,</span> <span class="s2">"/content/tradeassist-sim-data"</span><span class="p">))</span>  <span class="c1"># a folder on your Drive survives the session</span>
+<span class="n">RAW</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"raw"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">REPO</span><span class="p">,</span> <span class="n">RAW</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span></pre></div><div class=out><pre>/content/tradeassist-sim True</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="n">sentence</span><span class="o">-</span><span class="n">transformers</span> <span class="n">faiss</span><span class="o">-</span><span class="n">cpu</span> <span class="n">usearch</span></pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"fiqa"</span> <span class="o">/</span> <span class="s2">"corpus.parquet"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"python"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span> <span class="o">/</span> <span class="s2">"scripts"</span> <span class="o">/</span> <span class="s2">"download_data.py"</span><span class="p">),</span> <span class="s2">"--out"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">RAW</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.ann</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">ann_recall</span><span class="p">,</span> <span class="n">faiss_flat</span><span class="p">,</span> <span class="n">faiss_hnsw</span><span class="p">,</span> <span class="n">faiss_ivf</span><span class="p">,</span> <span class="n">faiss_ivfpq</span><span class="p">,</span> <span class="n">filtered_search</span><span class="p">,</span>
+                                 <span class="n">latency_ms</span><span class="p">,</span> <span class="n">usearch_hnsw</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.benchmarks</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_fiqa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.dense</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformerEmbedder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">evaluate</span><span class="p">,</span> <span class="n">paired</span>
+
+<span class="n">docs</span><span class="p">,</span> <span class="n">queries</span><span class="p">,</span> <span class="n">qrels</span> <span class="o">=</span> <span class="n">load_fiqa</span><span class="p">(</span><span class="n">RAW</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">)</span>
+<span class="n">qids</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">queries</span><span class="p">)</span>
+<span class="n">emb</span> <span class="o">=</span> <span class="n">SentenceTransformerEmbedder</span><span class="p">(</span><span class="s2">"BAAI/bge-small-en-v1.5"</span><span class="p">,</span>
+                                  <span class="n">query_prefix</span><span class="o">=</span><span class="s2">"Represent this sentence for searching relevant passages: "</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">256</span><span class="p">)</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">d</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">])</span>
+<span class="n">Q</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">queries</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">qids</span><span class="p">],</span> <span class="n">is_query</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">Q</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"embedded in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span></pre></div><div class=out><pre>(57638, 384) (648, 384) embedded in 156 s</pre></div></div><h2>2. The exact answer</h2>
+<p>Comparing with everything gives the true nearest texts. Everything below is measured against it.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">K</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">flat</span> <span class="o">=</span> <span class="n">faiss_flat</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">EXACT</span> <span class="o">=</span> <span class="n">flat</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<span class="n">doc_ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">d</span><span class="o">.</span><span class="n">chunk_id</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ndcg_by_query</span><span class="p">(</span><span class="n">ids</span><span class="p">):</span>
+    <span class="n">rankings</span> <span class="o">=</span> <span class="p">{</span><span class="n">q</span><span class="p">:</span> <span class="n">doc_ids</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">row</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">qids</span><span class="p">,</span> <span class="n">ids</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">q</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"ndcg@10"</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">rankings</span><span class="p">,</span> <span class="n">qrels</span><span class="p">,</span> <span class="n">ks</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,))[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+
+<span class="n">EXACT_NDCG</span> <span class="o">=</span> <span class="n">ndcg_by_query</span><span class="p">(</span><span class="n">EXACT</span><span class="p">[:,</span> <span class="p">:</span><span class="n">K</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"exact: nDCG@10 </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">EXACT_NDCG</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, latency </span><span class="si">{</span><span class="n">latency_ms</span><span class="p">(</span><span class="n">flat</span><span class="p">,</span><span class="w"> </span><span class="n">Q</span><span class="p">[:</span><span class="mi">200</span><span class="p">],</span><span class="w"> </span><span class="n">K</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+      <span class="sa">f</span><span class="s2">"memory </span><span class="si">{</span><span class="n">flat</span><span class="o">.</span><span class="n">memory_bytes</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> MB"</span><span class="p">)</span></pre></div><div class=out><pre>exact: nDCG@10 0.4035, latency {'p50': 6.829281500131401, 'p99': 7.399079169877041}, memory 89 MB</pre></div></div><h2>3. Build the indexes</h2>
+<p>First what it costs before the first question is asked: building time and memory.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">indexes</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"faiss hnsw m=16"</span><span class="p">:</span> <span class="n">faiss_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span>
+    <span class="s2">"faiss hnsw m=32"</span><span class="p">:</span> <span class="n">faiss_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span>
+    <span class="s2">"faiss ivf nlist=256"</span><span class="p">:</span> <span class="n">faiss_ivf</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">nlist</span><span class="o">=</span><span class="mi">256</span><span class="p">),</span>
+    <span class="s2">"faiss ivfpq nlist=256 m=48"</span><span class="p">:</span> <span class="n">faiss_ivfpq</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">nlist</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">48</span><span class="p">),</span>
+    <span class="s2">"usearch hnsw m=16 f32"</span><span class="p">:</span> <span class="n">usearch_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"f32"</span><span class="p">),</span>
+    <span class="s2">"usearch hnsw m=16 f16"</span><span class="p">:</span> <span class="n">usearch_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"f16"</span><span class="p">),</span>
+    <span class="s2">"usearch hnsw m=16 i8"</span><span class="p">:</span> <span class="n">usearch_hnsw</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">m</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">ef_construction</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"i8"</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"build s"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">build_seconds</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">"memory MB"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">memory_bytes</span><span class="p">()</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="mi">1</span><span class="p">)}</span>
+              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"faiss flat"</span><span class="p">:</span> <span class="n">flat</span><span class="p">,</span> <span class="o">**</span><span class="n">indexes</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()])</span></pre></div><div class=out>
+  <div id="df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>index</th>
+      <th>build s</th>
+      <th>memory MB</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>faiss flat</td>
+      <td>0.1</td>
+      <td>88.5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>faiss hnsw m=16</td>
+      <td>32.3</td>
+      <td>96.8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>faiss hnsw m=32</td>
+      <td>36.8</td>
+      <td>104.2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>faiss ivf nlist=256</td>
+      <td>1.5</td>
+      <td>89.4</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>14.0</td>
+      <td>4.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>50.1</td>
+      <td>151.5</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>30.3</td>
+      <td>84.4</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>16.5</td>
+      <td>50.9</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-a76a8f98-15c8-49a3-945f-4d7d0c1dfb57');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><h2>4. Look around a little, or a lot</h2>
+<p>Every index has a knob for how much it looks at. More means better results and more time. Each line is one setting; <code>frontier</code> marks those for which no other setting is both better and faster.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indexes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">widths</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"ivf"</span> <span class="ow">in</span> <span class="n">name</span> <span class="k">else</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">128</span><span class="p">,</span> <span class="mi">256</span><span class="p">,</span> <span class="mi">512</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">widths</span><span class="p">:</span>
+        <span class="n">index</span><span class="o">.</span><span class="n">set_width</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+        <span class="n">lat</span> <span class="o">=</span> <span class="n">latency_ms</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">Q</span><span class="p">[:</span><span class="mi">200</span><span class="p">],</span> <span class="n">K</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"width"</span><span class="p">:</span> <span class="n">w</span><span class="p">,</span> <span class="s2">"ann_recall@10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ann_recall</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">EXACT</span><span class="p">,</span> <span class="n">K</span><span class="p">),</span> <span class="mi">4</span><span class="p">),</span>
+                     <span class="s2">"p50 ms"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="s2">"p50"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"p99 ms"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">lat</span><span class="p">[</span><span class="s2">"p99"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span>
+                     <span class="s2">"ndcg@10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">ndcg_by_query</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">())),</span> <span class="mi">4</span><span class="p">)})</span>
+<span class="n">sweep</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="n">best_latency</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<span class="n">frontier</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">sweep</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">"ann_recall@10"</span><span class="p">,</span> <span class="s2">"p50 ms"</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sweep</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"p50 ms"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">best_latency</span><span class="p">:</span>
+        <span class="n">frontier</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="n">best_latency</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="s2">"p50 ms"</span><span class="p">]</span>
+<span class="n">sweep</span><span class="p">[</span><span class="s2">"frontier"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"*"</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">frontier</span> <span class="k">else</span> <span class="s2">""</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">sweep</span><span class="o">.</span><span class="n">index</span><span class="p">]</span>
+<span class="n">sweep</span></pre></div><div class=out>
+  <div id="df-905b82ef-ae36-4ecd-8ad3-53a1797376e3">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>index</th>
+      <th>width</th>
+      <th>ann_recall@10</th>
+      <th>p50 ms</th>
+      <th>p99 ms</th>
+      <th>ndcg@10</th>
+      <th>frontier</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>faiss hnsw m=16</td>
+      <td>16</td>
+      <td>0.8307</td>
+      <td>0.081</td>
+      <td>0.143</td>
+      <td>0.3659</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>faiss hnsw m=16</td>
+      <td>32</td>
+      <td>0.9167</td>
+      <td>0.135</td>
+      <td>0.207</td>
+      <td>0.3858</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>faiss hnsw m=16</td>
+      <td>64</td>
+      <td>0.9628</td>
+      <td>0.231</td>
+      <td>0.320</td>
+      <td>0.3959</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>faiss hnsw m=16</td>
+      <td>128</td>
+      <td>0.9843</td>
+      <td>0.405</td>
+      <td>0.546</td>
+      <td>0.4001</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>faiss hnsw m=16</td>
+      <td>256</td>
+      <td>0.9935</td>
+      <td>0.723</td>
+      <td>0.984</td>
+      <td>0.4020</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>faiss hnsw m=16</td>
+      <td>512</td>
+      <td>0.9974</td>
+      <td>1.290</td>
+      <td>1.814</td>
+      <td>0.4019</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>faiss hnsw m=32</td>
+      <td>16</td>
+      <td>0.8747</td>
+      <td>0.109</td>
+      <td>0.177</td>
+      <td>0.3838</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>faiss hnsw m=32</td>
+      <td>32</td>
+      <td>0.9404</td>
+      <td>0.174</td>
+      <td>0.237</td>
+      <td>0.3927</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>faiss hnsw m=32</td>
+      <td>64</td>
+      <td>0.9755</td>
+      <td>0.277</td>
+      <td>0.380</td>
+      <td>0.3962</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>faiss hnsw m=32</td>
+      <td>128</td>
+      <td>0.9904</td>
+      <td>0.476</td>
+      <td>0.666</td>
+      <td>0.4005</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>faiss hnsw m=32</td>
+      <td>256</td>
+      <td>0.9960</td>
+      <td>0.842</td>
+      <td>1.192</td>
+      <td>0.4020</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>faiss hnsw m=32</td>
+      <td>512</td>
+      <td>0.9986</td>
+      <td>1.494</td>
+      <td>2.117</td>
+      <td>0.4019</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>faiss ivf nlist=256</td>
+      <td>1</td>
+      <td>0.4355</td>
+      <td>0.043</td>
+      <td>0.069</td>
+      <td>0.2063</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>faiss ivf nlist=256</td>
+      <td>2</td>
+      <td>0.6090</td>
+      <td>0.074</td>
+      <td>0.111</td>
+      <td>0.2752</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>faiss ivf nlist=256</td>
+      <td>4</td>
+      <td>0.7593</td>
+      <td>0.123</td>
+      <td>0.200</td>
+      <td>0.3189</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>faiss ivf nlist=256</td>
+      <td>8</td>
+      <td>0.8600</td>
+      <td>0.235</td>
+      <td>0.333</td>
+      <td>0.3682</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>faiss ivf nlist=256</td>
+      <td>16</td>
+      <td>0.9361</td>
+      <td>0.428</td>
+      <td>0.553</td>
+      <td>0.3853</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>faiss ivf nlist=256</td>
+      <td>32</td>
+      <td>0.9748</td>
+      <td>0.841</td>
+      <td>1.170</td>
+      <td>0.3980</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>faiss ivf nlist=256</td>
+      <td>64</td>
+      <td>0.9938</td>
+      <td>1.666</td>
+      <td>2.988</td>
+      <td>0.4018</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>1</td>
+      <td>0.3478</td>
+      <td>0.049</td>
+      <td>0.072</td>
+      <td>0.1769</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>2</td>
+      <td>0.4377</td>
+      <td>0.063</td>
+      <td>0.085</td>
+      <td>0.2323</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>4</td>
+      <td>0.5088</td>
+      <td>0.086</td>
+      <td>0.111</td>
+      <td>0.2659</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>8</td>
+      <td>0.5441</td>
+      <td>0.139</td>
+      <td>0.181</td>
+      <td>0.2958</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>23</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>16</td>
+      <td>0.5608</td>
+      <td>0.234</td>
+      <td>0.289</td>
+      <td>0.3055</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>24</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>32</td>
+      <td>0.5682</td>
+      <td>0.434</td>
+      <td>0.518</td>
+      <td>0.3156</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>25</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>64</td>
+      <td>0.5711</td>
+      <td>0.791</td>
+      <td>0.917</td>
+      <td>0.3166</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>26</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>16</td>
+      <td>0.8389</td>
+      <td>0.177</td>
+      <td>0.271</td>
+      <td>0.3777</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>27</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>32</td>
+      <td>0.9134</td>
+      <td>0.268</td>
+      <td>0.356</td>
+      <td>0.3926</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>28</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>64</td>
+      <td>0.9617</td>
+      <td>0.440</td>
+      <td>0.574</td>
+      <td>0.3978</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>29</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>128</td>
+      <td>0.9855</td>
+      <td>0.714</td>
+      <td>0.959</td>
+      <td>0.4004</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>30</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>256</td>
+      <td>0.9951</td>
+      <td>1.330</td>
+      <td>1.847</td>
+      <td>0.4011</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>31</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>512</td>
+      <td>0.9983</td>
+      <td>2.225</td>
+      <td>3.233</td>
+      <td>0.4030</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>32</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>16</td>
+      <td>0.8367</td>
+      <td>0.120</td>
+      <td>0.183</td>
+      <td>0.3764</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>33</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>32</td>
+      <td>0.9147</td>
+      <td>0.180</td>
+      <td>0.254</td>
+      <td>0.3906</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>34</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>64</td>
+      <td>0.9611</td>
+      <td>0.297</td>
+      <td>0.434</td>
+      <td>0.3975</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>35</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>128</td>
+      <td>0.9846</td>
+      <td>0.486</td>
+      <td>0.672</td>
+      <td>0.4004</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>36</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>256</td>
+      <td>0.9938</td>
+      <td>0.774</td>
+      <td>1.076</td>
+      <td>0.4012</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>37</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>512</td>
+      <td>0.9972</td>
+      <td>1.334</td>
+      <td>2.046</td>
+      <td>0.4030</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>38</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>16</td>
+      <td>0.7847</td>
+      <td>0.071</td>
+      <td>0.102</td>
+      <td>0.3648</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>39</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>32</td>
+      <td>0.8478</td>
+      <td>0.092</td>
+      <td>0.127</td>
+      <td>0.3780</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <th>40</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>64</td>
+      <td>0.8736</td>
+      <td>0.149</td>
+      <td>0.205</td>
+      <td>0.3868</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>41</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>128</td>
+      <td>0.8883</td>
+      <td>0.271</td>
+      <td>0.384</td>
+      <td>0.3890</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>42</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>256</td>
+      <td>0.8934</td>
+      <td>0.469</td>
+      <td>0.652</td>
+      <td>0.3912</td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>43</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>512</td>
+      <td>0.8957</td>
+      <td>0.762</td>
+      <td>1.097</td>
+      <td>0.3924</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-905b82ef-ae36-4ecd-8ad3-53a1797376e3')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-905b82ef-ae36-4ecd-8ad3-53a1797376e3 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-905b82ef-ae36-4ecd-8ad3-53a1797376e3');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><p><strong>How to read it.</strong> The first setting that finds more than 95% of the true neighbours needs 0.23 ms instead of 6.8. That is thirty times faster, and at this size nobody would feel it.</p>
+<h2>5. Does the user notice?</h2>
+<p>For each index, the fastest setting that still finds 95% of the true neighbours. Compared question by question with exact search.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">good</span> <span class="o">=</span> <span class="n">sweep</span><span class="p">[</span><span class="n">sweep</span><span class="p">[</span><span class="s2">"ann_recall@10"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.95</span><span class="p">]</span>
+<span class="n">best</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"ann_recall@10"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"index"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># when nothing reaches 0.95</span>
+<span class="n">picked</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">good</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"p50 ms"</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"index"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span>
+                    <span class="n">best</span><span class="p">[</span><span class="o">~</span><span class="n">best</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">good</span><span class="p">[</span><span class="s2">"index"</span><span class="p">])]])</span>
+<span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">picked</span><span class="o">.</span><span class="n">iterrows</span><span class="p">():</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">indexes</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"index"</span><span class="p">]]</span>
+    <span class="n">index</span><span class="o">.</span><span class="n">set_width</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"width"</span><span class="p">]))</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">paired</span><span class="p">(</span><span class="n">ndcg_by_query</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">)),</span> <span class="n">EXACT_NDCG</span><span class="p">)</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="s2">"width"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"width"</span><span class="p">],</span> <span class="s2">"p50 ms"</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"p50 ms"</span><span class="p">],</span> <span class="s2">"ndcg diff vs exact"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"mean_diff"</span><span class="p">],</span>
+                <span class="s2">"95</span><span class="si">% i</span><span class="s2">nterval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_low'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_high'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="s2">"wins"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wins"</span><span class="p">],</span> <span class="s2">"losses"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"losses"</span><span class="p">]})</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span></pre></div><div class=out>
+  <div id="df-945e5e90-7253-4314-a555-34aff5ab9519">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>index</th>
+      <th>width</th>
+      <th>p50 ms</th>
+      <th>ndcg diff vs exact</th>
+      <th>95% interval</th>
+      <th>wins</th>
+      <th>losses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>faiss hnsw m=16</td>
+      <td>64</td>
+      <td>0.231</td>
+      <td>-0.0076</td>
+      <td>[-0.0149, -0.0016]</td>
+      <td>23</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>faiss hnsw m=32</td>
+      <td>64</td>
+      <td>0.277</td>
+      <td>-0.0073</td>
+      <td>[-0.0145, -0.0019]</td>
+      <td>8</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>usearch hnsw m=16 f16</td>
+      <td>64</td>
+      <td>0.297</td>
+      <td>-0.0060</td>
+      <td>[-0.0113, -0.0014]</td>
+      <td>19</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>usearch hnsw m=16 f32</td>
+      <td>64</td>
+      <td>0.440</td>
+      <td>-0.0056</td>
+      <td>[-0.0109, -0.0012]</td>
+      <td>19</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>faiss ivf nlist=256</td>
+      <td>32</td>
+      <td>0.841</td>
+      <td>-0.0055</td>
+      <td>[-0.0098, -0.0017]</td>
+      <td>16</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>usearch hnsw m=16 i8</td>
+      <td>512</td>
+      <td>0.762</td>
+      <td>-0.0111</td>
+      <td>[-0.0172, -0.0055]</td>
+      <td>69</td>
+      <td>105</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>faiss ivfpq nlist=256 m=48</td>
+      <td>64</td>
+      <td>0.791</td>
+      <td>-0.0869</td>
+      <td>[-0.1019, -0.0725]</td>
+      <td>59</td>
+      <td>260</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-945e5e90-7253-4314-a555-34aff5ab9519')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-945e5e90-7253-4314-a555-34aff5ab9519 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-945e5e90-7253-4314-a555-34aff5ab9519');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><h2>6. With a filter: a customer who owns 1% of the documents</h2>
+<p>Each text now belongs to somebody: 1% to a small customer, 10% to a medium one, the rest to a large one. Three ways to search only in one's own documents:</p>
+<ul>
+<li><code>post</code>: search everything, then throw away what belongs to others;</li>
+<li><code>inside</code>: tell the index which texts are allowed while it searches;</li>
+<li><code>partition</code>: a separate index for each customer.</li>
+</ul>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">draw</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>
+<span class="n">tenant_of</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">draw</span> <span class="o">&lt;</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"small"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">draw</span> <span class="o">&lt;</span> <span class="mf">0.11</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"large"</span><span class="p">))</span>
+<span class="n">hnsw</span> <span class="o">=</span> <span class="n">indexes</span><span class="p">[</span><span class="s2">"faiss hnsw m=32"</span><span class="p">]</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">tenant</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"small"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"large"</span><span class="p">):</span>
+    <span class="n">allowed</span> <span class="o">=</span> <span class="n">tenant_of</span> <span class="o">==</span> <span class="n">tenant</span>
+    <span class="n">ids_allowed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">allowed</span><span class="p">)</span>
+    <span class="n">exact_f</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">ids_allowed</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">allowed</span><span class="p">]</span> <span class="o">@</span> <span class="n">q</span><span class="p">))[:</span><span class="n">K</span><span class="p">]]</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">Q</span><span class="p">])</span>
+    <span class="n">trials</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"post 1x"</span><span class="p">,</span> <span class="n">hnsw</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="s2">"post"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"post 10x"</span><span class="p">,</span> <span class="n">hnsw</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="s2">"post"</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+              <span class="p">(</span><span class="s2">"inside hnsw ef=64"</span><span class="p">,</span> <span class="n">hnsw</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="s2">"inside"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"inside hnsw ef=1024"</span><span class="p">,</span> <span class="n">hnsw</span><span class="p">,</span> <span class="mi">1024</span><span class="p">,</span> <span class="s2">"inside"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+              <span class="p">(</span><span class="s2">"inside flat"</span><span class="p">,</span> <span class="n">flat</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"inside"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"partition"</span><span class="p">,</span> <span class="n">hnsw</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="s2">"partition"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">strategy</span><span class="p">,</span> <span class="n">over</span> <span class="ow">in</span> <span class="n">trials</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">width</span><span class="p">:</span>
+            <span class="n">index</span><span class="o">.</span><span class="n">set_width</span><span class="p">(</span><span class="n">width</span><span class="p">)</span>
+        <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+        <span class="n">got</span> <span class="o">=</span> <span class="n">filtered_search</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">allowed</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="n">strategy</span><span class="p">,</span> <span class="n">oversample</span><span class="o">=</span><span class="n">over</span><span class="p">)</span>
+        <span class="n">ms</span> <span class="o">=</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">Q</span><span class="p">)</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"tenant"</span><span class="p">:</span> <span class="n">tenant</span><span class="p">,</span> <span class="s2">"share"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">allowed</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"strategy"</span><span class="p">:</span> <span class="n">label</span><span class="p">,</span>
+                     <span class="s2">"filled of 10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">((</span><span class="n">got</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span>
+                     <span class="s2">"recall vs exact filtered"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ann_recall</span><span class="p">(</span><span class="n">got</span><span class="p">,</span> <span class="n">exact_f</span><span class="p">,</span> <span class="n">K</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"ms per query"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">ms</span><span class="p">,</span> <span class="mi">3</span><span class="p">)})</span>
+<span class="n">filtered</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="n">filtered</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"strategy"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"tenant"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"recall vs exact filtered"</span><span class="p">)</span></pre></div><div class=out>
+  <div id="df-415dbbdc-3525-4dec-8cab-14a4690a8c56">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th>tenant</th>
+      <th>large</th>
+      <th>medium</th>
+      <th>small</th>
+    </tr>
+    <tr>
+      <th>strategy</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>inside flat</th>
+      <td>1.000</td>
+      <td>1.000</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <th>inside hnsw ef=1024</th>
+      <td>0.999</td>
+      <td>0.999</td>
+      <td>0.980</td>
+    </tr>
+    <tr>
+      <th>inside hnsw ef=64</th>
+      <td>0.974</td>
+      <td>0.894</td>
+      <td>0.476</td>
+    </tr>
+    <tr>
+      <th>partition</th>
+      <td>1.000</td>
+      <td>1.000</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <th>post 10x</th>
+      <td>0.974</td>
+      <td>0.850</td>
+      <td>0.087</td>
+    </tr>
+    <tr>
+      <th>post 1x</th>
+      <td>0.875</td>
+      <td>0.105</td>
+      <td>0.010</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-415dbbdc-3525-4dec-8cab-14a4690a8c56')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-415dbbdc-3525-4dec-8cab-14a4690a8c56 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-415dbbdc-3525-4dec-8cab-14a4690a8c56');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><p><strong>How to read it.</strong> The numbers are the share of the correct results that came back. For the large customer every way works. For the small one, <code>post 10x</code> finds 9%, and the usual setting of HNSW 48%. Nobody sees an error message; the small customer just has a bad search.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">filtered</span></pre></div><div class=out>
+  <div id="df-8b626748-4473-4c52-acad-aef24caf1a7b">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>tenant</th>
+      <th>share</th>
+      <th>strategy</th>
+      <th>filled of 10</th>
+      <th>recall vs exact filtered</th>
+      <th>ms per query</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>post 1x</td>
+      <td>0.10</td>
+      <td>0.010</td>
+      <td>0.266</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>post 10x</td>
+      <td>0.87</td>
+      <td>0.087</td>
+      <td>0.314</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>inside hnsw ef=64</td>
+      <td>8.81</td>
+      <td>0.476</td>
+      <td>0.267</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>inside hnsw ef=1024</td>
+      <td>10.00</td>
+      <td>0.980</td>
+      <td>2.990</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>inside flat</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>0.293</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>small</td>
+      <td>0.010</td>
+      <td>partition</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>0.009</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>post 1x</td>
+      <td>1.05</td>
+      <td>0.105</td>
+      <td>0.292</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>post 10x</td>
+      <td>9.09</td>
+      <td>0.850</td>
+      <td>0.323</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>inside hnsw ef=64</td>
+      <td>10.00</td>
+      <td>0.894</td>
+      <td>0.287</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>inside hnsw ef=1024</td>
+      <td>10.00</td>
+      <td>0.999</td>
+      <td>3.148</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>inside flat</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>1.013</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>medium</td>
+      <td>0.102</td>
+      <td>partition</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>0.056</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>post 1x</td>
+      <td>8.85</td>
+      <td>0.875</td>
+      <td>0.290</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>post 10x</td>
+      <td>10.00</td>
+      <td>0.974</td>
+      <td>0.320</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>inside hnsw ef=64</td>
+      <td>10.00</td>
+      <td>0.974</td>
+      <td>0.353</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>inside hnsw ef=1024</td>
+      <td>10.00</td>
+      <td>0.999</td>
+      <td>3.524</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>inside flat</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>6.846</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>large</td>
+      <td>0.889</td>
+      <td>partition</td>
+      <td>10.00</td>
+      <td>1.000</td>
+      <td>0.530</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-8b626748-4473-4c52-acad-aef24caf1a7b')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-8b626748-4473-4c52-acad-aef24caf1a7b button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-8b626748-4473-4c52-acad-aef24caf1a7b');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><p>A good vector database decides from case to case: if the filter leaves only a few texts, compare with all of those; if it leaves many, use the index. An ordinary database has made the same choice for decades.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>Exact search takes 7 ms here. When would you switch to an approximate index?</li>
+<li>IVF-PQ needs 4 MB instead of 89. Why did we not recommend it?</li>
+<li>Why does <code>post</code> leave the small customer with almost nothing?</li>
+<li>And why can <code>inside</code> go wrong as well?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>When those milliseconds hurt: with millions of texts, or thousands of questions a second. Not before.</li>
+<li>Look at section 5: the quality of the results drops visibly (0.087 on a scale where the rest lose less than 0.012).</li>
+<li>The ten nearest of <em>all</em> texts almost never belong to somebody who owns one in a hundred. After throwing away the others, nothing is left.</li>
+<li>The walk through the network keeps meeting forbidden texts and gives up before it has found ten allowed ones. Looking much further around helps, and so does simply comparing with the few allowed texts.</li>
+</ol>
+</details>
+
+</article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

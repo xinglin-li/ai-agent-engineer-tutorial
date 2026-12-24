@@ -1,42 +1,45 @@
-# TradeAssist: what it is like to run an AI agent in production
+# Your first month as an AI agent engineer
 
-[中文版](README.zh-CN.md)
+[中文版](README.zh-CN.md) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
 
-**A course for your own laptop.** An AI assistant for a brokerage app was built, tried out with simulated customers, broken on purpose and repaired. Every conversation, log line, wrong answer and experiment was kept. In 16 lessons you work with those records, as an engineer at such a company would on an ordinary Monday.
+[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-Here is one of them. A customer types `px SPY`, trader's shorthand for “what is the price of SPY?”
+**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer bought twice, the quality score fell overnight, a supplier has an offer that ends on Friday. You look at the real data, write some code, and tell the team what you found.
 
-| Version | Average score | What the customer gets |
+You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
+
+[![The start page of the tutorial](docs/images/home.png)](days/index.html)
+
+## A taste of it
+
+A customer types `px SPY`. That is traders' shorthand for “what is the price of SPY?”
+
+| Version | Customers served | What this customer gets |
 |---|---|---|
-| old | 351 of 360 customers served | “The current price of SPY is $600.00.” |
-| new | 350 of 360 customers served | an order to buy one share of SPY |
+| old | 351 of 360 | “The current price of SPY is $600.00.” |
+| new | 350 of 360 | an order to buy one share of SPY |
 
-The average hardly moved, and for this customer the new version is wrong every single time. How do you find such a case before the customer does? That is lesson 16.
-
-![A conversation taken apart into 14 recorded steps](docs/images/trace.png)
-
-*From the data page of lesson 1: everything that was recorded while the assistant turned one sentence into an order for the customer to confirm.*
+The average hardly moved, so the new version was about to go live. For this customer it is wrong every single time. How do you find him before he finds you? That is [day 19](days/19_a_bad_day_at_the_provider/day19.ipynb).
 
 ## Start
 
-You need a computer and basic Python (functions, lists, dictionaries). You do **not** need a graphics card, an account anywhere, or any knowledge of machine learning.
+**Just read.** Open [day 1](days/01_one_conversation/day01.ipynb) right here on GitHub. Every notebook is saved with its results, so you see what the code does without running it.
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). It fetches the right Python and all packages for you.
-2. Then, in a terminal:
+**The nicer way to read.** Get the files (`git clone`, or the green *Code* button → *Download ZIP*) and double-click `days/index.html`. Same content, plus: click any dotted word and it is explained, see each day's data up close, flip the cards, and tick off your days. Nothing has to be installed.
+
+**Run and change it.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the right Python and all packages for you. Then:
 
 ```
-git clone https://github.com/xinglin-li/tradeassist-sim
-cd tradeassist-sim
-uv run --group lessons jupyter lab lessons/01_one_conversation/lesson.ipynb
+git clone https://github.com/xinglin-li/ai-agent-engineer-tutorial
+cd ai-agent-engineer-tutorial
+uv run --group days jupyter lab days/01_one_conversation/day01.ipynb
 ```
 
-The first start takes a few minutes, because the packages are downloaded. Your browser opens the first lesson; **Shift + Enter** runs a cell and goes to the next one.
+The first start takes a few minutes. Your browser opens day 1; **Shift + Enter** runs a cell and goes to the next one. Each day also has a link to open it in Google Colab, where nothing has to be installed at all.
 
-**You only want to look?** After `git clone`, open `lessons/index.html` with a double-click. It leads to one page per lesson that shows the real data, in English and Chinese; click any word with a dotted line and it is explained. Nothing has to be installed for this. The lessons can also be read here on GitHub: they are saved together with their results.
+## The month
 
-## The lessons
-
-Take 1 to 5 in this order. After that, follow your interest.
+Take the first week in order. After that, follow your interest.
 
 <!-- days: written by scripts/days/build.py -->
 
@@ -48,6 +51,7 @@ What an agent is made of, and how a real one is put together.
 |---|---|---|---|
 | 1 | [One conversation, from question to trade](days/01_one_conversation/day01.ipynb) | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | 45 |
 | 2 | [Write the agent loop yourself](days/02_write_the_loop_yourself/day02.ipynb) | Build a working agent in plain Python, without any framework, and then try to break it. | 60 |
+| 3 | [A real model on your own computer](days/03_a_real_model/day03.ipynb) | Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one. | 70 |
 | 4 | [Another team's tools: MCP](days/04_another_teams_tools/day04.ipynb) | Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you. | 60 |
 | 5 | [A day of customers: what the dashboard sees, and what really happened](days/05_a_day_of_customers/day05.ipynb) | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | 50 |
 
@@ -85,60 +89,78 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 | 17 | [The process dies in the middle of an order](days/17_the_process_dies/day17.ipynb) | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | 50 |
 | 18 | [More customers ask for a person](days/18_more_customers_want_a_person/day18.ipynb) | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | 50 |
 | 19 | [A bad day at the model provider, and a release that looked fine](days/19_a_bad_day_at_the_provider/day19.ipynb) | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | 60 |
+| 20 | One agent, or several? | being written | |
 
 <!-- /days -->
 
-Every lesson goes the same way: a situation, the words you will meet, the real data, the solution step by step with code, how it is done in a real company, something to change yourself, and questions with answers.
+### How a day goes
 
-Every technical word is explained in the [glossary](docs/glossary.md), in plain language and with an example from this project.
+| A message arrives | You look at the real data | You remember what matters |
+|---|---|---|
+| [![Messages from colleagues](docs/images/inbox.png)](days/17_the_process_dies/day17.ipynb) | [![Every recorded step of one conversation](docs/images/data.png)](days/01_one_conversation/data.html) | [![A card to learn by heart](docs/images/card.png)](docs/must-know.md) |
 
-## The product
+1. **The inbox.** What your colleagues want, in their words.
+2. **The words you will meet**, in plain language, and any piece of Python that is new to you.
+3. **The real data.** A conversation, a log, an annual report, a wrong answer. You look before you calculate.
+4. **The code**, in small steps, with the result under each.
+5. **In a real company.** What is different when it is not a tutorial.
+6. **Your turn.** Change something; then write a piece yourself. A check tells you whether it is right, and a solution is folded away below.
+7. **What you say in tomorrow's stand-up.** If you cannot say it in a few sentences, you have not understood it yet.
+8. **Know by heart.** Three to six cards for each day. [All of them](docs/must-know.md) on one page.
 
-TradeAssist does two things for the customers of a broker:
-
-- **It takes orders.** “Buy 10 shares of NVDA” becomes a draft. The customer looks at it and confirms; then ordinary code checks the limits and buys. The model has no tool that buys, so it cannot, whatever anybody writes to it.
-- **It researches companies.** “How much did Lowe's revenue grow in 2023?” It searches the reports that companies file with the US stock exchange supervisor (SEC), opens the right one, finds the passage, calculates, and answers with the source.
-
-How the parts work together, with a drawing: [docs/how-it-works.md](docs/how-it-works.md).
-
-### What is real, and what is not
+## What is real, and what is not
 
 | Real | Invented |
 |---|---|
-| the models and every answer they gave; the company reports; the questions people asked in a finance forum; all measured times, scores and costs | the customers, firms, accounts and share prices; the bad days, which were caused on purpose |
+| the models, and every answer they gave | the customers, the firms, the accounts, your colleagues |
+| the company reports, filed with the US securities regulator (SEC) | the share prices |
+| the questions people asked in a finance forum | the bad days: we caused them on purpose |
+| all measured times, scores and costs | |
 
-Each lesson says at the top which of its data is which.
+Each day says at the top which of its data is which. We did not invent results: they come from [23 experiments](notebooks/README.md) on rented graphics cards, and those are here as well, with everything they printed.
 
 ## What came out
 
-| Question | Answer | Lesson |
+You will find these out yourself. If you only have a minute:
+
+| Question | Answer | Day |
 |---|---|---|
-| Better tools, or a better model? | Tools first. Repairing them took a small model from 21 to 109 right answers out of 177. Training it afterwards: 117. | [9](lessons/09_read_the_failures_first/lesson.ipynb) |
-| Does it matter which program reads the PDF? | Yes. The simplest one keeps 64% of the table rows in one piece, a better one 99%. | [3](lessons/03_is_the_answer_in_there/lesson.ipynb) |
-| Does more evidence give better answers? | Hardly. Evidence found for 95% instead of 81% of the questions; right answers 49% instead of 48%; almost six times slower. | [6](lessons/06_520_ways_to_search/lesson.ipynb) |
-| Does a model get worse if each of its numbers is stored in 4 bits instead of 16? | Not measurably: 560 against 557 right of 640. Asking the same model twice already changes 11. | [12](lessons/12_a_smaller_cheaper_model/lesson.ipynb) |
-| Does cutting off the old part of a long conversation save money? | No. Fewer right answers, at 1.5 to 2.1 times the cost. | [12](lessons/12_a_smaller_cheaper_model/lesson.ipynb) |
-| Can a model trained for research also take orders? | No: 225 instead of 351 of 360 customers served. Two jobs on one server work if each request gets its own version. | [16](lessons/16_a_bad_day_at_the_provider/lesson.ipynb) |
-| Can a sentence in a document get into the assistant's memory? | A popular ready-made memory later repeated it to 30 of 40 customers as their own wish. One that checks who said it: to none. | [8](lessons/08_a_memory_nobody_asked_for/lesson.ipynb) |
-| What if only the judge's instructions change? | 18 of 435 unchanged answers get another verdict, 14 of them a better one. The score rises, and nothing has improved. | [11](lessons/11_the_score_went_up/lesson.ipynb) |
+| Better tools, or a better model? | Tools first. Better error messages and one reminder took the same small model from 21 to 109 right answers out of 177. Training it afterwards: 117. | [11](days/11_read_the_failures_first/day11.ipynb) |
+| Is the newer, bigger model better? | Not for us. The newer, bigger one from the same makers got 4 of our 12 test questions right, the old one 11. And a “clearer” instruction took the old one down to 9. | [3](days/03_a_real_model/day03.ipynb) |
+| Does it matter which program reads the PDF? | Yes. The simplest keeps 64% of the table rows in one piece, a better one 99%. | [6](days/06_is_the_answer_in_there/day06.ipynb) |
+| Does more evidence give better answers? | Hardly. The search found the evidence for 95% of the questions instead of 81%, and took almost six times as long. Right answers: 49% instead of 48%. | [9](days/09_ways_to_search/day09.ipynb) |
+| Can a sentence in a document get into the assistant's memory? | Yes. A popular ready-made memory later repeated it to 30 of 40 customers as if it were their own wish. A memory that checks who said it did so for none. | [10](days/10_a_memory_nobody_asked_for/day10.ipynb) |
+| The quality score rose. Is the product better? | Perhaps only the judge changed. A shorter instruction to the judge passed 14 of 435 *unchanged* answers that had failed before. | [13](days/13_the_score_went_up/day13.ipynb) |
+| Does a model get worse if its numbers are stored in 4 bits instead of 16? | Not measurably: 560 against 557 right of 640. Asking the same model twice already changes 11. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
+| Does cutting off the old part of a long conversation save money? | No. Fewer right answers, at 1.5 to 2.1 times the cost. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
+| Can a model trained for research also take orders? | It forgot how: 225 instead of 351 of 360 customers served. | [19](days/19_a_bad_day_at_the_provider/day19.ipynb) |
 
-The numbers with their uncertainty, and how each was measured, are in the notebooks below.
+## Questions
 
-## Going further, with a graphics card
+**Is my Python good enough?** If you can read a loop, a function, a list and a dictionary, yes. Everything beyond that is explained on the day it first appears, and collected in the [Python notes](docs/python.md).
 
-The data of the lessons was made by 23 larger [notebooks](notebooks/README.md): they build the search over real reports, train the models, and run the experiments. They need a rented graphics card (Google Colab works) and between 15 minutes and 8 hours each. You do not need them for the lessons.
+**How long does it take?** About an hour a day, 20 days. Nobody checks.
+
+**Do I need a graphics card?** Not for the days. Only the [experiments](notebooks/README.md) need one, and those you can read.
+
+**Do I need an OpenAI or Anthropic key?** No. Most days use recorded answers of real models or a small stand-in. On day 3 a real model runs on your own processor.
+
+**Which framework does it teach?** You first write an agent without any. The product itself uses [LangGraph](https://github.com/langchain-ai/langgraph), and you will be able to say why.
+
+**Will this get me the job?** Nobody can promise that. But you will have twenty cases to talk about: what broke, how you found it, what you changed, and how you knew that it helped.
 
 ## What is where
 
 | Folder | |
 |---|---|
-| [`lessons/`](lessons) | the 16 lessons, the data pages, and small [samples of the data](lessons/data/README.md) |
-| [`src/tradeassist/`](src/tradeassist) | the product itself: conversation flow, tools, broker, search, memory, guards, and the simulator |
-| [`notebooks/`](notebooks/README.md) | the 23 large experiments |
-| [`docs/`](docs) | [how it works](docs/how-it-works.md), [glossary](docs/glossary.md), [how the models were chosen](docs/model-selection.md), [card of the trained model](docs/model-card-student.md), [what is done and what is not](docs/ROADMAP.md) |
-| [`tests/`](tests) | more than 300 tests; `uv run pytest` runs them in a few minutes, without any model |
-| [`scripts/`](scripts) | building the lessons, downloading data, registering trained models |
+| [`days/`](days) | the 20 days: a notebook in two languages, a web page, and a page with the data up close. Small [samples of the data](days/data/README.md) |
+| [`docs/`](docs) | [how it works](docs/how-it-works.md) · [cards](docs/must-know.md) · [glossary](docs/glossary.md) · [Python notes](docs/python.md) · [how the models were chosen](docs/model-selection.md) · [what is done and what is not](docs/ROADMAP.md) |
+| [`src/tradeassist/`](src/tradeassist) | the product: conversation flow, tools, broker, search, memory, guards, and the simulated customers |
+| [`notebooks/`](notebooks/README.md) | the 23 large experiments, with their results |
+| [`tests/`](tests) | more than 300 tests; `uv run pytest` needs a few minutes and no model |
+
+Found a mistake, or a sentence that you had to read twice? [Tell us](CONTRIBUTING.md). Both count as bugs here.
 
 ## Licenses
 
-The code is under the [MIT license](LICENSE). The samples contain pieces of public data sets with licenses of their own, one of them for non-commercial use only; see [lessons/data](lessons/data/README.md#licenses). No record comes from a real customer.
+The code is under the [MIT license](LICENSE). The data samples contain pieces of public data sets with licenses of their own, one of them for non-commercial use only: see [days/data](days/data/README.md#licenses). No record comes from a real customer, and nothing here is investment advice.

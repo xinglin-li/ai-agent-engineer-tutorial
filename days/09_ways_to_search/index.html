@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 9 · 520 ways to set up search, and why not to trust the winner</h1>
 <p><strong>Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 2</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>Everything: 150 real questions, and results computed on a graphics card</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Jonas · servers</strong>   8:40</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Great work. Please don't switch on anything yet. I'd like to know how much of that is luck, and what it costs per question.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -116,12 +116,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="noise">noise</span></td>
   <td>Change that comes from nothing you did. Measure it by running the same thing twice.</td>
-  <td>The same model on the same 640 questions, twice: 11 answers flipped.</td>
+  <td>The same model on the same 640 questions, twice: 11 answers flipped (<a href="../15_a_smaller_cheaper_model/index.html">day 15</a>).</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -131,12 +131,6 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 </thead>
 <tbody>
-<tr>
-  <td><strong>two lists side by side</strong></td>
-  <td><code>zip(a, b)</code> goes through two lists at the same time and gives pairs.</td>
-  <td><code>list(zip([&quot;old&quot;, &quot;new&quot;], [351, 350]))</code></td>
-  <td><code>[('old', 351), ('new', 350)]</code></td>
-</tr>
 <tr>
   <td><strong>sorting by something</strong></td>
   <td><code>key=</code> is a function that says what to sort by. <code>lambda r: r[1]</code> is a small function without a name: take r, give back its second part. <code>max</code> and <code>min</code> understand <code>key=</code> too.</td>
@@ -152,15 +146,15 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><strong>calculating with whole rows of numbers</strong></td>
   <td>A numpy array is a row of numbers that calculates as one: <code>a - b</code> subtracts item by item, <code>a &gt; 1</code> answers for each, <code>a[a &gt; 1]</code> keeps those that fit, <code>a.mean()</code> is the average.</td>
-  <td><code>a = np.array([1, 2, 6]); print((a - 1).tolist(), a[a &gt; 1].tolist(), float(a.mean()))</code></td>
+  <td><code>import numpy as np<br>a = np.array([1, 2, 6])<br>print((a - 1).tolist(), a[a &gt; 1].tolist(), float(a.mean()))</code></td>
   <td><code>[0, 1, 5] [2, 6] 3.0</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>By now there are five things to decide about the search:</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Knob</th>
@@ -181,7 +175,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 <tr>
   <td>which <span class="word" role="button" tabindex="0" data-w="reranker">reranker</span></td>
-  <td>none, small, large</td>
+  <td>none, small (0.6B) or large (4B, 4 billion numbers)</td>
   <td><a href="../07_finding_the_right_page/index.html">day 7</a></td>
 </tr>
 <tr>
@@ -195,7 +189,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>So far each was set by itself. Together they make 520 set-ups. All of them were run on the 150 questions about real reports. Now someone has to choose.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span>
 
@@ -219,7 +213,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">setups</span><span class="p">),</span> <span class="s2">"set-ups; three of them:"</span><span class="p">)</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"cut"</span><span class="p">,</span> <span class="s2">"weight of words"</span><span class="p">,</span> <span class="s2">"reranker"</span><span class="p">,</span> <span class="s2">"re-reads"</span><span class="p">,</span> <span class="s2">"shows"</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">,</span> <span class="s2">"evidence found"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>['chunks', 'w', 'reranker', 'depth', 'k', 'seconds', 'found']
 ['pypdf-1500', 0.0, 'none', 10, 3, 0.323] ...
-520 set-ups; three of them:</pre><table><thead><tr><th>cut</th><th>weight of words</th><th>reranker</th><th>re-reads</th><th>shows</th><th>seconds</th><th>evidence found</th></tr></thead><tbody><tr><td>pypdf-1500</td><td>0.0</td><td>none</td><td>10</td><td>3</td><td>0.32</td><td>39%</td></tr><tr><td>plumber-1500</td><td>0.0</td><td>0.6B</td><td>20</td><td>3</td><td>1.17</td><td>46%</td></tr><tr><td>plumber-page</td><td>0.5</td><td>4B</td><td>30</td><td>12</td><td>7.61</td><td>91%</td></tr></tbody></table></div></div><p>“Evidence found” means: among the passages handed to the model, at least 80% of the text that proves the answer is there.</p>
+520 set-ups; three of them:</pre><table><thead><tr><th>cut</th><th>weight of words</th><th>reranker</th><th>re-reads</th><th>shows</th><th>seconds</th><th>evidence found</th></tr></thead><tbody><tr><td>pypdf-1500</td><td>0.0</td><td>none</td><td>10</td><td>3</td><td>0.32</td><td>39%</td></tr><tr><td>plumber-1500</td><td>0.0</td><td>0.6B</td><td>20</td><td>3</td><td>1.17</td><td>46%</td></tr><tr><td>plumber-page</td><td>0.5</td><td>4B</td><td>30</td><td>12</td><td>7.61</td><td>91%</td></tr></tbody></table></div></div><p>For one question, “evidence found” means: among the passages handed to the model, at least 80% of the text that proves the answer is there.</p>
 <h2>Step 1 · One knob at a time</h2>
 <p>Start from where the product began, and turn a single knob:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">start</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"chunks"</span><span class="p">:</span> <span class="s2">"pypdf-1500"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"reranker"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"depth"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}</span>
@@ -239,7 +233,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
     <span class="p">(</span><span class="s2">"a little search by words"</span><span class="p">,</span> <span class="n">find</span><span class="p">(</span><span class="n">w</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)),</span>
 <span class="p">]</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[[</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'share'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">tries</span><span class="p">]</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"change"</span><span class="p">,</span> <span class="s2">"evidence found"</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>change</th><th>evidence found</th><th>seconds</th></tr></thead><tbody><tr><td></td><td>as it was</td><td>53%</td><td>0.51</td></tr><tr><td><span class="dot good"></span></td><td>cut by whole pages</td><td>79%</td><td>0.96</td></tr><tr><td></td><td>show 12 passages instead of 5</td><td>79%</td><td>1.16</td></tr><tr><td></td><td>large reranker</td><td>66%</td><td>3.98</td></tr><tr><td></td><td>a little search by words</td><td>56%</td><td>0.51</td></tr></tbody></table></div></div><p>Cutting by whole pages brings the most, and is almost free. The large reranker, which most people would reach for first, brings half as much and costs four times as long. If you have a day, spend it on how the documents are cut.</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"change"</span><span class="p">,</span> <span class="s2">"evidence found"</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>change</th><th>evidence found</th><th>seconds</th></tr></thead><tbody><tr><td></td><td>as it was</td><td>53%</td><td>0.51</td></tr><tr><td><span class="dot good"></span></td><td>cut by whole pages</td><td>79%</td><td>0.96</td></tr><tr><td></td><td>show 12 passages instead of 5</td><td>79%</td><td>1.16</td></tr><tr><td></td><td>large reranker</td><td>66%</td><td>3.98</td></tr><tr><td></td><td>a little search by words</td><td>56%</td><td>0.51</td></tr></tbody></table></div></div><p>Cutting by whole pages brings the most: 26 points for half a second. (Showing 12 passages instead of 5 brings as much for a little more time.) The large reranker, which most people would reach for first, brings half of that, and the question then takes four times as long. If you have a day, spend it on how the documents are cut.</p>
 <h2>Step 2 · All at once</h2>
 <p>What is “best”? The set-up with the highest score takes 5.8 seconds for each question. There is no single best, only trades between quality and time. What can be done is to throw away every set-up that is beaten <strong>on both counts</strong>: something else finds at
 least as much, in less time. What remains is called the <span class="word" role="button" tabindex="0" data-w="pareto">Pareto front</span>.</p>
@@ -328,7 +322,7 @@ the same choice made on only 15 questions: the score is 7.2 points too high</pre
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">label</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">setup</span><span class="p">[</span><span class="s1">'share'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">right</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">silent</span><span class="p">),</span> <span class="n">wrong</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 
 <span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"evidence found"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">,</span> <span class="s2">"said “not found”"</span><span class="p">,</span> <span class="s2">"answered, but wrong"</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">]</span>
-<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>evidence found</th><th>right</th><th>said “not found”</th><th>answered, but wrong</th><th>seconds</th></tr></thead><tbody><tr><td></td><td>the fastest</td><td>17%</td><td>30.7%</td><td>83</td><td>23</td><td>0.2</td></tr><tr><td></td><td>where we started</td><td>53%</td><td>38.0%</td><td>57</td><td>39</td><td>0.5</td></tr><tr><td><span class="dot good"></span></td><td>whole pages</td><td>81%</td><td>48.0%</td><td>39</td><td>44</td><td>1.0</td></tr><tr><td><span class="dot bad"></span></td><td>top score</td><td>95%</td><td>48.7%</td><td>29</td><td>51</td><td>5.9</td></tr></tbody></table></div></div><p>This is the table to remember:</p>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>evidence found</th><th>right</th><th>said “not found”</th><th>answered, but wrong</th><th>seconds</th></tr></thead><tbody><tr><td></td><td>the fastest</td><td>17%</td><td>30.7%</td><td>83</td><td>23</td><td>0.2</td></tr><tr><td></td><td>where we started</td><td>53%</td><td>38.0%</td><td>57</td><td>39</td><td>0.5</td></tr><tr><td><span class="dot good"></span></td><td>whole pages</td><td>81%</td><td>48.0%</td><td>39</td><td>44</td><td>1.0</td></tr><tr><td><span class="dot bad"></span></td><td>top score</td><td>95%</td><td>48.7%</td><td>29</td><td>51</td><td>5.9</td></tr></tbody></table></div></div><p>This is the table to remember. (A few answers stand in two columns: asked for the companies Ulta Beauty bought in 2023, “none” is the right answer.)</p>
 <ul>
 <li>From “whole pages” to “top score” the evidence goes up by 14 points. The right answers go up by less than one, and every question takes six times as long.</li>
 <li>Even with the proof in front of it, the model gets only about half of the questions right. <strong>The bottleneck is no longer the search. It is the reading.</strong></li>
@@ -349,7 +343,7 @@ the same choice made on only 15 questions: the score is 7.2 points too high</pre
 reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pre><table><thead><tr><th></th><th></th><th>proof shown?</th><th></th><th>answer</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>whole pages</td><td>yes</td><td>right</td><td>Yes, CVS Health paid dividends to common shareholders in Q2 of FY2022. The filings state that during 2022, the quarterly cash dividend was $0.55 per share, and the company has paid cash dividends every quarter since becoming a pub</td></tr><tr><td><span class="dot bad"></span></td><td>top score</td><td>yes</td><td>wrong</td><td>Yes, CVS Health paid dividends to common shareholders in Q2 of FY2022. The company paid a quarterly cash dividend of $0.50 per share during 2022, and it has paid cash dividends every quarter since becoming a public company.</td></tr></tbody></table></div></div><p>The winner's twelve pages also held the dividend of another year, $0.50, and the model picked that one.</p>
 <p><strong>So the product got “whole pages”</strong>, not the top score.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -359,7 +353,7 @@ reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pr
 <tbody>
 <tr>
   <td>trying all 520, because every score was saved</td>
-  <td>each try costs money; you try 60 at random and usually get close, or use a program that chooses the next try (Optuna)</td>
+  <td>each try costs money; you try 60 at random and usually get close, or use a program that chooses the next try, such as Optuna</td>
 </tr>
 <tr>
   <td>time measured on one quiet machine</td>
@@ -370,7 +364,7 @@ reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pr
   <td>often two: a fast one for the chat, a slow one for reports</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
 <p>Your product manager gives you a limit: search may take at most <code>limit</code> seconds. Which set-up do you take, judged by companies it has not seen? Try 0.6, 1.0 and 2.5.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">limit</span> <span class="o">=</span> <span class="mf">1.0</span>                                                 <span class="c1"># seconds per question</span>
@@ -397,7 +391,7 @@ reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pr
 
 <h2>Write it yourself</h2>
 <p>Another way to say what the front is: <em>nobody beats these set-ups</em>. One set-up beats another when it is at least as fast <strong>and</strong> finds at least as much, and is better in one of the two.</p>
-<p>Write <code>beats(a, b)</code>. Each set-up has <code>[&quot;seconds&quot;]</code> and <code>[&quot;share&quot;]</code>. The check then counts the set-ups that nobody beats.</p>
+<p>Write <code>beats(a, b)</code>. Each set-up has <code>[&quot;seconds&quot;]</code> and <code>[&quot;share&quot;]</code>. The check then counts the set-ups that nobody beats. It uses all 150 questions, so there are a few more of them than in step 2.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">beats</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
     <span class="c1"># your lines go here</span>
     <span class="k">return</span> <span class="kc">False</span>
@@ -413,7 +407,7 @@ reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pr
 
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
-<p>I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for almost no extra time. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
+<p>I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for half a second more per question. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
 were right equally often. I also measured the luck: with 150 questions the winner's score was 1.4 points too high, with 15 it would have been seven.</p>
 </blockquote>
 <h2>Know by heart</h2>
@@ -444,7 +438,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <p>← <a href="../08_did_it_make_that_up/index.html">Day 8 · Did the model make that number up?</a>  |  <a href="../10_a_memory_nobody_asked_for/index.html">Day 10 · An assistant that remembers things nobody said</a> →</p>
 </article><article lang="zh-CN"><h1>第 9 天 · 520 种搜索配置，以及为什么别急着信冠军</h1>
 <p><strong>一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 2 周</th>
@@ -461,7 +455,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
   <td>全是真的：150 道真实的考题，结果是在显卡上算出来的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Jonas · 运维</strong>   8:40</p>
@@ -472,7 +466,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <p>干得漂亮。先别上线。我想知道，这里面有多少是运气，还有，每道题要多花多少时间。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -514,12 +508,12 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="noise">噪声</span></td>
   <td>你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。</td>
-  <td>同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。</td>
+  <td>同一个模型、同样 640 道题，跑两遍：11 道题的对错变了（<a href="../15_a_smaller_cheaper_model/index.html">第 15 天</a>）。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -529,12 +523,6 @@ were right equally often. I also measured the luck: with 150 questions the winne
 </tr>
 </thead>
 <tbody>
-<tr>
-  <td><strong>两个列表并排走</strong></td>
-  <td><code>zip(a, b)</code>：两个列表一起往前走，每次各拿一个，配成一对。</td>
-  <td><code>list(zip([&quot;old&quot;, &quot;new&quot;], [351, 350]))</code></td>
-  <td><code>[('old', 351), ('new', 350)]</code></td>
-</tr>
 <tr>
   <td><strong>按某一样来排序</strong></td>
   <td><code>key=</code> 后面是一个函数，说明按什么排。<code>lambda r: r[1]</code> 是没有名字的小函数：给它 r，它还你第二个部分。<code>max</code> 和 <code>min</code> 也能用 <code>key=</code>。</td>
@@ -550,15 +538,15 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <tr>
   <td><strong>整排数字一起算</strong></td>
   <td>numpy 数组是一排数字，可以整排一起算：<code>a - b</code> 一个对一个地减，<code>a &gt; 1</code> 每个都回答一次，<code>a[a &gt; 1]</code> 留下符合的，<code>a.mean()</code> 是平均。</td>
-  <td><code>a = np.array([1, 2, 6]); print((a - 1).tolist(), a[a &gt; 1].tolist(), float(a.mean()))</code></td>
+  <td><code>import numpy as np<br>a = np.array([1, 2, 6])<br>print((a - 1).tolist(), a[a &gt; 1].tolist(), float(a.mean()))</code></td>
   <td><code>[0, 1, 5] [2, 6] 3.0</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>到现在为止，搜索这件事有五样要定：</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>旋钮</th>
@@ -579,7 +567,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 </tr>
 <tr>
   <td>用哪个<span class="word" role="button" tabindex="0" data-w="reranker">重排器</span></td>
-  <td>不用、小的、大的</td>
+  <td>不用、小的（0.6B）、大的（4B，40 亿个数字）</td>
   <td><a href="../07_finding_the_right_page/index.html">第 7 天</a></td>
 </tr>
 <tr>
@@ -593,7 +581,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
   <td></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>之前都是一样一样单独定的。放在一起，一共 520 种配置，每一种都在那 150 道真实财报题上跑过了。现在得有人来挑。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">mean</span>
 
@@ -637,7 +625,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
     <span class="p">(</span><span class="s2">"加一点按词搜"</span><span class="p">,</span> <span class="n">find</span><span class="p">(</span><span class="n">w</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)),</span>
 <span class="p">]</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[[</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'share'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">tries</span><span class="p">]</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"改动"</span><span class="p">,</span> <span class="s2">"找到证据"</span><span class="p">,</span> <span class="s2">"秒"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>改动</th><th>找到证据</th><th>秒</th></tr></thead><tbody><tr><td></td><td>原来的样子</td><td>53%</td><td>0.51</td></tr><tr><td><span class="dot good"></span></td><td>改成整页一块</td><td>79%</td><td>0.96</td></tr><tr><td></td><td>给 12 段，不是 5 段</td><td>79%</td><td>1.16</td></tr><tr><td></td><td>加大重排器</td><td>66%</td><td>3.98</td></tr><tr><td></td><td>加一点按词搜</td><td>56%</td><td>0.51</td></tr></tbody></table></div></div><p>改成整页一块，涨得最多，而且几乎不花时间。多数人会先去加的大重排器，涨的只有一半，时间却要好几倍。要是只有一天时间，花在“怎么切”上。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"改动"</span><span class="p">,</span> <span class="s2">"找到证据"</span><span class="p">,</span> <span class="s2">"秒"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>改动</th><th>找到证据</th><th>秒</th></tr></thead><tbody><tr><td></td><td>原来的样子</td><td>53%</td><td>0.51</td></tr><tr><td><span class="dot good"></span></td><td>改成整页一块</td><td>79%</td><td>0.96</td></tr><tr><td></td><td>给 12 段，不是 5 段</td><td>79%</td><td>1.16</td></tr><tr><td></td><td>加大重排器</td><td>66%</td><td>3.98</td></tr><tr><td></td><td>加一点按词搜</td><td>56%</td><td>0.51</td></tr></tbody></table></div></div><p>改成整页一块，涨得最多：多花半秒，涨 26 个点。（一次给 12 段而不是 5 段，涨得一样多，时间再多一点。）多数人会先去加的大重排器，涨的只有它的一半，一道题花的时间却是它的四倍。要是只有一天时间，花在“怎么切”上。</p>
 <h2>第 2 步 · 全部一起看</h2>
 <p>什么叫“最好”？分数最高的那种，每道题要 5.8 秒。没有哪一种是绝对最好的，只有质量和时间之间的取舍。能做的是：把<strong>两样都输</strong>的配置全扔掉，也就是有别的配置比它找得多，还更快。剩下的叫<span class="word" role="button" tabindex="0" data-w="pareto">前沿</span>。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">front</span><span class="p">(</span><span class="n">setups</span><span class="p">,</span> <span class="n">score</span><span class="p">):</span>
@@ -723,7 +711,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">label</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">setup</span><span class="p">[</span><span class="s1">'share'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">right</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">silent</span><span class="p">),</span> <span class="n">wrong</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 
 <span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"找到证据"</span><span class="p">,</span> <span class="s2">"答对"</span><span class="p">,</span> <span class="s2">"说“没找到”"</span><span class="p">,</span> <span class="s2">"答了，但是错"</span><span class="p">,</span> <span class="s2">"秒"</span><span class="p">]</span>
-<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>找到证据</th><th>答对</th><th>说“没找到”</th><th>答了，但是错</th><th>秒</th></tr></thead><tbody><tr><td></td><td>最快的</td><td>17%</td><td>30.7%</td><td>83</td><td>23</td><td>0.2</td></tr><tr><td></td><td>原来的样子</td><td>53%</td><td>38.0%</td><td>57</td><td>39</td><td>0.5</td></tr><tr><td><span class="dot good"></span></td><td>整页</td><td>81%</td><td>48.0%</td><td>39</td><td>44</td><td>1.0</td></tr><tr><td><span class="dot bad"></span></td><td>冠军</td><td>95%</td><td>48.7%</td><td>29</td><td>51</td><td>5.9</td></tr></tbody></table></div></div><p>这是最值得记住的一张表：</p>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>找到证据</th><th>答对</th><th>说“没找到”</th><th>答了，但是错</th><th>秒</th></tr></thead><tbody><tr><td></td><td>最快的</td><td>17%</td><td>30.7%</td><td>83</td><td>23</td><td>0.2</td></tr><tr><td></td><td>原来的样子</td><td>53%</td><td>38.0%</td><td>57</td><td>39</td><td>0.5</td></tr><tr><td><span class="dot good"></span></td><td>整页</td><td>81%</td><td>48.0%</td><td>39</td><td>44</td><td>1.0</td></tr><tr><td><span class="dot bad"></span></td><td>冠军</td><td>95%</td><td>48.7%</td><td>29</td><td>51</td><td>5.9</td></tr></tbody></table></div></div><p>这是最值得记住的一张表。（有几个回答同时算在两列里：问 Ulta Beauty 在 2023 年收购了哪些公司，“没有”就是正确答案。）</p>
 <ul>
 <li>从“整页”到“冠军”，证据多找到 14 个点，答对的只多了不到 1 个点，每道题却慢了六倍。</li>
 <li>证明就摆在眼前，模型也只有大约一半答对。<strong>瓶颈已经不在搜索了，在阅读。</strong></li>
@@ -744,7 +732,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 参考答案: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pre><table><thead><tr><th></th><th></th><th>证明给到了吗</th><th></th><th>回答</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>整页</td><td>在</td><td>对</td><td>Yes, CVS Health paid dividends to common shareholders in Q2 of FY2022. The filings state that during 2022, the quarterly cash dividend was $0.55 per share, and the company has paid cash dividends every quarter since becoming a pub</td></tr><tr><td><span class="dot bad"></span></td><td>冠军</td><td>在</td><td>错</td><td>Yes, CVS Health paid dividends to common shareholders in Q2 of FY2022. The company paid a quarterly cash dividend of $0.50 per share during 2022, and it has paid cash dividends every quarter since becoming a public company.</td></tr></tbody></table></div></div><p>冠军给了十二页，里面也有另一年的分红 0.50 美元，模型挑中了那个。</p>
 <p><strong>所以产品用的是“整页”那种</strong>，不是最高分的那种。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -754,7 +742,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <tbody>
 <tr>
   <td>520 种全试，因为每个分数都存下来了</td>
-  <td>每试一种都要花钱；随机试 60 种，通常就很接近了，或者用程序来决定下一次试哪种（Optuna）</td>
+  <td>每试一种都要花钱；随机试 60 种，通常就很接近了，或者用程序来决定下一次试哪种，比如 Optuna</td>
 </tr>
 <tr>
   <td>时间是在一台没人用的机器上量的</td>
@@ -765,7 +753,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
   <td>常常备两种：聊天用快的，写报告用慢的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
 <p>产品经理给了一个上限：搜索最多花 <code>limit</code> 秒。你选哪一种？拿它没见过的公司来看成绩。试试 0.6、1.0 和 2.5。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">limit</span> <span class="o">=</span> <span class="mf">1.0</span>                                                 <span class="c1"># 每题几秒</span>
@@ -791,7 +779,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 
 <h2>自己写一段</h2>
 <p>“前沿”还可以换个说法：<strong>没有谁能赢过它们</strong>。一种配置赢过另一种，意思是：至少一样快，<strong>而且</strong>找到的至少一样多，并且其中有一样更好。</p>
-<p>写出 <code>beats(a, b)</code>。每种配置都有 <code>[&quot;seconds&quot;]</code>（几秒）和 <code>[&quot;share&quot;]</code>（找到证据的比例）。下面的检查会用它数一数，有几种配置谁都赢不了。</p>
+<p>写出 <code>beats(a, b)</code>。每种配置都有 <code>[&quot;seconds&quot;]</code>（几秒）和 <code>[&quot;share&quot;]</code>（找到证据的比例）。下面的检查会用它数一数，有几种配置谁都赢不了。这次用的是全部 150 道题，所以比第 2 步多几种。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">beats</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
     <span class="c1"># 你的代码写在这里</span>
     <span class="k">return</span> <span class="kc">False</span>
@@ -807,7 +795,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，几乎不多花时间。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
+<p>我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
 我还量了运气的成分：150 道题，冠军的分数虚高 1.4 个点；要是只有 15 道题，就是 7 个点。</p>
 </blockquote>
 <h2>必背</h2>
@@ -838,12 +826,13 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <p>← <a href="../08_did_it_make_that_up/index.html">第 8 天 · 这个数是模型编的吗？</a>  |  <a href="../10_a_memory_nobody_asked_for/index.html">第 10 天 · 助手记住了客户没说过的事</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day09.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/09_ways_to_search/day09.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day09.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/09_ways_to_search/day09.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="ways_to_search"><span lang="en" data-no="Mark day 9 as done" data-yes="✓ Day 9 is done"></span><span lang="zh-CN" data-no="标记第 9 天已完成" data-yes="✓ 第 9 天已完成"></span></button><a class="big" href="../10_a_memory_nobody_asked_for/index.html"><span lang="en">Go on to day 10</span><span lang="zh-CN">继续第 10 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"dev-test": {"en": ["development and test set", "Choose on one half of the questions, report on the other half, which the choice never saw.", "A winner picked on 15 questions looked 7 points better than it was."], "zh": ["开发集和测试集", "在一半题上挑，用另一半没见过的题来报成绩。", "只用 15 道题挑出来的冠军，分数虚高 7 个点。"]}, "evidence": {"en": ["evidence", "The passage that proves the right answer. In the test questions people marked it by hand.", "Page 60 of 3M's 2018 annual report, the line “Purchases of property, plant and equipment”."], "zh": ["证据", "能证明答案的那段原文。考题里的证据是人工标出来的。", "3M 2018 年年报第 60 页，“购买厂房和设备”那一行。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "noise": {"en": ["noise", "Change that comes from nothing you did. Measure it by running the same thing twice.", "The same model on the same 640 questions, twice: 11 answers flipped."], "zh": ["噪声", "你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。", "同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。"]}, "pareto": {"en": ["Pareto front", "The options that nothing else beats on every count at once. Everything off the front can be dropped.", "Of 520 set-ups, 16 are on the front between speed and evidence found."], "zh": ["前沿（Pareto front）", "没有别的选项能在每一方面都赢过它的那些选项。不在前沿上的，都可以不看。", "按“快”和“找得到”两方面看，520 种配置里只有 16 种在前沿上。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "winners-curse": {"en": ["winner's curse", "The best of many tries is partly lucky, so its score drops when it meets new questions.", "Best of 520 set-ups: 1.4 points of its score were luck."], "zh": ["赢家诅咒", "从很多次尝试里挑最好的，里面总有运气的成分，换一批题就会掉分。", "520 种配置里的冠军，分数里有 1.4 个点是运气。"]}};
+<script>const WORDS={"dev-test": {"en": ["development and test set", "Choose on one half of the questions, report on the other half, which the choice never saw.", "A winner picked on 15 questions looked 7 points better than it was."], "zh": ["开发集和测试集", "在一半题上挑，用另一半没见过的题来报成绩。", "只用 15 道题挑出来的冠军，分数虚高 7 个点。"]}, "evidence": {"en": ["evidence", "The passage that proves the right answer. In the test questions people marked it by hand.", "Page 60 of 3M's 2018 annual report, the line “Purchases of property, plant and equipment”."], "zh": ["证据", "能证明答案的那段原文。考题里的证据是人工标出来的。", "3M 2018 年年报第 60 页，“购买厂房和设备”那一行。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "noise": {"en": ["noise", "Change that comes from nothing you did. Measure it by running the same thing twice.", "The same model on the same 640 questions, twice: 11 answers flipped (day 15)."], "zh": ["噪声", "你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。", "同一个模型、同样 640 道题，跑两遍：11 道题的对错变了（第 15 天）。"]}, "pareto": {"en": ["Pareto front", "The options that nothing else beats on every count at once. Everything off the front can be dropped.", "Of 520 set-ups, 16 are on the front between speed and evidence found."], "zh": ["前沿（Pareto front）", "没有别的选项能在每一方面都赢过它的那些选项。不在前沿上的，都可以不看。", "按“快”和“找得到”两方面看，520 种配置里只有 16 种在前沿上。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "winners-curse": {"en": ["winner's curse", "The best of many tries is partly lucky, so its score drops when it meets new questions.", "Best of 520 set-ups: 1.4 points of its score were luck."], "zh": ["赢家诅咒", "从很多次尝试里挑最好的，里面总有运气的成分，换一批题就会掉分。", "520 种配置里的冠军，分数里有 1.4 个点是运气。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

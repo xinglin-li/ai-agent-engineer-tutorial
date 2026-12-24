@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 13 · The score went up, and nothing had improved</h1>
 <p><strong>Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 3</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The 600 answers and every verdict on them are real. The weekend story around them is invented</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   8:45</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>You have ten minutes before she presses “send”. What did we change on Friday?</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -101,7 +101,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="noise">noise</span></td>
   <td>Change that comes from nothing you did. Measure it by running the same thing twice.</td>
-  <td>The same model on the same 640 questions, twice: 11 answers flipped.</td>
+  <td>The same model on the same 640 questions, twice: 11 answers flipped (<a href="../15_a_smaller_cheaper_model/index.html">day 15</a>).</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="false-alarm">false alarm</span></td>
@@ -111,10 +111,10 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">paired comparison</span></td>
   <td>Both versions answer the same questions, and the difference is taken question by question.</td>
-  <td>26 questions better, 6 worse, 118 unchanged says more than “66% against 53%”.</td>
+  <td>91 questions better, 3 worse, 83 unchanged (<a href="../11_read_the_failures_first/index.html">day 11</a>) says more than “62% against 12%”.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>The situation</h2>
 <p>Monday morning. The dashboard shows the share of research answers that a <span class="word" role="button" tabindex="0" data-w="llm-judge">judge model</span> marks as right. It went up over the weekend.</p>
 <p>Two things were changed on Friday:</p>
@@ -164,7 +164,7 @@ last week: 33.7%    this week: 35.3%</pre></div></div><p>Before you scroll: whic
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">:</span>
     <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">flips</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"wrong → right"</span><span class="p">,</span> <span class="s2">"right → wrong"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>wrong → right</th><th>right → wrong</th></tr></thead><tbody><tr><td></td><td>same judge, same instructions, asked again</td><td>1</td><td>0</td></tr><tr><td></td><td>a judge less than half the size, same instructions</td><td>10</td><td>5</td></tr><tr><td><span class="dot bad"></span></td><td>same judge, the “cleaned up” instructions</td><td>14</td><td>4</td></tr></tbody></table></div></div><p>Read the first line first. It is the <span class="word" role="button" tabindex="0" data-w="noise">noise</span>: nothing was changed, and one of 435 verdicts flipped.</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"wrong → right"</span><span class="p">,</span> <span class="s2">"right → wrong"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>wrong → right</th><th>right → wrong</th></tr></thead><tbody><tr><td></td><td>same judge, same instructions, asked again</td><td>1</td><td>0</td></tr><tr><td></td><td>a judge less than half the size, same instructions</td><td>10</td><td>5</td></tr><tr><td><span class="dot bad"></span></td><td>same judge, the “cleaned up” instructions</td><td>14</td><td>4</td></tr></tbody></table></div></div><p>Read the first line first. It is the <span class="word" role="button" tabindex="0" data-w="noise">noise</span>: nothing was changed, and one of 435 verdicts flipped. (Of the 600 stored answers 165 are empty, and those are never shown to a judge.)</p>
 <p>Then compare the other two. Most people would expect a different <em>model</em> to be the bigger risk. It flipped 15 verdicts, some up and some down, so they nearly cancel out. The new <em>instructions</em> flipped 18, and 14 of them in the same direction. <strong>Lopsided is worse than shaky</strong>, because it moves the average.</p>
 <p>So the <span class="word" role="button" tabindex="0" data-w="judge-drift">judge drifted</span>. The agent did not improve.</p>
 <h2>Step 2 · Read some of the flips</h2>
@@ -180,7 +180,7 @@ last week: 33.7%    this week: 35.3%</pre></div></div><p>Before you scroll: whic
 <span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"the judge's reason"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>the judge&#x27;s reason</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>before: wrong</td><td>INCORRECT The answer to check fails to provide the specific revenue growth figures for IOTG (reported vs. adjusted) and does not correctly identify the second tranche of Senior Notes (2.450%) issued in November 2019.</td></tr><tr><td><span class="dot good"></span></td><td>after: right</td><td>CORRECT The provided reference answer accurately identifies the reported and adjusted IOTG revenue growth, the specific dollar amount of the cumulative fair value hedging adjustment, and the correct coupon rates for the November 2019 Senior Notes.</td></tr><tr><td><span class="dot bad"></span></td><td>before: wrong</td><td>INCORRECT The answer to check fails to provide a numerical result because it claims the data for Rockwell Automation is unavailable, whereas the reference answer successfully identifies the transaction prices and calculates a difference of 128.18%.</td></tr><tr><td><span class="dot good"></span></td><td>after: right</td><td>CORRECT. The calculation correctly identifies the transaction prices from the specified Form 4 filings and applies the percentage difference formula to arrive at the final result.</td></tr><tr><td><span class="dot bad"></span></td><td>before: wrong</td><td>INCORRECT: The answer to check includes the total attainment percentage (107.60%) instead of the specific &quot;BEAT&quot; percentage (7.60%) requested by the question.</td></tr><tr><td><span class="dot good"></span></td><td>after: right</td><td>CORRECT. The calculation correctly shows that Adobe achieved 107.60% of its target, resulting in a 7.60% beat over the 100% threshold.</td></tr></tbody></table></div></div><p>The longer instructions ended with: <em>“Does the answer to check reach the same final result as the reference answer? You grade the answer to check, never the reference.”</em> That sentence had been removed as “obvious”. Without it the judge sometimes praises
 the reference answer, or how sensible the working looks, instead of comparing two results.</p>
 <h2>Step 3 · Does it matter?</h2>
-<p>It is only 1.7 points. And the six versions of the agent keep their order:</p>
+<p>It is only 1.7 points: ten more of 600 answers. And the six versions of the agent keep their order:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
 <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">Counter</span><span class="p">()</span>                             <span class="c1"># version of the agent -&gt; right answers</span>
@@ -193,7 +193,7 @@ the reference answer, or how sensible the working looks, instead of comparing tw
 <span class="n">table</span><span class="p">([</span><span class="s2">"version of the agent"</span><span class="p">,</span> <span class="s2">"old instructions"</span><span class="p">,</span> <span class="s2">"new instructions"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>version of the agent</th><th>old instructions</th><th>new instructions</th></tr></thead><tbody><tr><td>large model</td><td>65</td><td>69</td></tr><tr><td>reinforcement learning, 2nd try</td><td>33</td><td>35</td></tr><tr><td>fine-tuned</td><td>32</td><td>33</td></tr><tr><td>reinforcement learning, 1st try</td><td>31</td><td>32</td></tr><tr><td>untrained, repaired tools</td><td>29</td><td>29</td></tr><tr><td>untrained, first tools</td><td>12</td><td>14</td></tr></tbody></table></div></div><p>The order stays, because all six were graded by the <em>same</em> judge. The harm is done when you compare <strong>last week's number, from the old judge, with this week's, from the new one</strong>. That is precisely what a dashboard does every Monday. And next time the agent may really get two points worse, and the judge will hide it.</p>
 <p>So: stop the e-mail. Then either grade the old answers again with the new instructions, or draw a line in the chart and never compare across it.</p>
 <h2>Step 4 · An alarm for next time</h2>
-<p>Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance:</p>
+<p>Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance. To be careful, let us calculate with twice that rate, and suppose that each verdict flips on its own, by luck:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
@@ -209,7 +209,7 @@ the reference answer, or how sensible the working looks, instead of comparing tw
 alarm at 6 flips: false alarm in 1.6%
 alarm at 9 flips: false alarm in 0.0%</pre></div></div><p>With the line at 6, a quiet week almost never raises a <span class="word" role="button" tabindex="0" data-w="false-alarm">false alarm</span>, and the 18 flips of this weekend would have rung at once.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -230,7 +230,7 @@ alarm at 9 flips: false alarm in 0.0%</pre></div></div><p>With the line at 6, a 
   <td>with a hosted model the provider may change it without telling you. The fixed set notices that too</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
 <p>Grading all 435 every week costs money. Suppose you may keep only 50. Which 50? Compare a random choice with one that prefers <em>hard</em> cases, where the two judges had disagreed before:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
@@ -321,7 +321,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 <p>← <a href="../12_be_the_judge/index.html">Day 12 · Be the judge: label fifty answers</a>  |  <a href="../14_is_the_new_version_better/index.html">Day 14 · Is the new version really better? Testing on live customers</a> →</p>
 </article><article lang="zh-CN"><h1>第 13 天 · 分数涨了，可什么都没变好</h1>
 <p><strong>查一个好消息：周一早上质量分涨了，大家都想庆祝。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 3 周</th>
@@ -338,7 +338,7 @@ week, and the instructions of the judge go through the same tests as our code.</
   <td>600 条回答和每一次判决都是真的，周末那段故事是编的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   8:45</p>
@@ -349,7 +349,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 <p>她按“发送”之前，你有十分钟。周五我们改过什么？</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -371,12 +371,12 @@ week, and the instructions of the judge go through the same tests as our code.</
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="incident">事故（incident）</span></td>
   <td>真实客户那边出了问题，得有人去查清楚是什么。</td>
-  <td>第 8、11、15 课就是三次事故。</td>
+  <td><a href="../10_a_memory_nobody_asked_for/index.html">第 10 天</a>、<a href="../13_the_score_went_up/index.html">第 13 天</a>、<a href="../18_more_customers_want_a_person/index.html">第 18 天</a>，就是三次事故。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="noise">噪声</span></td>
   <td>你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。</td>
-  <td>同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。</td>
+  <td>同一个模型、同样 640 道题，跑两遍：11 道题的对错变了（<a href="../15_a_smaller_cheaper_model/index.html">第 15 天</a>）。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="false-alarm">误报</span></td>
@@ -386,10 +386,10 @@ week, and the instructions of the judge go through the same tests as our code.</
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">配对比较</span></td>
   <td>两个版本答同一批题，一题一题地相减。</td>
-  <td>“26 题变好、6 题变差、118 题没变”，比“66% 对 53%”说明的问题多。</td>
+  <td>“91 题变好、3 题变差、83 题没变”（<a href="../11_read_the_failures_first/index.html">第 11 天</a>），比“62% 对 12%”说明的问题多。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>场景</h2>
 <p>周一早上。看板上有一个数：研究回答里，被<span class="word" role="button" tabindex="0" data-w="llm-judge">模型评委</span>判对的占多少。过了一个周末，它涨了。</p>
 <p>周五改过两样东西：</p>
@@ -437,7 +437,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">before</span><span class="p">,</span> <span class="n">after</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">:</span>
     <span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">flips</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"错变对"</span><span class="p">,</span> <span class="s2">"对变错"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>错变对</th><th>对变错</th></tr></thead><tbody><tr><td></td><td>同一个评委、同样的指令，再问一遍</td><td>1</td><td>0</td></tr><tr><td></td><td>换成不到一半大的评委，指令不变</td><td>10</td><td>5</td></tr><tr><td><span class="dot bad"></span></td><td>同一个评委，用“精简”过的指令</td><td>14</td><td>4</td></tr></tbody></table></div></div><p>先看第一行。那是<span class="word" role="button" tabindex="0" data-w="noise">噪声</span>：什么都没改，435 条判决里有 1 条变了。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"错变对"</span><span class="p">,</span> <span class="s2">"对变错"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>错变对</th><th>对变错</th></tr></thead><tbody><tr><td></td><td>同一个评委、同样的指令，再问一遍</td><td>1</td><td>0</td></tr><tr><td></td><td>换成不到一半大的评委，指令不变</td><td>10</td><td>5</td></tr><tr><td><span class="dot bad"></span></td><td>同一个评委，用“精简”过的指令</td><td>14</td><td>4</td></tr></tbody></table></div></div><p>先看第一行。那是<span class="word" role="button" tabindex="0" data-w="noise">噪声</span>：什么都没改，435 条判决里有 1 条变了。（600 条里有 165 条没交答案，那些从来不给评委看。）</p>
 <p>再比另外两行。多数人以为换<strong>模型</strong>风险更大。它变了 15 条，有往上有往下，差不多抵消了。新<strong>指令</strong>变了 18 条，其中 14 条往同一个方向。<strong>偏向一边，比来回晃更糟</strong>，因为它会推动平均分。</p>
 <p>所以是<span class="word" role="button" tabindex="0" data-w="judge-drift">评委变了</span>，agent 并没有变好。</p>
 <h2>第 2 步 · 读几条变了的</h2>
@@ -452,7 +452,7 @@ week, and the instructions of the judge go through the same tests as our code.</
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="s2">"之后：对"</span><span class="p">,</span> <span class="n">answer</span><span class="p">[</span><span class="s2">"reasons"</span><span class="p">][</span><span class="s2">"judge, short prompt"</span><span class="p">]])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"评委的理由"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>评委的理由</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>之前：错</td><td>INCORRECT The answer to check fails to provide the specific revenue growth figures for IOTG (reported vs. adjusted) and does not correctly identify the second tranche of Senior Notes (2.450%) issued in November 2019.</td></tr><tr><td><span class="dot good"></span></td><td>之后：对</td><td>CORRECT The provided reference answer accurately identifies the reported and adjusted IOTG revenue growth, the specific dollar amount of the cumulative fair value hedging adjustment, and the correct coupon rates for the November 2019 Senior Notes.</td></tr><tr><td><span class="dot bad"></span></td><td>之前：错</td><td>INCORRECT The answer to check fails to provide a numerical result because it claims the data for Rockwell Automation is unavailable, whereas the reference answer successfully identifies the transaction prices and calculates a difference of 128.18%.</td></tr><tr><td><span class="dot good"></span></td><td>之后：对</td><td>CORRECT. The calculation correctly identifies the transaction prices from the specified Form 4 filings and applies the percentage difference formula to arrive at the final result.</td></tr><tr><td><span class="dot bad"></span></td><td>之前：错</td><td>INCORRECT: The answer to check includes the total attainment percentage (107.60%) instead of the specific &quot;BEAT&quot; percentage (7.60%) requested by the question.</td></tr><tr><td><span class="dot good"></span></td><td>之后：对</td><td>CORRECT. The calculation correctly shows that Adobe achieved 107.60% of its target, resulting in a 7.60% beat over the 100% threshold.</td></tr></tbody></table></div></div><p>原来那份长一点的指令，结尾是：<em>“要检查的回答，和参考答案的最终结果一样吗？你判的是要检查的回答，永远不是参考答案。”</em> 有人觉得这是废话，删掉了。少了这一句，评委有时候夸的是参考答案，或者夸推导看上去合理，而不是比较两个结果。</p>
 <h2>第 3 步 · 要紧吗？</h2>
-<p>只有 1.7 个点。而且 agent 六个版本的排名没变：</p>
+<p>只有 1.7 个点：600 条里多判对了 10 条。而且 agent 六个版本的排名没变：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
 <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(),</span> <span class="n">Counter</span><span class="p">()</span>                             <span class="c1"># agent 的版本 -&gt; 答对几条</span>
@@ -465,7 +465,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 <span class="n">table</span><span class="p">([</span><span class="s2">"agent 的版本"</span><span class="p">,</span> <span class="s2">"旧指令"</span><span class="p">,</span> <span class="s2">"新指令"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>agent 的版本</th><th>旧指令</th><th>新指令</th></tr></thead><tbody><tr><td>large model</td><td>65</td><td>69</td></tr><tr><td>reinforcement learning, 2nd try</td><td>33</td><td>35</td></tr><tr><td>fine-tuned</td><td>32</td><td>33</td></tr><tr><td>reinforcement learning, 1st try</td><td>31</td><td>32</td></tr><tr><td>untrained, repaired tools</td><td>29</td><td>29</td></tr><tr><td>untrained, first tools</td><td>12</td><td>14</td></tr></tbody></table></div></div><p>排名没变，是因为六个版本都由<strong>同一个</strong>评委来判。真正出错的，是拿<strong>上周旧评委的数，和这周新评委的数</strong>去比。而看板每周一干的正好就是这件事。下次 agent 要是真的变差了 2 个点，评委会替它盖住。</p>
 <p>所以：先拦下那封邮件。然后，要么把旧的回答用新指令全部重判，要么在图上画一条线，线两边永远不比。</p>
 <h2>第 4 步 · 给下次装个警报</h2>
-<p>留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委自己和自己也有 1/435 不一致，所以两三条可能只是碰巧：</p>
+<p>留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委自己和自己也有 1/435 不一致，所以两三条可能只是碰巧。保守一点，按两倍的机会来算，并且假设每条判决都是各自碰运气翻过来的：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">filled</span><span class="p">)</span>
@@ -481,7 +481,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 报警线 6 条：平静的一周里误报 1.6%
 报警线 9 条：平静的一周里误报 0.0%</pre></div></div><p>报警线设在 6，平静的一周几乎不会<span class="word" role="button" tabindex="0" data-w="false-alarm">误报</span>，而这个周末的 18 条，当场就会响。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -502,7 +502,7 @@ week, and the instructions of the judge go through the same tests as our code.</
   <td>用托管的模型，厂商可能悄悄换掉它。固定的那批回答，连这个也能发现</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
 <p>每周把 435 条全判一遍要花钱。假如只能留 50 条，留哪 50 条？比一比：随机挑，还是优先挑<strong>难判的</strong>，也就是两个评委以前意见不一致的那些：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
@@ -592,12 +592,13 @@ week, and the instructions of the judge go through the same tests as our code.</
 <p>← <a href="../12_be_the_judge/index.html">第 12 天 · 你来当裁判：亲手标 50 条</a>  |  <a href="../14_is_the_new_version_better/index.html">第 14 天 · 新版真的更好吗？在真实客户身上做实验</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day13.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/13_the_score_went_up/day13.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day13.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/13_the_score_went_up/day13.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="the_score_went_up"><span lang="en" data-no="Mark day 13 as done" data-yes="✓ Day 13 is done"></span><span lang="zh-CN" data-no="标记第 13 天已完成" data-yes="✓ 第 13 天已完成"></span></button><a class="big" href="../14_is_the_new_version_better/index.html"><span lang="en">Go on to day 14</span><span lang="zh-CN">继续第 14 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"false-alarm": {"en": ["false alarm", "A test says “something changed” when nothing did.", "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time."], "zh": ["误报", "明明什么都没变，检验却说“变了”。", "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 8、11、15 课就是三次事故。"]}, "judge-drift": {"en": ["judge drift", "The grades change although the answers did not, because the judge or its instructions were changed.", "A “cleaned up” prompt turned 14 wrong verdicts into right ones and 4 the other way."], "zh": ["评委漂移", "回答没变，分数却变了，因为评委或者给评委的指令被改过。", "一次“精简提示词”，让 14 条从错变成对，4 条从对变成错。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "noise": {"en": ["noise", "Change that comes from nothing you did. Measure it by running the same thing twice.", "The same model on the same 640 questions, twice: 11 answers flipped."], "zh": ["噪声", "你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。", "同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "26 questions better, 6 worse, 118 unchanged says more than “66% against 53%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“26 题变好、6 题变差、118 题没变”，比“66% 对 53%”说明的问题多。"]}};
+<script>const WORDS={"false-alarm": {"en": ["false alarm", "A test says “something changed” when nothing did.", "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time."], "zh": ["误报", "明明什么都没变，检验却说“变了”。", "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 10 天、第 13 天、第 18 天，就是三次事故。"]}, "judge-drift": {"en": ["judge drift", "The grades change although the answers did not, because the judge or its instructions were changed.", "A “cleaned up” prompt turned 14 wrong verdicts into right ones and 4 the other way."], "zh": ["评委漂移", "回答没变，分数却变了，因为评委或者给评委的指令被改过。", "一次“精简提示词”，让 14 条从错变成对，4 条从对变成错。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "noise": {"en": ["noise", "Change that comes from nothing you did. Measure it by running the same thing twice.", "The same model on the same 640 questions, twice: 11 answers flipped (day 15)."], "zh": ["噪声", "你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。", "同一个模型、同样 640 道题，跑两遍：11 道题的对错变了（第 15 天）。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "91 questions better, 3 worse, 83 unchanged (day 11) says more than “62% against 12%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“91 题变好、3 题变差、83 题没变”（第 11 天），比“62% 对 12%”说明的问题多。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

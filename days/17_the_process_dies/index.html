@@ -31,12 +31,12 @@ mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} m
 dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
 @media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
 </style></head>
-<body data-en="Day 17 · The process dies in the middle of an order" data-zh="第 17 天 · 下单下到一半，进程死了">
+<body data-en="Day 17 · The process dies in the middle of an order" data-zh="第 17 天 · 下单下到一半，程序死了">
 <header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../16_instructions_in_a_filing/index.html">← 16</a><a href="../18_more_customers_want_a_person/index.html">18 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 17 · The process dies in the middle of an order</h1>
 <p><strong>Kill the program at the worst possible moment, start it again, and count how often the customer has bought.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 4</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The flow and the broker are the product's own code. The crashes are made on purpose, on your computer</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Alarm</strong>   3:12</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>A customer bought 10 shares of NVDA last night. This morning he has <strong>20</strong>. He swears that he clicked once, and the log says so too.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -95,13 +95,13 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="durable">durable execution</span></td>
-  <td>A long run that can lose its machine and carry on without repeating or losing work.</td>
+  <td>A long run that can lose its machine and goes on from the last saved step. That one step may run twice, so it must be safe to repeat.</td>
   <td>Killed at step 6 of 8: with a save after every step, nothing is paid for twice.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="retry">retry</span></td>
   <td>Sending a failed request again. Right for a short hiccup, harmful when the other side is already overloaded.</td>
-  <td>With half the capacity missing, two retries each still lost 186 of 360 sessions.</td>
+  <td>With half the capacity missing, two retries each still lost 186 of 360 sessions (<a href="../19_a_bad_day_at_the_provider/index.html">day 19</a>).</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="race-condition">race condition</span></td>
@@ -114,9 +114,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>Order O-0001: bought 10 NVDA at 130.00.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -129,11 +129,11 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><strong>several things at the same time</strong></td>
   <td>A thread runs a function beside the rest of the program. <code>start()</code> sets it going, <code>join()</code> waits until it is done.</td>
-  <td><code>done = []; t = threading.Thread(target=done.append, args=(&quot;ok&quot;,)); t.start(); t.join(); print(done)</code></td>
+  <td><code>import threading<br>done = []<br>t = threading.Thread(target=done.append, args=(&quot;ok&quot;,))<br>t.start()<br>t.join()<br>print(done)</code></td>
   <td><code>['ok']</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>Programs die. A machine is replaced, memory runs out, somebody pulls a plug. For a program that chats, that is a nuisance. For a program that spends money, there is one moment in which it is a disaster:</p>
@@ -323,7 +323,7 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
         draft = self._drafts.get(draft_id)
         if draft is None:
             result = OrderResult(False, draft_id, None, None, [f"no draft {draft_id}"])</pre></div></div><h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -337,16 +337,16 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
 </tr>
 <tr>
   <td>the broker is ours and knows the number</td>
-  <td>read the documentation of the other side: does it accept such a number, and for how long? Many forget it after 24 hours. After that, <em>ask</em> whether the order exists before sending it again</td>
+  <td>read the documentation of the other side: does it accept such a number, and for how long? Some forget it after a day. After that, <em>ask</em> whether the order exists before sending it again</td>
 </tr>
 <tr>
   <td>the job runs for seconds</td>
-  <td>for jobs of hours or days, with waiting for people in between, there are special systems such as Temporal. They too can run a step twice, so the number is needed there as well</td>
+  <td>for jobs of hours or days, with waiting for people in between, there are special systems, such as Temporal, which keep track of every step for you. They too can run a step twice, so the number is needed there as well</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
-<p>Use <code>sync</code> in <code>worker.py</code>, but let the process die in step 1 instead of 6 (change <code>number == 6</code>). What is in the file after the crash? Predict it, then run the cell of step 3 again.</p>
+<p>Use <code>sync</code> in <code>worker.py</code>, but let the process die in step 1 instead of 6: open the file in this folder and change <code>number == 6</code>. What is in the file after the crash? Predict it, then run the cell of step 3 again.</p>
 <h2>Check yourself</h2>
 <ol>
 <li>Why is the time of day a bad source for the number?</li>
@@ -431,9 +431,9 @@ too, but she was told that nothing had been bought, and she would have bought ag
 <h2>Where today's data came from</h2>
 <p>Nothing here is recorded. The crashes, the restarts and the five simultaneous orders happen on your computer when you run the cells.</p>
 <p>← <a href="../16_instructions_in_a_filing/index.html">Day 16 · Somebody hid instructions in a document</a>  |  <a href="../18_more_customers_want_a_person/index.html">Day 18 · More customers ask for a person</a> →</p>
-</article><article lang="zh-CN"><h1>第 17 天 · 下单下到一半，进程死了</h1>
+</article><article lang="zh-CN"><h1>第 17 天 · 下单下到一半，程序死了</h1>
 <p><strong>在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 4 周</th>
@@ -450,7 +450,7 @@ too, but she was told that nothing had been bought, and she would have bought ag
   <td>流程和券商都是产品自己的代码，崩溃是在你的电脑上故意制造的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>报警系统</strong>   3:12</p>
@@ -461,7 +461,7 @@ too, but she was told that nothing had been bought, and she would have bought ag
 <p>有位客户昨晚买了 10 股 NVDA，今天早上账户里是 <strong>20 股</strong>。他发誓只点了一次，日志里也确实只有一次。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -482,16 +482,16 @@ too, but she was told that nothing had been bought, and she would have bought ag
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="durable">断了能接着跑</span></td>
-  <td>跑很久的任务，机器没了也能接着跑，不重做，也不漏做。</td>
+  <td>跑很久的任务，机器没了，也能从最后存好的那一步接着跑。那一步可能会跑两遍，所以要经得起重来。</td>
   <td>8 步里跑到第 6 步被杀掉：每一步都存档的话，没有一步要重新花钱。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="retry">重试</span></td>
   <td>失败了再发一次。碰上偶尔的抖动有用；对方已经忙不过来的时候，只会更糟。</td>
-  <td>额度少了一半的那天，每个请求重试两次，360 次会话还是断了 186 次。</td>
+  <td>额度少了一半的那天，每个请求重试两次，360 次会话还是断了 186 次（<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>）。</td>
 </tr>
 <tr>
-  <td><span class="word" role="button" tabindex="0" data-w="race-condition">抢跑（race condition）</span></td>
+  <td><span class="word" role="button" tabindex="0" data-w="race-condition">竞态（race condition）</span></td>
   <td>两件事同时发生，都照着一个马上就要过时的信息去做。</td>
   <td>五个会话都看到现金有 25,000，各花了 13,000。</td>
 </tr>
@@ -501,9 +501,9 @@ too, but she was told that nothing had been bought, and she would have bought ag
   <td>Order O-0001: bought 10 NVDA at 130.00.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -516,11 +516,11 @@ too, but she was told that nothing had been bought, and she would have bought ag
 <tr>
   <td><strong>几件事同时做</strong></td>
   <td>线程让一个函数和程序的其他部分同时跑。<code>start()</code> 让它开始，<code>join()</code> 等它做完。</td>
-  <td><code>done = []; t = threading.Thread(target=done.append, args=(&quot;ok&quot;,)); t.start(); t.join(); print(done)</code></td>
+  <td><code>import threading<br>done = []<br>t = threading.Thread(target=done.append, args=(&quot;ok&quot;,))<br>t.start()<br>t.join()<br>print(done)</code></td>
   <td><code>['ok']</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>程序会死。机器被换掉，内存用光，有人碰掉了插头。只会聊天的程序死了，烦人而已。会花钱的程序，有一个时刻死掉就是灾难：</p>
@@ -542,7 +542,7 @@ too, but she was told that nothing had been bought, and she would have bought ag
 <span class="n">broker</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                                              <span class="c1"># 这次其实成了，可是回信在路上丢了</span>
 <span class="n">broker</span><span class="o">.</span><span class="n">buy</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                                              <span class="c1"># 程序不知道，又试了一次</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">broker</span><span class="o">.</span><span class="n">shares</span><span class="p">,</span> <span class="s2">"股,"</span><span class="p">,</span> <span class="n">broker</span><span class="o">.</span><span class="n">cash</span><span class="p">,</span> <span class="s2">"现金"</span><span class="p">)</span></pre></div><div class=out><pre>20 股, 22400 现金</pre></div></div><p>想买 10 股，买成了 20 股。“那就别发两次”不是办法：崩溃以后，程序没法知道第一次到底送到了没有。</p>
-<p>办法在对面。每个请求都带一个编号，叫<span class="word" role="button" tabindex="0" data-w="idempotency-key">防重复编号</span>。券商记住每个编号的回答，再见到同一个，就把上次的回答再给一遍：</p>
+<p>办法在券商那一边。每个请求都带一个编号，叫<span class="word" role="button" tabindex="0" data-w="idempotency-key">防重复编号</span>。券商记住每个编号的回答，再见到同一个，就把上次的回答再给一遍：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">class</span><span class="w"> </span><span class="nc">SafeBroker</span><span class="p">(</span><span class="n">TinyBroker</span><span class="p">):</span>                               <span class="c1"># 和 TinyBroker 一样，除了这里写的</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>                                  <span class="c1"># 先做 TinyBroker 做的事</span>
@@ -696,7 +696,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">way</span> <span class="ow">in</span> <span class="n">ways</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">bought</span><span class="p">,</span> <span class="n">cash</span> <span class="o">=</span> <span class="n">five_at_once</span><span class="p">(</span><span class="n">way</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">bought</span><span class="si">}</span><span class="s2"> / 5 张成交，现金 </span><span class="si">{</span><span class="n">cash</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>先看，再买: 5 / 5 张成交，现金 -40,000
-看和买，锁在同一步里: 1 / 5 张成交，现金 12,000</pre></div></div><p>负 40,000 美元。五个人看到的余额，看的时候都还对，过一会儿就错了。这叫<span class="word" role="button" tabindex="0" data-w="race-condition">抢跑</span>。修法是：检查和买入放进<strong>同一步，一次只准进一个人</strong>。就是券商 <code>execute</code> 里的第一行：</p>
+看和买，锁在同一步里: 1 / 5 张成交，现金 12,000</pre></div></div><p>负 40,000 美元。五个人看到的余额，看的时候都还对，过一会儿就错了。这叫<span class="word" role="button" tabindex="0" data-w="race-condition">竞态</span>：几个人抢着用同一份信息，等用到的时候，它已经过时了。修法是：检查和买入放进<strong>同一步，一次只准进一个人</strong>。就是券商 <code>execute</code> 里的第一行：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.broker</span><span class="w"> </span><span class="kn">import</span> <span class="n">Broker</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span>
 
@@ -708,7 +708,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
         draft = self._drafts.get(draft_id)
         if draft is None:
             result = OrderResult(False, draft_id, None, None, [f"no draft {draft_id}"])</pre></div></div><h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -722,16 +722,16 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 </tr>
 <tr>
   <td>券商是自己的，认得这个编号</td>
-  <td>去读对方的文档：收不收这种编号？记多久？很多家 24 小时就忘。过了时间，要先<strong>问一句</strong>这张单在不在，再决定发不发</td>
+  <td>去读对方的文档：收不收这种编号？记多久？有的一天就忘。过了时间，要先<strong>问一句</strong>这张单在不在，再决定发不发</td>
 </tr>
 <tr>
   <td>任务跑几秒</td>
-  <td>跑几小时、几天、中间还要等人的任务，有专门的系统，比如 Temporal。它们也可能把一步跑两遍，所以编号照样需要</td>
+  <td>跑几小时、几天、中间还要等人的任务，有专门的系统，比如 Temporal，每一步做到哪儿都替你记着。它们也可能把一步跑两遍，所以编号照样需要</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
-<p>在 <code>worker.py</code> 里，用 <code>sync</code>，但让进程死在第 1 步，不是第 6 步（改 <code>number == 6</code>）。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。</p>
+<p>在 <code>worker.py</code> 里，用 <code>sync</code>，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 <code>number == 6</code> 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。</p>
 <h2>自测</h2>
 <ol>
 <li>为什么不能拿当前时间当编号？</li>
@@ -805,7 +805,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 
 <details><summary><b>存档给了你什么，又要求什么？</b></summary>
 
-<p>崩溃以后，能从最后存好的那一步接着跑。代价是：每一步都必须跑两遍也没事。</p>
+<p>崩溃以后，能从最后存好的那一步接着跑。代价是：每一步都要经得起再跑一遍。</p>
 </details>
 
 <details><summary><b>五张单同时来，怎么防止花超？</b></summary>
@@ -818,12 +818,13 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 <p>← <a href="../16_instructions_in_a_filing/index.html">第 16 天 · 有人在文件里藏了指令</a>  |  <a href="../18_more_customers_want_a_person/index.html">第 18 天 · 转人工的客户变多了</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day17.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/17_the_process_dies/day17.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day17.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/17_the_process_dies/day17.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="the_process_dies"><span lang="en" data-no="Mark day 17 as done" data-yes="✓ Day 17 is done"></span><span lang="zh-CN" data-no="标记第 17 天已完成" data-yes="✓ 第 17 天已完成"></span></button><a class="big" href="../18_more_customers_want_a_person/index.html"><span lang="en">Go on to day 18</span><span lang="zh-CN">继续第 18 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"checkpoint": {"en": ["checkpoint", "A saved copy of a run's state after a step, so that another process can carry on from there.", "After a crash the checkpoint says: next step `execute`."], "zh": ["存档（checkpoint）", "每走完一步存下来的状态。换一个进程，也能从这里接着跑。", "崩溃以后，存档里写着：下一步是 `execute`。"]}, "durable": {"en": ["durable execution", "A long run that can lose its machine and carry on without repeating or losing work.", "Killed at step 6 of 8: with a save after every step, nothing is paid for twice."], "zh": ["断了能接着跑", "跑很久的任务，机器没了也能接着跑，不重做，也不漏做。", "8 步里跑到第 6 步被杀掉：每一步都存档的话，没有一步要重新花钱。"]}, "fill": {"en": ["fill", "An order that has been carried out, at a price.", "Order O-0001: bought 10 NVDA at 130.00."], "zh": ["成交（fill）", "单子真的买卖成了，有一个价格。", "Order O-0001: bought 10 NVDA at 130.00."]}, "idempotency-key": {"en": ["idempotency key", "A number sent with a request so that sending it twice has the effect of sending it once.", "`chat-7:D-0001`: the broker has seen it and returns the first result again."], "zh": ["防重复编号（幂等键）", "请求里带的一个编号。同一个编号发两遍，效果和发一遍一样。", "`chat-7:D-0001`：券商见过这个编号，直接把上次的结果再给一遍。"]}, "race-condition": {"en": ["race condition", "Two things happen at the same moment and both act on information that is about to be wrong.", "Five sessions see 25,000 in cash and each spends 13,000."], "zh": ["抢跑（race condition）", "两件事同时发生，都照着一个马上就要过时的信息去做。", "五个会话都看到现金有 25,000，各花了 13,000。"]}, "retry": {"en": ["retry", "Sending a failed request again. Right for a short hiccup, harmful when the other side is already overloaded.", "With half the capacity missing, two retries each still lost 186 of 360 sessions."], "zh": ["重试", "失败了再发一次。碰上偶尔的抖动有用；对方已经忙不过来的时候，只会更糟。", "额度少了一半的那天，每个请求重试两次，360 次会话还是断了 186 次。"]}};
+<script>const WORDS={"checkpoint": {"en": ["checkpoint", "A saved copy of a run's state after a step, so that another process can carry on from there.", "After a crash the checkpoint says: next step `execute`."], "zh": ["存档（checkpoint）", "每走完一步存下来的状态。换一个进程，也能从这里接着跑。", "崩溃以后，存档里写着：下一步是 `execute`。"]}, "durable": {"en": ["durable execution", "A long run that can lose its machine and goes on from the last saved step. That one step may run twice, so it must be safe to repeat.", "Killed at step 6 of 8: with a save after every step, nothing is paid for twice."], "zh": ["断了能接着跑", "跑很久的任务，机器没了，也能从最后存好的那一步接着跑。那一步可能会跑两遍，所以要经得起重来。", "8 步里跑到第 6 步被杀掉：每一步都存档的话，没有一步要重新花钱。"]}, "fill": {"en": ["fill", "An order that has been carried out, at a price.", "Order O-0001: bought 10 NVDA at 130.00."], "zh": ["成交（fill）", "单子真的买卖成了，有一个价格。", "Order O-0001: bought 10 NVDA at 130.00."]}, "idempotency-key": {"en": ["idempotency key", "A number sent with a request so that sending it twice has the effect of sending it once.", "`chat-7:D-0001`: the broker has seen it and returns the first result again."], "zh": ["防重复编号（幂等键）", "请求里带的一个编号。同一个编号发两遍，效果和发一遍一样。", "`chat-7:D-0001`：券商见过这个编号，直接把上次的结果再给一遍。"]}, "race-condition": {"en": ["race condition", "Two things happen at the same moment and both act on information that is about to be wrong.", "Five sessions see 25,000 in cash and each spends 13,000."], "zh": ["竞态（race condition）", "两件事同时发生，都照着一个马上就要过时的信息去做。", "五个会话都看到现金有 25,000，各花了 13,000。"]}, "retry": {"en": ["retry", "Sending a failed request again. Right for a short hiccup, harmful when the other side is already overloaded.", "With half the capacity missing, two retries each still lost 186 of 360 sessions (day 19)."], "zh": ["重试", "失败了再发一次。碰上偶尔的抖动有用；对方已经忙不过来的时候，只会更糟。", "额度少了一半的那天，每个请求重试两次，360 次会话还是断了 186 次（第 19 天）。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

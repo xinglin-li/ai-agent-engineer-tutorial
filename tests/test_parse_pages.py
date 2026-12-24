@@ -57,7 +57,12 @@ def test_a_rerun_parses_only_the_missing_pages(tmp_path: Path) -> None:
     out = tmp_path / "out.jsonl"
     out.write_text(json.dumps({"page_id": "a__p1", "parser": "fake", "text": "x", "seconds": 1, "error": None}) + "\n")
     seen: list[str] = []
-    assert pp.run("fake", pages, out, lambda p: seen.append(p.stem) or "", workers=1) == 1
+
+    def parse(page: Path) -> str:
+        seen.append(page.stem)
+        return ""
+
+    assert pp.run("fake", pages, out, parse, workers=1) == 1
     assert seen == ["b__p2"]
     assert [r["page_id"] for r in _lines(out)] == ["a__p1", "b__p2"]
 

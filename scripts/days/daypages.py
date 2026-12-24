@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import mistune
@@ -35,11 +35,13 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
 .finish button.yes{background:var(--blue);color:#fff}
 </style>"""
-COPY = """<script>
+COPY_ONLY = """<script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
-const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
-const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
-f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
+</script>"""
+COPY = f"""{COPY_ONLY}<script>
+const done=()=>{{try{{return JSON.parse(localStorage.getItem('done')||'{{}}')}}catch(e){{return {{}}}}}};const f=document.getElementById('finish');
+const paint=()=>{{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])}};
+f.onclick=()=>{{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{{localStorage.setItem('done',JSON.stringify(d))}}catch(e){{}}paint()}};paint();
 </script>"""
 
 
@@ -59,11 +61,12 @@ def _target(url: str) -> str:
 
 
 class _Renderer(mistune.HTMLRenderer):
-    def __init__(self) -> None:
+    def __init__(self, target: Callable[[str], str]) -> None:
         super().__init__(escape=False)
+        self.target = target
 
     def link(self, text: str, url: str, title: str | None = None) -> str:
-        target = _target(url)
+        target = self.target(url)
         if m := re.fullmatch(r"\.\./glossary\.html#([\w-]+)", target):
             return f'<span class="word" role="button" tabindex="0" data-w="{m[1]}">{text}</span>'
         return f'<a href="{html.escape(target)}">{text}</a>'
@@ -72,7 +75,13 @@ class _Renderer(mistune.HTMLRenderer):
         return _code(code) if info == "python" else f"<pre>{html.escape(code, quote=False)}</pre>"
 
 
-_markdown = mistune.create_markdown(renderer=_Renderer(), plugins=["table", "strikethrough"])
+def renderer(target: Callable[[str], str]) -> Callable[[str], str]:
+    """Markdown to HTML, with `target` deciding where a link leads. A table that is wider than a phone scrolls on its own."""
+    markdown = mistune.create_markdown(renderer=_Renderer(target), plugins=["table", "strikethrough"])
+    return lambda text: str(markdown(text)).replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+
+
+_markdown = renderer(_target)
 
 
 def _code(source: str) -> str:
@@ -96,6 +105,15 @@ def _output(output: Any) -> str:
     return f"<pre>{html.escape(data.get('text/plain', ''), quote=False)}</pre>"
 
 
+def code_cell(cell: Any, fold: int = 0) -> str:
+    """A code cell with what it printed. Code longer than `fold` lines is folded away; its results never are."""
+    results = "".join(_output(o) for o in cell.outputs)
+    code, lines = _code(cell.source), cell.source.count("\n") + 1
+    if fold and lines > fold:
+        code = f"<details><summary>{bi(f'{lines} lines of code', f'{lines} 行代码')}</summary>{code}</details>"
+    return f'<div class="cell">{code}{f"<div class=out>{results}</div>" if results else ""}</div>'
+
+
 def _article(day: Day, lang: str) -> str:
     nb = nbformat.read(day.folder / file_name(day.slug, lang), as_version=4)
     out = []
@@ -106,10 +124,9 @@ def _article(day: Day, lang: str) -> str:
             source = cell.source
             if n == 0:  # the links under the title are in the page's own head
                 source = re.sub(r"\n\n\[[^\n]*colab[^\n]*\n", "\n", source, count=1)
-            out.append(str(_markdown(source)))
+            out.append(_markdown(source))
         else:
-            results = "".join(_output(o) for o in cell.outputs)
-            out.append(f'<div class="cell">{_code(cell.source)}{f"<div class=out>{results}</div>" if results else ""}</div>')
+            out.append(code_cell(cell))
     return f'<article lang="{"en" if lang == "en" else "zh-CN"}">' + "".join(out) + "</article>"
 
 
@@ -149,12 +166,13 @@ def day_page(day: Day, before: Day | None, after: Day | None) -> None:
 
 
 HOME = """<style>
-.hero{max-width:760px;margin:20px 0 8px} .hero h1{font-size:36px} .hero p{font-size:18px} .bar1{height:6px;border-radius:3px;background:#e9ecf1;max-width:420px;margin:18px 0 4px;overflow:hidden} .bar1 i{display:block;height:100%;background:var(--good);width:0}
+.hero{max-width:760px;margin:20px 0 8px} .hero h1{font-size:36px;margin-bottom:12px} .hero p{font-size:18px} .hero .big{display:inline-block;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px;margin:44px 0 6px;padding:0;list-style:none} .steps li{border-top:2px solid var(--line);padding-top:10px;margin:0;font-size:15px} .steps b{display:block;margin-bottom:2px} .bar1{height:6px;border-radius:3px;background:#e9ecf1;max-width:420px;margin:18px 0 4px;overflow:hidden} .bar1 i{display:block;height:100%;background:var(--good);width:0}
 .week{margin-top:46px} .week h2{margin:0} .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));gap:14px;margin-top:14px}
 .days a{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none;min-height:150px} .days a:hover{border-color:var(--blue)}
 .days small{color:var(--soft)} .days b{margin:3px 0 6px;line-height:1.4} .days a.yes{border-color:#a9cdb7} .days a.yes small:first-child:after{content:' ✓';color:var(--good);font-weight:700} .more a{margin-right:22px}
 .top{display:grid;grid-template-columns:3fr 2fr;gap:50px;align-items:center} .chat a{display:block;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 16px;margin:12px 0;color:inherit;text-decoration:none;font-size:15px} .chat a:nth-child(2){margin-left:26px} .chat a:hover{border-color:var(--blue)} .chat small{color:var(--soft);display:block}
-@media(max-width:820px){.top{grid-template-columns:1fr;gap:10px}}
+@media(max-width:820px){.top{grid-template-columns:1fr;gap:10px} .steps{grid-template-columns:1fr 1fr;gap:18px 24px}}
 </style>"""
 
 
@@ -180,7 +198,16 @@ def home_page(days: Sequence[Day]) -> None:
     )
     more = (
         f'<p class="more"><a href="cards.html">{bi("Know by heart: the cards", "必背卡片")}</a><a href="glossary.html">{bi("Every word explained", "每个名词的解释")}</a>'
-        f'<a href="python.html">{bi("Python notes", "Python 小抄")}</a><a href="https://github.com/xinglin-li/{REPO}">GitHub</a></p>'
+        f'<a href="python.html">{bi("Python notes", "Python 小抄")}</a><a href="experiments.html">{bi("The experiments behind it", "背后的大实验")}</a><a href="https://github.com/xinglin-li/{REPO}">GitHub</a></p>'
+    )
+    steps = "".join(
+        f"<li><b>{bi(*head)}</b>{bi(*text)}</li>"
+        for head, text in (
+            (("A message arrives", "来了一条消息"), ("A customer bought twice. The score fell. A supplier has an offer.", "客户的单子成交了两次；分数掉了；供应商来推销。")),
+            (("You look at the real data", "先看真实的数据"), ("Conversations, logs, prices, wrong answers, company reports.", "对话、日志、价格、答错的题、公司财报。")),
+            (("You write and run the code", "写代码，跑起来"), ("Short, explained line by line, with the result under it.", "很短，逐行讲清楚，结果就在下面。")),
+            (("You say what you found", "说出你的结论"), ("In three sentences, to people who have to decide.", "三句话，讲给要拍板的人听。")),
+        )
     )
     chat = "".join(
         f'<a href="{d.folder.name}/index.html"><small>{bi(COLLEAGUES[m.sender][0], COLLEAGUES[m.sender][1])} · {bi(f"day {d.number}", f"第 {d.number} 天")}</small>{bi(*m.text)}</a>'
@@ -197,7 +224,7 @@ def home_page(days: Sequence[Day]) -> None:
     shell(
         DAYS / "index.html",
         title,
-        f'{STYLE}{HOME}<div class="top">{hero}<div class="chat">{chat}</div></div>{more}{weeks}{script}',
+        f'{STYLE}{HOME}<div class="top">{hero}<div class="chat">{chat}</div></div><ul class="steps">{steps}</ul>{weeks}<section class="week"><h2>{bi("To look things up", "随时查")}</h2>{more}</section>{script}',
         f'<a href="index.html"><b>TradeAssist</b></a><a href="cards.html">{bi("Know by heart", "必背卡片")}</a><a href="glossary.html">{bi("Glossary", "名词表")}</a>',
     )
 
@@ -218,7 +245,7 @@ $('flip').onclick=e=>{if(e.target.tagName!=='A'){open=!open;draw()}};$('yes').on
 function save(){try{localStorage.setItem('known',JSON.stringify(known))}catch(e){}}
 $('mix').onclick=()=>{for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}at=0;open=false;draw()};
 $('week').onchange=fill;document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();open=!open;draw()}if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-document.getElementById('lang').addEventListener('click',()=>setTimeout(()=>{words();draw()},0));function words(){[...$('week').options].forEach(o=>o.textContent=o.dataset[L()?'zh':'en'])}addEventListener('DOMContentLoaded',()=>{words();fill()});
+document.getElementById('lang').addEventListener('click',()=>setTimeout(()=>{words();draw()},0));function words(){[...$('week').options].forEach(o=>o.textContent=o.dataset[L()?'zh':'en'])}addEventListener('DOMContentLoaded',()=>{words();fill();if(location.hash==='#open'){open=true;draw()}});
 </script>"""
 
 

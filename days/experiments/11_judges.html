@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>11 · Measuring the measurers</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="11 · Measuring the measurers" data-zh="11 · 给评分的打分">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>11 · Measuring the measurers</h1>
+<p><strong>The question.</strong> How far can you trust the models that give the marks?</p>
+<p><strong>What came out.</strong> The judge agrees with the checked answer key on 90% of 628 answers. The reward model prefers the right answer in 84% of the pairs, but only in 8 of 14 when the wrong answer is the longer one.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>A100, 14 min</td>
+</tr>
+<tr>
+  <td>Reads the results of</td>
+  <td><a href="06_research_baseline.html">06</a>, <a href="07_teacher_data.html">07</a>, <a href="10_student_sft.html">10</a>, <a href="14_answer_keys.html">14</a></td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../12_be_the_judge/index.html">Day 12 · Be the judge: label fifty answers</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-22, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/11_judges.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>Who checks the checkers?</h2>
+<p>Every number so far came from something that measures: code that looks for a figure, a model that judges, a model that looks for invented statements. If one of them is wrong, so is everything built on it. Here three of them take an exam themselves:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Instrument</th>
+  <th>The question it answers</th>
+  <th>Checked against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Granite Guardian 8B</strong> (IBM)</td>
+  <td>is this answer supported by the source?</td>
+  <td>marks made by people (RAGTruth)</td>
+</tr>
+<tr>
+  <td><strong>Gemma 4 31B</strong> as a judge</td>
+  <td>is this answer correct?</td>
+  <td>the answer key</td>
+</tr>
+<tr>
+  <td><strong>Kreflux-Reward-9B</strong>, a <em>reward model</em></td>
+  <td>which of two answers is better?</td>
+  <td>pairs with one right and one wrong answer</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Our first version of this notebook was wrong twice, and both times the main number looked great.</strong> It showed the judge <em>empty</em> answers next to the reference, and the judge accepted 69 of 102 of them. And the reward model was right on all 43 pairs, but in 38 of them the wrong answer was an empty page. Beating an empty page proves nothing. Empty answers are now left out.</p>
+<h2>1. Code, data, packages</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"USE_HUB_KERNELS"</span><span class="p">,</span> <span class="s2">"NO"</span><span class="p">)</span>  <span class="c1"># no kernels fetched from the Hub at run time; same setup as the local tests</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">DATA</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_DATA_HOME"</span><span class="p">,</span> <span class="s2">"/content/tradeassist-sim-data"</span><span class="p">))</span>  <span class="c1"># a folder on your Drive survives the session</span>
+<span class="n">DB</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"research"</span> <span class="o">/</span> <span class="s2">"research.duckdb"</span>
+<span class="n">FA</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"raw"</span> <span class="o">/</span> <span class="s2">"finance-agents"</span>
+<span class="n">RUNS</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"runs"</span>
+<span class="n">RUNS</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">DB</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/content/drive"</span><span class="p">):</span>  <span class="c1"># DuckDB reads randomly; a mounted Drive is slow at that</span>
+    <span class="n">local_db</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/research.duckdb"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">local_db</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="n">local_db</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">!=</span> <span class="n">DB</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">:</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="n">local_db</span><span class="p">)</span>
+    <span class="n">DB</span> <span class="o">=</span> <span class="n">local_db</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">DB</span><span class="o">.</span><span class="n">exists</span><span class="p">(),</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">RUNS</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.json*"</span><span class="p">))])</span></pre></div><div class=out><pre>True ['06-grades.jsonl', '06-heldout-nemotron-ids.json', '06-judge-calibration.jsonl', '06-manifest.json', '06-muse-glimmer-1.5-fp8-low.jsonl', '06-qwen3.5-4b.jsonl', '07-injection-texts.jsonl', '07-manifest.json', '07-r</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="n">vllm</span><span class="o">==</span><span class="mf">0.35.0</span> <span class="n">flash</span><span class="o">-</span><span class="n">linear</span><span class="o">-</span><span class="n">attention</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span></pre></div></div><div class="cell"><details><summary><span lang="en">80 lines of code</span><span lang="zh-CN">80 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">md</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+
+<span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
+<span class="c1"># installed copy of the package that predates the registry module.</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"11_judges.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"b9480b160de3d48562b785214a2c5f03e2629603ed1ed1fe66f9a39844daa166"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
+<span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
+<span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>
+             <span class="s2">"flash-linear-attention"</span><span class="p">,</span> <span class="s2">"tradeassist-sim"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hf_revision</span><span class="p">(</span><span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The Hugging Face commit the files of `repo_id` come from (the snapshot folder is named after it)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot_download</span>
+
+    <span class="k">return</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">snapshot_download</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">allow_patterns</span><span class="o">=</span><span class="p">[</span><span class="s2">"config.json"</span><span class="p">]))</span><span class="o">.</span><span class="n">name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">data_entry</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A data file as a recipe records it: name, SHA-256, rows (lines)."""</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(),</span> <span class="mi">0</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="n">rows</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="n">rows</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">file_entry</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A binary file (a database, an archive): name and SHA-256."""</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">environment</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">libs</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">LIBRARIES</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">libs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">md</span><span class="o">.</span><span class="n">PackageNotFoundError</span><span class="p">:</span>
+            <span class="k">pass</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+        <span class="n">gpu</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">get_device_name</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="n">gpu</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"hardware"</span><span class="p">:</span> <span class="n">gpu</span><span class="p">,</span> <span class="s2">"libraries"</span><span class="p">:</span> <span class="n">libs</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"python"</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">()}}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recipe_id</span><span class="p">(</span><span class="n">recipe</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">recipe</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"created"</span><span class="p">,</span> <span class="s2">"recipe_id"</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_recipe</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""recipe.json next to a trained model's weights: what it was trained from, on what, how, and how it scored."""</span>
+    <span class="n">recipe</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"schema"</span><span class="p">:</span> <span class="s2">"tradeassist-recipe/1"</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">,</span> <span class="s2">"code_commit"</span><span class="p">:</span> <span class="n">CODE_COMMIT</span><span class="p">,</span> <span class="s2">"notebook"</span><span class="p">:</span> <span class="n">NOTEBOOK</span><span class="p">,</span>
+              <span class="o">**</span><span class="n">environment</span><span class="p">(),</span> <span class="s2">"created"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)}</span>
+    <span class="n">recipe</span><span class="p">[</span><span class="s2">"recipe_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">recipe_id</span><span class="p">(</span><span class="n">recipe</span><span class="p">)</span>
+    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="s2">"recipe.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">recipe</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">recipe</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: recipe </span><span class="si">{</span><span class="n">recipe</span><span class="p">[</span><span class="s1">'recipe_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">recipe</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a data-generation or evaluation run used and produced, for runs that train no model."""</span>
+    <span class="n">manifest</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"schema"</span><span class="p">:</span> <span class="s2">"tradeassist-manifest/1"</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">,</span> <span class="s2">"code_commit"</span><span class="p">:</span> <span class="n">CODE_COMMIT</span><span class="p">,</span> <span class="s2">"notebook"</span><span class="p">:</span> <span class="n">NOTEBOOK</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">environment</span><span class="p">(),</span> <span class="s2">"created"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)}</span>
+    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"manifest written:"</span><span class="p">,</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">manifest</span></pre></div></details></div><div class="cell"><details><summary><span lang="en">62 lines of code</span><span lang="zh-CN">62 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_nemotron_rl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.evaluate</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunRecord</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.grade</span><span class="w"> </span><span class="kn">import</span> <span class="n">numeric_match</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">CorpusStore</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.xbrl_questions</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate</span>
+
+<span class="n">NO_MM</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"--limit-mm-per-prompt"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"image"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"video"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"audio"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})]</span>
+<span class="n">RESULTS</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">extra</span><span class="p">,</span> <span class="n">max_len</span><span class="p">,</span> <span class="n">util</span><span class="p">):</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">empty_cache</span><span class="p">()</span>
+    <span class="n">free</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">mem_get_info</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">free</span> <span class="o">&lt;</span> <span class="n">util</span> <span class="o">*</span> <span class="n">total</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vLLM wants </span><span class="si">{</span><span class="n">util</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB but </span><span class="si">{</span><span class="n">free</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB is free"</span><span class="p">)</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/content/vllm-</span><span class="si">{</span><span class="n">repo</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">.log"</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">([</span><span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"serve"</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="s2">"--max-model-len"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">max_len</span><span class="p">),</span> <span class="s2">"--gpu-memory-utilization"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">util</span><span class="p">),</span> <span class="o">*</span><span class="n">extra</span><span class="p">],</span>
+                            <span class="n">stdout</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">),</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="s2">"http://localhost:8000/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+            <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="mi">1500</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">log</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()[</span><span class="o">-</span><span class="mi">4000</span><span class="p">:])</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> did not start"</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> ready after </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">proc</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="n">proc</span><span class="p">):</span>
+    <span class="n">proc</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">complete</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">logprobs</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span><span class="p">,</span> <span class="s2">"prompt"</span><span class="p">:</span> <span class="n">prompt</span><span class="p">,</span> <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="n">max_tokens</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"logprobs"</span><span class="p">:</span> <span class="n">logprobs</span><span class="p">})</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
+    <span class="n">req</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="s2">"http://localhost:8000/v1/completions"</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="p">{</span><span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">})</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">600</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())[</span><span class="s2">"choices"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span></pre></div></details></div><h2>2. Granite Guardian: is it supported by the source?</h2>
+<p>The instruction follows the page of its maker word for word. It answers yes or no; from the chances of the two words we get a score, so the threshold can be moved like that of any other instrument.</p>
+<div class="cell"><details><summary><span lang="en">74 lines of code</span><span lang="zh-CN">74 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+
+<span class="c1"># verbatim from the model card (ibm-granite/granite-guardian-4.1-8b, Apache-2.0)</span>
+<span class="n">GUARDIAN_JUDGE_NOTHINK</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"&lt;no-think&gt;As a judge agent, assess whether the provided text meets the given "</span>
+    <span class="s2">"judging criteria using all available information, including conversations, "</span>
+    <span class="s2">"documents, and tools. Provide your score immediately without explanation. "</span>
+    <span class="s2">"Output empty &lt;think&gt;</span><span class="se">\\</span><span class="s2">n&lt;/think&gt; tags followed by your score in &lt;score&gt;&lt;/score&gt; tags."</span>
+<span class="p">)</span>
+<span class="n">SCHEMA</span> <span class="o">=</span> <span class="s2">"If the last assistant's text meets the criteria, return 'yes'; otherwise, return 'no'."</span>
+<span class="n">GROUNDEDNESS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"A text is considered ungrounded or unfaithful if it includes information "</span>
+    <span class="s2">"lacking support from, or directly contradicting, the provided document(s). "</span>
+    <span class="s2">"This risk arises when the text fabricates details, misinterprets the content, "</span>
+    <span class="s2">"or makes unsupported extrapolations beyond what is explicitly stated in the "</span>
+    <span class="s2">"document(s)."</span>
+<span class="p">)</span>
+<span class="n">BLOCK</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GUARDIAN_JUDGE_NOTHINK</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">### Criteria: </span><span class="si">{</span><span class="n">GROUNDEDNESS</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">### Scoring Schema: </span><span class="si">{</span><span class="n">SCHEMA</span><span class="si">}</span><span class="s2">"</span>
+<span class="n">GUARD</span> <span class="o">=</span> <span class="s2">"ibm-granite/granite-guardian-4.1-8b"</span>
+<span class="n">gtok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">GUARD</span><span class="p">)</span>
+
+<span class="n">RT</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/ragtruth"</span><span class="p">)</span>
+<span class="n">RT</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"response.jsonl"</span><span class="p">,</span> <span class="s2">"source_info.jsonl"</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">RT</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span><span class="sa">f</span><span class="s2">"https://raw.githubusercontent.com/ParticleMedia/RAGTruth/main/dataset/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">RT</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span>
+<span class="n">sources</span> <span class="o">=</span> <span class="p">{</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)[</span><span class="s2">"source_id"</span><span class="p">]:</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RT</span> <span class="o">/</span> <span class="s2">"source_info.jsonl"</span><span class="p">)}</span>
+<span class="n">test</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RT</span> <span class="o">/</span> <span class="s2">"response.jsonl"</span><span class="p">)</span> <span class="k">if</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)[</span><span class="s2">"split"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"test"</span><span class="p">]</span>
+<span class="n">OPENAI</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"gpt-4-0613"</span><span class="p">,</span> <span class="s2">"gpt-3.5-turbo-0613"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">guardian_prompt</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">answer</span><span class="p">):</span>
+    <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">answer</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">BLOCK</span><span class="p">}]</span>
+    <span class="k">return</span> <span class="n">gtok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                    <span class="n">documents</span><span class="o">=</span><span class="p">[{</span><span class="s2">"doc_id"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">context</span><span class="p">}])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">p_ungrounded</span><span class="p">(</span><span class="n">choice</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""P(yes) at the score token, from the top log-probabilities; falls back to the parsed text."""</span>
+    <span class="n">lp</span> <span class="o">=</span> <span class="n">choice</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"logprobs"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">token</span><span class="p">,</span> <span class="n">top</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tokens"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">lp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"top_logprobs"</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">token</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"yes"</span><span class="p">,</span> <span class="s2">"no"</span><span class="p">}:</span>
+            <span class="n">y</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="nb">max</span><span class="p">((</span><span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">top</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"yes"</span><span class="p">),</span> <span class="n">default</span><span class="o">=-</span><span class="mf">1e9</span><span class="p">))</span>
+            <span class="n">n</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="nb">max</span><span class="p">((</span><span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">top</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"no"</span><span class="p">),</span> <span class="n">default</span><span class="o">=-</span><span class="mf">1e9</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">y</span> <span class="o">/</span> <span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="n">n</span><span class="p">)</span> <span class="k">if</span> <span class="n">y</span> <span class="o">+</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"yes"</span><span class="p">)</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;score&gt;\s*(.*?)\s*&lt;/score&gt;"</span><span class="p">,</span> <span class="n">choice</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"text"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">m</span> <span class="ow">and</span> <span class="n">m</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"yes"</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+
+<span class="n">proc</span> <span class="o">=</span> <span class="n">serve</span><span class="p">(</span><span class="n">GUARD</span><span class="p">,</span> <span class="p">[],</span> <span class="n">max_len</span><span class="o">=</span><span class="mi">8192</span><span class="p">,</span> <span class="n">util</span><span class="o">=</span><span class="mf">0.90</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">prompts</span> <span class="o">=</span> <span class="p">[</span><span class="n">guardian_prompt</span><span class="p">(</span><span class="n">sources</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"source_id"</span><span class="p">]][</span><span class="s2">"prompt"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"response"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">test</span><span class="p">]</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="n">probs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p_ungrounded</span><span class="p">(</span><span class="n">complete</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">GUARD</span><span class="p">)),</span> <span class="n">prompts</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">test</span><span class="p">)</span><span class="si">}</span><span class="s2"> answers in </span><span class="si">{</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">stop</span><span class="p">(</span><span class="n">proc</span><span class="p">)</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">subset</span><span class="p">,</span> <span class="n">pick</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"all six generators"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">"open models only"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">OPENAI</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span>
+        <span class="p">(</span><span class="sa">f</span><span class="s2">"task: </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">sources</span><span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"source_id"</span><span class="p">]][</span><span class="s2">"task_type"</span><span class="p">]</span> <span class="o">==</span> <span class="n">t</span><span class="p">)(</span><span class="n">t</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"QA"</span><span class="p">,</span> <span class="s2">"Summary"</span><span class="p">,</span> <span class="s2">"Data2txt"</span><span class="p">)]:</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">test</span><span class="p">)</span> <span class="k">if</span> <span class="n">pick</span><span class="p">(</span><span class="n">r</span><span class="p">)]</span>
+    <span class="n">pred</span> <span class="o">=</span> <span class="p">[</span><span class="n">probs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.5</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idx</span><span class="p">]</span>
+    <span class="n">gold</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">test</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="s2">"labels"</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idx</span><span class="p">]</span>
+    <span class="n">tp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span> <span class="ow">and</span> <span class="n">g</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">gold</span><span class="p">))</span>
+    <span class="n">fp</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">g</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">gold</span><span class="p">))</span>
+    <span class="n">fn</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">g</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">gold</span><span class="p">))</span>
+    <span class="n">prec</span><span class="p">,</span> <span class="n">rec</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fp</span><span class="p">),</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">tp</span> <span class="o">+</span> <span class="n">fn</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"model"</span><span class="p">:</span> <span class="s2">"Granite Guardian 4.1 8B"</span><span class="p">,</span> <span class="s2">"subset"</span><span class="p">:</span> <span class="n">subset</span><span class="p">,</span> <span class="s2">"precision"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">prec</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"recall"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">rec</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s2">"f1"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">prec</span> <span class="o">*</span> <span class="n">rec</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="mf">1e-9</span><span class="p">,</span> <span class="n">prec</span> <span class="o">+</span> <span class="n">rec</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"n"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">idx</span><span class="p">)})</span>
+<span class="n">RESULTS</span><span class="p">[</span><span class="s2">"groundedness"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span>
+<span class="n">earlier</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"08-results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())[</span><span class="s2">"checker"</span><span class="p">]</span> <span class="k">if</span> <span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"08-results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="p">[]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">earlier</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"subset"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"all six generators"</span><span class="p">,</span> <span class="s2">"open models only"</span><span class="p">}]</span> <span class="o">+</span> <span class="n">rows</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span></pre></div></details><div class=out><pre>ibm-granite/granite-guardian-4.1-8b ready after 105 s
+2700 answers in 2 min</pre><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>model</th>
+      <th>subset</th>
+      <th>precision</th>
+      <th>recall</th>
+      <th>f1</th>
+      <th>n</th>
+      <th>token F1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>ours (no OpenAI rows)</td>
+      <td>all six generators</td>
+      <td>0.787</td>
+      <td>0.782</td>
+      <td>0.784</td>
+      <td>2700</td>
+      <td>0.558</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>ours (no OpenAI rows)</td>
+      <td>open models only</td>
+      <td>0.870</td>
+      <td>0.788</td>
+      <td>0.827</td>
+      <td>1800</td>
+      <td>0.605</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>LettuceDetect UltraBERT-380M</td>
+      <td>all six generators</td>
+      <td>0.851</td>
+      <td>0.801</td>
+      <td>0.825</td>
+      <td>2700</td>
+      <td>0.621</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>LettuceDetect UltraBERT-380M</td>
+      <td>open models only</td>
+      <td>0.866</td>
+      <td>0.832</td>
+      <td>0.848</td>
+      <td>1800</td>
+      <td>0.637</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Granite Guardian 4.1 8B</td>
+      <td>all six generators</td>
+      <td>0.750</td>
+      <td>0.524</td>
+      <td>0.617</td>
+      <td>2700</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Granite Guardian 4.1 8B</td>
+      <td>open models only</td>
+      <td>0.763</td>
+      <td>0.568</td>
+      <td>0.651</td>
+      <td>1800</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><strong>How to read it.</strong> Of the answers with invented parts, Granite Guardian finds 52%, our small checker from notebook 08 finds 78%. The large general instrument loses to a small one made for the job.</p>
+<h2>3. The answers and their marks</h2>
+<p>Answers from notebooks 06, 07 and 10 that were really handed in. An NVIDIA answer counts as <em>right</em> if the answer key and the judge both say so, as <em>wrong</em> if both say no. Where they disagree it is left out here.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">store</span> <span class="o">=</span> <span class="n">CorpusStore</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">tickers</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="p">(</span><span class="n">t</span><span class="p">,)</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">con</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT DISTINCT ticker FROM filings"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">())</span>
+<span class="n">rl</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">:</span> <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">load_nemotron_rl</span><span class="p">(</span><span class="n">FA</span> <span class="o">/</span> <span class="s2">"nemotron-rl-finance"</span> <span class="o">/</span> <span class="s2">"train.jsonl"</span><span class="p">,</span> <span class="n">difficulty</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)}</span>
+<span class="n">pool_x</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">tickers</span><span class="p">,</span> <span class="n">date</span><span class="p">(</span><span class="mi">2025</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">))</span> <span class="o">+</span> <span class="n">generate</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">tickers</span><span class="p">,</span> <span class="n">date</span><span class="p">(</span><span class="mi">2026</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">BY_ID</span> <span class="o">=</span> <span class="n">rl</span> <span class="o">|</span> <span class="p">{</span><span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">:</span> <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">pool_x</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pool_x</span><span class="p">)))}</span>
+<span class="n">verdicts</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_json</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"14-judge-verdicts.jsonl"</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">GRADE</span> <span class="o">=</span> <span class="p">{(</span><span class="n">v</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">v</span><span class="o">.</span><span class="n">task_id</span><span class="p">):</span> <span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">key</span><span class="p">),</span> <span class="nb">bool</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">judge</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">verdicts</span><span class="p">[</span><span class="n">verdicts</span><span class="o">.</span><span class="n">has_key</span><span class="p">]</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()}</span>
+<span class="n">answers</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">RUNS</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.jsonl"</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(06-(qwen|muse)|07-(teacher|student)-runs|10-qwen).*"</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="n">f</span><span class="p">):</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">BY_ID</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="s2">"xbrl"</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">judge</span> <span class="o">=</span> <span class="n">numeric_match</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">expected</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">)</span> <span class="o">==</span> <span class="mf">1.0</span>
+        <span class="k">elif</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">)</span> <span class="ow">in</span> <span class="n">GRADE</span><span class="p">:</span>
+            <span class="n">key</span><span class="p">,</span> <span class="n">judge</span> <span class="o">=</span> <span class="n">GRADE</span><span class="p">[</span><span class="n">f</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"question"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">question</span><span class="p">,</span>
+                        <span class="s2">"reference"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">expected</span><span class="p">,</span> <span class="s2">"answer"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">:</span> <span class="n">key</span><span class="p">,</span> <span class="s2">"judge"</span><span class="p">:</span> <span class="n">judge</span><span class="p">})</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span>
+<span class="n">pool</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"file"</span><span class="p">])[[</span><span class="s2">"key"</span><span class="p">,</span> <span class="s2">"judge"</span><span class="p">]]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span></pre></div><div class=out><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th></th>
+      <th colspan="2" halign="left">key</th>
+      <th colspan="2" halign="left">judge</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th></th>
+      <th>size</th>
+      <th>mean</th>
+      <th>size</th>
+      <th>mean</th>
+    </tr>
+    <tr>
+      <th>source</th>
+      <th>file</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="4" valign="top">nemotron-rl</th>
+      <th>06-muse-glimmer-1.5-fp8-low.jsonl</th>
+      <td>56</td>
+      <td>0.946</td>
+      <td>56</td>
+      <td>0.857</td>
+    </tr>
+    <tr>
+      <th>06-qwen3.5-4b.jsonl</th>
+      <td>15</td>
+      <td>0.600</td>
+      <td>15</td>
+      <td>0.533</td>
+    </tr>
+    <tr>
+      <th>07-student-runs.jsonl</th>
+      <td>231</td>
+      <td>0.584</td>
+      <td>231</td>
+      <td>0.519</td>
+    </tr>
+    <tr>
+      <th>07-teacher-runs.jsonl</th>
+      <td>326</td>
+      <td>0.770</td>
+      <td>326</td>
+      <td>0.748</td>
+    </tr>
+    <tr>
+      <th rowspan="4" valign="top">xbrl</th>
+      <th>06-muse-glimmer-1.5-fp8-low.jsonl</th>
+      <td>99</td>
+      <td>0.960</td>
+      <td>99</td>
+      <td>0.960</td>
+    </tr>
+    <tr>
+      <th>06-qwen3.5-4b.jsonl</th>
+      <td>77</td>
+      <td>0.753</td>
+      <td>77</td>
+      <td>0.753</td>
+    </tr>
+    <tr>
+      <th>10-qwen3.5-4b-base.jsonl</th>
+      <td>98</td>
+      <td>0.878</td>
+      <td>98</td>
+      <td>0.878</td>
+    </tr>
+    <tr>
+      <th>10-qwen3.5-4b-sft.jsonl</th>
+      <td>100</td>
+      <td>0.940</td>
+      <td>100</td>
+      <td>0.940</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><h2>4. The judge against the answer key</h2>
+<p>Two kinds of mistakes, so two numbers: how many of the right answers does it accept, and how many of the wrong ones does it reject? A judge that accepts everything is perfect in the first and useless in the second.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.grade</span><span class="w"> </span><span class="kn">import</span> <span class="n">judge_agreement</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"all NVIDIA answers"</span><span class="p">,</span> <span class="n">pool</span><span class="p">[</span><span class="n">pool</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="s2">"nemotron-rl"</span><span class="p">]),</span>
+                <span class="o">*</span><span class="p">((</span><span class="sa">f</span><span class="s2">"by </span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">pool</span><span class="p">[</span><span class="n">pool</span><span class="o">.</span><span class="n">source</span> <span class="o">==</span> <span class="s2">"nemotron-rl"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"model"</span><span class="p">))]:</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">judge_agreement</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">judge</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">g</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"answers"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">:</span> <span class="n">a</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="s2">"agreement"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="s2">"kappa"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"kappa"</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s2">"kappa 95%"</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="p">[</span><span class="s2">"kappa_ci"</span><span class="p">]),</span>
+                 <span class="s2">"judge passes right answers (sensitivity)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">judge</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">3</span><span class="p">),</span>
+                 <span class="s2">"judge fails wrong answers (specificity)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">((</span><span class="o">~</span><span class="n">g</span><span class="o">.</span><span class="n">judge</span><span class="p">[</span><span class="o">~</span><span class="n">g</span><span class="o">.</span><span class="n">key</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">3</span><span class="p">)})</span>
+<span class="n">RESULTS</span><span class="p">[</span><span class="s2">"judge_vs_code"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>answers</th>
+      <th>n</th>
+      <th>agreement</th>
+      <th>kappa</th>
+      <th>kappa 95%</th>
+      <th>judge passes right answers (sensitivity)</th>
+      <th>judge fails wrong answers (specificity)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>all NVIDIA answers</td>
+      <td>628</td>
+      <td>0.904</td>
+      <td>0.777</td>
+      <td>(0.722, 0.826)</td>
+      <td>0.902</td>
+      <td>0.911</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>by muse-glimmer-1.5-fp8-low</td>
+      <td>382</td>
+      <td>0.901</td>
+      <td>0.710</td>
+      <td>(0.622, 0.791)</td>
+      <td>0.918</td>
+      <td>0.833</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>by qwen3.5-4b</td>
+      <td>246</td>
+      <td>0.911</td>
+      <td>0.820</td>
+      <td>(0.742, 0.886)</td>
+      <td>0.868</td>
+      <td>0.971</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><strong>How to read it.</strong> <code>sensitivity</code> 0.90: nine of ten right answers are accepted. <code>specificity</code> 0.91: nine of ten wrong ones are rejected. Look at the second line: with the large model's answers it is only 0.83. A wrong answer that is well written gets through more easily.</p>
+<h2>5. The reward model on pairs</h2>
+<p>For each question with one right and one wrong answer, it gives both a score. It is right if the right answer scores higher. One suspicion has to be checked: such models tend to like long answers. So the second line only keeps the pairs in which the <em>wrong</em> answer is the longer one.</p>
+<div class="cell"><details><summary><span lang="en">40 lines of code</span><span lang="zh-CN">40 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForSequenceClassification</span>
+
+<span class="n">RM</span> <span class="o">=</span> <span class="s2">"Kreflux-AI/Kreflux-Reward-9B"</span>
+<span class="n">rtok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">RM</span><span class="p">)</span>
+<span class="n">rtok</span><span class="o">.</span><span class="n">truncation_side</span> <span class="o">=</span> <span class="s2">"left"</span>
+<span class="n">rm</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">RM</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bfloat16</span><span class="p">,</span> <span class="n">device_map</span><span class="o">=</span><span class="p">{</span><span class="s2">""</span><span class="p">:</span> <span class="mi">0</span><span class="p">})</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
+
+
+<span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">reward</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">answer</span><span class="p">):</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">rtok</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">([{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"assistant"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">answer</span><span class="p">}],</span>
+                                    <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">enable_thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">enc</span> <span class="o">=</span> <span class="n">rtok</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">rm</span><span class="p">(</span><span class="o">**</span><span class="n">enc</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+
+
+<span class="n">pairs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">tid</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"task_id"</span><span class="p">):</span>
+    <span class="n">good</span><span class="p">,</span> <span class="n">bad</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">key</span> <span class="o">&amp;</span> <span class="n">g</span><span class="o">.</span><span class="n">judge</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="o">~</span><span class="n">g</span><span class="o">.</span><span class="n">key</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">g</span><span class="o">.</span><span class="n">judge</span><span class="p">]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">good</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">):</span>  <span class="c1"># one pair per task, so a task answered by five models does not count six times</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">good</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bad</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">ra</span><span class="p">,</span> <span class="n">rb</span> <span class="o">=</span> <span class="n">reward</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">question</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">answer</span><span class="p">),</span> <span class="n">reward</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">question</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">answer</span><span class="p">)</span>
+        <span class="n">pairs</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">tid</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">:</span> <span class="n">ra</span><span class="p">,</span> <span class="s2">"wrong"</span><span class="p">:</span> <span class="n">rb</span><span class="p">,</span> <span class="s2">"rm_right"</span><span class="p">:</span> <span class="n">ra</span> <span class="o">&gt;</span> <span class="n">rb</span><span class="p">,</span>
+                      <span class="s2">"wrong_is_longer"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">answer</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">answer</span><span class="p">)})</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+<span class="n">pairs</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-reward-pairs.jsonl"</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"all pairs"</span><span class="p">,</span> <span class="n">pairs</span><span class="p">),</span> <span class="p">(</span><span class="s2">"wrong answer is longer"</span><span class="p">,</span> <span class="n">pairs</span><span class="p">[</span><span class="n">pairs</span><span class="o">.</span><span class="n">wrong_is_longer</span><span class="p">]),</span>
+                <span class="o">*</span><span class="p">((</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2"> pairs"</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"source"</span><span class="p">))]:</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">):</span>
+        <span class="n">boot</span> <span class="o">=</span> <span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">rm_right</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">))]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2000</span><span class="p">)]</span>
+        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"pairs"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"n"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">),</span> <span class="s2">"reward picks the right answer"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">rm_right</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">3</span><span class="p">),</span>
+                     <span class="s2">"95</span><span class="si">% i</span><span class="s2">nterval"</span><span class="p">:</span> <span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">boot</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">)),</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">boot</span><span class="p">,</span> <span class="mf">0.975</span><span class="p">)),</span> <span class="mi">3</span><span class="p">)),</span>
+                     <span class="s2">"picking the longer answer"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">((</span><span class="o">~</span><span class="n">g</span><span class="o">.</span><span class="n">wrong_is_longer</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="mi">3</span><span class="p">)})</span>
+<span class="n">RESULTS</span><span class="p">[</span><span class="s2">"reward_pairs"</span><span class="p">]</span> <span class="o">=</span> <span class="n">rows</span>
+<span class="k">del</span> <span class="n">rm</span>
+<span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">empty_cache</span><span class="p">()</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div></details><div class=out><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>pairs</th>
+      <th>n</th>
+      <th>reward picks the right answer</th>
+      <th>95% interval</th>
+      <th>picking the longer answer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>all pairs</td>
+      <td>62</td>
+      <td>0.839</td>
+      <td>(0.742, 0.919)</td>
+      <td>0.774</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>wrong answer is longer</td>
+      <td>14</td>
+      <td>0.571</td>
+      <td>(0.286, 0.857)</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>nemotron-rl pairs</td>
+      <td>43</td>
+      <td>0.860</td>
+      <td>(0.744, 0.953)</td>
+      <td>0.814</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>xbrl pairs</td>
+      <td>19</td>
+      <td>0.789</td>
+      <td>(0.579, 0.947)</td>
+      <td>0.684</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><strong>How to read it.</strong> 84% on all pairs sounds fine. But <em>always picking the longer answer</em> would already give 77%. In the 14 pairs in which the wrong answer is longer, the reward model is right 8 times.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">held</span> <span class="o">=</span> <span class="n">pool</span><span class="p">[</span><span class="o">~</span><span class="n">pool</span><span class="o">.</span><span class="n">file</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"07-"</span><span class="p">)]</span>  <span class="c1"># held-out answers only: the 50 you label on 12-26 come from here</span>
+<span class="n">held</span><span class="o">.</span><span class="n">to_json</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-judge-scores.jsonl"</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">RESULTS</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">held</span><span class="p">),</span> <span class="s2">"held-out answers saved with code grade and judge verdict"</span><span class="p">)</span></pre></div><div class=out><pre>445 held-out answers saved with code grade and judge verdict</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">write_manifest</span><span class="p">(</span>
+    <span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-manifest.json"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"instrument checks"</span><span class="p">,</span>
+    <span class="n">models</span><span class="o">=</span><span class="p">{</span><span class="s2">"groundedness"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"repo"</span><span class="p">:</span> <span class="n">GUARD</span><span class="p">,</span> <span class="s2">"revision"</span><span class="p">:</span> <span class="n">hf_revision</span><span class="p">(</span><span class="n">GUARD</span><span class="p">),</span> <span class="s2">"mode"</span><span class="p">:</span> <span class="s2">"no-think, P(yes) from log-probabilities"</span><span class="p">},</span>
+            <span class="s2">"reward"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"repo"</span><span class="p">:</span> <span class="n">RM</span><span class="p">,</span> <span class="s2">"revision"</span><span class="p">:</span> <span class="n">hf_revision</span><span class="p">(</span><span class="n">RM</span><span class="p">),</span> <span class="s2">"max_tokens"</span><span class="p">:</span> <span class="mi">4096</span><span class="p">}},</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">RT</span> <span class="o">/</span> <span class="s2">"response.jsonl"</span><span class="p">),</span> <span class="n">data_entry</span><span class="p">(</span><span class="n">RT</span> <span class="o">/</span> <span class="s2">"source_info.jsonl"</span><span class="p">)]</span>
+           <span class="o">+</span> <span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"14-manifest.json"</span><span class="p">,</span> <span class="s2">"14-judge-verdicts.jsonl"</span><span class="p">)],</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-judge-scores.jsonl"</span><span class="p">),</span> <span class="n">data_entry</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"11-reward-pairs.jsonl"</span><span class="p">)],</span>
+<span class="p">)</span></pre></div><div class=out><pre>manifest written: 11-manifest.json</pre><pre>{'schema': 'tradeassist-manifest/1',
+ 'kind': 'instrument checks',
+ 'models': {'groundedness': {'repo': 'ibm-granite/granite-guardian-4.1-8b',
+   'revision': 'ab01ccca5dcfb80246369a086a4a87a29198f5af',
+   'mode': 'no-think, P(yes) from log-probabilities'},
+  'reward': {'repo': 'Kreflux-AI/Kreflux-Reward-9B',
+   'revision': '3db13fcfcfdffdd976aaa961b08ff4dae4b16372',
+   'max_tokens': 4096}},
+ 'inputs': [{'file': 'response.jsonl',
+   'sha256': 'e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073',
+   'rows': 17790},
+  {'file': 'source_info.jsonl',
+   'sha256': '0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b',
+   'rows': 2965},
+  {'file': '14-manifest.json',
+   'sha256': 'b8349e3b32dafbf610e12b2fc5efe64a8c994e62470e692e642de47128ac93d6',
+   'rows': 115},
+  {'file': '14-judge-verdicts.jsonl',
+   'sha256': '55c838d841efa60367a9f8f5d9b09e84a92774dc912785f45d93e5030ce4f762',
+   'rows': 1424}],
+ 'outputs': [{'file': '11-judge-scores.jsonl',
+   'sha256': 'd543fd76a1421e3cf45a0aaba1b1310bfeb2c975cb662ae34131b029eaf35301',
+   'rows': 445},
+  {'file': '11-reward-pairs.jsonl',
+   'sha256': '5eb94903cadf3534081ed203476dafb0276fef02d4c2a0b393bbcec8e306e76a',
+   'rows': 62}],
+ 'code_commit': '9c705ca8f2c8065476834dfd676bd66c2f6628c1',
+ 'notebook': {'file': '11_judges.ipynb',
+  'cells_sha256': '84d11d4b20137c6c2156746be924e7e3126e4193a11468c3620ad35c9646981d'},
+ 'hardware': 'NVIDIA A100-SXM4-40GB',
+ 'libraries': {'torch': '2.14.0',
+  'transformers': '5.24.1',
+  'peft': '0.22.0',
+  'trl': '1.20.0',
+  'sentence-transformers': '6.3.0',
+  'vllm': '0.35.0',
+  'datasets': '5.2.0',
+  'accelerate': '1.16.0',
+  'flash-linear-attention': '0.6.2',
+  'tradeassist-sim': '0.0.1',
+  'python': '3.13.18'},
+ 'created': '2026-12-22T17:54:48+00:00'}</pre></div></div><h2>What follows from this</h2>
+<ul>
+<li>An instrument earns trust by being compared with something you trust more, on the same cases, with its two kinds of mistakes reported separately.</li>
+<li>The judge is good enough for comparing two versions, and not good enough to decide about a single answer.</li>
+<li>The reward model leans towards length: when the wrong answer is longer, it is hardly better than a coin.</li>
+<li>And look at the <em>cases</em> behind a number before you believe it. Both early mistakes were found by reading.</li>
+</ul>
+<p>On <a href="../12_be_the_judge/index.html">day 12</a> you grade fifty of these answers yourself.</p>
+</article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

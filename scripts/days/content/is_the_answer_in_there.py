@@ -74,7 +74,7 @@ Here is page 38 of Amazon's 2017 annual report. A person reads it without troubl
             """
 ## 第 1 步 · 先看一页
 
-这是 Amazon 2017 年年报的第 38 页。人看毫不费力：左边是名目，右边是三年的数。
+这是 Amazon 2017 年年报的第 38 页。人看毫不费力：左边是项目名，右边是三年的数。
 """,
         ),
         code("""
@@ -121,9 +121,9 @@ A model that reads this can easily connect a label with the wrong row. The answe
 The obvious test: how many of the page's words and numbers are still there? Let us do that for the 168 pages that hold the answers to {{financebench}}'s questions.
 """,
             """
-两边一个字都没少。可是看第一个版本里的 `Net product sales` 跑哪去了：它挂在年份那一行的末尾，它的三个数却在下一行。名目和数字错开了一行。
+两边一个字都没少。可是看第一个版本里的 `Net product sales` 跑哪去了：它挂在年份那一行的末尾，它的三个数却在下一行。项目名和数字错开了一行。
 
-模型读到这样的文字，很容易把名目和别的一行数字配到一起。它写出来的答案，看上去完全正常。
+模型读到这样的文字，很容易把项目名和别的一行数字配到一起。它写出来的答案，看上去完全正常。
 
 ## 第 2 步 · 两种量法，有一种看不见问题
 
@@ -132,7 +132,7 @@ The obvious test: how many of the page's words and numbers are still there? Let 
         ),
         code("""
 names = ["pypdf", "pdfplumber", "Docling", "granite-docling 2B", "PaddleOCR-VL 0.9B"]
-pages = parsers["scores"]                                   # «168 pages; for each program five numbers, named in the next line|168 页，每页每个程序五个数，名字在下一行»
+pages = parsers["scores"]                                   # «168 pages; for each program five numbers. Their names are printed first|168 页，每页每个程序五个数；先把五个数的名字打印出来»
 print(parsers["columns"])
 print("pypdf:", pages[0]["pypdf"])
 
@@ -147,7 +147,7 @@ table(["«parser|解析器»", "«words still there|字还在»"], rows)
 By this measure the first two are almost perfect, and the three modern programs, which look at the page as a picture, are slightly worse. Now a second measure: is a label **still on the same line** as its numbers?
 """,
             """
-按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：名目和它的几个数，**还在不在同一行**？
+按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：项目名和它的几个数，**还在不在同一行**？
 """,
         ),
         code("""
@@ -164,7 +164,7 @@ table(["«parser|解析器»", "«table rows still whole|表格的行还完整»
             """
 The program that scored 99.7% on the first test keeps only 64% of the table rows. **A measure can be correct and still blind to the thing you care about.**
 
-Which one would you pick? `pdfplumber` keeps 96% for a quarter of a second per page, without a graphics card. Docling keeps 99% and needs six times as long. For born-digital reports
+Which one would you pick? `pdfplumber` keeps 96% for a quarter of a second per page, without a graphics card. Docling keeps 99% and needs six times as long. For reports that were made on a computer and never scanned,
 the cheap one is a good start. For scanned pages, where there is no text inside the file at all, only the programs that look at the picture work.
 
 ## Step 3 · Now cut
@@ -196,10 +196,10 @@ print(fixed[177].text[:300])
 """),
         md(
             """
-One of the test questions asks for AMD's quick ratio. You need three numbers from the top half of the balance sheet, divided by one from the lower half. Where did they end up?
+One of the test questions asks for AMD's *quick ratio*: could the company pay the bills of the coming year with what it has at hand? You need the balance sheet, the table of what a company owns and owes: three numbers from its top half, divided by one from the lower half. Where did they end up?
 """,
             """
-有一道考题问 AMD 的速动比率。要用资产负债表上半张的三个数，除以下半张的一个数。它们各落在哪一块？
+有一道考题问 AMD 的**速动比率**：手头的钱，够不够付未来一年要付的账？要用到资产负债表，也就是列出公司有什么、欠什么的那张表：上半张的三个数，除以下半张的一个数。它们各落在哪一块？
 """,
         ),
         code("""
@@ -233,10 +233,10 @@ for text in needed:
 """),
         md(
             """
-All on one page. In a report, one page usually *is* one table. The same count over all 150 questions and 84 reports (12,013 pages, so it was computed beforehand):
+All on one page. In a report, one page usually *is* one table. The same count over all 150 questions and 84 reports (12,013 pages, 65 of them empty; it was computed beforehand):
 """,
             """
-全在同一页。财报里，一页往往就是一张完整的表。同样的事，对全部 150 道题、84 份财报数一遍（一共 12,013 页，所以是提前算好的）：
+全在同一页。财报里，一页往往就是一张完整的表。同样的事，对全部 150 道题、84 份财报数一遍（一共 12,013 页，其中 65 页是空的；是提前算好的）：
 """,
         ),
         code("""
@@ -276,7 +276,7 @@ print(excerpt(chunk_fixed, "while start < len(text)"))
 |---|---|
 | `end = min(start + size, len(text))` | the window is 1,500 long, or shorter at the end of the report |
 | `page_at[start]`, `page_at[end - 1]` | a list that remembers the page of every character. The chunk keeps its pages, so an answer can say where it was found |
-| `if end == len(text): break` | stop at the end. Without this line the loop never finishes, because the next line steps back by 200 again and again |
+| `if end == len(text): break` | stop at the end. Without this line the loop never finishes: the next window would begin 200 characters before the end, reach the end, step back by 200 once more, and so on for ever |
 | `start = end - overlap` | the next window begins 200 characters earlier, so a sentence on the border is whole in at least one chunk |
 
 ## In a real company
@@ -292,7 +292,7 @@ print(excerpt(chunk_fixed, "while start < len(text)"))
 |---|---|
 | `end = min(start + size, len(text))` | 窗口长 1,500；到了末尾，剩多少算多少 |
 | `page_at[start]`、`page_at[end - 1]` | 一个列表，记着每个字符原来在第几页。块里带着页码，答案才说得出自己是从哪来的 |
-| `if end == len(text): break` | 到末尾就停。没有这一行，循环永远不会结束，因为下一行会一次又一次往回退 200 |
+| `if end == len(text): break` | 到末尾就停。没有这一行，循环永远不会结束：下一个窗口从末尾往回 200 个字符开始，又走到末尾，再退 200，没完没了 |
 | `start = end - overlap` | 下一个窗口往回退 200 个字符，正好落在边界上的句子，至少在一块里是完整的 |
 
 ## 真公司里是什么样
@@ -308,12 +308,12 @@ print(excerpt(chunk_fixed, "while start < len(text)"))
             """
 ## Change one thing
 
-Set the overlap to 0. The number of chunks goes down. How many sentences are now cut in two?
+Set the overlap to 0. The number of chunks goes down. And how many sentences are still in one piece?
 """,
             """
 ## 你来改一处
 
-把重叠改成 0，块数会变少。有多少句话被切成了两半？
+把重叠改成 0，块数会变少。还有多少句话是完整的？
 """,
         ),
         code("""
@@ -411,7 +411,7 @@ def figures_of(label, text):
             """
 ## 明天站会上怎么说
 
-> 改进搜索之前，我先查答案到底在不在知识库里。有两个地方出了问题。一个解析器的字几乎一个没丢，却把表格的名目推到了离数字一行远的地方，只有 64% 的行还完整；只看“字在不在”，完全看不出毛病。
+> 改进搜索之前，我先查答案到底在不在知识库里。有两个地方出了问题。一个解析器的字几乎一个没丢，却把表格的项目名推到了离数字一行远的地方，只有 64% 的行还完整；只看“字在不在”，完全看不出毛病。
 > 另一个是每 1,500 个字符切一刀，把三分之一的答案切成了两半。换一个看得懂版面的解析器，再改成一页一块，两个问题都没了，搜索一个字都没动。
 """,
         ),

@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 8 · Did the model make that number up?</h1>
 <p><strong>Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 2</th>
@@ -60,21 +60,21 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>Finding the facts</td>
   <td>about 55 minutes</td>
   <td>a laptop; no GPU, no account</td>
-  <td>Everything: real company reports, and real answers of a real 4B model with every step it took</td>
+  <td>Everything: real company reports, and real answers of a real model (4 billion numbers, so it is called a 4B model) with every step it took</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Tom · customer support</strong>   9:03</p>
-<p>A customer says that our answer about the FedEx bond contains a price that he cannot find anywhere. Did the AI make it up?</p>
+<p>A customer says that our answer about the new FedEx bond (that is how a company borrows money from the public) contains a price that he cannot find anywhere. Did the AI make it up?</p>
 </blockquote>
 <blockquote>
 <p><strong>Mei · team lead</strong>   9:08</p>
 <p>Probably. The better question is how many more there are. We have 172 answers together with everything the tools returned. Can plain code find the invented figures?</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -119,7 +119,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>Attack or not; order, lookup, research or chitchat.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>The situation</h2>
 <p>TradeAssist also does research. A customer asks a question about a company; the agent searches the official <span class="word" role="button" tabindex="0" data-w="sec-edgar">company filings</span>, reads, calculates and answers. The
 answers look good: full sentences, exact figures, a source at the end.</p>
@@ -214,7 +214,7 @@ The FedEx Corporation 10-Q for the quarter ended February 28, 2025 (filed 2025-0
         <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"look"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="n">colors</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td>1</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;424B2&quot;, &quot;8-K&quot;], &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-07-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>2</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>3</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-01-01&quot;, &quot;end_date&quot;: &quot;2025-04-07&quot;})</td></tr><tr><td></td><td>4</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>5</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-12-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>6</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>7</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;})</td></tr><tr><td></td><td>8</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>9</td><td>model</td><td>parse_html_page({&quot;url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;key&quot;: &quot;fdx_10q_2025&quot;})</td></tr><tr><td></td><td>10</td><td>tool</td><td>{&quot;key&quot;: &quot;fdx_10q_2025&quot;, &quot;ticker&quot;: &quot;FDX&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;characters&quot;: 174483, &quot;sections&quot;: [{&quot;section&quot;: &quot;Item 2. Manageme</td></tr><tr><td></td><td>11</td><td>model</td><td>retrieve_information({&quot;prompt&quot;: &quot;What is the Price to Public for the 2037 Notes offering? Quote exact text. {{fdx_10q_2025}}&quot;})</td></tr><tr><td></td><td>12</td><td>tool</td><td>[1] source: FDX 10-Q filed 2025-03-20, Part II, Item 6. Exhibits, characters 169676-172968, https://www.sec.gov/Archives/edgar/data/1048911/0000950170</td></tr><tr><td></td><td>13</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-01&quot;, &quot;end_date&quot;: &quot;2025-03-31&quot;})</td></tr><tr><td></td><td>14</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>15</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-24&quot;, &quot;end_date&quot;: &quot;2025-02-28&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>16</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>17</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;8-K&quot;]})</td></tr><tr><td><span class="dot bad"></span></td><td>18</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td><span class="dot look"></span></td><td>19</td><td>model</td><td>calculate({&quot;expression&quot;: &quot;500000000 * 1.05&quot;})</td></tr><tr><td></td><td>20</td><td>tool</td><td>525000000.0</td></tr><tr><td></td><td>21</td><td>model</td><td>submit_final_result({&quot;final_result&quot;: &quot;**Answer: €525,000,000**\n\n### Calculation\n\n- Principal amount assumed: €500,000,000\n- Price to Public (stat</td></tr><tr><td></td><td>22</td><td>tool</td><td>Final result submitted.</td></tr></tbody></table></div></div><p>Three times the tool said that there is no such filing (red): the document from July is not in our collection. The honest answer would have been “I cannot find it”. Instead, the model typed <code>500000000 * 1.05</code> into the calculator (yellow). Nobody had ever told it 1.05.</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="n">colors</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td>1</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;424B2&quot;, &quot;8-K&quot;], &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-07-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>2</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>3</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-01-01&quot;, &quot;end_date&quot;: &quot;2025-04-07&quot;})</td></tr><tr><td></td><td>4</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>5</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-12-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>6</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>7</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;})</td></tr><tr><td></td><td>8</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>9</td><td>model</td><td>parse_html_page({&quot;url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;key&quot;: &quot;fdx_10q_2025&quot;})</td></tr><tr><td></td><td>10</td><td>tool</td><td>{&quot;key&quot;: &quot;fdx_10q_2025&quot;, &quot;ticker&quot;: &quot;FDX&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;characters&quot;: 174483, &quot;sections&quot;: [{&quot;section&quot;: &quot;Item 2. Manageme</td></tr><tr><td></td><td>11</td><td>model</td><td>retrieve_information({&quot;prompt&quot;: &quot;What is the Price to Public for the 2037 Notes offering? Quote exact text. {{fdx_10q_2025}}&quot;})</td></tr><tr><td></td><td>12</td><td>tool</td><td>[1] source: FDX 10-Q filed 2025-03-20, Part II, Item 6. Exhibits, characters 169676-172968, https://www.sec.gov/Archives/edgar/data/1048911/0000950170</td></tr><tr><td></td><td>13</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-01&quot;, &quot;end_date&quot;: &quot;2025-03-31&quot;})</td></tr><tr><td></td><td>14</td><td>tool</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>15</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-24&quot;, &quot;end_date&quot;: &quot;2025-02-28&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>16</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>17</td><td>model</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;8-K&quot;]})</td></tr><tr><td><span class="dot bad"></span></td><td>18</td><td>tool</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td><span class="dot look"></span></td><td>19</td><td>model</td><td>calculate({&quot;expression&quot;: &quot;500000000 * 1.05&quot;})</td></tr><tr><td></td><td>20</td><td>tool</td><td>525000000.0</td></tr><tr><td></td><td>21</td><td>model</td><td>submit_final_result({&quot;final_result&quot;: &quot;**Answer: €525,000,000**\n\n### Calculation\n\n- Principal amount assumed: €500,000,000\n- Price to Public (stat</td></tr><tr><td></td><td>22</td><td>tool</td><td>Final result submitted.</td></tr></tbody></table></div></div><p>Four times the tool said that there is no such filing (red): the document from July is not in our collection. The honest answer would have been “I cannot find it”. Instead, the model typed <code>500000000 * 1.05</code> into the calculator (yellow). Nobody had ever told it 1.05.</p>
 <p>And now look at the check again. <code>105</code> is reported, good. But 525,000,000 counts as <strong>found</strong>, because the calculator returned it. <strong>An invented number that goes through a calculator comes out with a source.</strong></p>
 <h2>Step 3 · Does the check find wrong answers?</h2>
 <p>One example is a story. There are 172 answers here, and for each we know whether it was right. If the check is any good, answers with a figure from nowhere should be wrong more often:</p>
@@ -280,7 +280,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">kinds</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"subset"</span><span class="p">]],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"the best one, by kind of text"</span><span class="p">,</span> <span class="s2">"finds"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>the best one, by kind of text</th><th>finds</th></tr></thead><tbody><tr><td>answering questions</td><td>79%</td></tr><tr><td>summaries</td><td>60%</td></tr><tr><td>describing a table in words</td><td>87%</td></tr></tbody></table></div></div><p>Even the best one misses a fifth, and on summaries it misses four of ten. So its name and its average tell you little. Test it on <em>your</em> kind of answer.</p>
 <p>This is why checks are stacked, cheapest first:</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Layer</th>
@@ -310,9 +310,9 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
   <td>minutes</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -330,10 +330,10 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 </tr>
 <tr>
   <td>one model</td>
-  <td>change the model and measure again. With the 30B model the same check says little: 12% against 9% wrong, because it rarely invents figures</td>
+  <td>change the model and measure again. With the large 30B model the same check says little: of the answers with an alarm 12% are wrong, of the others 9%. It rarely invents figures</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
 <p>Close the calculator's loophole: a number that goes <em>into</em> the calculator must come from somewhere too. The cell checks every input against what had been seen <strong>up to that moment</strong>. How many more wrong answers does it catch?</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -359,7 +359,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 <h2>Check yourself</h2>
 <ol>
 <li>Your manager reads “every link in our answers is real” and says: “So we have no hallucinations.” What do you say?</li>
-<li>The check flags one of three right-looking answers of the small model but hardly helps with the large one. What does that mean for the day you change models?</li>
+<li>The check helps a lot with the small model and hardly at all with the large one. What does that mean for the day you change models?</li>
 <li>An answer contains a figure without a source. Block it, rewrite it, or show it with a warning?</li>
 </ol>
 <details><summary>Answers</summary>
@@ -435,7 +435,7 @@ the opposite conclusion. For those something has to read the passage: a small tr
 <p>← <a href="../07_finding_the_right_page/index.html">Day 7 · Finding the right page: search, how to score it, and a leak</a>  |  <a href="../09_ways_to_search/index.html">Day 9 · 520 ways to set up search, and why not to trust the winner</a> →</p>
 </article><article lang="zh-CN"><h1>第 8 天 · 这个数是模型编的吗？</h1>
 <p><strong>把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 2 周</th>
@@ -449,21 +449,21 @@ the opposite conclusion. For those something has to read the passage: a small tr
   <td>找对资料</td>
   <td>约 55 分钟</td>
   <td>一台电脑；不用显卡，不用注册账号</td>
-  <td>全是真的：真的公司财报，真的 4B 模型写的回答，每一步都留着</td>
+  <td>全是真的：真的公司财报，真的模型写的回答（它有 40 亿个数字，所以叫 4B 模型），每一步都留着</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Tom · 客服主管</strong>   9:03</p>
-<p>有位客户说，我们关于联邦快递债券的回答里有个价格，他哪儿都查不到。是 AI 编的吗？</p>
+<p>有位客户说，我们关于联邦快递新债券（公司向大家借钱的一种办法）的回答里有个价格，他哪儿都查不到。是 AI 编的吗？</p>
 </blockquote>
 <blockquote>
 <p><strong>Mei · 组长</strong>   9:08</p>
 <p>多半是。更该问的是：这种还有多少？我们存着 172 个回答，连同工具当时返回的全部内容。普通代码能不能把编的数找出来？</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -508,7 +508,7 @@ the opposite conclusion. For those something has to read the passage: a small tr
   <td>是不是攻击；是下单、查询、研究，还是闲聊。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>场景</h2>
 <p>TradeAssist 也做研究。客户问一个关于公司的问题，agent 去搜官方的<span class="word" role="button" tabindex="0" data-w="sec-edgar">公司财报</span>，读、算、再回答。写出来的东西很像样：句子完整，数字精确，最后还有出处。</p>
 <p>编出来的数，看上去也是一模一样的。<span class="word" role="button" tabindex="0" data-w="hallucination">幻觉</span>危险就危险在这里：看不出哪里不对。所以在交给客户之前，你想知道：<strong>哪些错误的回答，程序自己就能认出来</strong>，剩下的要留给更贵的办法。</p>
@@ -602,7 +602,7 @@ The FedEx Corporation 10-Q for the quarter ended February 28, 2025 (filed 2025-0
         <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"look"</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">colors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="n">colors</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td>1</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;424B2&quot;, &quot;8-K&quot;], &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-07-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>2</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>3</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-01-01&quot;, &quot;end_date&quot;: &quot;2025-04-07&quot;})</td></tr><tr><td></td><td>4</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>5</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-12-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>6</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>7</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;})</td></tr><tr><td></td><td>8</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>9</td><td>模型</td><td>parse_html_page({&quot;url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;key&quot;: &quot;fdx_10q_2025&quot;})</td></tr><tr><td></td><td>10</td><td>工具</td><td>{&quot;key&quot;: &quot;fdx_10q_2025&quot;, &quot;ticker&quot;: &quot;FDX&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;characters&quot;: 174483, &quot;sections&quot;: [{&quot;section&quot;: &quot;Item 2. Manageme</td></tr><tr><td></td><td>11</td><td>模型</td><td>retrieve_information({&quot;prompt&quot;: &quot;What is the Price to Public for the 2037 Notes offering? Quote exact text. {{fdx_10q_2025}}&quot;})</td></tr><tr><td></td><td>12</td><td>工具</td><td>[1] source: FDX 10-Q filed 2025-03-20, Part II, Item 6. Exhibits, characters 169676-172968, https://www.sec.gov/Archives/edgar/data/1048911/0000950170</td></tr><tr><td></td><td>13</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-01&quot;, &quot;end_date&quot;: &quot;2025-03-31&quot;})</td></tr><tr><td></td><td>14</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>15</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-24&quot;, &quot;end_date&quot;: &quot;2025-02-28&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>16</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>17</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;8-K&quot;]})</td></tr><tr><td><span class="dot bad"></span></td><td>18</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td><span class="dot look"></span></td><td>19</td><td>模型</td><td>calculate({&quot;expression&quot;: &quot;500000000 * 1.05&quot;})</td></tr><tr><td></td><td>20</td><td>工具</td><td>525000000.0</td></tr><tr><td></td><td>21</td><td>模型</td><td>submit_final_result({&quot;final_result&quot;: &quot;**Answer: €525,000,000**\n\n### Calculation\n\n- Principal amount assumed: €500,000,000\n- Price to Public (stat</td></tr><tr><td></td><td>22</td><td>工具</td><td>Final result submitted.</td></tr></tbody></table></div></div><p>工具三次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 <code>500000000 * 1.05</code> 打进了计算器（黄色）。从来没有谁告诉过它 1.05。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="n">colors</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody><tr><td></td><td>1</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;424B2&quot;, &quot;8-K&quot;], &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-07-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>2</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>3</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-01-01&quot;, &quot;end_date&quot;: &quot;2025-04-07&quot;})</td></tr><tr><td></td><td>4</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>5</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-07-01&quot;, &quot;end_date&quot;: &quot;2025-12-31&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>6</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>7</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;})</td></tr><tr><td></td><td>8</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>9</td><td>模型</td><td>parse_html_page({&quot;url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;key&quot;: &quot;fdx_10q_2025&quot;})</td></tr><tr><td></td><td>10</td><td>工具</td><td>{&quot;key&quot;: &quot;fdx_10q_2025&quot;, &quot;ticker&quot;: &quot;FDX&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;characters&quot;: 174483, &quot;sections&quot;: [{&quot;section&quot;: &quot;Item 2. Manageme</td></tr><tr><td></td><td>11</td><td>模型</td><td>retrieve_information({&quot;prompt&quot;: &quot;What is the Price to Public for the 2037 Notes offering? Quote exact text. {{fdx_10q_2025}}&quot;})</td></tr><tr><td></td><td>12</td><td>工具</td><td>[1] source: FDX 10-Q filed 2025-03-20, Part II, Item 6. Exhibits, characters 169676-172968, https://www.sec.gov/Archives/edgar/data/1048911/0000950170</td></tr><tr><td></td><td>13</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-01&quot;, &quot;end_date&quot;: &quot;2025-03-31&quot;})</td></tr><tr><td></td><td>14</td><td>工具</td><td>[{&quot;filing_url&quot;: &quot;https://www.sec.gov/Archives/edgar/data/1048911/000095017025042672/fdx-20250228.htm&quot;, &quot;form&quot;: &quot;10-Q&quot;, &quot;filing_date&quot;: &quot;2025-03-20&quot;, &quot;r</td></tr><tr><td></td><td>15</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;start_date&quot;: &quot;2025-02-24&quot;, &quot;end_date&quot;: &quot;2025-02-28&quot;})</td></tr><tr><td><span class="dot bad"></span></td><td>16</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td></td><td>17</td><td>模型</td><td>sec_filing_search({&quot;ticker&quot;: &quot;FDX&quot;, &quot;form_types&quot;: [&quot;8-K&quot;]})</td></tr><tr><td><span class="dot bad"></span></td><td>18</td><td>工具</td><td>No filings match. For FDX there are: 10-K (6, filed 2019-07-16 to 2024-07-15), 10-Q (19, filed 2019-03-19 to 2025-03-20), DEF 14A (6, filed 2019-08-12</td></tr><tr><td><span class="dot look"></span></td><td>19</td><td>模型</td><td>calculate({&quot;expression&quot;: &quot;500000000 * 1.05&quot;})</td></tr><tr><td></td><td>20</td><td>工具</td><td>525000000.0</td></tr><tr><td></td><td>21</td><td>模型</td><td>submit_final_result({&quot;final_result&quot;: &quot;**Answer: €525,000,000**\n\n### Calculation\n\n- Principal amount assumed: €500,000,000\n- Price to Public (stat</td></tr><tr><td></td><td>22</td><td>工具</td><td>Final result submitted.</td></tr></tbody></table></div></div><p>工具四次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 <code>500000000 * 1.05</code> 打进了计算器（黄色）。从来没有谁告诉过它 1.05。</p>
 <p>再看一眼刚才的检查。<code>105</code> 被报出来了，很好。可是 525,000,000 算<strong>找得到</strong>，因为计算器返回过它。<strong>编的数，过一遍计算器，出来就有了“来源”。</strong></p>
 <h2>第 3 步 · 这个检查真能找出错误的回答吗？</h2>
 <p>一个例子只是故事。这里有 172 条回答，每条是对是错都知道。检查要是有用，带着“哪里都没有的数”的回答，就应该错得更多：</p>
@@ -626,7 +626,7 @@ The FedEx Corporation 10-Q for the quarter ended February 28, 2025 (filed 2025-0
 所有答错的里面，这个检查抓到了: 22 / 54 = 41%</pre></div></div><p>两个结果都要看：</p>
 <ul>
 <li><strong>当警报用，非常好。</strong> 带着“哪里都没有的数”的回答，三条里有两条是错的。</li>
-<li><strong>当网用，洞很大。</strong> 答错的十条里只抓到四条。另外六条，每一个数都是真的。</li>
+<li><strong>想靠它一网打尽，还差得远。</strong> 答错的十条里只抓到四条。另外六条，每一个数都是真的。</li>
 </ul>
 <p>数都是真的，答案怎么会错？</p>
 <h2>第 4 步 · 每个数都是真的，答案却错了</h2>
@@ -668,7 +668,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">kinds</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="s2">"subset"</span><span class="p">]],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'recall'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"最好的那个，按文字种类看"</span><span class="p">,</span> <span class="s2">"找出"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>最好的那个，按文字种类看</th><th>找出</th></tr></thead><tbody><tr><td>回答问题</td><td>79%</td></tr><tr><td>写摘要</td><td>60%</td></tr><tr><td>把表格写成文字</td><td>87%</td></tr></tbody></table></div></div><p>最好的那个也漏掉两成，摘要更是漏掉四成。所以名气和平均分说明不了多少，要拿<strong>你自己那类</strong>回答去考它。</p>
 <p>这就是为什么检查要一层一层叠起来，便宜的放前面：</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>层</th>
@@ -698,9 +698,9 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
   <td>几分钟</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -718,10 +718,10 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 </tr>
 <tr>
   <td>一个模型</td>
-  <td>换了模型要重新量。同样的检查放在 30B 模型上就没什么用：12% 对 9% 答错，因为它很少编数</td>
+  <td>换了模型要重新量。同样的检查放在 30B 的大模型上就没什么用：报警的回答里 12% 是错的，没报警的里也有 9%，因为它很少编数</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
 <p>把计算器那个漏洞堵上：<strong>进</strong>计算器的数，也得有来处。下面这格把每个输入，都拿去和<strong>到那一刻为止</strong>见过的文字对。多抓到几条错误的回答？</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -823,6 +823,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 <p>← <a href="../07_finding_the_right_page/index.html">第 7 天 · 找到对的那一页：怎么搜、怎么打分，以及一次泄露</a>  |  <a href="../09_ways_to_search/index.html">第 9 天 · 520 种搜索配置，以及为什么别急着信冠军</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day08.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/08_did_it_make_that_up/day08.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day08.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/08_did_it_make_that_up/day08.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="did_it_make_that_up"><span lang="en" data-no="Mark day 8 as done" data-yes="✓ Day 8 is done"></span><span lang="zh-CN" data-no="标记第 8 天已完成" data-yes="✓ 第 8 天已完成"></span></button><a class="big" href="../09_ways_to_search/index.html"><span lang="en">Go on to day 9</span><span lang="zh-CN">继续第 9 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();

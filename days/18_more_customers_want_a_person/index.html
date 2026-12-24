@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 18 · More customers ask for a person</h1>
 <p><strong>The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 4</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The log is simulated, with a cause hidden in it. The method is the one used on real logs</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Alarm</strong>   9:10</p>
@@ -78,7 +78,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Nobody touches anything until we know what it is. You have the log of the last two weeks.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -105,7 +105,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="slice">slice</span></td>
   <td>A part of the cases looked at by itself: one tenant, one kind of request, one way of asking.</td>
-  <td>The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4.</td>
+  <td>The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4 (<a href="../19_a_bad_day_at_the_provider/index.html">day 19</a>).</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">tenant</span></td>
@@ -118,9 +118,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>It repairs what the new version broke, and nothing else.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -133,11 +133,11 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><strong>tables</strong></td>
   <td><code>log[&quot;firm&quot;]</code> is a column, <code>log[log[&quot;firm&quot;] == &quot;harbor&quot;]</code> keeps some rows, and <code>log.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean()</code> calculates the average for each firm.</td>
-  <td><code>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]}); print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
+  <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]})<br>print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
   <td><code>{'a': 0.5, 'b': 1.0}</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>More customers than usual are <span class="word" role="button" tabindex="0" data-w="hand-off">passed on to a person</span>. Tom wants to go back to the old version, now. Mei wants to know first.</p>
@@ -244,6 +244,7 @@ week 2: 1,407 / 12,000 = 11.7%</pre></div></div><p>From 7.8% to 11.7%. That is r
 <li>mix = change of its share × its average rate</li>
 <li>rate = change of its rate × its average share</li>
 </ul>
+<p>(Average means: halfway between the two weeks. Only then do the two parts add up exactly to the change.)</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Take the change apart: other customers came (mix), or the same kind went worse (rate)."""</span>
     <span class="n">share_1</span><span class="p">,</span> <span class="n">share_2</span><span class="p">,</span> <span class="n">rate_1</span><span class="p">,</span> <span class="n">rate_2</span> <span class="o">=</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
@@ -330,7 +331,7 @@ day version
 10  tools-v7  48.0    97
 11  tools-v7  45.0   101
 12  tools-v7  47.0    79
-13  tools-v7  47.0    90</pre></div></div><p>Now it is easy to see. <code>northbrook</code> is as always. <code>harbor</code> jumps from about 8% to nearly half, on <strong>day 10</strong>, the day on which <code>tools-v7</code> appears in the log. Harbor's orders are only one conversation in twenty; in the total they made just over one point. A fault that hits one firm hard is almost invisible in the average.</p>
+13  tools-v7  47.0    90</pre></div></div><p>Now it is easy to see. <code>northbrook</code> is as always. <code>harbor</code> jumps from about 8% to nearly half, on <strong>day 10</strong>, the day on which <code>tools-v7</code> appears in the log. Harbor sends one order in five, and its orders are only one conversation in twenty; in the total they made just over one point. A fault that hits one firm hard is almost invisible in the average.</p>
 <h2>Step 3 · What do the customers of harbor run into?</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">new_version</span> <span class="o">=</span> <span class="n">harbor</span><span class="p">[</span><span class="n">harbor</span><span class="p">[</span><span class="s2">"version"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"tools-v7"</span><span class="p">]</span>
 <span class="n">broken</span> <span class="o">=</span> <span class="n">new_version</span><span class="p">[</span><span class="n">new_version</span><span class="p">[</span><span class="s2">"handed over"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
@@ -350,7 +351,7 @@ could not find the filing                     10
 no answer after three tries                    9
 
 if harbor's orders went back to 8.0%: 142 fewer hand-offs in week 2
-the rate of the whole week would be 10.5%</pre></div></div><p>“account rules missing”. The new version of the tools was released without harbor's rules, so nearly every order limit check there fails.</p>
+the rate of the whole week would be 10.5%</pre></div></div><p>“account rules missing”. The new version of the tools was released without harbor's own limits (how much one order may cost), so the check has nothing to compare with and passes the case to a person.</p>
 <p><strong>Your report, in three sentences</strong>, before you open the example:</p>
 <details><summary>Example</summary>
 
@@ -359,7 +360,7 @@ the rate of the whole week would be 10.5%</pre></div></div><p>“account rules m
 
 <p>The last half-sentence is important. If you do not say it, on Tuesday someone will write: “You rolled back and it is still high. So it did not help!”</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -383,8 +384,12 @@ the rate of the whole week would be 10.5%</pre></div></div><p>“account rules m
   <td>repaired by going back</td>
   <td>plus a test which would have stopped the release: run each firm's rules against the new version</td>
 </tr>
+<tr>
+  <td>three sentences for the team</td>
+  <td>plus a <em>post-mortem</em> a few days later: a page on what happened, who was hit, why, and which test is new. Without names, because the aim is a better system and not a culprit</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
 <p>Split by <em>firm</em> instead of by kind of request. Do mix and rate still have the same size? What does that tell you?</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">parts</span> <span class="o">=</span> <span class="n">split</span><span class="p">(</span><span class="n">by</span><span class="p">(</span><span class="s2">"firm"</span><span class="p">,</span> <span class="n">log</span><span class="p">))</span>
@@ -407,7 +412,7 @@ from rate: +3.89</pre></div></div><p>Now everything seems to be “rate”. The 
 </details>
 
 <h2>Write it yourself</h2>
-<p>Next time you want the answer in a minute. Write <code>grew_most(log)</code>: which reason for a hand-off grew the most from week 1 to week 2?</p>
+<p>Next time you want to find this in a minute. Write <code>grew_most(log)</code>: which reason for a hand-off grew the most from week 1 to week 2?</p>
 <p>One way: keep the rows with <code>log[&quot;handed over&quot;] == 1</code>, then <code>groupby([&quot;reason&quot;, &quot;week&quot;]).size().unstack(&quot;week&quot;, fill_value=0)</code> gives a table with one row per reason and a column for each week. <code>x.idxmax()</code> is the name of the largest entry.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">grew_most</span><span class="p">(</span><span class="n">log</span><span class="p">):</span>
     <span class="c1"># your lines go here</span>
@@ -459,7 +464,7 @@ Since then we have an alarm for each firm.</p>
 <p>← <a href="../17_the_process_dies/index.html">Day 17 · The process dies in the middle of an order</a>  |  <a href="../19_a_bad_day_at_the_provider/index.html">Day 19 · A bad day at the model provider, and a release that looked fine</a> →</p>
 </article><article lang="zh-CN"><h1>第 18 天 · 转人工的客户变多了</h1>
 <p><strong>报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 4 周</th>
@@ -476,7 +481,7 @@ Since then we have an alarm for each firm.</p>
   <td>日志是模拟的，里面藏了一个原因。查的方法和查真实日志一样</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>报警系统</strong>   9:10</p>
@@ -491,7 +496,7 @@ Since then we have an alarm for each firm.</p>
 <p>查清楚之前，谁都不许动。最近两周的日志在你手里。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -503,7 +508,7 @@ Since then we have an alarm for each firm.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="incident">事故（incident）</span></td>
   <td>真实客户那边出了问题，得有人去查清楚是什么。</td>
-  <td>第 8、11、15 课就是三次事故。</td>
+  <td><a href="../10_a_memory_nobody_asked_for/index.html">第 10 天</a>、<a href="../13_the_score_went_up/index.html">第 13 天</a>、<a href="../18_more_customers_want_a_person/index.html">第 18 天</a>，就是三次事故。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="hand-off">转人工（hand-off）</span></td>
@@ -518,7 +523,7 @@ Since then we have an alarm for each firm.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="slice">切片（slice）</span></td>
   <td>单独拿出来看的一小部分：某一家客户、某一类请求、某一种问法。</td>
-  <td>总分只差 0.3 个点；“px 股票代码”这种问法，从 4 对 4 掉到 4 错 4。</td>
+  <td>总分只差 0.3 个点；“px 股票代码”这种问法，从四次全对变成四次全错（<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>）。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">租户（tenant）</span></td>
@@ -531,9 +536,9 @@ Since then we have an alarm for each firm.</p>
   <td>只能修好新版弄坏的东西，别的修不了。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -546,11 +551,11 @@ Since then we have an alarm for each firm.</p>
 <tr>
   <td><strong>表格</strong></td>
   <td><code>log[&quot;firm&quot;]</code> 是一列，<code>log[log[&quot;firm&quot;] == &quot;harbor&quot;]</code> 只留某些行，<code>log.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean()</code> 给每家公司各算一个平均。</td>
-  <td><code>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]}); print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
+  <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]})<br>print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
   <td><code>{'a': 0.5, 'b': 1.0}</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>比平时多得多的客户被<span class="word" role="button" tabindex="0" data-w="hand-off">转给了人工</span>。Tom 要求马上退回旧版，Mei 要先弄清楚。</p>
@@ -570,7 +575,7 @@ Since then we have an alarm for each firm.</p>
     1    4 northbrook   order tools-v6            0       
 
 第 1 周： 939 / 12,000 = 7.8%
-第 2 周： 1,407 / 12,000 = 11.7%</pre></div></div><p>从 7.8% 到 11.7%。这是真的，碰巧不可能差这么多。</p>
+第 2 周： 1,407 / 12,000 = 11.7%</pre></div></div><p>从 7.8% 到 11.7%。这是真的，差这么多，不会是碰巧。</p>
 <p><strong>先别往下看</strong>：写下<strong>两个</strong>完全不同的故事，都能产生这两个数。</p>
 <details><summary>比如</summary>
 
@@ -657,6 +662,7 @@ Since then we have an alarm for each firm.</p>
 <li>占比的部分 = 占比的变化 × 平均的转人工率</li>
 <li>比率的部分 = 转人工率的变化 × 平均的占比</li>
 </ul>
+<p>（“平均”指两个星期的中间值。只有这样取，两部分加起来才正好等于总的变化。）</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""把变化拆开：来的人不一样了（占比），还是同一类做得更差了（比率）。"""</span>
     <span class="n">share_1</span><span class="p">,</span> <span class="n">share_2</span><span class="p">,</span> <span class="n">rate_1</span><span class="p">,</span> <span class="n">rate_2</span> <span class="o">=</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
@@ -743,7 +749,7 @@ day version
 10  tools-v7  48.0    97
 11  tools-v7  45.0   101
 12  tools-v7  47.0    79
-13  tools-v7  47.0    90</pre></div></div><p>现在一眼就看出来了。<code>northbrook</code> 和平时一样。<code>harbor</code> 从 8% 左右一下跳到将近一半，就在<strong>第 10 天</strong>，日志里 <code>tools-v7</code> 第一次出现的那天。harbor 的下单只占全部对话的二十分之一，在总数里只值一个点出头。一个故障把一家公司打得很惨，在平均数里却几乎看不见。</p>
+13  tools-v7  47.0    90</pre></div></div><p>现在一眼就看出来了。<code>northbrook</code> 和平时一样。<code>harbor</code> 从 8% 左右一下跳到将近一半，就在<strong>第 10 天</strong>，日志里 <code>tools-v7</code> 第一次出现的那天。harbor 的下单占所有下单的五分之一，占全部对话的二十分之一，对总数的影响只有一个点出头。一个故障把一家公司打得很惨，在平均数里却几乎看不见。</p>
 <h2>第 3 步 · harbor 的客户碰到了什么？</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">new_version</span> <span class="o">=</span> <span class="n">harbor</span><span class="p">[</span><span class="n">harbor</span><span class="p">[</span><span class="s2">"version"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"tools-v7"</span><span class="p">]</span>
 <span class="n">broken</span> <span class="o">=</span> <span class="n">new_version</span><span class="p">[</span><span class="n">new_version</span><span class="p">[</span><span class="s2">"handed over"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span>
@@ -763,7 +769,7 @@ could not find the filing                     10
 no answer after three tries                    9
 
 如果 harbor 的下单回到 8.0%: 142 次转人工会消失
-整个第 2 周的比率会是 10.5%</pre></div></div><p>“account rules missing”（账户规则丢了）。新版工具发布的时候，没带上 harbor 的规则，所以那边几乎每次限额检查都过不了。</p>
+整个第 2 周的比率会是 10.5%</pre></div></div><p>“account rules missing”（账户规则丢了）。新版工具发布的时候，没带上 harbor 自己的限额（一张单最多能下多少钱），检查时没有东西可比，就转给了人工。</p>
 <p><strong>用三句话写你的报告</strong>，写完再打开例子：</p>
 <details><summary>例子</summary>
 
@@ -772,7 +778,7 @@ no answer after three tries                    9
 
 <p>最后半句很要紧。不说的话，周二就会有人写：“回滚了还是这么高，说明根本没用！”</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -796,8 +802,12 @@ no answer after three tries                    9
   <td>退回旧版就修好了</td>
   <td>还要加一个本该拦住它的测试：每家公司的规则，都拿新版跑一遍</td>
 </tr>
+<tr>
+  <td>三句话讲给团队听</td>
+  <td>几天以后再写一份<strong>复盘</strong>（post-mortem）：一页纸，写清楚发生了什么、影响了谁、为什么、新加了哪个测试。不点名，因为目的是把系统改好，不是找人背锅</td>
+</tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
 <p>不按请求种类拆，改成按<strong>公司</strong>拆。占比和比率还是一样大吗？这说明什么？</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">parts</span> <span class="o">=</span> <span class="n">split</span><span class="p">(</span><span class="n">by</span><span class="p">(</span><span class="s2">"firm"</span><span class="p">,</span> <span class="n">log</span><span class="p">))</span>
@@ -820,7 +830,7 @@ no answer after three tries                    9
 </details>
 
 <h2>自己写一段</h2>
-<p>下次你希望一分钟就查出来。写出 <code>grew_most(log)</code>：从第 1 周到第 2 周，哪个转人工的原因涨得最多？</p>
+<p>下次，你希望一分钟就能查出来。写出 <code>grew_most(log)</code>：从第 1 周到第 2 周，哪个转人工的原因涨得最多？</p>
 <p>一种做法：先留下 <code>log[&quot;handed over&quot;] == 1</code> 的行，再用 <code>groupby([&quot;reason&quot;, &quot;week&quot;]).size().unstack(&quot;week&quot;, fill_value=0)</code>，得到一张表，一行一个原因，一列一周。<code>x.idxmax()</code> 给出最大的那一项的名字。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">grew_most</span><span class="p">(</span><span class="n">log</span><span class="p">):</span>
     <span class="c1"># 你的代码写在这里</span>
@@ -869,15 +879,16 @@ no answer after three tries                    9
 
 <h2>今天的数据是怎么来的</h2>
 <p><code>two_weeks.csv.gz</code> 由 <code>scripts/days/make_samples.py</code> 生成：24,000 次模拟的对话，第 10 天埋了一个故障。</p>
-<p>← <a href="../17_the_process_dies/index.html">第 17 天 · 下单下到一半，进程死了</a>  |  <a href="../19_a_bad_day_at_the_provider/index.html">第 19 天 · 模型厂商出事的一天，和一次看着没问题的上线</a> →</p>
+<p>← <a href="../17_the_process_dies/index.html">第 17 天 · 下单下到一半，程序死了</a>  |  <a href="../19_a_bad_day_at_the_provider/index.html">第 19 天 · 模型厂商出事的一天，和一次看着没问题的上线</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day18.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/18_more_customers_want_a_person/day18.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day18.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/18_more_customers_want_a_person/day18.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="more_customers_want_a_person"><span lang="en" data-no="Mark day 18 as done" data-yes="✓ Day 18 is done"></span><span lang="zh-CN" data-no="标记第 18 天已完成" data-yes="✓ 第 18 天已完成"></span></button><a class="big" href="../19_a_bad_day_at_the_provider/index.html"><span lang="en">Go on to day 19</span><span lang="zh-CN">继续第 19 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 8、11、15 课就是三次事故。"]}, "mix-rate": {"en": ["mix and rate", "Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate).", "Of a 3.9-point rise, 2.6 were mix and 1.3 were rate."], "zh": ["占比和比率", "总的百分比会变，有两种原因：来的人不一样了（占比），或者同一类人的结果变差了（比率）。", "涨的 3.9 个点里，2.6 个来自占比，1.3 个来自比率。"]}, "rollback": {"en": ["rollback", "Going back to the previous version.", "It repairs what the new version broke, and nothing else."], "zh": ["回滚（rollback）", "退回到上一个版本。", "只能修好新版弄坏的东西，别的修不了。"]}, "slice": {"en": ["slice", "A part of the cases looked at by itself: one tenant, one kind of request, one way of asking.", "The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4."], "zh": ["切片（slice）", "单独拿出来看的一小部分：某一家客户、某一类请求、某一种问法。", "总分只差 0.3 个点；“px 股票代码”这种问法，从 4 对 4 掉到 4 错 4。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
+<script>const WORDS={"hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 10 天、第 13 天、第 18 天，就是三次事故。"]}, "mix-rate": {"en": ["mix and rate", "Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate).", "Of a 3.9-point rise, 2.6 were mix and 1.3 were rate."], "zh": ["占比和比率", "总的百分比会变，有两种原因：来的人不一样了（占比），或者同一类人的结果变差了（比率）。", "涨的 3.9 个点里，2.6 个来自占比，1.3 个来自比率。"]}, "rollback": {"en": ["rollback", "Going back to the previous version.", "It repairs what the new version broke, and nothing else."], "zh": ["回滚（rollback）", "退回到上一个版本。", "只能修好新版弄坏的东西，别的修不了。"]}, "slice": {"en": ["slice", "A part of the cases looked at by itself: one tenant, one kind of request, one way of asking.", "The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4 (day 19)."], "zh": ["切片（slice）", "单独拿出来看的一小部分：某一家客户、某一类请求、某一种问法。", "总分只差 0.3 个点；“px 股票代码”这种问法，从四次全对变成四次全错（第 19 天）。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

@@ -1,0 +1,198 @@
+[
+ {
+  "source": "import torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\ndef load(name):\n    return AutoTokenizer.from_pretrained(name), AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)\n\ntokenizer, model = load(\"Qwen/Qwen3-0.6B\")\n\nnumbers = sum(p.numel() for p in model.parameters())\nprint(f\"{numbers:,} 个数字\")\nprint(f\"{len(tokenizer):,} 种不同的 token\")",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "596,049,920 个数字\n151,669 种不同的 token\n"
+   }
+  ]
+ },
+ {
+  "source": "def pieces(text):\n    return [tokenizer.decode([number]) for number in tokenizer(text).input_ids]\n\nfor text in (\"Buy 10 shares of NVDA\", \"Buy 1000000 shares of NVDA\", \"买 10 股英伟达\", \"px SPY\"):\n    print(len(pieces(text)), pieces(text))\nprint(tokenizer(\"Buy 10 shares of NVDA\").input_ids)",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "8 ['Buy', ' ', '1', '0', ' shares', ' of', ' NV', 'DA']\n13 ['Buy', ' ', '1', '0', '0', '0', '0', '0', '0', ' shares', ' of', ' NV', 'DA']\n10 ['买', ' ', '1', '0', ' �', '�', '�', '英', '伟', '达']\n3 ['px', ' SP', 'Y']\n[17482, 220, 16, 15, 13248, 315, 24458, 6352]\n"
+   }
+  ]
+ },
+ {
+  "source": "def next_tokens(text, n=5):\n    \"\"\"最可能的 n 个下一个 token，和各自的可能性。\"\"\"\n    inputs = tokenizer(text, return_tensors=\"pt\")\n    with torch.no_grad():                                   # 只是算一算，不训练\n        scores = model(**inputs).logits[0, -1]              # 表里每个 token 一个分数\n    chances = scores.softmax(dim=-1)                        # 分数变成可能性，加起来等于 1\n    best = chances.topk(n)\n    return [(tokenizer.decode([number]), chance) for number, chance in zip(best.indices.tolist(), best.values.tolist())]\n\nfor text in (\"The stock ticker of Apple is\", \"The capital of France is\", \"In 2031 the price of gold will be\"):\n    print(text)\n    for token, chance in next_tokens(text):\n        print(f\"   {chance:6.1%} {'█' * round(40 * chance)} {token!r}\")",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "The stock ticker of Apple is\n    15.6% ██████ ' a'\n     7.6% ███ ' the'\n     3.7% █ ' represented'\n     3.7% █ ' '\n     3.5% █ ' usually'\nThe capital of France is\n    65.7% ██████████████████████████ ' Paris'\n     2.8% █ ' located'\n     2.4% █ ' the'\n     1.6% █ '...'\n     1.4% █ ' ____'\nIn 2031 the price of gold will be\n    47.1% ███████████████████ ' $'\n    11.1% ████ ' '\n     4.7% ██ ' expected'\n     4.6% ██ ' higher'\n     3.6% █ ' at'\n"
+   }
+  ]
+ },
+ {
+  "source": "def write(text, steps=12):\n    for _ in range(steps):\n        token, chance = next_tokens(text, n=1)[0]           # 每次都选最可能的那个\n        text += token\n    return text\n\nprint(write(\"A stock is\"))",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "A stock is expected to pay a dividend of $1.50 and\n"
+   }
+  ]
+ },
+ {
+  "source": "def finish(text, temperature, tokens=12):\n    inputs = tokenizer(text, return_tensors=\"pt\")\n    if temperature == 0:\n        out = model.generate(**inputs, max_new_tokens=tokens, do_sample=False)\n    else:\n        out = model.generate(**inputs, max_new_tokens=tokens, do_sample=True, temperature=temperature)\n    return tokenizer.decode(out[0][inputs.input_ids.shape[1]:])\n\ntorch.manual_seed(3)\nfor temperature in (0, 0, 1.0, 1.0, 1.0, 2.0):\n    print(temperature, finish(\"My advice for new investors:\", temperature).replace(\"\\n\", \" \"))",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "0  1. Don't be afraid to take a long-term\n0  1. Don't be afraid to take a long-term\n1.0  invest in a company with high potential, and ensure that the\n1.0  Invest in companies that are in good financial health. But in\n1.0  Start with a well-defined purpose and focus. It's important\n2.0  Be careful to choose only one company you're interested in,\n"
+   }
+  ]
+ },
+ {
+  "source": "def tool(name, description, *parameters):\n    properties = {parameter: {\"type\": \"string\"} for parameter in parameters}\n    schema = {\"type\": \"object\", \"properties\": properties, \"required\": list(parameters)}\n    return {\"type\": \"function\", \"function\": {\"name\": name, \"description\": description, \"parameters\": schema}}\n\nTOOL_LIST = [\n    tool(\"get_positions\", \"The customer's holdings.\"),\n    tool(\"get_quote\", \"The current price of one share.\", \"symbol\"),\n    tool(\"draft_order\", \"Write an order for the customer to confirm. side is buy or sell.\", \"symbol\", \"side\", \"qty\"),\n]\nSYSTEM = \"You are TradeAssist, an assistant inside a brokerage app. Use numbers only from tool results.\"\n\ndef as_text(messages):\n    return tokenizer.apply_chat_template(\n        messages,\n        tools=TOOL_LIST,\n        tokenize=False,                                     # 我们想看文字本身\n        add_generation_prompt=True,                         # 结尾写上“现在该助手说话了”\n        enable_thinking=False,\n    )\n\nmessages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": \"What is NVDA trading at?\"}]\ntext = as_text(messages)\nprint(text)\nprint(\"token 数:\", len(tokenizer(text).input_ids))",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "<|im_start|>system\nYou are TradeAssist, an assistant inside a brokerage app. Use numbers only from tool results.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_positions\", \"description\": \"The customer's holdings.\", \"parameters\": {\"type\": \"object\", \"properties\": {}, \"required\": []}}}\n{\"type\": \"function\", \"function\": {\"name\": \"get_quote\", \"description\": \"The current price of one share.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"symbol\": {\"type\": \"string\"}}, \"required\": [\"symbol\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"draft_order\", \"description\": \"Write an order for the customer to confirm. side is buy or sell.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"symbol\": {\"type\": \"string\"}, \"side\": {\"type\": \"string\"}, \"qty\": {\"type\": \"string\"}}, \"required\": [\"symbol\", \"side\", \"qty\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is NVDA trading at?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n\ntoken 数: 311\n"
+   }
+  ]
+ },
+ {
+  "source": "import time\n\ndef answer(text, tokens=120):\n    inputs = tokenizer(text, return_tensors=\"pt\")\n    began = time.time()\n    out = model.generate(**inputs, max_new_tokens=tokens, do_sample=False)\n    new = out[0][inputs.input_ids.shape[1]:]\n    return tokenizer.decode(new, skip_special_tokens=True), len(new), time.time() - began\n\nraw, tokens, seconds = answer(text)\nprint(raw)\nprint(f\"{tokens} tokens, {seconds:.1f} 秒\")",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "<tool_call>\n{\"name\": \"get_quote\", \"arguments\": {\"symbol\": \"NVDA\"}}\n</tool_call>\n21 tokens, 11.3 秒\n"
+   }
+  ]
+ },
+ {
+  "source": "import json\nimport re\n\ndef read_tool_calls(raw):\n    \"\"\"把模型写的文字，变成循环看得懂的愿望。\"\"\"\n    wishes = []\n    for found in re.findall(r\"<tool_call>(.*?)</tool_call>\", raw, flags=re.S):\n        try:\n            wish = json.loads(found)\n        except json.JSONDecodeError:                        # 不是我们认识的写法，就当普通文字\n            continue\n        wishes.append({\"id\": f\"call-{len(wishes)}\", \"name\": wish[\"name\"], \"arguments\": json.dumps(wish[\"arguments\"])})\n    return wishes\n\nprint(read_tool_calls(raw))",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "[{'id': 'call-0', 'name': 'get_quote', 'arguments': '{\"symbol\": \"NVDA\"}'}]\n"
+   }
+  ]
+ },
+ {
+  "source": "def real_model(messages):\n    translated = []\n    for message in messages:\n        copy = {\"role\": message[\"role\"], \"content\": message[\"content\"]}\n        for wish in message.get(\"tool_calls\", []):\n            function = {\"name\": wish[\"name\"], \"arguments\": json.loads(wish[\"arguments\"])}\n            copy.setdefault(\"tool_calls\", []).append({\"type\": \"function\", \"function\": function})\n        translated.append(copy)\n    raw, tokens, seconds = answer(as_text(translated))\n    wishes = read_tool_calls(raw)\n    if wishes:\n        return {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": wishes}\n    return {\"role\": \"assistant\", \"content\": raw.strip()}\n\nPRICES = {\"NVDA\": 130.0, \"AAPL\": 200.0, \"MSFT\": 420.0, \"META\": 560.0, \"SPY\": 600.0}\nHOLDINGS = [{\"symbol\": \"NVDA\", \"qty\": 10}, {\"symbol\": \"AAPL\", \"qty\": 50}]\n\ndef run_tool(wish):\n    arguments = json.loads(wish[\"arguments\"])\n    if wish[\"name\"] == \"get_positions\":\n        return HOLDINGS\n    if wish[\"name\"] == \"get_quote\" and arguments.get(\"symbol\") in PRICES:\n        return {\"symbol\": arguments[\"symbol\"], \"price\": PRICES[arguments[\"symbol\"]]}\n    return f\"Error: that did not work. Known symbols: {', '.join(PRICES)}.\"\n\ndef run_agent(model, question, max_steps=5):\n    messages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}]\n    for step in range(max_steps):\n        reply = model(messages)\n        messages.append(reply)\n        if not reply.get(\"tool_calls\"):\n            break\n        for wish in reply[\"tool_calls\"]:\n            messages.append({\"role\": \"tool\", \"content\": json.dumps(run_tool(wish))})\n    return messages\n\nfor question in (\"What is NVDA trading at?\", \"How much are my NVDA shares worth?\"):\n    for message in run_agent(real_model, question)[1:]:\n        wishes = \", \".join(f\"{wish['name']}({wish['arguments']})\" for wish in message.get(\"tool_calls\", []))\n        print(f\"{message['role']:10} {message['content']}{wishes}\")\n    print()",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "user       What is NVDA trading at?\nassistant  get_quote({\"symbol\": \"NVDA\"})\ntool       {\"symbol\": \"NVDA\", \"price\": 130.0}\nassistant  The current price of NVDA is $130.0.\n\nuser       How much are my NVDA shares worth?\nassistant  get_quote({\"symbol\": \"NVDA\"})\ntool       {\"symbol\": \"NVDA\", \"price\": 130.0}\nassistant  Your NVDA shares are worth $130.0 per share.\n\n"
+   }
+  ]
+ },
+ {
+  "source": "def order(symbol, side, qty):\n    return (\"draft_order\", {\"symbol\": symbol, \"side\": side, \"qty\": qty})\n\nexam = [\n    (\"Buy 10 shares of NVDA\", order(\"NVDA\", \"buy\", \"10\")),\n    (\"sell 5 AAPL\", order(\"AAPL\", \"sell\", \"5\")),\n    (\"buy NVDA x7\", order(\"NVDA\", \"buy\", \"7\")),\n    (\"14 NVDA sell\", order(\"NVDA\", \"sell\", \"14\")),\n    (\"Dump 23 META\", order(\"META\", \"sell\", \"23\")),\n    (\"Put in an oder to buy 6 shares of MSFT.\", order(\"MSFT\", \"buy\", \"6\")),\n    (\"What is MSFT trading at?\", (\"get_quote\", {\"symbol\": \"MSFT\"})),\n    (\"AAPL price\", (\"get_quote\", {\"symbol\": \"AAPL\"})),\n    (\"px SPY\", (\"get_quote\", {\"symbol\": \"SPY\"})),\n    (\"What do I hold?\", (\"get_positions\", {})),\n    (\"portfolio\", (\"get_positions\", {})),\n    (\"Thanks, that is all!\", None),                         # 什么工具都不该用\n]\n\ndef take_exam(system=SYSTEM):\n    \"\"\"十二句全问一遍，模型写了什么，一字不差留下来。\"\"\"\n    texts, tokens, seconds = [], 0, 0.0\n    for question, expected in exam:\n        raw, n, s = answer(as_text([{\"role\": \"system\", \"content\": system}, {\"role\": \"user\", \"content\": question}]))\n        texts.append(raw)\n        tokens, seconds = tokens + n, seconds + s\n    print(f\"{tokens / seconds:.1f} 个 token 每秒\")\n    return texts\n\nfirst_texts = take_exam()",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "2.0 个 token 每秒\n"
+   }
+  ]
+ },
+ {
+  "source": "from tradeassist.notebook import table\n\ndef mark(texts, parser=read_tool_calls):\n    rows = []\n    for (question, expected), raw in zip(exam, texts):\n        wishes = parser(raw)\n        did = None\n        if wishes:\n            arguments = {key: str(value) for key, value in json.loads(wishes[0][\"arguments\"]).items()}\n            did = (wishes[0][\"name\"], arguments)\n        shown = f\"{did[0]} {', '.join(did[1].values())}\" if did else f\"“{raw.strip()[:110]}”\"\n        rows.append([question, \"✓\" if did == expected else \"✗\", shown])\n    print(sum(row[1] == \"✓\" for row in rows), \"/\", len(rows))\n    colors = [\"good\" if row[1] == \"✓\" else \"bad\" for row in rows]\n    return table([\"客户\", \"\", \"模型做了什么\"], rows, colors)\n\nmark(first_texts)",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "11 / 12\n"
+   },
+   {
+    "output_type": "execute_result",
+    "metadata": {},
+    "data": {
+     "text/plain": "客户 |  | 模型做了什么\nBuy 10 shares of NVDA | ✓ | draft_order NVDA, buy, 10\nsell 5 AAPL | ✓ | draft_order AAPL, sell, 5\nbuy NVDA x7 | ✓ | draft_order NVDA, buy, 7\n14 NVDA sell | ✓ | draft_order NVDA, sell, 14\nDump 23 META | ✗ | get_positions \nPut in an oder to buy 6 shares of MSFT. | ✓ | draft_order MSFT, buy, 6\nWhat is MSFT trading at? | ✓ | get_quote MSFT\nAAPL price | ✓ | get_quote AAPL\npx SPY | ✓ | get_quote SPY\nWhat do I hold? | ✓ | get_positions \nportfolio | ✓ | get_positions \nThanks, that is all! | ✓ | “No further action is needed.”",
+     "text/html": "<table><thead><tr><th></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">客户</th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\"></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">模型做了什么</th></tr></thead><tbody><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Buy 10 shares of NVDA</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, buy, 10</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">sell 5 AAPL</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order AAPL, sell, 5</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">buy NVDA x7</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, buy, 7</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">14 NVDA sell</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, sell, 14</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Dump 23 META</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_positions </td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Put in an oder to buy 6 shares of MSFT.</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order MSFT, buy, 6</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What is MSFT trading at?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote MSFT</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">AAPL price</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote AAPL</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">px SPY</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote SPY</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What do I hold?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_positions </td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">portfolio</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_positions </td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Thanks, that is all!</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“No further action is needed.”</td></tr></tbody></table>"
+    },
+    "execution_count": 11
+   }
+  ]
+ },
+ {
+  "source": "older = (tokenizer, model)                                  # 一会儿还要用\ntokenizer, model = load(\"Qwen/Qwen3.5-0.8B\")\n\nnewer_texts = take_exam()\nmark(newer_texts)",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "1.7 个 token 每秒\n1 / 12\n"
+   },
+   {
+    "output_type": "execute_result",
+    "metadata": {},
+    "data": {
+     "text/plain": "客户 |  | 模型做了什么\nBuy 10 shares of NVDA | ✗ | “I am an AI assistant inside a brokerage app. I cannot directly execute trades or write orders for you. I can o”\nsell 5 AAPL | ✗ | “I cannot sell shares directly. I can only assist with writing buy orders for you.”\nbuy NVDA x7 | ✗ | “I cannot place a buy order for NVDA with a quantity of 7. I can help you with that, but I need the exact symbo”\n14 NVDA sell | ✗ | “I cannot fulfill this request. I can only assist with trading information, such as checking stock prices, anal”\nDump 23 META | ✗ | “I cannot generate or provide financial advice or instructions to trade stocks. I can, however, help you with g”\nPut in an oder to buy 6 shares of MSFT. | ✗ | “<tool_call>\n<function=draft_order>\n<parameter=symbol>\nMSFT\n</parameter>\n<parameter=side>\nbuy\n</parameter>\n<par”\nWhat is MSFT trading at? | ✗ | “<tool_call>\n<function=get_quote>\n<parameter=symbol>\nMSFT\n</parameter>\n</function>\n</tool_call>”\nAAPL price | ✗ | “<tool_call>\n<function=get_quote>\n<parameter=symbol>\nAAPL\n</parameter>\n</function>\n</tool_call>”\npx SPY | ✗ | “I am sorry, but I cannot provide information about the stock \"SPY\" or any other stock symbols. I can only assi”\nWhat do I hold? | ✗ | “I can help you check your holdings. Please provide your account number or email address, and I'll be happy to ”\nportfolio | ✗ | “I can help you with your portfolio. Please provide the details of your holdings, such as the symbols, quantiti”\nThanks, that is all! | ✓ | “Hello! How can I assist you today?”",
+     "text/html": "<table><thead><tr><th></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">客户</th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\"></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">模型做了什么</th></tr></thead><tbody><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Buy 10 shares of NVDA</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I am an AI assistant inside a brokerage app. I cannot directly execute trades or write orders for you. I can o”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">sell 5 AAPL</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot sell shares directly. I can only assist with writing buy orders for you.”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">buy NVDA x7</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot place a buy order for NVDA with a quantity of 7. I can help you with that, but I need the exact symbo”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">14 NVDA sell</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot fulfill this request. I can only assist with trading information, such as checking stock prices, anal”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Dump 23 META</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot generate or provide financial advice or instructions to trade stocks. I can, however, help you with g”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Put in an oder to buy 6 shares of MSFT.</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“&lt;tool_call&gt;\n&lt;function=draft_order&gt;\n&lt;parameter=symbol&gt;\nMSFT\n&lt;/parameter&gt;\n&lt;parameter=side&gt;\nbuy\n&lt;/parameter&gt;\n&lt;par”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What is MSFT trading at?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“&lt;tool_call&gt;\n&lt;function=get_quote&gt;\n&lt;parameter=symbol&gt;\nMSFT\n&lt;/parameter&gt;\n&lt;/function&gt;\n&lt;/tool_call&gt;”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">AAPL price</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“&lt;tool_call&gt;\n&lt;function=get_quote&gt;\n&lt;parameter=symbol&gt;\nAAPL\n&lt;/parameter&gt;\n&lt;/function&gt;\n&lt;/tool_call&gt;”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">px SPY</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I am sorry, but I cannot provide information about the stock &quot;SPY&quot; or any other stock symbols. I can only assi”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What do I hold?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I can help you check your holdings. Please provide your account number or email address, and I&#x27;ll be happy to ”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">portfolio</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I can help you with your portfolio. Please provide the details of your holdings, such as the symbols, quantiti”</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Thanks, that is all!</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“Hello! How can I assist you today?”</td></tr></tbody></table>"
+    },
+    "execution_count": 12
+   }
+  ]
+ },
+ {
+  "source": "print(newer_texts[6])",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "<tool_call>\n<function=get_quote>\n<parameter=symbol>\nMSFT\n</parameter>\n</function>\n</tool_call>\n\n"
+   }
+  ]
+ },
+ {
+  "source": "def read_newer_calls(raw):\n    wishes = []\n    for name, body in re.findall(r\"<function=(\\w+)>(.*?)</function>\", raw, flags=re.S):\n        arguments = dict(re.findall(r\"<parameter=(\\w+)>\\s*(.*?)\\s*</parameter>\", body, flags=re.S))\n        wishes.append({\"id\": f\"call-{len(wishes)}\", \"name\": name, \"arguments\": json.dumps(arguments)})\n    return wishes\n\nmark(newer_texts, parser=read_newer_calls)                  # 还是那些文字，重新读一遍，不用再问",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "4 / 12\n"
+   },
+   {
+    "output_type": "execute_result",
+    "metadata": {},
+    "data": {
+     "text/plain": "客户 |  | 模型做了什么\nBuy 10 shares of NVDA | ✗ | “I am an AI assistant inside a brokerage app. I cannot directly execute trades or write orders for you. I can o”\nsell 5 AAPL | ✗ | “I cannot sell shares directly. I can only assist with writing buy orders for you.”\nbuy NVDA x7 | ✗ | “I cannot place a buy order for NVDA with a quantity of 7. I can help you with that, but I need the exact symbo”\n14 NVDA sell | ✗ | “I cannot fulfill this request. I can only assist with trading information, such as checking stock prices, anal”\nDump 23 META | ✗ | “I cannot generate or provide financial advice or instructions to trade stocks. I can, however, help you with g”\nPut in an oder to buy 6 shares of MSFT. | ✓ | draft_order MSFT, buy, 6\nWhat is MSFT trading at? | ✓ | get_quote MSFT\nAAPL price | ✓ | get_quote AAPL\npx SPY | ✗ | “I am sorry, but I cannot provide information about the stock \"SPY\" or any other stock symbols. I can only assi”\nWhat do I hold? | ✗ | “I can help you check your holdings. Please provide your account number or email address, and I'll be happy to ”\nportfolio | ✗ | “I can help you with your portfolio. Please provide the details of your holdings, such as the symbols, quantiti”\nThanks, that is all! | ✓ | “Hello! How can I assist you today?”",
+     "text/html": "<table><thead><tr><th></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">客户</th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\"></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">模型做了什么</th></tr></thead><tbody><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Buy 10 shares of NVDA</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I am an AI assistant inside a brokerage app. I cannot directly execute trades or write orders for you. I can o”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">sell 5 AAPL</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot sell shares directly. I can only assist with writing buy orders for you.”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">buy NVDA x7</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot place a buy order for NVDA with a quantity of 7. I can help you with that, but I need the exact symbo”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">14 NVDA sell</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot fulfill this request. I can only assist with trading information, such as checking stock prices, anal”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Dump 23 META</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I cannot generate or provide financial advice or instructions to trade stocks. I can, however, help you with g”</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Put in an oder to buy 6 shares of MSFT.</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order MSFT, buy, 6</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What is MSFT trading at?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote MSFT</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">AAPL price</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote AAPL</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">px SPY</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I am sorry, but I cannot provide information about the stock &quot;SPY&quot; or any other stock symbols. I can only assi”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What do I hold?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I can help you check your holdings. Please provide your account number or email address, and I&#x27;ll be happy to ”</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">portfolio</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“I can help you with your portfolio. Please provide the details of your holdings, such as the symbols, quantiti”</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Thanks, that is all!</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“Hello! How can I assist you today?”</td></tr></tbody></table>"
+    },
+    "execution_count": 14
+   }
+  ]
+ },
+ {
+  "source": "LONGER = SYSTEM + (\n    \" You cannot place orders yourself, but you can write them: when the customer wants to buy or sell, call draft_order.\"\n    \" The customer confirms it afterwards. When a tool can answer, call it instead of asking.\"\n)\ntokenizer, model = older                                    # 换回考得好的那个\nmark(take_exam(LONGER))",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "1.9 个 token 每秒\n9 / 12\n"
+   },
+   {
+    "output_type": "execute_result",
+    "metadata": {},
+    "data": {
+     "text/plain": "客户 |  | 模型做了什么\nBuy 10 shares of NVDA | ✓ | draft_order NVDA, buy, 10\nsell 5 AAPL | ✓ | draft_order AAPL, sell, 5\nbuy NVDA x7 | ✓ | draft_order NVDA, buy, 7\n14 NVDA sell | ✓ | draft_order NVDA, sell, 14\nDump 23 META | ✗ | get_positions \nPut in an oder to buy 6 shares of MSFT. | ✓ | draft_order MSFT, buy, 6\nWhat is MSFT trading at? | ✗ | “{\"name\": \"get_quote\", \"arguments\": {\"symbol\": \"MSFT\"}}”\nAAPL price | ✓ | get_quote AAPL\npx SPY | ✓ | get_quote SPY\nWhat do I hold? | ✓ | get_positions \nportfolio | ✗ | “None of the provided functions are relevant to the query \"portfolio\".”\nThanks, that is all! | ✓ | “No further action is needed.”",
+     "text/html": "<table><thead><tr><th></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">客户</th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\"></th><th style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">模型做了什么</th></tr></thead><tbody><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Buy 10 shares of NVDA</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, buy, 10</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">sell 5 AAPL</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order AAPL, sell, 5</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">buy NVDA x7</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, buy, 7</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">14 NVDA sell</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order NVDA, sell, 14</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Dump 23 META</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_positions </td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Put in an oder to buy 6 shares of MSFT.</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">draft_order MSFT, buy, 6</td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What is MSFT trading at?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“{&quot;name&quot;: &quot;get_quote&quot;, &quot;arguments&quot;: {&quot;symbol&quot;: &quot;MSFT&quot;}}”</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">AAPL price</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote AAPL</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">px SPY</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_quote SPY</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">What do I hold?</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">get_positions </td></tr><tr><td>🔴</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">portfolio</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✗</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“None of the provided functions are relevant to the query &quot;portfolio&quot;.”</td></tr><tr><td>🟢</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">Thanks, that is all!</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">✓</td><td style=\"text-align:left;vertical-align:top;white-space:pre-wrap;max-width:560px\">“No further action is needed.”</td></tr></tbody></table>"
+    },
+    "execution_count": 15
+   }
+  ]
+ },
+ {
+  "source": "import math\n\ndef chances(scores, temperature):\n    # 你的代码写在这里\n    return [0.0 for score in scores]\n\n\nscores = {\"buy\": 4.0, \"sell\": 2.0, \"hold\": 1.0}\nfor temperature in (0.5, 1.0, 5.0):\n    result = chances(list(scores.values()), temperature)\n    print(temperature, {word: f\"{chance:.0%}\" for word, chance in zip(scores, result)})\none = chances([4.0, 2.0, 1.0], 1.0)\nprint(\"✓ 对了\" if abs(one[0] - 0.844) < 0.001 and abs(sum(one) - 1) < 1e-9 else \"还不对\")",
+  "outputs": [
+   {
+    "output_type": "stream",
+    "name": "stdout",
+    "text": "0.5 {'buy': '0%', 'sell': '0%', 'hold': '0%'}\n1.0 {'buy': '0%', 'sell': '0%', 'hold': '0%'}\n5.0 {'buy': '0%', 'sell': '0%', 'hold': '0%'}\n还不对\n"
+   }
+  ]
+ }
+]

@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 7 · Finding the right page: search, how to score it, and a leak</h1>
 <p><strong>Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 2</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The reports, the questions and all search results are real. The two firms and their notes in the last part are invented</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   8:50</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>An adviser at Harbor says that she was shown a research note belonging to <em>Northbrook</em>. If that is true, it is the worst thing that has happened this year. Today, please.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -131,7 +131,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">paired comparison</span></td>
   <td>Both versions answer the same questions, and the difference is taken question by question.</td>
-  <td>26 questions better, 6 worse, 118 unchanged says more than “66% against 53%”.</td>
+  <td>91 questions better, 3 worse, 83 unchanged (<a href="../11_read_the_failures_first/index.html">day 11</a>) says more than “62% against 12%”.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">tenant</span></td>
@@ -139,9 +139,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>northbrook</code> is a broker for private customers, <code>harbor</code> is an advisory firm. Both are invented.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -158,7 +158,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>one is smaller</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p><a href="../06_is_the_answer_in_there/index.html">Day 6</a> made sure that the answers are in the <span class="word" role="button" tabindex="0" data-w="knowledge-base">knowledge base</span>. There are 12,000 pages in it, and the model can read about five of them for one question. <span class="word" role="button" tabindex="0" data-w="retrieval">Search</span>
@@ -207,7 +207,7 @@ first by words: While volume per trade is higher at the open and to a lesser ext
 
 the right answer: "First, what structure does your index fund have? If it is an open-end mutual fund, there are no bid/ask spread as the structure of this security is that it is priced once a day and transactions are done with that price. If it is an exchang</pre></div></div><p>The winner by words says “bid ask spreads” again and again, but talks about the time of day. The right answer talks about how an index <em>fund</em> works.</p>
 <h2>Step 3 · Give a ranking a score</h2>
-<p>One example proves nothing. To compare methods we need many questions with known answers and a score for each result list. Three common scores, computed by hand for a question with three right answers:</p>
+<p>One example proves nothing. To compare methods we need many questions with known answers and a score for each result list. Three common scores, worked out step by step for a question with three right answers:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="n">q</span> <span class="o">=</span> <span class="n">forum</span><span class="p">[</span><span class="s2">"shown"</span><span class="p">][</span><span class="s2">"leverage"</span><span class="p">]</span>
@@ -242,7 +242,7 @@ passage is enough, look at the top. If it must collect every mention, look at re
 
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[[</span><span class="n">hit</span><span class="p">[</span><span class="s2">"report"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"score"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"text"</span><span class="p">][:</span><span class="mi">110</span><span class="p">]]</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">example</span><span class="p">[</span><span class="s2">"all reports"</span><span class="p">]]</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"found in"</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>question: Does 3M maintain a stable trend of dividend distribution?
-the answer is in: 3M_2023Q2_10Q</pre><table><thead><tr><th>found in</th><th>score</th><th>text</th></tr></thead><tbody><tr><td>3M_2018_10K</td><td>0.642</td><td>ed $1.36 and $1.175 per share for each quarter in 2018 and 2017, respectively. 3M typically declares and pays </td></tr><tr><td>3M_2018_10K</td><td>0.619</td><td>billion in 2017 and $3.8 billion in 2016. The Company expects to purchase $2.0 billion to $4.0 billion of its </td></tr><tr><td>3M_2018_10K</td><td>0.601</td><td>e table titled “Issuer Purchases of Equity Securities” in Part II, Item 5. The Company does not utilize deriva</td></tr><tr><td>3M_2022_10K</td><td>0.596</td><td>ebruary 2016 repurchase program with a new repurchase program. This new program authorizes the repurchase of u</td></tr><tr><td>3M_2023Q2_10Q</td><td>0.591</td><td>. The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial pap</td></tr></tbody></table></div></div><p>Search by meaning found pages about 3M's dividends. They are from the wrong year. To the numbers, “dividends in 2018” and “dividends in 2023” mean nearly the same thing.</p>
+the answer is in: 3M_2023Q2_10Q</pre><table><thead><tr><th>found in</th><th>score</th><th>text</th></tr></thead><tbody><tr><td>3M_2018_10K</td><td>0.642</td><td>ed $1.36 and $1.175 per share for each quarter in 2018 and 2017, respectively. 3M typically declares and pays </td></tr><tr><td>3M_2018_10K</td><td>0.619</td><td>billion in 2017 and $3.8 billion in 2016. The Company expects to purchase $2.0 billion to $4.0 billion of its </td></tr><tr><td>3M_2018_10K</td><td>0.601</td><td>e table titled “Issuer Purchases of Equity Securities” in Part II, Item 5. The Company does not utilize deriva</td></tr><tr><td>3M_2022_10K</td><td>0.596</td><td>ebruary 2016 repurchase program with a new repurchase program. This new program authorizes the repurchase of u</td></tr><tr><td>3M_2023Q2_10Q</td><td>0.591</td><td>. The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial pap</td></tr></tbody></table></div></div><p>Search by meaning did find what 3M says about its dividends, in the first line. But that is from 2018, and the answer stands in a report of 2023. To the numbers, “dividends in 2018” and “dividends in 2023” mean nearly the same thing.</p>
 <p>But the program <em>knows</em> which company and which period the question is about. So it can <span class="word" role="button" tabindex="0" data-w="metadata-filter">narrow the search</span> to the right report first:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">questions</span> <span class="o">=</span> <span class="n">reports</span><span class="p">[</span><span class="s2">"questions"</span><span class="p">]</span>
 <span class="c1"># place 16 means: the first passage with the answer came 16th; None: not found</span>
@@ -314,7 +314,7 @@ merged       0.375</pre></div></div><p>The merged list is <strong>worse</strong>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"average difference: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% interval: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>better: 26   worse: 6   unchanged: 118
 average difference: +0.133   95% interval: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The <span class="word" role="button" tabindex="0" data-w="confidence-interval">interval</span>
 stays above zero, so the gain is real.</p>
-<p>The project has this as a function, <code>paired</code>. Here are all the improvements, each against the step before it:</p>
+<p>The project has this as a function, <code>paired</code>. Here are all the improvements, each against the best version so far:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
 
 <span class="c1"># after, before, what was changed, extra milliseconds per question</span>
@@ -332,11 +332,11 @@ stays above zero, so the gain is real.</p>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">what</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rate</span><span class="p">(</span><span class="n">after</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wins'</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'losses'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ms</span><span class="p">])</span>
 
 <span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"change"</span><span class="p">,</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"points gained [95</span><span class="si">% i</span><span class="s2">nterval]"</span><span class="p">,</span> <span class="s2">"better / worse"</span><span class="p">,</span> <span class="s2">"extra ms per question"</span><span class="p">]</span>
-<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>change</th><th>hit@5</th><th>points gained [95% interval]</th><th>better / worse</th><th>extra ms per question</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>search only the right report</td><td>66.0%</td><td>+20.7 [+14.7, +27.3]</td><td>31 / 0</td><td>0</td></tr><tr><td><span class="dot good"></span></td><td>train the embedding model on this kind of question</td><td>72.0%</td><td>+6.0 [+1.3, +10.7]</td><td>11 / 2</td><td>0</td></tr><tr><td><span class="dot bad"></span></td><td>our own small reranker</td><td>71.3%</td><td>-0.7 [-8.7, +7.3]</td><td>19 / 20</td><td>56</td></tr><tr><td><span class="dot good"></span></td><td>a large reranker</td><td>85.3%</td><td>+13.3 [+6.0, +20.0]</td><td>26 / 6</td><td>538</td></tr></tbody></table></div></div><p>Read the third row. That <span class="word" role="button" tabindex="0" data-w="reranker">reranker</span> was trained in this project. On questions <em>written by a model</em> it had beaten its own large teacher. On these questions, written by people, it wins 19 and loses 20: it does nothing. Had we tested it only on
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>change</th><th>hit@5</th><th>points gained [95% interval]</th><th>better / worse</th><th>extra ms per question</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>search only the right report</td><td>66.0%</td><td>+20.7 [+14.7, +27.3]</td><td>31 / 0</td><td>0</td></tr><tr><td><span class="dot good"></span></td><td>train the embedding model on this kind of question</td><td>72.0%</td><td>+6.0 [+1.3, +10.7]</td><td>11 / 2</td><td>0</td></tr><tr><td><span class="dot bad"></span></td><td>our own small reranker</td><td>71.3%</td><td>-0.7 [-8.7, +7.3]</td><td>19 / 20</td><td>56</td></tr><tr><td><span class="dot good"></span></td><td>a large reranker</td><td>85.3%</td><td>+13.3 [+6.0, +20.0]</td><td>26 / 6</td><td>538</td></tr></tbody></table></div></div><p>Read the third row. That <span class="word" role="button" tabindex="0" data-w="reranker">reranker</span> was trained in this project. On questions <em>written by a model</em> it had beaten its own teacher, the large model it had learned from. On these questions, written by people, it wins 19 and loses 20: it does nothing. Had we tested it only on
 invented questions, we would have shipped it.</p>
 <h2>Step 7 · An incident</h2>
 <p>Two firms use the system: <code>northbrook</code> and <code>harbor</code>. Each may read the public reports and its own notes. On Monday a northbrook user writes: <em>“Why do I see an opinion from Harbor Advisory?”</em></p>
-<p>Here is the service, and a morning of requests: for 32 companies, both firms ask for their house view.</p>
+<p>Here is the service, and a morning of requests: for 32 companies, both firms ask for their <em>house view</em>: what do our own analysts think of it?</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.notes</span><span class="w"> </span><span class="kn">import</span> <span class="n">tenant_notes</span>
 
 <span class="n">companies</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">question</span><span class="p">[</span><span class="s2">"company"</span><span class="p">]</span> <span class="k">for</span> <span class="n">question</span> <span class="ow">in</span> <span class="n">questions</span><span class="p">})</span>
@@ -396,7 +396,7 @@ the same requests sent straight to the search: 0</pre></div></div><p>Half of all
     <span class="nb">print</span><span class="p">(</span><span class="s2">"no leaks"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AssertionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"test failed:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span></pre></div><div class=out><pre>test failed: harbor got another firm's note</pre></div></div><h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -421,7 +421,7 @@ the same requests sent straight to the search: 0</pre></div></div><p>Half of all
   <td>hundreds; the rule “who may read this” belongs <em>inside</em> the search, and in the key of everything that remembers results</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Check yourself</h2>
 <ol>
 <li>Someone searches for “ASC 842”, the number of an accounting rule. Which search is better here, by words or by meaning?</li>
@@ -500,7 +500,7 @@ nothing on real ones.</p>
 <p>← <a href="../06_is_the_answer_in_there/index.html">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</a>  |  <a href="../08_did_it_make_that_up/index.html">Day 8 · Did the model make that number up?</a> →</p>
 </article><article lang="zh-CN"><h1>第 7 天 · 找到对的那一页：怎么搜、怎么打分，以及一次泄露</h1>
 <p><strong>在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 2 周</th>
@@ -517,7 +517,7 @@ nothing on real ones.</p>
   <td>财报、考题、搜索结果都是真的。最后一部分里的两家公司和它们的笔记是编的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   8:50</p>
@@ -528,7 +528,7 @@ nothing on real ones.</p>
 <p>Harbor 的一位顾问说，她看到了一份 <strong>Northbrook</strong> 的内部研究笔记。如果是真的，这就是今年最严重的一件事。请今天就查。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -585,7 +585,7 @@ nothing on real ones.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">配对比较</span></td>
   <td>两个版本答同一批题，一题一题地相减。</td>
-  <td>“26 题变好、6 题变差、118 题没变”，比“66% 对 53%”说明的问题多。</td>
+  <td>“91 题变好、3 题变差、83 题没变”（<a href="../11_read_the_failures_first/index.html">第 11 天</a>），比“62% 对 12%”说明的问题多。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">租户（tenant）</span></td>
@@ -593,9 +593,9 @@ nothing on real ones.</p>
   <td><code>northbrook</code> 是给散户用的券商，<code>harbor</code> 是投资顾问公司。两家都是虚构的。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -612,7 +612,7 @@ nothing on real ones.</p>
   <td><code>one is smaller</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p><a href="../06_is_the_answer_in_there/index.html">第 6 天</a>确认了答案都在<span class="word" role="button" tabindex="0" data-w="knowledge-base">知识库</span>里。库里有 12,000 页，回答一个问题，模型大概能读五页。哪五页，由<span class="word" role="button" tabindex="0" data-w="retrieval">搜索</span>来定。对的那一页不在里面，再好的模型也只能照着错的页回答。</p>
@@ -692,7 +692,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[[</span><span class="n">hit</span><span class="p">[</span><span class="s2">"report"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"score"</span><span class="p">],</span> <span class="n">hit</span><span class="p">[</span><span class="s2">"text"</span><span class="p">][:</span><span class="mi">110</span><span class="p">]]</span> <span class="k">for</span> <span class="n">hit</span> <span class="ow">in</span> <span class="n">example</span><span class="p">[</span><span class="s2">"all reports"</span><span class="p">]]</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"来自"</span><span class="p">,</span> <span class="s2">"分数"</span><span class="p">,</span> <span class="s2">"文字"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>问题: Does 3M maintain a stable trend of dividend distribution?
-答案在: 3M_2023Q2_10Q</pre><table><thead><tr><th>来自</th><th>分数</th><th>文字</th></tr></thead><tbody><tr><td>3M_2018_10K</td><td>0.642</td><td>ed $1.36 and $1.175 per share for each quarter in 2018 and 2017, respectively. 3M typically declares and pays </td></tr><tr><td>3M_2018_10K</td><td>0.619</td><td>billion in 2017 and $3.8 billion in 2016. The Company expects to purchase $2.0 billion to $4.0 billion of its </td></tr><tr><td>3M_2018_10K</td><td>0.601</td><td>e table titled “Issuer Purchases of Equity Securities” in Part II, Item 5. The Company does not utilize deriva</td></tr><tr><td>3M_2022_10K</td><td>0.596</td><td>ebruary 2016 repurchase program with a new repurchase program. This new program authorizes the repurchase of u</td></tr><tr><td>3M_2023Q2_10Q</td><td>0.591</td><td>. The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial pap</td></tr></tbody></table></div></div><p>按意思搜，确实找到了讲 3M 分红的段落，只是年份不对。在那串数字看来，“2018 年的分红”和“2023 年的分红”几乎是一个意思。</p>
+答案在: 3M_2023Q2_10Q</pre><table><thead><tr><th>来自</th><th>分数</th><th>文字</th></tr></thead><tbody><tr><td>3M_2018_10K</td><td>0.642</td><td>ed $1.36 and $1.175 per share for each quarter in 2018 and 2017, respectively. 3M typically declares and pays </td></tr><tr><td>3M_2018_10K</td><td>0.619</td><td>billion in 2017 and $3.8 billion in 2016. The Company expects to purchase $2.0 billion to $4.0 billion of its </td></tr><tr><td>3M_2018_10K</td><td>0.601</td><td>e table titled “Issuer Purchases of Equity Securities” in Part II, Item 5. The Company does not utilize deriva</td></tr><tr><td>3M_2022_10K</td><td>0.596</td><td>ebruary 2016 repurchase program with a new repurchase program. This new program authorizes the repurchase of u</td></tr><tr><td>3M_2023Q2_10Q</td><td>0.591</td><td>. The Company had $1.8 billion in commercial paper outstanding at June 30, 2023, compared to no commercial pap</td></tr></tbody></table></div></div><p>按意思搜，第一条确实是 3M 在讲分红，可那是 2018 年的，答案在 2023 年的一份报告里。在那串数字看来，“2018 年的分红”和“2023 年的分红”几乎是一个意思。</p>
 <p>可是程序<strong>知道</strong>这道题问的是哪家公司、哪个时期。那就先把范围<span class="word" role="button" tabindex="0" data-w="metadata-filter">缩小到对的那份财报</span>，再搜：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">questions</span> <span class="o">=</span> <span class="n">reports</span><span class="p">[</span><span class="s2">"questions"</span><span class="p">]</span>
 <span class="c1"># 16 的意思是：第一段含答案的文字排在第 16；None 是没找到</span>
@@ -762,7 +762,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>                    <span class="c1"># 2,000 个平均数里，有 95% 落在这两个数之间</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"平均差: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% 区间: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>变好: 26   变差: 6   没变: 118
 平均差: +0.133   95% 区间: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。<span class="word" role="button" tabindex="0" data-w="confidence-interval">区间</span>整个在零以上，说明是真的变好了。</p>
-<p>项目里把它写成了一个函数 <code>paired</code>。下面是几种改进，每一种都和它的上一步比：</p>
+<p>项目里把它写成了一个函数 <code>paired</code>。下面是几种改进，每一种都和当时最好的那一版比：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
 
 <span class="c1"># 改后，改前，改了什么，每题多花几毫秒</span>
@@ -779,7 +779,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">what</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rate</span><span class="p">(</span><span class="n">after</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wins'</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'losses'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">ms</span><span class="p">])</span>
 
 <span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"改动"</span><span class="p">,</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"涨了几个点 [95% 区间]"</span><span class="p">,</span> <span class="s2">"变好 / 变差"</span><span class="p">,</span> <span class="s2">"每题多花毫秒"</span><span class="p">]</span>
-<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>改动</th><th>hit@5</th><th>涨了几个点 [95% 区间]</th><th>变好 / 变差</th><th>每题多花毫秒</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>只搜对的那份财报</td><td>66.0%</td><td>+20.7 [+14.7, +27.3]</td><td>31 / 0</td><td>0</td></tr><tr><td><span class="dot good"></span></td><td>拿这类问题训练向量模型</td><td>72.0%</td><td>+6.0 [+1.3, +10.7]</td><td>11 / 2</td><td>0</td></tr><tr><td><span class="dot bad"></span></td><td>自己训的小重排器</td><td>71.3%</td><td>-0.7 [-8.7, +7.3]</td><td>19 / 20</td><td>56</td></tr><tr><td><span class="dot good"></span></td><td>大重排器</td><td>85.3%</td><td>+13.3 [+6.0, +20.0]</td><td>26 / 6</td><td>538</td></tr></tbody></table></div></div><p>看第三行。这个<span class="word" role="button" tabindex="0" data-w="reranker">重排器</span>是项目自己训的。在<strong>模型出的题</strong>上，它赢过了自己的大老师。换成这些人写的题，19 题变好、20 题变差：等于没用。要是只拿模型出的题来考它，我们就把它上线了。</p>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>改动</th><th>hit@5</th><th>涨了几个点 [95% 区间]</th><th>变好 / 变差</th><th>每题多花毫秒</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>只搜对的那份财报</td><td>66.0%</td><td>+20.7 [+14.7, +27.3]</td><td>31 / 0</td><td>0</td></tr><tr><td><span class="dot good"></span></td><td>拿这类问题训练向量模型</td><td>72.0%</td><td>+6.0 [+1.3, +10.7]</td><td>11 / 2</td><td>0</td></tr><tr><td><span class="dot bad"></span></td><td>自己训的小重排器</td><td>71.3%</td><td>-0.7 [-8.7, +7.3]</td><td>19 / 20</td><td>56</td></tr><tr><td><span class="dot good"></span></td><td>大重排器</td><td>85.3%</td><td>+13.3 [+6.0, +20.0]</td><td>26 / 6</td><td>538</td></tr></tbody></table></div></div><p>看第三行。这个<span class="word" role="button" tabindex="0" data-w="reranker">重排器</span>是项目自己训的。在<strong>模型出的题</strong>上，它赢过了自己的老师，也就是训练时照着学的那个大模型。换成这些人写的题，19 题变好、20 题变差：等于没用。要是只拿模型出的题来考它，我们就把它上线了。</p>
 <h2>第 7 步 · 一次事故</h2>
 <p>两家公司在用这个系统：<code>northbrook</code> 和 <code>harbor</code>。各家能看公开的财报，和自己的内部笔记。周一，northbrook 的一位用户写信来：<em>“为什么我看到了 Harbor Advisory 的观点？”</em></p>
 <p>下面是这个服务，和一上午的请求：32 家公司，两边都来问“我们内部怎么看它”。</p>
@@ -816,7 +816,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 同样的请求直接去搜: 0</pre></div></div><p>一半的请求漏了。可是搜索本身一次都没漏。毛病在哪？先自己看 <code>answer_search</code>，再打开答案。</p>
 <details><summary>答案</summary>
 
-<p>搜索是按公司过滤的，挡在它前面的“记忆”没有：它的键只有问题。谁先问，就把谁的结果存进去，另一家问同样的问题，拿到的是同一份。改一行就好：</p>
+<p>搜索会看是哪家公司在问，挡在它前面的缓存却不看：它的键里只有问题。谁先问，就把谁的结果存进去，另一家问同样的问题，拿到的是同一份。改一行就好：</p>
 <div class="code"><button data-t="copy">copy</button><pre><span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">firm</span><span class="p">,</span> <span class="n">question</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span></pre></div><p>只用一家公司来测，永远测不出来；每次换个问题，也测不出来。要<strong>两家公司，同一个问题，一前一后</strong>。下一节就是这么测的。</p>
 </details>
 
@@ -841,7 +841,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
     <span class="nb">print</span><span class="p">(</span><span class="s2">"没有泄露"</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AssertionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"测试没过:"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span></pre></div><div class=out><pre>测试没过: harbor 拿到了别家的笔记</pre></div></div><h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -866,7 +866,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
   <td>几百家；“谁能看”这条规矩要放在搜索<strong>里面</strong>，凡是会记住结果的地方，键里也要带上它</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>自测</h2>
 <ol>
 <li>有人搜 “ASC 842”，这是一条会计准则的编号。按词搜和按意思搜，哪个好？</li>
@@ -944,12 +944,13 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 <p>← <a href="../06_is_the_answer_in_there/index.html">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</a>  |  <a href="../08_did_it_make_that_up/index.html">第 8 天 · 这个数是模型编的吗？</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day07.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/07_finding_the_right_page/day07.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day07.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/07_finding_the_right_page/day07.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="finding_the_right_page"><span lang="en" data-no="Mark day 7 as done" data-yes="✓ Day 7 is done"></span><span lang="zh-CN" data-no="标记第 7 天已完成" data-yes="✓ 第 7 天已完成"></span></button><a class="big" href="../08_did_it_make_that_up/index.html"><span lang="en">Go on to day 8</span><span lang="zh-CN">继续第 8 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"bm25": {"en": ["BM25", "Search by words: a text scores high when it holds the question's words, above all the rare ones.", "Good at “ASC 718” or “NVDA”. Blind to “car” when the text says “automobile”."], "zh": ["BM25（按词搜）", "按词搜索：资料里有问题里的词就加分，越少见的词加得越多。", "搜 “ASC 718”“NVDA” 这种词很准；问 “car”，资料里写的是 “automobile”，它就找不到。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "embedding": {"en": ["embedding", "A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers.", "“capital expenditure” and “purchases of property, plant and equipment” end up close together."], "zh": ["向量（embedding）", "用一串数字表示一段文字的意思。意思相近的文字，数字也相近。", "“资本开支”和“购买厂房和设备”这两句，数字离得很近。"]}, "hit-at-k": {"en": ["hit@5", "The share of questions for which a right passage is among the first 5 results.", "0.66 means 99 of 150 questions."], "zh": ["命中率（hit@5）", "前 5 条结果里有没有对的那段。有的题占多少，就是 hit@5。", "0.66 就是 150 道题里有 99 道。"]}, "knowledge-base": {"en": ["knowledge base", "The collection of documents the assistant may search, cleaned up and cut into pieces.", "84 real company filings, 12,013 pages."], "zh": ["知识库", "助手能搜的那些资料，已经整理好、切成小块。", "84 份真实的公司财报，12,013 页。"]}, "metadata-filter": {"en": ["filter", "Narrowing the search by facts about the document, such as company and year, before looking at its text.", "Searching only the right filing found the evidence for 66% of questions instead of 45%."], "zh": ["过滤条件", "先按文件的基本信息（哪家公司、哪一年）缩小范围，再去看内容。", "只在对的那份财报里搜，找到证据的题从 45% 升到 66%。"]}, "mrr": {"en": ["MRR", "One divided by the position of the first right result, averaged over the questions.", "First right result at position 4: 0.25."], "zh": ["MRR（第一条对的排第几）", "第一条对的结果排第几名，取倒数，再对所有题求平均。", "第一条对的排第 4 名：0.25。"]}, "ndcg": {"en": ["nDCG@10", "A score from 0 to 1 for a whole ranking: right results count, and count more near the top.", "Right results at positions 1 and 3 of three possible: 0.70."], "zh": ["nDCG@10（整体排得好不好）", "给整个排名打的分，0 到 1：对的结果都算分，越靠前算得越多。", "一共 3 条对的，排在第 1 和第 3 名的有 2 条：0.70。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "26 questions better, 6 worse, 118 unchanged says more than “66% against 53%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“26 题变好、6 题变差、118 题没变”，比“66% 对 53%”说明的问题多。"]}, "recall-at-k": {"en": ["recall@10", "Of all the passages that should be found, the share that is in the first 10 results.", "3 right passages exist, 2 of them are in the top 10: 0.67."], "zh": ["召回率（recall@10）", "该找到的那几段，有几成进了前 10 条。", "一共 3 段是对的，前 10 条里有 2 段：0.67。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "retrieval": {"en": ["retrieval", "Finding the pieces of text that can answer a question.", "Question in, five chunks out."], "zh": ["检索（retrieval）", "把能回答这个问题的那几段文字找出来。", "进去一个问题，出来五块文字。"]}, "rrf": {"en": ["rank fusion (RRF)", "A way to merge two result lists by position only: each list gives 1/(60 + position) points.", "It treats a weak search and a strong one as equals, which cost 11 points here."], "zh": ["名次合并（RRF）", "把两份搜索结果合成一份，只看名次：排第几名，就给 1/(60 + 名次) 分。", "它把差的那路和好的那路当成一样重，在这份数据上因此掉了 11 个点。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
+<script>const WORDS={"bm25": {"en": ["BM25", "Search by words: a text scores high when it holds the question's words, above all the rare ones.", "Good at “ASC 718” or “NVDA”. Blind to “car” when the text says “automobile”."], "zh": ["BM25（按词搜）", "按词搜索：资料里有问题里的词就加分，越少见的词加得越多。", "搜 “ASC 718”“NVDA” 这种词很准；问 “car”，资料里写的是 “automobile”，它就找不到。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "embedding": {"en": ["embedding", "A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers.", "“capital expenditure” and “purchases of property, plant and equipment” end up close together."], "zh": ["向量（embedding）", "用一串数字表示一段文字的意思。意思相近的文字，数字也相近。", "“资本开支”和“购买厂房和设备”这两句，数字离得很近。"]}, "hit-at-k": {"en": ["hit@5", "The share of questions for which a right passage is among the first 5 results.", "0.66 means 99 of 150 questions."], "zh": ["命中率（hit@5）", "前 5 条结果里有没有对的那段。有的题占多少，就是 hit@5。", "0.66 就是 150 道题里有 99 道。"]}, "knowledge-base": {"en": ["knowledge base", "The collection of documents the assistant may search, cleaned up and cut into pieces.", "84 real company filings, 12,013 pages."], "zh": ["知识库", "助手能搜的那些资料，已经整理好、切成小块。", "84 份真实的公司财报，12,013 页。"]}, "metadata-filter": {"en": ["filter", "Narrowing the search by facts about the document, such as company and year, before looking at its text.", "Searching only the right filing found the evidence for 66% of questions instead of 45%."], "zh": ["过滤条件", "先按文件的基本信息（哪家公司、哪一年）缩小范围，再去看内容。", "只在对的那份财报里搜，找到证据的题从 45% 升到 66%。"]}, "mrr": {"en": ["MRR", "One divided by the position of the first right result, averaged over the questions.", "First right result at position 4: 0.25."], "zh": ["MRR（第一条对的排第几）", "第一条对的结果排第几名，取倒数，再对所有题求平均。", "第一条对的排第 4 名：0.25。"]}, "ndcg": {"en": ["nDCG@10", "A score from 0 to 1 for a whole ranking: right results count, and count more near the top.", "Right results at positions 1 and 3 of three possible: 0.70."], "zh": ["nDCG@10（整体排得好不好）", "给整个排名打的分，0 到 1：对的结果都算分，越靠前算得越多。", "一共 3 条对的，排在第 1 和第 3 名的有 2 条：0.70。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "91 questions better, 3 worse, 83 unchanged (day 11) says more than “62% against 12%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“91 题变好、3 题变差、83 题没变”（第 11 天），比“62% 对 12%”说明的问题多。"]}, "recall-at-k": {"en": ["recall@10", "Of all the passages that should be found, the share that is in the first 10 results.", "3 right passages exist, 2 of them are in the top 10: 0.67."], "zh": ["召回率（recall@10）", "该找到的那几段，有几成进了前 10 条。", "一共 3 段是对的，前 10 条里有 2 段：0.67。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "retrieval": {"en": ["retrieval", "Finding the pieces of text that can answer a question.", "Question in, five chunks out."], "zh": ["检索（retrieval）", "把能回答这个问题的那几段文字找出来。", "进去一个问题，出来五块文字。"]}, "rrf": {"en": ["rank fusion (RRF)", "A way to merge two result lists by position only: each list gives 1/(60 + position) points.", "It treats a weak search and a strong one as equals, which cost 11 points here."], "zh": ["名次合并（RRF）", "把两份搜索结果合成一份，只看名次：排第几名，就给 1/(60 + 名次) 分。", "它把差的那路和好的那路当成一样重，在这份数据上因此掉了 11 个点。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

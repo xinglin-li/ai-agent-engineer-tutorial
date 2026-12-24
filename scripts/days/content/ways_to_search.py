@@ -41,7 +41,7 @@ By now there are five things to decide about the search:
 |---|---|---|
 | how the reports are cut | 1,500 or 800 characters, or whole pages | {{#is_the_answer_in_there}} |
 | how much weight search by words gets | 0 to 0.5; the rest goes to search by meaning | {{#finding_the_right_page}} |
-| which {{reranker}} | none, small, large | {{#finding_the_right_page}} |
+| which {{reranker}} | none, small (0.6B) or large (4B, 4 billion numbers) | {{#finding_the_right_page}} |
 | how many results it re-reads | 10, 20, ... | {{#finding_the_right_page}} |
 | how many passages the model gets | 3, 5, 8 or 12 | |
 
@@ -56,7 +56,7 @@ So far each was set by itself. Together they make 520 set-ups. All of them were 
 |---|---|---|
 | 财报怎么切 | 1,500 或 800 个字符一块，或者整页一块 | {{#is_the_answer_in_there}} |
 | 按词搜占多少分量 | 0 到 0.5，剩下的归按意思搜 | {{#finding_the_right_page}} |
-| 用哪个{{reranker|重排器}} | 不用、小的、大的 | {{#finding_the_right_page}} |
+| 用哪个{{reranker|重排器}} | 不用、小的（0.6B）、大的（4B，40 亿个数字） | {{#finding_the_right_page}} |
 | 让它重读几条 | 10、20…… | {{#finding_the_right_page}} |
 | 给模型看几段 | 3、5、8 或 12 段 | |
 
@@ -87,7 +87,7 @@ table(["«cut|怎么切»", "«weight of words|按词的分量»", "«reranker|�
 """),
         md(
             """
-“Evidence found” means: among the passages handed to the model, at least 80% of the text that proves the answer is there.
+For one question, “evidence found” means: among the passages handed to the model, at least 80% of the text that proves the answer is there.
 
 ## Step 1 · One knob at a time
 
@@ -123,7 +123,7 @@ table(["«change|改动»", "«evidence found|找到证据»", "«seconds|秒»"
 """),
         md(
             """
-Cutting by whole pages brings the most, and is almost free. The large reranker, which most people would reach for first, brings half as much and costs four times as long. If you have a day, spend it on how the documents are cut.
+Cutting by whole pages brings the most: 26 points for half a second. (Showing 12 passages instead of 5 brings as much for a little more time.) The large reranker, which most people would reach for first, brings half of that, and the question then takes four times as long. If you have a day, spend it on how the documents are cut.
 
 ## Step 2 · All at once
 
@@ -131,7 +131,7 @@ What is “best”? The set-up with the highest score takes 5.8 seconds for each
 least as much, in less time. What remains is called the {{pareto}}.
 """,
             """
-改成整页一块，涨得最多，而且几乎不花时间。多数人会先去加的大重排器，涨的只有一半，时间却要好几倍。要是只有一天时间，花在“怎么切”上。
+改成整页一块，涨得最多：多花半秒，涨 26 个点。（一次给 12 段而不是 5 段，涨得一样多，时间再多一点。）多数人会先去加的大重排器，涨的只有它的一半，一道题花的时间却是它的四倍。要是只有一天时间，花在“怎么切”上。
 
 ## 第 2 步 · 全部一起看
 
@@ -273,7 +273,7 @@ table(head, rows, ["", "", "good", "bad"])
 """),
         md(
             """
-This is the table to remember:
+This is the table to remember. (A few answers stand in two columns: asked for the companies Ulta Beauty bought in 2023, “none” is the right answer.)
 
 - From “whole pages” to “top score” the evidence goes up by 14 points. The right answers go up by less than one, and every question takes six times as long.
 - Even with the proof in front of it, the model gets only about half of the questions right. **The bottleneck is no longer the search. It is the reading.**
@@ -282,7 +282,7 @@ This is the table to remember:
 An example of the last point. The proof was in front of the model both times:
 """,
             """
-这是最值得记住的一张表：
+这是最值得记住的一张表。（有几个回答同时算在两列里：问 Ulta Beauty 在 2023 年收购了哪些公司，“没有”就是正确答案。）
 
 - 从“整页”到“冠军”，证据多找到 14 个点，答对的只多了不到 1 个点，每道题却慢了六倍。
 - 证明就摆在眼前，模型也只有大约一半答对。**瓶颈已经不在搜索了，在阅读。**
@@ -314,7 +314,7 @@ The winner's twelve pages also held the dividend of another year, $0.50, and the
 
 | Here | In production |
 |---|---|
-| trying all 520, because every score was saved | each try costs money; you try 60 at random and usually get close, or use a program that chooses the next try (Optuna) |
+| trying all 520, because every score was saved | each try costs money; you try 60 at random and usually get close, or use a program that chooses the next try, such as Optuna |
 | time measured on one quiet machine | measure under real load; the slow set-ups suffer most when many people ask at once |
 | one choice for everybody | often two: a fast one for the chat, a slow one for reports |
 """,
@@ -327,7 +327,7 @@ The winner's twelve pages also held the dividend of another year, $0.50, and the
 
 | 这里 | 生产环境 |
 |---|---|
-| 520 种全试，因为每个分数都存下来了 | 每试一种都要花钱；随机试 60 种，通常就很接近了，或者用程序来决定下一次试哪种（Optuna） |
+| 520 种全试，因为每个分数都存下来了 | 每试一种都要花钱；随机试 60 种，通常就很接近了，或者用程序来决定下一次试哪种，比如 Optuna |
 | 时间是在一台没人用的机器上量的 | 要在真实的压力下量；很多人同时来问的时候，慢的配置最吃亏 |
 | 大家用同一种 | 常常备两种：聊天用快的，写报告用慢的 |
 """,
@@ -389,12 +389,12 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
                 """
 Another way to say what the front is: *nobody beats these set-ups*. One set-up beats another when it is at least as fast **and** finds at least as much, and is better in one of the two.
 
-Write `beats(a, b)`. Each set-up has `["seconds"]` and `["share"]`. The check then counts the set-ups that nobody beats.
+Write `beats(a, b)`. Each set-up has `["seconds"]` and `["share"]`. The check then counts the set-ups that nobody beats. It uses all 150 questions, so there are a few more of them than in step 2.
 """,
                 """
 “前沿”还可以换个说法：**没有谁能赢过它们**。一种配置赢过另一种，意思是：至少一样快，**而且**找到的至少一样多，并且其中有一样更好。
 
-写出 `beats(a, b)`。每种配置都有 `["seconds"]`（几秒）和 `["share"]`（找到证据的比例）。下面的检查会用它数一数，有几种配置谁都赢不了。
+写出 `beats(a, b)`。每种配置都有 `["seconds"]`（几秒）和 `["share"]`（找到证据的比例）。下面的检查会用它数一数，有几种配置谁都赢不了。这次用的是全部 150 道题，所以比第 2 步多几种。
 """,
             ),
             """
@@ -417,13 +417,13 @@ def beats(a, b):
             """
 ## What you say in tomorrow's stand-up
 
-> I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for almost no extra time. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
+> I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for half a second more per question. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
 > were right equally often. I also measured the luck: with 150 questions the winner's score was 1.4 points too high, with 15 it would have been seven.
 """,
             """
 ## 明天站会上怎么说
 
-> 我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，几乎不多花时间。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
+> 我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
 > 我还量了运气的成分：150 道题，冠军的分数虚高 1.4 个点；要是只有 15 道题，就是 7 个点。
 """,
         ),

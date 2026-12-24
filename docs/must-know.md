@@ -2,7 +2,7 @@
 
 English · [中文](must-know.zh-CN.md)
 
-86 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
+92 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
 
 ## Week 1 · The product works
 
@@ -49,6 +49,32 @@ Return the error to the model as the tool's result, with a hint how to do it rig
 **What does an agent framework give you?**
 
 Saved state, pausing for a person, going on after a crash, streaming, parallel tools, tracing. Not intelligence.
+
+### [Day 3](../days/03_a_real_model/day03.ipynb) · A real model on your own computer
+
+**A newer, bigger model is out. What do you do?**
+
+Give it *our* exam, with the parser it needs, and compare case by case. Then read what it got wrong. Name, date and size decide nothing. The same goes for a changed instruction.
+
+**What does a language model do at each step?**
+
+It gives every token in its list a chance to come next. A rule picks one, it is added to the text, and the step is repeated.
+
+**Temperature 0 and temperature 1?**
+
+0: always the most likely token, so the same input gives the same output. 1: dice, by the calculated chances. For tool calls and figures use 0.
+
+**What is a chat template?**
+
+The recipe that turns messages, roles and tool descriptions into the one long text the model was trained on. With a wrong one the model gets worse, and there is no error message.
+
+**What is a tool call, seen from inside?**
+
+Text in an agreed form. A parser recognises it and makes a request of it. No parser, no call.
+
+**Why do models make things up?**
+
+Because they always calculate a likely next token, also when they do not know. Nothing inside says “I am not sure”. So give them sources and tools, and check.
 
 ### [Day 4](../days/04_another_teams_tools/day04.ipynb) · Another team's tools: MCP
 

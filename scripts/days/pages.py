@@ -9,17 +9,20 @@ from __future__ import annotations
 
 import contextlib
 import html
+import importlib
 import io
 import json
 import re
 from collections import Counter
 from collections.abc import Callable, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 from tradeassist.notebook import load
 
+import experimentpages
 from daypages import cards_page, day_links, day_page, home_page, python_page
 from kit import DAYS, Day, Pair, folder_name
 from labelpage import label_page
@@ -77,7 +80,7 @@ def one_conversation(day: Day) -> Page:
                 dot(colors[s["kind"]], bi(*kinds[s["kind"]])),
                 Html(f'<span style="display:block;padding-left:{240 * s["at_ms"] / total:.0f}px;width:250px">{bar(s["ms"] / total, colors[s["kind"]], 240)}</span>'),
                 f"{s['ms']:,.0f} ms",
-                s["did"],
+                join(bi("asks for", "想用"), " " + s["did"].removeprefix("asks for ")) if s["did"].startswith("asks for ") else s["did"],
             ],
         )
         for s in steps
@@ -223,7 +226,7 @@ def a_real_model(day: Day) -> Page:
             ),
             (
                 ("What comes next?", "接下来是什么？"),
-                ("The five most likely next tokens for three beginnings. The bars are scaled to the best one.", "三个开头，各自最可能的五个下一个 token。横条按第一名的长度画。"),
+                ("The most likely next tokens for a few beginnings. The bars are scaled to the best one.", "几个开头，各自最可能的下一个 token。横条按第一名的长度画。"),
                 join(*chances),
             ),
             (
@@ -232,11 +235,24 @@ def a_real_model(day: Day) -> Page:
                 pre(d["prompt"], [("What is NVDA trading at?", "look")]),
             ),
             (
-                ("The exam", "考试"),
-                ("Twelve messages, what should have happened, and what the model wrote.", "十二句话，本来该怎么做，模型实际写了什么。"),
+                ("The exam, three times", "同一场考试，考了三次"),
+                (
+                    "Twelve messages and what should happen. The older model, the newer one from the same makers, and the older one again with a longer instruction. A tool call is shown as the name of the tool and what was filled in; anything in quotation marks is text the customer would read.",
+                    "十二句话，以及应该怎么做。先是旧模型，再是同一家公司的新模型，最后是换了一段更长说明的旧模型。工具调用写成“工具名 填的内容”；带引号的是客户会读到的文字。",
+                ),
                 table(
-                    [bi("customer", "客户"), bi("expected", "应该"), bi("what the model wrote", "模型写的")],
-                    [("good" if x["right"] else "bad", [x["question"], x["expected"], x["raw"]]) for x in d["exam"]],
+                    [
+                        bi("customer", "客户"),
+                        bi("expected", "应该"),
+                        *(
+                            join(bi(*name), sub(size, size))
+                            for name, size in ((("older", "旧模型"), "Qwen3-0.6B"), (("newer", "新模型"), "Qwen3.5-0.8B"), (("older, longer instruction", "旧模型，说明更长"), "Qwen3-0.6B"))
+                        ),
+                    ],
+                    [
+                        *(("", [x["question"], x["expected"], *(verdict(x[who]["right"], x[who]["text"]) for who in ("older", "newer", "longer"))]) for x in d["exam"]),
+                        ("", [bi("**right**", "**答对**"), "", *(f"{sum(x[who]['right'] for x in d['exam'])} / {len(d['exam'])}" for who in ("older", "newer", "longer"))]),
+                    ],
                 ),
             ),
         ],
@@ -1364,17 +1380,24 @@ def a_bad_day(day: Day) -> Page:
     )
 
 
+def _pages_of(i: int, slugs: list[str]) -> None:
+    """The pages of one day. Runs in a process of its own, so it gets names instead of whole days."""
+    days = [importlib.import_module(slug).DAY for slug in slugs]
+    day, before, after = days[i], days[i - 1] if i else None, days[i + 1] if i + 1 < len(days) else None
+    intro, sections = PAGES[day.slug](day)
+    data_page(day, day_links(day, before, after, "data"), intro, sections)
+    day_page(day, before, after)
+    if day.slug == "be_the_judge":
+        label_page(day)
+
+
 def build(days: Sequence[Day]) -> None:
     """All web pages: the data of each day, each day itself, the start page, the cards, the glossary and the Python notes."""
-    for i, d in enumerate(days):
-        before, after = days[i - 1] if i else None, days[i + 1] if i + 1 < len(days) else None
-        intro, sections = PAGES[d.slug](d)
-        data_page(d, day_links(d, before, after, "data"), intro, sections)
-        day_page(d, before, after)
-        if d.slug == "be_the_judge":
-            label_page(d)
+    with ProcessPoolExecutor(max_workers=6) as pool:
+        list(pool.map(_pages_of, range(len(days)), [[d.slug for d in days]] * len(days)))
     home_page(days)
     cards_page(days)
     python_page()
     glossary_page()
+    experimentpages.build(days)
     print(f"pages for {len(days)} days", flush=True)

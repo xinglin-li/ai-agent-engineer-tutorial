@@ -32,11 +32,11 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 @media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
 </style></head>
 <body data-en="Day 2 · Write the agent loop yourself" data-zh="第 2 天 · 自己手写一个 agent">
-<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../01_one_conversation/index.html">← 1</a><a href="../04_another_teams_tools/index.html">4 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../01_one_conversation/index.html">← 1</a><a href="../03_a_real_model/index.html">3 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 2 · Write the agent loop yourself</h1>
 <p><strong>Build a working agent in plain Python, without any framework, and then try to break it.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 1</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The loop is the real thing. The model is a stand-in with a script; tomorrow a real one takes its place</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Mei · team lead</strong>   9:00</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>At my last company an agent worked on one question all night. Nobody had told it when to stop. Could yours do that?</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -124,9 +124,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>build_graph(model)</code> in <code>src/tradeassist/graph.py</code> returns one.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -163,19 +163,19 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><strong>from text to dictionary</strong></td>
   <td>JSON is the form in which programs send each other data. <code>json.loads(text)</code> makes a dictionary from it, <code>json.dumps(d)</code> a text.</td>
-  <td><code>json.loads('{&quot;symbol&quot;: &quot;NVDA&quot;, &quot;qty&quot;: 10}')[&quot;qty&quot;]</code></td>
+  <td><code>import json<br>json.loads('{&quot;symbol&quot;: &quot;NVDA&quot;, &quot;qty&quot;: 10}')[&quot;qty&quot;]</code></td>
   <td><code>10</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>Yesterday you followed one message through the finished product. Much of it happened inside a library. Today there is no library: only functions, lists, dictionaries and a <code>for</code>.</p>
 <h2>Step 1 · What goes into a model, and what comes out</h2>
-<p>A <span class="word" role="button" tabindex="0" data-w="llm">language model</span> behind an API is a function. A list of messages goes in, one message comes out. It keeps nothing between two calls.</p>
+<p>For your program, a <span class="word" role="button" tabindex="0" data-w="llm">language model</span> is a function: a list of messages goes in, one message comes out. (Usually it runs on somebody else's computer, and you reach it through an <em>API</em>, an address on the internet made for programs.) Between two calls it remembers nothing.</p>
 <pre>messages  ──►  model  ──►  one new message:  either a text,  or “please run this tool”
 </pre><p>Every message is a dictionary with a <code>role</code>:</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>role</th>
@@ -200,7 +200,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>your code: the result of a tool</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="n">SYSTEM</span> <span class="o">=</span> <span class="s2">"You are TradeAssist, an assistant inside a brokerage app. Use numbers only from tool results."</span>
@@ -240,7 +240,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <span class="w">    </span><span class="sd">"""The current price of one share."""</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"symbol"</span><span class="p">:</span> <span class="n">symbol</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="n">PRICES</span><span class="p">[</span><span class="n">symbol</span><span class="p">]}</span>
 
-<span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"get_positions"</span><span class="p">:</span> <span class="n">get_positions</span><span class="p">,</span> <span class="s2">"get_quote"</span><span class="p">:</span> <span class="n">get_quote</span><span class="p">}</span></pre></div></div><p>The model cannot see your Python. It only gets a description of each tool, in a form called JSON Schema. Frameworks build it from the function itself. So can you:</p>
+<span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"get_positions"</span><span class="p">:</span> <span class="n">get_positions</span><span class="p">,</span> <span class="s2">"get_quote"</span><span class="p">:</span> <span class="n">get_quote</span><span class="p">}</span></pre></div></div><p>The model cannot see your Python. It only gets a description of each tool, in a form called JSON Schema: a dictionary that says which fields there are and what kind of value each takes. Frameworks build it from the function itself. So can you:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">tool</span><span class="p">):</span>
@@ -371,7 +371,7 @@ broken JSON: JSONDecodeError: Expecting ',' delimiter: line 1 column 18 (char 17
 <span class="n">answer</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">run_agent</span><span class="p">(</span><span class="n">stubborn</span><span class="p">,</span> <span class="s2">"What is NVDA trading at?"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"messages:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">messages</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"the customer reads:"</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span></pre></div><div class=out><pre>messages: 18
-the customer reads: I could not finish this. A person will get back to you.</pre></div></div><p><code>max_steps</code> saved us. A <span class="word" role="button" tabindex="0" data-w="step-limit">step limit</span> is not a detail: without it, this program runs until the money is gone. And money it does cost, more than you might think. Since the model forgets everything, every call sends the <em>whole</em> conversation again. These are the lengths of a real research conversation, message by message:</p>
+the customer reads: I could not finish this. A person will get back to you.</pre></div></div><p><code>max_steps</code> saved us. A <span class="word" role="button" tabindex="0" data-w="step-limit">step limit</span> is not a detail: without it, this program runs until the money is gone. And money it does cost, more than you might think. Since the model forgets everything, every call sends the <em>whole</em> conversation again. Here is a real research conversation, and how much each call to the model had to send:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span>
 
 <span class="c1"># [role, characters, how it begins]</span>
@@ -385,7 +385,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">so_far</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sent</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
     <span class="n">so_far</span> <span class="o">+=</span> <span class="n">length</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the whole conversation has </span><span class="si">{</span><span class="n">so_far</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> characters"</span><span class="p">)</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"call"</span><span class="p">,</span> <span class="s2">"characters sent"</span><span class="p">,</span> <span class="s2">"sent in total"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>the whole conversation has 11,959 characters</pre><table><thead><tr><th>call</th><th>characters sent</th><th>sent in total</th></tr></thead><tbody><tr><td>1</td><td>828</td><td>828</td></tr><tr><td>2</td><td>2,098</td><td>2,926</td></tr><tr><td>3</td><td>4,548</td><td>7,474</td></tr><tr><td>4</td><td>11,155</td><td>18,629</td></tr></tbody></table></div></div><p>Four calls, and one and a half times the conversation has been sent and paid for. With twenty calls it would be ten times. The cost of an agent grows with the <em>square</em> of its steps. That is why <a href="../15_a_smaller_cheaper_model/index.html">day 15</a> cares so much about a cache for the beginning of a prompt.</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"call"</span><span class="p">,</span> <span class="s2">"characters sent"</span><span class="p">,</span> <span class="s2">"sent in total"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>the whole conversation has 11,959 characters</pre><table><thead><tr><th>call</th><th>characters sent</th><th>sent in total</th></tr></thead><tbody><tr><td>1</td><td>828</td><td>828</td></tr><tr><td>2</td><td>2,098</td><td>2,926</td></tr><tr><td>3</td><td>4,548</td><td>7,474</td></tr><tr><td>4</td><td>11,155</td><td>18,629</td></tr></tbody></table></div></div><p>Four calls, and one and a half times the conversation has been sent and paid for. With twenty equally long steps it would be about ten times. The cost of an agent grows with the <em>square</em> of its steps. That is why <a href="../15_a_smaller_cheaper_model/index.html">day 15</a> cares so much about a cache for the beginning of a prompt.</p>
 <h2>Step 7 · Stop before the money</h2>
 <p>One thing is missing. Your loop runs every tool that is asked for. For looking things up, fine. For buying shares, never. So buying is not a tool. There is only a draft, and a draft ends the loop:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">draft_order</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">qty</span><span class="p">):</span>
@@ -413,7 +413,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="n">answer</span><span class="p">,</span> <span class="n">draft</span> <span class="o">=</span> <span class="n">run_turn</span><span class="p">(</span><span class="n">buyer</span><span class="p">,</span> <span class="s2">"Buy 5 shares of NVDA"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"draft:"</span><span class="p">,</span> <span class="n">draft</span><span class="p">)</span></pre></div><div class=out><pre>draft: {'symbol': 'NVDA', 'side': 'buy', 'qty': 5, 'status': 'waiting for the customer'}</pre></div></div><p>The program has ended. Whether Alice clicks in one second or in an hour, nothing is waiting in memory. To go on later, somebody has to <em>save</em> the messages and the draft. That is where a framework begins to pay.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Your sixty lines</th>
@@ -442,7 +442,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td>retries, time limits, a second provider (<a href="../19_a_bad_day_at_the_provider/index.html">day 19</a>)</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>What it does not add is intelligence. When an agent misbehaves, the cause is nearly always in the messages: look at them first.</p>
 <h2>Change one thing</h2>
 <p>A step limit that is too low is also a bug. How many steps does the question about the NVDA shares need at least? Try, and look at what the customer reads when it is one too few.</p>
@@ -521,10 +521,10 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 
 <h2>Where today's data came from</h2>
 <p>Everything was made here, except the lengths in step 6: they belong to a research conversation from the training set of notebook 07.</p>
-<p>← <a href="../01_one_conversation/index.html">Day 1 · One conversation, from question to trade</a>  |  <a href="../04_another_teams_tools/index.html">Day 4 · Another team's tools: MCP</a> →</p>
+<p>← <a href="../01_one_conversation/index.html">Day 1 · One conversation, from question to trade</a>  |  <a href="../03_a_real_model/index.html">Day 3 · A real model on your own computer</a> →</p>
 </article><article lang="zh-CN"><h1>第 2 天 · 自己手写一个 agent</h1>
 <p><strong>不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 1 周</th>
@@ -541,7 +541,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td>循环是真的。模型是个照着剧本说话的替身，明天换成真的</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Mei · 组长</strong>   9:00</p>
@@ -552,7 +552,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <p>我上一家公司，有个 agent 为了一个问题跑了一整夜，因为没人告诉它什么时候该停。你的会不会也这样？</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -602,9 +602,9 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td><code>src/tradeassist/graph.py</code> 里的 <code>build_graph(model)</code> 返回的就是它。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -641,19 +641,19 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <tr>
   <td><strong>从文字到字典</strong></td>
   <td>JSON 是程序之间传数据用的写法。<code>json.loads(文字)</code> 把它变成字典，<code>json.dumps(字典)</code> 变回文字。</td>
-  <td><code>json.loads('{&quot;symbol&quot;: &quot;NVDA&quot;, &quot;qty&quot;: 10}')[&quot;qty&quot;]</code></td>
+  <td><code>import json<br>json.loads('{&quot;symbol&quot;: &quot;NVDA&quot;, &quot;qty&quot;: 10}')[&quot;qty&quot;]</code></td>
   <td><code>10</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>昨天你跟着一句话走完了整个产品，其中很多事发生在一个现成的库里。今天没有库：只有函数、列表、字典，和一个 <code>for</code>。</p>
 <h2>第 1 步 · 模型吃进去什么，吐出来什么</h2>
-<p>API 后面的<span class="word" role="button" tabindex="0" data-w="llm">语言模型</span>就是一个函数：进去一串消息，出来一条消息。两次调用之间，它什么都不记得。</p>
+<p>对你的程序来说，<span class="word" role="button" tabindex="0" data-w="llm">语言模型</span>就是一个函数：进去一串消息，出来一条消息。（它通常跑在别人的电脑上，要通过 <em>API</em> 去用，也就是一个专门给程序访问的网址。）两次调用之间，它什么都不记得。</p>
 <pre>一串消息  ──►  模型  ──►  一条新消息：要么是一段话，要么是“请帮我运行这个工具”
 </pre><p>每条消息都是一个字典，里面有个 <code>role</code>：</p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>role</th>
@@ -678,7 +678,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td>你的代码：工具的结果</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="n">SYSTEM</span> <span class="o">=</span> <span class="s2">"You are TradeAssist, an assistant inside a brokerage app. Use numbers only from tool results."</span>
@@ -718,7 +718,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="w">    </span><span class="sd">"""The current price of one share."""</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"symbol"</span><span class="p">:</span> <span class="n">symbol</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">:</span> <span class="n">PRICES</span><span class="p">[</span><span class="n">symbol</span><span class="p">]}</span>
 
-<span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"get_positions"</span><span class="p">:</span> <span class="n">get_positions</span><span class="p">,</span> <span class="s2">"get_quote"</span><span class="p">:</span> <span class="n">get_quote</span><span class="p">}</span></pre></div></div><p>模型看不到你的 Python 代码，它只收到每个工具的一段说明，格式叫 JSON Schema。框架会从函数自动生成这段说明，你也可以：</p>
+<span class="n">TOOLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"get_positions"</span><span class="p">:</span> <span class="n">get_positions</span><span class="p">,</span> <span class="s2">"get_quote"</span><span class="p">:</span> <span class="n">get_quote</span><span class="p">}</span></pre></div></div><p>模型看不到你的 Python 代码，它只收到每个工具的一段说明，格式叫 JSON Schema：一个字典，写明有哪些字段、每个字段填什么类型的值。框架会从函数自动生成这段说明，你也可以：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">describe</span><span class="p">(</span><span class="n">tool</span><span class="p">):</span>
@@ -849,7 +849,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="n">answer</span><span class="p">,</span> <span class="n">messages</span> <span class="o">=</span> <span class="n">run_agent</span><span class="p">(</span><span class="n">stubborn</span><span class="p">,</span> <span class="s2">"What is NVDA trading at?"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"消息:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">messages</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"客户看到:"</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span></pre></div><div class=out><pre>消息: 18
-客户看到: I could not finish this. A person will get back to you.</pre></div></div><p>救了我们的是 <code>max_steps</code>。<span class="word" role="button" tabindex="0" data-w="step-limit">步数上限</span>不是小细节：没有它，这个程序会一直跑到钱花光。而且花得比你想的快。模型什么都不记得，所以每次调用都要把<strong>整段</strong>对话重新送一遍。下面是一段真实的研究对话，每条消息有多长：</p>
+客户看到: I could not finish this. A person will get back to you.</pre></div></div><p>救了我们的是 <code>max_steps</code>。<span class="word" role="button" tabindex="0" data-w="step-limit">步数上限</span>不是小细节：没有它，这个程序会一直跑到钱花光。而且花得比你想的快。模型什么都不记得，所以每次调用都要把<strong>整段</strong>对话重新送一遍。下面是一段真实的研究对话，看看每次调用模型都送出去多少：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span>
 
 <span class="n">conversation</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"smaller_model.json.gz"</span><span class="p">)[</span><span class="s2">"training conversation"</span><span class="p">][</span><span class="s2">"messages"</span><span class="p">]</span>        <span class="c1"># [角色, 字符数, 开头]</span>
@@ -862,7 +862,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">so_far</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sent</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
     <span class="n">so_far</span> <span class="o">+=</span> <span class="n">length</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"整段对话一共 </span><span class="si">{</span><span class="n">so_far</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> 个字符"</span><span class="p">)</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"第几次调用"</span><span class="p">,</span> <span class="s2">"送出的字符"</span><span class="p">,</span> <span class="s2">"累计送出"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>整段对话一共 11,959 个字符</pre><table><thead><tr><th>第几次调用</th><th>送出的字符</th><th>累计送出</th></tr></thead><tbody><tr><td>1</td><td>828</td><td>828</td></tr><tr><td>2</td><td>2,098</td><td>2,926</td></tr><tr><td>3</td><td>4,548</td><td>7,474</td></tr><tr><td>4</td><td>11,155</td><td>18,629</td></tr></tbody></table></div></div><p>才四次调用，送出去、付了钱的内容已经是整段对话的一倍半。要是二十次，就是十倍。agent 的花费，跟步数的<strong>平方</strong>一起涨。所以<a href="../15_a_smaller_cheaper_model/index.html">第 15 天</a>才那么在意提示词开头的缓存。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"第几次调用"</span><span class="p">,</span> <span class="s2">"送出的字符"</span><span class="p">,</span> <span class="s2">"累计送出"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>整段对话一共 11,959 个字符</pre><table><thead><tr><th>第几次调用</th><th>送出的字符</th><th>累计送出</th></tr></thead><tbody><tr><td>1</td><td>828</td><td>828</td></tr><tr><td>2</td><td>2,098</td><td>2,926</td></tr><tr><td>3</td><td>4,548</td><td>7,474</td></tr><tr><td>4</td><td>11,155</td><td>18,629</td></tr></tbody></table></div></div><p>才四次调用，送出去、付了钱的内容已经是整段对话的一倍半。要是走二十步，每步差不多长，那就是十倍左右。agent 的花费，跟步数的<strong>平方</strong>一起涨。所以<a href="../15_a_smaller_cheaper_model/index.html">第 15 天</a>才那么在意提示词开头的缓存。</p>
 <h2>第 7 步 · 在花钱之前停住</h2>
 <p>还差一样。你的循环会运行模型要的每一个工具。查东西，没问题；买股票，绝对不行。所以“买”不是工具。只有“写草稿”，而且一写草稿，循环就停：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">draft_order</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span> <span class="n">side</span><span class="p">,</span> <span class="n">qty</span><span class="p">):</span>
@@ -890,7 +890,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="n">answer</span><span class="p">,</span> <span class="n">draft</span> <span class="o">=</span> <span class="n">run_turn</span><span class="p">(</span><span class="n">buyer</span><span class="p">,</span> <span class="s2">"Buy 5 shares of NVDA"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"草稿:"</span><span class="p">,</span> <span class="n">draft</span><span class="p">)</span></pre></div><div class=out><pre>草稿: {'symbol': 'NVDA', 'side': 'buy', 'qty': 5, 'status': 'waiting for the customer'}</pre></div></div><p>程序到这里就结束了。Alice 一秒后点，还是一小时后点，内存里都没有东西在等。要想以后接着走，就得有人把消息和草稿<strong>存下来</strong>。框架从这里开始值钱。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>你的六十行</th>
@@ -919,7 +919,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td>重试、时间限制、第二家厂商（<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>）</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>它唯一不给的是智能。agent 行为不对，原因几乎总在那串消息里：先去看它们。</p>
 <h2>你来改一处</h2>
 <p>步数上限定得太低，也是一个 bug。问 NVDA 值多少钱的那道题，最少要几步？试一试，再看看少一步时客户会读到什么。</p>
@@ -998,9 +998,10 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 
 <h2>今天的数据是怎么来的</h2>
 <p>都是现场做出来的，只有第 6 步的长度是录下来的：来自 notebook 07 训练集里的一段研究对话。</p>
-<p>← <a href="../01_one_conversation/index.html">第 1 天 · 一次对话：从一句话到一张单</a>  |  <a href="../04_another_teams_tools/index.html">第 4 天 · 接上别的团队的工具：MCP</a> →</p>
-</article><p lang="en">Run it yourself: <a href="day02.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/02_write_the_loop_yourself/day02.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day02.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/02_write_the_loop_yourself/day02.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="write_the_loop_yourself"><span lang="en" data-no="Mark day 2 as done" data-yes="✓ Day 2 is done"></span><span lang="zh-CN" data-no="标记第 2 天已完成" data-yes="✓ 第 2 天已完成"></span></button><a class="big" href="../04_another_teams_tools/index.html"><span lang="en">Go on to day 4</span><span lang="zh-CN">继续第 4 天</span></a></div><script>
+<p>← <a href="../01_one_conversation/index.html">第 1 天 · 一次对话：从一句话到一张单</a>  |  <a href="../03_a_real_model/index.html">第 3 天 · 在自己电脑上跑一个真模型</a> →</p>
+</article><p lang="en">Run it yourself: <a href="day02.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/02_write_the_loop_yourself/day02.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day02.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/02_write_the_loop_yourself/day02.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="write_the_loop_yourself"><span lang="en" data-no="Mark day 2 as done" data-yes="✓ Day 2 is done"></span><span lang="zh-CN" data-no="标记第 2 天已完成" data-yes="✓ 第 2 天已完成"></span></button><a class="big" href="../03_a_real_model/index.html"><span lang="en">Go on to day 3</span><span lang="zh-CN">继续第 3 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();

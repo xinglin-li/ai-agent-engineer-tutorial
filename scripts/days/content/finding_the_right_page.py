@@ -120,7 +120,7 @@ The winner by words says “bid ask spreads” again and again, but talks about 
 
 ## Step 3 · Give a ranking a score
 
-One example proves nothing. To compare methods we need many questions with known answers and a score for each result list. Three common scores, computed by hand for a question with three right answers:
+One example proves nothing. To compare methods we need many questions with known answers and a score for each result list. Three common scores, worked out step by step for a question with three right answers:
 """,
             """
 按词搜的第一名，反复在说 “bid ask spreads”，讲的却是一天里的不同时段。对的那条讲的是指数**基金**怎么运作。
@@ -184,12 +184,12 @@ table(["«found in|来自»", "«score|分数»", "«text|文字»"], rows)
 """),
         md(
             """
-Search by meaning found pages about 3M's dividends. They are from the wrong year. To the numbers, “dividends in 2018” and “dividends in 2023” mean nearly the same thing.
+Search by meaning did find what 3M says about its dividends, in the first line. But that is from 2018, and the answer stands in a report of 2023. To the numbers, “dividends in 2018” and “dividends in 2023” mean nearly the same thing.
 
 But the program *knows* which company and which period the question is about. So it can {{metadata-filter|narrow the search}} to the right report first:
 """,
             """
-按意思搜，确实找到了讲 3M 分红的段落，只是年份不对。在那串数字看来，“2018 年的分红”和“2023 年的分红”几乎是一个意思。
+按意思搜，第一条确实是 3M 在讲分红，可那是 2018 年的，答案在 2023 年的一份报告里。在那串数字看来，“2018 年的分红”和“2023 年的分红”几乎是一个意思。
 
 可是程序**知道**这道题问的是哪家公司、哪个时期。那就先把范围{{metadata-filter|缩小到对的那份财报}}，再搜：
 """,
@@ -295,12 +295,12 @@ print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% inter
 `rng.choices(..., k=150)` draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The {{confidence-interval|interval}}
 stays above zero, so the gain is real.
 
-The project has this as a function, `paired`. Here are all the improvements, each against the step before it:
+The project has this as a function, `paired`. Here are all the improvements, each against the best version so far:
 """,
             """
 `rng.choices(..., k=150)` 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。{{confidence-interval|区间}}整个在零以上，说明是真的变好了。
 
-项目里把它写成了一个函数 `paired`。下面是几种改进，每一种都和它的上一步比：
+项目里把它写成了一个函数 `paired`。下面是几种改进，每一种都和当时最好的那一版比：
 """,
         ),
         code("""
@@ -324,17 +324,17 @@ table(head, rows, ["good", "good", "bad", "good"])
 """),
         md(
             """
-Read the third row. That {{reranker}} was trained in this project. On questions *written by a model* it had beaten its own large teacher. On these questions, written by people, it wins 19 and loses 20: it does nothing. Had we tested it only on
+Read the third row. That {{reranker}} was trained in this project. On questions *written by a model* it had beaten its own teacher, the large model it had learned from. On these questions, written by people, it wins 19 and loses 20: it does nothing. Had we tested it only on
 invented questions, we would have shipped it.
 
 ## Step 7 · An incident
 
 Two firms use the system: `northbrook` and `harbor`. Each may read the public reports and its own notes. On Monday a northbrook user writes: *“Why do I see an opinion from Harbor Advisory?”*
 
-Here is the service, and a morning of requests: for 32 companies, both firms ask for their house view.
+Here is the service, and a morning of requests: for 32 companies, both firms ask for their *house view*: what do our own analysts think of it?
 """,
             """
-看第三行。这个{{reranker|重排器}}是项目自己训的。在**模型出的题**上，它赢过了自己的大老师。换成这些人写的题，19 题变好、20 题变差：等于没用。要是只拿模型出的题来考它，我们就把它上线了。
+看第三行。这个{{reranker|重排器}}是项目自己训的。在**模型出的题**上，它赢过了自己的老师，也就是训练时照着学的那个大模型。换成这些人写的题，19 题变好、20 题变差：等于没用。要是只拿模型出的题来考它，我们就把它上线了。
 
 ## 第 7 步 · 一次事故
 
@@ -399,7 +399,7 @@ A test with one firm would never catch this, and neither would a test with diffe
 
 <details><summary>答案</summary>
 
-搜索是按公司过滤的，挡在它前面的“记忆”没有：它的键只有问题。谁先问，就把谁的结果存进去，另一家问同样的问题，拿到的是同一份。改一行就好：
+搜索会看是哪家公司在问，挡在它前面的缓存却不看：它的键里只有问题。谁先问，就把谁的结果存进去，另一家问同样的问题，拿到的是同一份。改一行就好：
 
 ```python
 key = (firm, question.strip().lower())

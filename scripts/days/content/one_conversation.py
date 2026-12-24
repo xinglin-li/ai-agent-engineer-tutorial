@@ -14,7 +14,7 @@ DAY = Day(
         "The code is the product's own. The broker, the customers and the prices are invented. The model is a stand-in that repeats what a real one said; step 6 shows a recording of the real one",
         "代码就是产品自己的代码。券商、客户、股价是编的。模型是一个替身，重复真模型说过的话；第 6 步有真模型的录像",
     ),
-    words=["agent", "llm", "tool", "tool-call", "draft-order", "system-prompt", "graph", "interrupt", "checkpoint", "trace"],
+    words=["agent", "llm", "token", "tool", "tool-call", "draft-order", "system-prompt", "graph", "interrupt", "checkpoint", "trace"],
     inbox=[
         Message(
             "mei",
@@ -331,7 +331,7 @@ print(excerpt(graph_source, "def execute(", "def reject("))
 |---|---|
 | `ctx = runtime.context` | who is signed in, and which account. It was set when Alice signed in |
 | `ctx.broker.execute(...)` | asks the broker to check and place the order |
-| `idempotency_key=...` | a number that stays the same if this step runs twice, so Alice never buys twice. {{^the_process_dies}} is about this line |
+| `idempotency_key=...` | a label that stays the same if this step runs twice, so Alice never buys twice. {{^the_process_dies}} is about this line |
 | `text = f"Order ..."` | **code** writes the message, using the price the broker returned |
 
 A model asked to write that sentence might announce a purchase that never happened. Code can only report what the broker said.
@@ -631,8 +631,8 @@ Explain it to a friend before you read this:
 
 > The assistant is a flow with a few steps. A language model reads the customer's message and can look things up or write a draft. It has no
 > way to place an order. When there is a draft, the flow stops and saves itself until the customer taps a button. Then ordinary code
-> checks the order and sends it, and code writes the confirmation. So a wrong or tricked model costs the customer a moment of attention, not
-> money.
+> checks the order and sends it, and code writes the confirmation. So the worst a wrong or tricked model can do is put a wrong draft in front
+> of the customer. Money only moves after their click and our checks.
 """,
             """
 ## 明天站会上怎么说
@@ -640,7 +640,7 @@ Explain it to a friend before you read this:
 先自己讲一遍给朋友听，再看这段：
 
 > 这个助手是一条有几步的流程。语言模型读客户的话，可以查资料，可以写草稿，但没有办法下单。写好草稿，流程就停下来存档，等客户点按钮。
-> 客户点了，普通代码再检查一遍、发出去，成交的消息也由代码来写。所以模型错了，或者被人骗了，客户损失的是看一眼草稿的工夫，不是钱。
+> 客户点了，普通代码再检查一遍、发出去，成交的消息也由代码来写。所以模型就算错了，或者被人骗了，最多是把一张错的草稿摆到客户面前。客户点了头、代码又查过，钱才会动。
 """,
         ),
     ],
@@ -682,9 +682,9 @@ Explain it to a friend before you read this:
         ),
     ],
     source=(
-        "The recording in step 6 comes from notebook 02, run on 2026-12-19 on a rented graphics card with Qwen3-4B-Instruct-2507. "
+        "The recording in step 6 comes from notebook 02, run on 2026-12-19 on a rented graphics card with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B. "
         "It was cut to the steps that matter, and no time was changed. Everything else is computed when you run the cells.",
-        "第 6 步的录像来自 notebook 02，2026-12-19 在租来的显卡上用 Qwen3-4B-Instruct-2507 跑的。只留了要看的步骤，时间没有改过。其余的都是你运行时当场算出来的。",
+        "第 6 步的录像来自 notebook 02，2026-12-19 在租来的显卡上用 Qwen3-4B-Instruct-2507 跑的，那是产品换成 Qwen3.5-4B 之前用的模型。只留了要看的步骤，时间没有改过。其余的都是你运行时当场算出来的。",
     ),
     notebooks=["01_first_conversation", "02_a_day_of_traffic"],
 )

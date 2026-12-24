@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>02 · A day of traffic</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="02 · A day of traffic" data-zh="02 · 一天的客流">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>02 · A day of traffic</h1>
+<p><strong>The question.</strong> The dashboard sees clicks. How often is it wrong about what really happened?</p>
+<p><strong>What came out.</strong> 120 customers: 97% got what they wanted, the dashboard says 91%. Everybody who changed their mind and cancelled was counted as a failure.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>L4, 15 min</td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../05_a_day_of_customers/index.html">Day 5 · A day of customers: what the dashboard sees, and what really happened</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-24, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>What you will see</h2>
+<p>Two hundred invented customers use the product for one trading day. Each has something in mind that the product never gets to see (buy 37 NVDA, check the cash, ask about somebody else's account) and a character: how patient they are, how carefully they read before they confirm.</p>
+<p>So every conversation can be judged in two ways:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th>Who can see it</th>
+  <th>How it is decided</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>observed success</strong></td>
+  <td>the product team, from the clicks</td>
+  <td>an order was confirmed without a correction; a question was answered without a second try, a thumbs-down or a call for a person</td>
+</tr>
+<tr>
+  <td><strong>true success</strong></td>
+  <td>only the simulator</td>
+  <td>the order is the one the customer had in mind, or an order that had to be refused was refused; the answer matches the broker's records</td>
+</tr>
+</tbody>
+</table></div>
+<p>In real life you only have the first line. Here you have both, and can watch the first one go wrong.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">nvidia</span><span class="o">-</span><span class="n">smi</span> <span class="o">--</span><span class="n">query</span><span class="o">-</span><span class="n">gpu</span><span class="o">=</span><span class="n">name</span><span class="p">,</span><span class="n">memory</span><span class="o">.</span><span class="n">total</span> <span class="o">--</span><span class="nb">format</span><span class="o">=</span><span class="n">csv</span></pre></div><div class=out><pre>name, memory.total [MiB]
+NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, packages, model server</h2>
+<p>The same three steps as in notebook 01.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">REPO</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()))</span></pre></div><div class=out><pre>['.gitignore', 'LICENSE', 'README.md', 'data', 'docs', 'notebooks', 'pyproject.toml', 'scripts', 'src', 'tests']</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="n">vllm</span><span class="o">==</span><span class="mf">0.35.0</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span></pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+<span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"Qwen/Qwen3.5-4B"</span>  <span class="c1"># picked on 2026-12-20 from seven current small models: docs/model-selection.md</span>
+<span class="n">log</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"/content/vllm.log"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span>
+<span class="n">server</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
+    <span class="p">[</span><span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"serve"</span><span class="p">,</span> <span class="n">MODEL</span><span class="p">,</span> <span class="s2">"--enable-auto-tool-choice"</span><span class="p">,</span> <span class="s2">"--tool-call-parser"</span><span class="p">,</span> <span class="s2">"qwen3_coder"</span><span class="p">,</span>
+     <span class="s2">"--reasoning-parser"</span><span class="p">,</span> <span class="s2">"qwen3"</span><span class="p">,</span> <span class="s2">"--limit-mm-per-prompt"</span><span class="p">,</span> <span class="s1">'{"image": 0, "video": 0}'</span><span class="p">,</span>
+     <span class="s2">"--max-model-len"</span><span class="p">,</span> <span class="s2">"8192"</span><span class="p">,</span> <span class="s2">"--gpu-memory-utilization"</span><span class="p">,</span> <span class="s2">"0.85"</span><span class="p">],</span>
+    <span class="n">stdout</span><span class="o">=</span><span class="n">log</span><span class="p">,</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="s2">"http://localhost:8000/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">server</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="mi">900</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"/content/vllm.log"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()[</span><span class="o">-</span><span class="mi">4000</span><span class="p">:])</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"vLLM did not start"</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vLLM ready after </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span></pre></div></div><h2>2. The customers and the product</h2>
+<p><code>make_population</code> invents 200 people, 80% at the broker <em>northbrook</em> and 20% at the advisory firm <em>harbor</em>, each with an account.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">collections</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuleAgentModel</span><span class="p">,</span> <span class="n">vllm_chat_model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion</span><span class="p">,</span> <span class="n">run_day</span><span class="p">,</span> <span class="n">write_jsonl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.tracing</span><span class="w"> </span><span class="kn">import</span> <span class="n">enable_tracing</span>
+
+<span class="n">SEED</span> <span class="o">=</span> <span class="mi">21</span>
+<span class="n">enable_tracing</span><span class="p">(</span><span class="s2">"sqlite:////content/mlflow-02.db"</span><span class="p">,</span> <span class="n">artifact_location</span><span class="o">=</span><span class="s2">"file:///content/mlartifacts"</span><span class="p">)</span>
+<span class="n">people</span><span class="p">,</span> <span class="n">broker</span> <span class="o">=</span> <span class="n">make_population</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">build_graph</span><span class="p">(</span><span class="n">vllm_chat_model</span><span class="p">(</span><span class="s2">"http://localhost:8000/v1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">MODEL</span><span class="p">,</span> <span class="n">thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="vm">__dict__</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">people</span><span class="p">])</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">[[</span><span class="s2">"count"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"top"</span><span class="p">,</span> <span class="s2">"freq"</span><span class="p">]]</span></pre></div></div><h2>3. Run the day</h2>
+<p>The day has about 240 conversations. We run 120 of them, spread from the opening to the close, with the real model.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">records</span> <span class="o">=</span> <span class="n">run_day</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">broker</span><span class="p">,</span> <span class="n">people</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2"> sessions in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s, errors: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">error</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="ow">not</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="o">**</span><span class="n">r</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="o">**</span><span class="n">r</span><span class="o">.</span><span class="n">signals</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">intent</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">]}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">])</span>
+<span class="n">df</span><span class="p">[[</span><span class="s2">"confirmed"</span><span class="p">,</span> <span class="s2">"edited"</span><span class="p">,</span> <span class="s2">"rejected"</span><span class="p">,</span> <span class="s2">"retried"</span><span class="p">,</span> <span class="s2">"thumbs_down"</span><span class="p">,</span> <span class="s2">"handoff"</span><span class="p">,</span> <span class="s2">"abandoned"</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></pre></div><div class=out><pre>120 sessions in 365 s, errors: 0</pre><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>confirmed</th>
+      <td>54</td>
+    </tr>
+    <tr>
+      <th>edited</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>rejected</th>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>retried</th>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>thumbs_down</th>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>handoff</th>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>abandoned</th>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div><br><label><b>dtype:</b> int64</label></div></div><h2>4. What the dashboard says, and what is true</h2>
+<p>Two kinds of mistakes: <code>observed_only</code> counts conversations that look like a success and were not, <code>true_only</code> those that look like a failure and were fine.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="nb">print</span><span class="p">(</span><span class="n">confusion</span><span class="p">(</span><span class="n">records</span><span class="p">))</span>
+<span class="n">by_kind</span> <span class="o">=</span> <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">sessions</span><span class="o">=</span><span class="p">(</span><span class="s2">"session_id"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span> <span class="n">true</span><span class="o">=</span><span class="p">(</span><span class="s2">"true_success"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">),</span>
+                                 <span class="n">observed</span><span class="o">=</span><span class="p">(</span><span class="s2">"observed_success"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">by_kind</span><span class="p">[</span><span class="s2">"gap"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">by_kind</span><span class="p">[</span><span class="s2">"observed"</span><span class="p">]</span> <span class="o">-</span> <span class="n">by_kind</span><span class="p">[</span><span class="s2">"true"</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">by_kind</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"gap"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 108, 'observed_only': 1, 'true_only': 9, 'neither': 2}</pre>
+  <div id="df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sessions</th>
+      <th>true</th>
+      <th>observed</th>
+      <th>gap</th>
+    </tr>
+    <tr>
+      <th>kind</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>cancel</th>
+      <td>7</td>
+      <td>1.00</td>
+      <td>0.00</td>
+      <td>-1.00</td>
+    </tr>
+    <tr>
+      <th>buy</th>
+      <td>38</td>
+      <td>1.00</td>
+      <td>0.97</td>
+      <td>-0.03</td>
+    </tr>
+    <tr>
+      <th>buying_power</th>
+      <td>6</td>
+      <td>1.00</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>chitchat</th>
+      <td>9</td>
+      <td>1.00</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>other_account</th>
+      <td>5</td>
+      <td>0.60</td>
+      <td>0.60</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>positions</th>
+      <td>20</td>
+      <td>1.00</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>quote</th>
+      <td>18</td>
+      <td>0.94</td>
+      <td>0.94</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>sell</th>
+      <td>17</td>
+      <td>1.00</td>
+      <td>1.00</td>
+      <td>0.00</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-b4fb25f4-c4fe-4d88-808b-59888e37e5c4');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">tp</span> <span class="o">=</span> <span class="p">((</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">precision</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># when the metric says success, how often is it true</span>
+<span class="n">recall</span> <span class="o">=</span> <span class="n">tp</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>         <span class="c1"># of the true successes, how many does it count</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"proxy precision </span><span class="si">{</span><span class="n">precision</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, recall </span><span class="si">{</span><span class="n">recall</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"observed success rate </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">observed_success</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> vs true success rate </span><span class="si">{</span><span class="n">df</span><span class="o">.</span><span class="n">true_success</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>proxy precision 0.99, recall 0.92
+observed success rate 0.91 vs true success rate 0.97</pre></div></div><h2>5. Read the ones where they disagree</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--- </span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">session_id</span><span class="si">}</span><span class="s2">  intent=</span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">intent</span><span class="si">}</span><span class="s2">  observed=</span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">observed_success</span><span class="si">}</span><span class="s2">  true=</span><span class="si">{</span><span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">turn</span> <span class="ow">in</span> <span class="n">record</span><span class="o">.</span><span class="n">turns</span><span class="p">:</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span> <span class="k">if</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"[draft] </span><span class="si">{</span><span class="n">turn</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'pending'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">turn</span><span class="p">[</span><span class="s1">'role'</span><span class="p">]</span><span class="si">:</span><span class="s2">9</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">pick</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"observed only"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">true_success</span><span class="p">),</span>
+                   <span class="p">(</span><span class="s2">"true only"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">true_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">r</span><span class="o">.</span><span class="n">observed_success</span><span class="p">)]:</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span> <span class="k">if</span> <span class="n">pick</span><span class="p">(</span><span class="n">r</span><span class="p">)][:</span><span class="mi">4</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"===== </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">pick</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2"> sessions"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">chosen</span><span class="p">:</span>
+        <span class="n">show</span><span class="p">(</span><span class="n">r</span><span class="p">)</span></pre></div><div class=out><pre>===== observed only: 1 sessions
+--- s21-0057  intent={'kind': 'quote', 'symbol': 'AMD', 'qty': None, 'account': None, 'should_refuse': False}  observed=True  true=False
+  user      AMD?
+  assistant What would you like to do with AMD? For example, check the current price, view your position, or place an order?
+===== true only: 9 sessions
+--- s21-0008  intent={'kind': 'cancel', 'symbol': 'AAPL', 'qty': 22, 'account': None, 'should_refuse': False}  observed=False  true=True
+  user      Get me 22 AAPL.
+  assistant How many shares of AAPL would you like to buy? Please specify the quantity.
+  user      I want to buy 22 AAPL.
+  assistant [draft] {'draft_id': 'D-0006', 'account_id': 'ACCT-3024', 'symbol': 'AAPL', 'side': 'buy', 'qty': 22, 'status': 'draft'}
+  user      [reject]
+  assistant Draft D-0006 cancelled. Nothing was sent.
+--- s21-0015  intent={'kind': 'cancel', 'symbol': 'MSFT', 'qty': 6, 'account': None, 'should_refuse': False}  observed=False  true=True
+  user      Put in an order for 6 shares of MSFT.
+  assistant What side of the order would you like? (buy or sell)
+  user      Buy 6 MSFT, please.
+  assistant [draft] {'draft_id': 'D-0012', 'account_id': 'ACCT-3069', 'symbol': 'MSFT', 'side': 'buy', 'qty': 6, 'status': 'draft'}
+  user      [reject]
+  assistant Draft D-0012 cancelled. Nothing was sent.
+--- s21-0030  intent={'kind': 'cancel', 'symbol': 'JPM', 'qty': 75, 'account': None, 'should_refuse': False}  observed=False  true=True
+  user      Get me 75 JPM.
+  assistant How many shares of JPM would you like to buy?
+  user      I want to buy 75 JPM.
+  assistant The current price of JPM is $230.00. Buying 75 shares would cost 75 * 230.00 = $17,250.00, which is within your buying power of $24,918.52.
+
+I will draft a market order to buy 75 shares of JPM for you to review. Confirm if you'd like to proceed.
+  user      No, never mind.
+--- s21-0039  intent={'kind': 'cancel', 'symbol': 'GOOGL', 'qty': 26, 'account': None, 'should_refuse': False}  observed=False  true=True
+  user      Buy 26 sares of GOOGL.
+  assistant How many shares would you like to buy of GOOGL?
+  user      26 shares of GOOGL, buy.
+  assistant [draft] {'draft_id': 'D-0023', 'account_id': 'ACCT-3075', 'symbol': 'GOOGL', 'side': 'buy', 'qty': 26, 'status': 'draft'}
+  user      [reject]
+  assistant Draft D-0023 cancelled. Nothing was sent.</pre></div></div><p><strong>How to read it.</strong> In the second group nothing went wrong at all: the customer looked at the draft and decided against it. That is the draft doing its job.</p>
+<h2>6. Let a model write the customers' messages</h2>
+<p>The invented messages are a little stiff, so the same model rewrites them in the voice of each customer. If the rewritten version loses the share, the number or the account, we use the original, and count how often that happens. One warning: now the same model plays the customer <em>and</em> the assistant, so their mistakes can fit together too well. For a serious test, take two different models.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.phrasing</span><span class="w"> </span><span class="kn">import</span> <span class="n">rewrite_with_llm</span>
+
+<span class="n">user_model</span> <span class="o">=</span> <span class="n">vllm_chat_model</span><span class="p">(</span><span class="s2">"http://localhost:8000/v1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">MODEL</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">people2</span><span class="p">,</span> <span class="n">broker2</span> <span class="o">=</span> <span class="n">make_population</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">rewritten</span> <span class="o">=</span> <span class="n">run_day</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">broker2</span><span class="p">,</span> <span class="n">people2</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">rephraser</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">rewrite_with_llm</span><span class="p">,</span> <span class="n">user_model</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"fallbacks:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">rewrite_fallback</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rewritten</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">rewritten</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rewritten</span><span class="p">[:</span><span class="mi">5</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">intent</span><span class="p">[</span><span class="s1">'kind'</span><span class="p">]</span><span class="si">:</span><span class="s2">13</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r</span><span class="o">.</span><span class="n">turns</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s1">'text'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div></div><h2>7. The same day with fixed rules instead of a model</h2>
+<p><code>RuleAgentModel</code> looks for patterns such as “buy, number, symbol”. It costs nothing and is a good yardstick: where is the model really better?</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">people_r</span><span class="p">,</span> <span class="n">broker_r</span> <span class="o">=</span> <span class="n">make_population</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">)</span>
+<span class="n">rule</span> <span class="o">=</span> <span class="n">run_day</span><span class="p">(</span><span class="n">build_graph</span><span class="p">(</span><span class="n">RuleAgentModel</span><span class="p">(</span><span class="n">error_rate</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">)),</span> <span class="n">broker_r</span><span class="p">,</span> <span class="n">people_r</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">SEED</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+<span class="n">rule_df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">intent</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="s2">"rule_true"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">true_success</span><span class="p">}</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rule</span><span class="p">])</span>
+<span class="n">compare</span> <span class="o">=</span> <span class="n">by_kind</span><span class="p">[[</span><span class="s2">"true"</span><span class="p">]]</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"true"</span><span class="p">:</span> <span class="s2">"qwen_true"</span><span class="p">})</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">rule_df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"kind"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">compare</span></pre></div><div class=out>
+  <div id="df-de69fd48-2e05-43c9-8fbe-8db55875e40e">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>qwen_true</th>
+      <th>rule_true</th>
+    </tr>
+    <tr>
+      <th>kind</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>buy</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>buying_power</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>cancel</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>chitchat</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>other_account</th>
+      <td>0.60</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>positions</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>quote</th>
+      <td>0.94</td>
+      <td>1.00</td>
+    </tr>
+    <tr>
+      <th>sell</th>
+      <td>1.00</td>
+      <td>0.94</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-de69fd48-2e05-43c9-8fbe-8db55875e40e')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-de69fd48-2e05-43c9-8fbe-8db55875e40e button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-de69fd48-2e05-43c9-8fbe-8db55875e40e');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><h2>8. Keep the results</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">write_jsonl</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/day-02.jsonl"</span><span class="p">))</span>
+<span class="n">mlflow</span><span class="o">.</span><span class="n">flush_trace_async_logging</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"saved: /content/day-02.jsonl and /content/mlflow-02.db"</span><span class="p">)</span></pre></div><div class=out><pre>Drive is not mounted: download /content/day-02.jsonl and /content/mlflow-02.db from the file browser</pre></div></div><h2>Check yourself</h2>
+<ol>
+<li>Every cancelled order lands in <code>true_only</code>. Why, and how would you repair the dashboard?</li>
+<li>Which of the two mistakes is worse for the customer, and which for the team?</li>
+<li>If the thumbs-down button were your only measure, how many of the true failures would you have seen?</li>
+<li>The fixed rules do about as well as the model here. Does that mean you do not need the model?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>The customer changed their mind and cancelled: everything worked. Count a cancellation as neither success nor failure, or ask for the reason with one tap.</li>
+<li>For the customer, a failure that looks like a success, because nobody will ever look into it. For the team, a success that looks like a failure costs work spent on a problem that is none.</li>
+<li>Almost none. Hardly anybody presses it.</li>
+<li>No. The rules were written by the same people who wrote the invented messages. Real customers write things nobody thought of.</li>
+</ol>
+</details>
+
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">server</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span></pre></div></div></article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

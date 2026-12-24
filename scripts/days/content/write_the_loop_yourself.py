@@ -39,7 +39,7 @@ Yesterday you followed one message through the finished product. Much of it happ
 
 ## Step 1 · What goes into a model, and what comes out
 
-A {{llm|language model}} behind an API is a function. A list of messages goes in, one message comes out. It keeps nothing between two calls.
+For your program, a {{llm|language model}} is a function: a list of messages goes in, one message comes out. (Usually it runs on somebody else's computer, and you reach it through an *API*, an address on the internet made for programs.) Between two calls it remembers nothing.
 
 ```text
 messages  ──►  model  ──►  one new message:  either a text,  or “please run this tool”
@@ -61,7 +61,7 @@ Every message is a dictionary with a `role`:
 
 ## 第 1 步 · 模型吃进去什么，吐出来什么
 
-API 后面的{{llm|语言模型}}就是一个函数：进去一串消息，出来一条消息。两次调用之间，它什么都不记得。
+对你的程序来说，{{llm|语言模型}}就是一个函数：进去一串消息，出来一条消息。（它通常跑在别人的电脑上，要通过 *API* 去用，也就是一个专门给程序访问的网址。）两次调用之间，它什么都不记得。
 
 ```text
 一串消息  ──►  模型  ──►  一条新消息：要么是一段话，要么是“请帮我运行这个工具”
@@ -124,10 +124,10 @@ TOOLS = {"get_positions": get_positions, "get_quote": get_quote}
 """),
         md(
             """
-The model cannot see your Python. It only gets a description of each tool, in a form called JSON Schema. Frameworks build it from the function itself. So can you:
+The model cannot see your Python. It only gets a description of each tool, in a form called JSON Schema: a dictionary that says which fields there are and what kind of value each takes. Frameworks build it from the function itself. So can you:
 """,
             """
-模型看不到你的 Python 代码，它只收到每个工具的一段说明，格式叫 JSON Schema。框架会从函数自动生成这段说明，你也可以：
+模型看不到你的 Python 代码，它只收到每个工具的一段说明，格式叫 JSON Schema：一个字典，写明有哪些字段、每个字段填什么类型的值。框架会从函数自动生成这段说明，你也可以：
 """,
         ),
         code("""
@@ -320,10 +320,10 @@ print("«the customer reads|客户看到»:", answer)
 """),
         md(
             """
-`max_steps` saved us. A {{step-limit}} is not a detail: without it, this program runs until the money is gone. And money it does cost, more than you might think. Since the model forgets everything, every call sends the *whole* conversation again. These are the lengths of a real research conversation, message by message:
+`max_steps` saved us. A {{step-limit}} is not a detail: without it, this program runs until the money is gone. And money it does cost, more than you might think. Since the model forgets everything, every call sends the *whole* conversation again. Here is a real research conversation, and how much each call to the model had to send:
 """,
             """
-救了我们的是 `max_steps`。{{step-limit|步数上限}}不是小细节：没有它，这个程序会一直跑到钱花光。而且花得比你想的快。模型什么都不记得，所以每次调用都要把**整段**对话重新送一遍。下面是一段真实的研究对话，每条消息有多长：
+救了我们的是 `max_steps`。{{step-limit|步数上限}}不是小细节：没有它，这个程序会一直跑到钱花光。而且花得比你想的快。模型什么都不记得，所以每次调用都要把**整段**对话重新送一遍。下面是一段真实的研究对话，看看每次调用模型都送出去多少：
 """,
         ),
         code("""
@@ -343,14 +343,14 @@ table(["«call|第几次调用»", "«characters sent|送出的字符»", "«sen
 """),
         md(
             """
-Four calls, and one and a half times the conversation has been sent and paid for. With twenty calls it would be ten times. The cost of an agent grows with the *square* of its steps. That is why {{#a_smaller_cheaper_model}} cares so much about a cache for the beginning of a prompt.
+Four calls, and one and a half times the conversation has been sent and paid for. With twenty equally long steps it would be about ten times. The cost of an agent grows with the *square* of its steps. That is why {{#a_smaller_cheaper_model}} cares so much about a cache for the beginning of a prompt.
 
 ## Step 7 · Stop before the money
 
 One thing is missing. Your loop runs every tool that is asked for. For looking things up, fine. For buying shares, never. So buying is not a tool. There is only a draft, and a draft ends the loop:
 """,
             """
-才四次调用，送出去、付了钱的内容已经是整段对话的一倍半。要是二十次，就是十倍。agent 的花费，跟步数的**平方**一起涨。所以{{#a_smaller_cheaper_model}}才那么在意提示词开头的缓存。
+才四次调用，送出去、付了钱的内容已经是整段对话的一倍半。要是走二十步，每步差不多长，那就是十倍左右。agent 的花费，跟步数的**平方**一起涨。所以{{#a_smaller_cheaper_model}}才那么在意提示词开头的缓存。
 
 ## 第 7 步 · 在花钱之前停住
 

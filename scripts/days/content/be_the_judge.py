@@ -138,6 +138,14 @@ for (model, verdict), n in size.items():
     rows.append([model_name[model], verdict_name[verdict], n, drawn])
 table(["«model|模型»", "«the judge said|评委判»", "«answers|一共»", "«drawn for you|抽给你»"], rows)
 """),
+        md(
+            """
+Each model got 100 questions. The small one left 5 without an answer, the large one 25, and a judge is never asked about those: 95 and 75 remain. The judge failed only ten answers of the large model, so all ten are among your fifty.
+""",
+            """
+每个模型都是 100 道题。小模型有 5 道没交答案，大模型有 25 道，没答案的不拿去问评委，所以剩下 95 条和 75 条。大模型被判错的一共只有十条，所以这十条全在你的五十条里。
+""",
+        ),
         code("""
 import json
 from pathlib import Path
@@ -369,7 +377,7 @@ Twice the work makes the range narrower by about 30%. For half the width you nee
 
 1. The large model has only 10 answers that the judge failed. In a random draw you might see two of them and could say nothing about that group.
 2. On which mixture of answers? If 95% are right, a judge that always says “right” reaches 95%. Ask for agreement on the passed ones and on the failed ones separately.
-3. It depends on both sides, so calculate it. If it wrongly fails more of the large model's answers, the difference is larger than it says; if it wrongly fails more of the small one's, smaller. In the stand-in labels here both are lifted.
+3. It depends on both sides, so calculate it. If it wrongly fails more of the large model's answers, the difference is larger than it says; if it wrongly fails more of the small one's, smaller. With the stand-in labels both are lifted, the small one by 15 points and the large one by 8, so the gap shrinks from 54 points to 47.
 
 </details>
 """,
@@ -386,7 +394,7 @@ Twice the work makes the range narrower by about 30%. For half the width you nee
 
 1. 大模型被判错的只有 10 条。随机抽可能只碰到两条，这一堆就什么也说不了。
 2. 在什么样的样本上？要是 95% 的回答本来就对，一个永远说“对”的评委也有 95%。要分开问：它判对的里面有几成一致，它判错的里面有几成一致。
-3. 要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。在这里的替身标签下，两边都往上提了。
+3. 要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。用这里的替身标签来算，两边都往上提：小模型提了 15 个点，大模型提了 8 个点，差距从 54 个点缩到 47 个点。
 
 </details>
 """,

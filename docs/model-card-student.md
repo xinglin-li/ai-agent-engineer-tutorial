@@ -2,8 +2,9 @@
 
 Last updated: 2026-12-24
 
-A LoRA adapter for Qwen3.5-4B that researches company filings with tools: it searches SEC filings, reads them, looks up
-reported XBRL values, calculates, and submits an answer with its source.
+**What a model card is:** the leaflet in the medicine box. What is in it, what it is for, what it must not be used for, and how well it works. Everybody who trains a model should write one.
+
+This one describes the small research model of the tutorial (days [11](../days/11_read_the_failures_first/day11.ipynb), [15](../days/15_a_smaller_cheaper_model/day15.ipynb) and [19](../days/19_a_bad_day_at_the_provider/day19.ipynb)): a LoRA adapter for Qwen3.5-4B, that is, a small file of extra numbers that is added to a free model. With tools it searches the reports companies file with the SEC, reads them, looks up reported figures, calculates, and submits an answer with its source. The weights are not published; the [notebook](../notebooks/10_student_sft.ipynb) shows how they were made.
 
 | | |
 |---|---|

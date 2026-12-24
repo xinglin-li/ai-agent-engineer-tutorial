@@ -153,7 +153,7 @@ Half and half was planned. This is what came out, for two experiments:
         code("""
 splits = {"«experiment A|实验 A»": (10_083, 9_917), "«experiment B|实验 B»": (9_512, 10_071)}
 for name, (a, b) in splits.items():
-    z = abs(a - b) / math.sqrt(a + b)                       # «how many standard steps away from half and half|离一半一半有几个标准差远»
+    z = abs(a - b) / math.sqrt(a + b)                       # «how many standard deviations from half and half: 1 is ordinary luck, 3 is rare|离一半一半有几个标准差：1 个很平常，3 个就很少见»
     chance = math.erfc(z / math.sqrt(2))
     print(f"{name}: {a:,} / {b:,}   «chance of such a split or worse|碰巧分成这样或更偏的机会»: {chance:.5f}")
 """),
@@ -239,14 +239,14 @@ Version B is caught in the shadow, before a single customer meets it. Now look a
 
 ## Step 6 · One customer blocks the line
 
-Not all trouble comes from the model. Four requests can be answered at a time. The firm `northbrook` sends one every two seconds. In second 60 the firm `harbor` drops 100 at once.
+Not all trouble comes from the model. Four requests can be answered at a time. The firm `northbrook` sends one every two seconds on average. In second 60 the firm `harbor` drops 100 at once.
 """,
             """
 B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，**看上去**变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的**程度要不要紧**？
 
 ## 第 6 步 · 一位客户把队伍堵死了
 
-麻烦不全来自模型。同时只能回答四个请求。`northbrook` 这家每两秒来一个。第 60 秒，`harbor` 一口气塞进来 100 个。
+麻烦不全来自模型。同时只能回答四个请求。`northbrook` 这家平均每两秒来一个。第 60 秒，`harbor` 一口气塞进来 100 个。
 """,
         ),
         code("""
@@ -303,11 +303,11 @@ table(["«95 of 100 wait less than (seconds)|100 个里有 95 个，等不到这
 |---|---|
 | the truth is known | it is not. Try your method on data where nothing was changed (an “A/A test”) before you trust it |
 | one number is compared | one main number, chosen beforehand, and a few safety numbers. With twenty numbers one will look “significant” by chance |
-| two weeks in one second | patience. Whoever looks daily and stops at the first good day finds effects that are not there |
+| two weeks pass in a second | patience. Whoever looks daily and stops at the first good day finds effects that are not there |
 
 ## Change one thing
 
-How many customers would be needed to find the two points reliably? Set `people` to 4,000 and 8,000.
+How many customers would be needed to find the two points reliably? Set `people` to 4,000, as below, and then to 8,000.
 """,
             """
 “先来先服务”听着公平，却让一位客户把所有人的等待从两秒拖到一分钟。换成{{fair-queue|公平排队}}，小客户几乎没感觉；harbor 那一大批本来就没人坐在屏幕前等，多花半分钟。
@@ -322,7 +322,7 @@ How many customers would be needed to find the two points reliably? Set `people`
 
 ## 你来改一处
 
-要多少客户，才能稳稳地发现那 2 个点？把 `people` 改成 4,000 和 8,000。
+要多少客户，才能稳稳地发现那 2 个点？先像下面这样把 `people` 改成 4,000，再改成 8,000。
 """,
         ),
         code("""
@@ -371,7 +371,7 @@ print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits 
         *exercise(
             (
                 """
-Make the check of step 3 into a function that a dashboard could run every hour. `split_is_fair(a, b)`: is a division into `a` and `b` customers believable when the coin was fair? Use the rule of thumb: more than three standard steps away from half and half is not. The number of steps is `abs(a - b) / math.sqrt(a + b)`.
+Make the check of step 3 into a function that a dashboard could run every hour. `split_is_fair(a, b)`: is a division into `a` and `b` customers believable when the coin was fair? Use the rule of thumb: more than three standard deviations away from half and half is not. Their number is `abs(a - b) / math.sqrt(a + b)`.
 """,
                 """
 把第 3 步的检查写成一个函数，看板每小时都能跑。`split_is_fair(a, b)`：硬币是公平的话，分成 `a` 人和 `b` 人说得过去吗？用一条经验规则：离一半一半超过三个标准差，就说不过去。几个标准差，这么算：`abs(a - b) / math.sqrt(a + b)`。

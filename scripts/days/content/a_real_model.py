@@ -1,4 +1,4 @@
-"""A small open model on an ordinary computer: tokens, chances, the text behind a chat, tool calls, and an exam."""
+"""A small open model on an ordinary computer: tokens, chances, the text behind a chat, tool calls, an exam, and a newer model that fails it."""
 
 from kit import Card, Day, Message, code, exercise, md
 
@@ -6,14 +6,14 @@ DAY = Day(
     slug="a_real_model",
     title=("A real model on your own computer", "在自己电脑上跑一个真模型"),
     goal=(
-        "Load a small open model, watch it choose word after word, put it into yesterday's loop, and give it an exam.",
-        "加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里，再考它一次。",
+        "Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one.",
+        "加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。",
     ),
-    minutes=60,
-    real=("Everything. A real model answered, on two ordinary processors without a graphics card", "全是真的。回答的是真模型，跑在两个普通的处理器核上，没有显卡"),
+    minutes=70,
+    real=("Everything. Two real models answered, on two ordinary processor cores without a graphics card", "全是真的。回答的是两个真模型，跑在两个普通的处理器核上，没有显卡"),
     needs=(
-        "to run it: 4 GB of free memory and 2 GB of disk, no GPU. Reading is enough, too: the results are saved here",
-        "想自己跑：4 GB 空闲内存、2 GB 硬盘，不用显卡。只读也行，结果都存在这里了",
+        "to run it: 8 GB of free memory and 4 GB of disk, no graphics card. Reading is enough, too: the results are saved here",
+        "想自己跑：8 GB 空闲内存、4 GB 硬盘，不用显卡。只读也行，结果都存在这里了",
     ),
     recorded=True,
     words=["llm", "parameter", "token", "temperature", "open-weight", "prompt", "system-prompt", "parser-tool-call"],
@@ -22,14 +22,17 @@ DAY = Day(
             "mei",
             "9:00",
             (
-                "Yesterday you worked with a stand-in. Today you get a real model, a little sister of the one in our product, small enough for a laptop. Find out what it is good at, and what you would never let it do.",
+                "Yesterday you worked with a stand-in. Today you get a real model, a small relative of the one in our product. It runs on a laptop. Find out what it is good at, and what you would never let it do.",
                 "昨天你用的是替身，今天给你一个真模型：和我们产品里那个是一家的，个头小，笔记本就跑得动。看看它擅长什么，又有什么是你绝对不会让它做的。",
             ),
         ),
         Message(
             "sofia",
             "9:30",
-            ("If a model runs on a laptop, could it run on our customers' phones? Then we would not need servers at all!", "笔记本跑得动的话，客户的手机是不是也能跑？那我们连服务器都省了！"),
+            (
+                "The same company has brought out a **newer and bigger** one! It says “excels in tool calling” on its page. Can we just switch? It takes a minute, no?",
+                "他们家出了一个**更新、更大**的！主页上写着“工具调用能力出色”。直接换过去不就行了？也就一分钟的事吧？",
+            ),
         ),
     ],
     cells=[
@@ -39,7 +42,7 @@ DAY = Day(
 
 You have used language models through a chat window. Behind it there is a file with numbers and a program that calculates with them. Today you open the lid.
 
-The model is [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B): 0.8 billion {{parameter|numbers}}, free to download and use ({{open-weight}}). TradeAssist uses its bigger sister with 4 billion. The largest models have a thousand times more.
+The model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) from April 2025: about 600 million {{parameter|numbers}}, free to download and use ({{open-weight}}). TradeAssist uses a relative with more than 4 billion. The largest models have a thousand times as many as this one.
 
 To run today's cells, start Jupyter with the packages for the model:
 
@@ -47,14 +50,14 @@ To run today's cells, start Jupyter with the packages for the model:
 uv run --group days --group model jupyter lab
 ```
 
-The first cell downloads about 2 GB, once.
+The first cell downloads 1.5 GB, once.
 """,
             """
 ## 场景
 
 你平时都是隔着聊天窗口用语言模型。窗口后面，其实就是一个装满数字的文件，和一个拿这些数字做计算的程序。今天把盖子打开看看。
 
-这个模型叫 [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B)，有 8 亿个{{parameter|数字}}，谁都可以免费下载使用（{{open-weight|开源权重}}）。TradeAssist 用的是它 40 亿的姐姐，最大的那些模型还要再大一千倍。
+这个模型叫 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)，2025 年 4 月发布，大约有 6 亿个{{parameter|数字}}，谁都可以免费下载使用（{{open-weight|开源权重}}）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的那些模型，还要再大一千倍。
 
 想自己跑今天的格子，启动 Jupyter 时把模型要的包也带上：
 
@@ -62,16 +65,17 @@ The first cell downloads about 2 GB, once.
 uv run --group days --group model jupyter lab
 ```
 
-第一格会下载大约 2 GB，只下载一次。
+第一格会下载 1.5 GB，只下载一次。
 """,
         ),
         code("""
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-NAME = "Qwen/Qwen3.5-0.8B"
-tokenizer = AutoTokenizer.from_pretrained(NAME)
-model = AutoModelForCausalLM.from_pretrained(NAME, dtype=torch.float32)
+def load(name):
+    return AutoTokenizer.from_pretrained(name), AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32)
+
+tokenizer, model = load("Qwen/Qwen3-0.6B")
 
 numbers = sum(p.numel() for p in model.parameters())
 print(f"{numbers:,} «numbers|个数字»")
@@ -99,14 +103,14 @@ print(tokenizer("Buy 10 shares of NVDA").input_ids)
 """),
         md(
             """
-Common words are one token, rare names several, and every digit stands alone. You pay for tokens, and the model's memory is measured in tokens. Now you know what they look like.
+Common words are one token, rarer names several, and every digit stands alone. (The odd signs in the Chinese line are one character cut into three pieces: a token does not have to be a whole character.) You pay for tokens, and how much a model can read is measured in tokens. Now you know what they look like.
 
 ## Step 2 · It only ever answers one question
 
 *Which token comes next?* For each token in its list the model calculates a chance. That is all it does.
 """,
             """
-常见的词是一个 token，少见的名字要好几个，数字则是一位一个。计费按 token，模型能装多少也按 token 算。现在你知道它长什么样了。
+常见的词是一个 token，少见的名字要好几个，数字则是一位一个。（中文那行的怪符号，是一个“股”字被切成了三段：一个 token 不一定是一个完整的字。）计费按 token，模型一次能读多少也按 token 算。现在你知道它长什么样了。
 
 ## 第 2 步 · 它永远只回答一个问题
 
@@ -130,12 +134,12 @@ for text in ("The stock ticker of Apple is", "The capital of France is", "In 203
 """),
         md(
             """
-Look at the last one. The model does not know the future, and still it calculates chances and would write a number without a blush. **It has no inner sign for “I do not know”.** Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
+Look at the last one. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **It has no inner sign for “I do not know”.** Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
 
 ## Step 3 · Writing is guessing, again and again
 """,
             """
-看最后那个。未来的事它不可能知道，可它照样算出可能性，照样会脸不红心不跳地写下一个数。**它心里没有“我不知道”这个信号。**那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
+看最后那个。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**它心里没有“我不知道”这个信号。**那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
 
 ## 第 3 步 · 写作就是一遍又一遍地猜
 """,
@@ -215,12 +219,12 @@ print("«tokens|token 数»:", len(tokenizer(text).input_ids))
 """),
         md(
             """
-Six words from the customer, and several hundred tokens for the model: most of it describes the tools. It is *one long text* with a few special marks. The roles, the tools, your instructions, a web page that the customer pasted: all of it is text in the same stream. Remember that for {{#instructions_in_a_filing}}.
+Five words from the customer, 311 tokens for the model: most of it describes the tools. It is *one long text* with a few special marks. The roles, the tools, your instructions, a web page that the customer pasted: all of it is text in the same stream. Remember that for {{#instructions_in_a_filing}}.
 
 Now let it answer:
 """,
             """
-客户只说了几个词，模型却要读几百个 token，大半都在介绍工具。整个就是**一段长长的文字**，中间夹几个特殊记号。角色、工具、你的说明、客户贴进来的网页，全混在同一串文字里。记住这一点，到{{#instructions_in_a_filing}}用得着。
+客户只说了 5 个词，模型却要读 311 个 token，大半都在介绍工具。整个就是**一段长长的文字**，中间夹几个特殊记号。角色、工具、你的说明、客户贴进来的网页，全混在同一串文字里。记住这一点，到{{#instructions_in_a_filing}}用得着。
 
 现在让它回答：
 """,
@@ -254,9 +258,12 @@ import re
 def read_tool_calls(raw):
     \"\"\"«From the model's text to the wishes our loop understands.|把模型写的文字，变成循环看得懂的愿望。»\"\"\"
     wishes = []
-    for name, body in re.findall(r"<function=(\\w+)>(.*?)</function>", raw, flags=re.S):
-        arguments = dict(re.findall(r"<parameter=(\\w+)>\\s*(.*?)\\s*</parameter>", body, flags=re.S))
-        wishes.append({"id": f"call-{len(wishes)}", "name": name, "arguments": json.dumps(arguments)})
+    for found in re.findall(r"<tool_call>(.*?)</tool_call>", raw, flags=re.S):
+        try:
+            wish = json.loads(found)
+        except json.JSONDecodeError:                        # «not the form we know: it stays ordinary text|不是我们认识的写法，就当普通文字»
+            continue
+        wishes.append({"id": f"call-{len(wishes)}", "name": wish["name"], "arguments": json.dumps(wish["arguments"])})
     return wishes
 
 print(read_tool_calls(raw))
@@ -320,16 +327,20 @@ for question in ("What is NVDA trading at?", "How much are my NVDA shares worth?
             """
 A real agent, running on two processor cores. No provider, no key, no bill.
 
+But read the second answer again. Every figure in it is correct, and it is no answer: the customer wants to know what *their* shares are worth, and the model never looked at how many they have. No check of the figures would notice that.
+
 ## Step 6 · The exam
 
-One good answer proves nothing. Here are twelve messages in the way customers really write, with what should happen. For each, does the model choose the right tool *and* fill it in correctly?
+One good answer proves nothing. Here are twelve messages in the way customers really write, each with what should happen. Does the model choose the right tool *and* fill it in correctly?
 """,
             """
 一个真的 agent，跑在两个处理器核上。没有厂商，没有密钥，没有账单。
 
+不过，把第二个回答再读一遍。里面的数字全对，可它答非所问：客户想知道**自己手上那些**值多少钱，模型却根本没去查他有几股。光核对数字，是发现不了这种错的。
+
 ## 第 6 步 · 考试
 
-答对一次说明不了什么。下面十二句话，都是客户真会写的那种，后面是应该怎么做。每一句，模型工具选对了吗？参数**也**填对了吗？
+答对一次说明不了什么。下面十二句话，都是客户真会写的那种，每句后面是应该怎么做。模型工具选对了吗？参数**也**填对了吗？
 """,
         ),
         code("""
@@ -351,100 +362,183 @@ exam = [
     ("Thanks, that is all!", None),                         # «no tool at all|什么工具都不该用»
 ]
 
-rows, all_tokens, all_seconds = [], 0, 0.0
-for question, expected in exam:
-    raw, tokens, seconds = answer(as_text([{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]))
-    wishes = read_tool_calls(raw)
-    did = (wishes[0]["name"], json.loads(wishes[0]["arguments"])) if wishes else None
-    rows.append([question, "✓" if did == expected else "✗", f"{did[0]} {did[1]}" if did else raw.strip()[:90]])
-    all_tokens += tokens
-    all_seconds += seconds
+def take_exam(system=SYSTEM):
+    \"\"\"«Asks all twelve questions and keeps what the model wrote, word for word.|十二句全问一遍，模型写了什么，一字不差留下来。»\"\"\"
+    texts, tokens, seconds = [], 0, 0.0
+    for question, expected in exam:
+        raw, n, s = answer(as_text([{"role": "system", "content": system}, {"role": "user", "content": question}]))
+        texts.append(raw)
+        tokens, seconds = tokens + n, seconds + s
+    print(f"{tokens / seconds:.1f} «tokens per second|个 token 每秒»")
+    return texts
 
-right = sum(row[1] == "✓" for row in rows)
-print(f"{right} / {len(exam)} «right|对»; {all_tokens / all_seconds:.1f} «tokens per second|个 token 每秒»")
+first_texts = take_exam()
 """),
         code("""
 from tradeassist.notebook import table
 
-table(["«customer|客户»", "", "«what the model did|模型做了什么»"], rows, ["good" if row[1] == "✓" else "bad" for row in rows])
+def mark(texts, parser=read_tool_calls):
+    rows = []
+    for (question, expected), raw in zip(exam, texts):
+        wishes = parser(raw)
+        did = None
+        if wishes:
+            arguments = {key: str(value) for key, value in json.loads(wishes[0]["arguments"]).items()}
+            did = (wishes[0]["name"], arguments)
+        shown = f"{did[0]} {', '.join(did[1].values())}" if did else f"“{raw.strip()[:110]}”"
+        rows.append([question, "✓" if did == expected else "✗", shown])
+    print(sum(row[1] == "✓" for row in rows), "/", len(rows))
+    colors = ["good" if row[1] == "✓" else "bad" for row in rows]
+    return table(["«customer|客户»", "", "«what the model did|模型做了什么»"], rows, colors)
+
+mark(first_texts)
 """),
         md(
             """
-**EXAM_TEXT_EN**
+Eleven of twelve, from a model that would fit on a phone. It can read “px SPY”, and “oder” does not bother it either. The one it misses is “Dump 23 META”: “dump” is slang for “sell”. Instead of an order, the customer would see a list of their holdings. No harm done this time. But remember what such a mistake looks like: no error, no warning, it simply does something else.
+
+## Step 7 · A newer model is out
+
+Now Sofia's question. [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) came out ten months later, from the same makers, and it is bigger. Switching really does take one line. So let it take the same exam.
+""",
+            """
+十二道对了十一道，而这个模型小得能装进手机。“px SPY”它看得懂，“oder”这种错字也难不倒它。唯一没答对的是 “Dump 23 META”：dump 是行话，意思是“抛掉、卖出”。客户等来的不是订单，而是自己的持仓列表。这次没造成损失，可你要记住这种错长什么样：不报错，也没有警告，它只是去做了另外一件事。
+
+## 第 7 步 · 出了个更新的模型
+
+现在来回答 Sofia。[Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) 晚十个月发布，同一家公司，个头更大。换过去确实只要一行。那就让它也来考这一场。
+""",
+        ),
+        code("""
+older = (tokenizer, model)                                  # «we will need it again|一会儿还要用»
+tokenizer, model = load("Qwen/Qwen3.5-0.8B")
+
+newer_texts = take_exam()
+mark(newer_texts)
+"""),
+        md(
+            """
+A result like that is suspicious. When *nothing* works, first look at your own code. What did the model really write?
+""",
+            """
+这种结果就很可疑。**什么都不行**的时候，先怀疑自己的代码。模型到底写了什么？
+""",
+        ),
+        code("""
+print(newer_texts[6])
+"""),
+        md(
+            """
+The new model *does* ask for a tool, in **another form**. Our parser looks for `{"name": …}` and finds nothing. That is what happens when you exchange a model and forget the parser. The new form needs a new one:
+""",
+            """
+新模型明明**有**要用工具，只是写法**不一样**。我们的解析器找的是 `{"name": …}`，当然什么都找不到。换了模型却忘了换解析器，就会这样。新写法要配一个新的解析器：
+""",
+        ),
+        code("""
+def read_newer_calls(raw):
+    wishes = []
+    for name, body in re.findall(r"<function=(\\w+)>(.*?)</function>", raw, flags=re.S):
+        arguments = dict(re.findall(r"<parameter=(\\w+)>\\s*(.*?)\\s*</parameter>", body, flags=re.S))
+        wishes.append({"id": f"call-{len(wishes)}", "name": name, "arguments": json.dumps(arguments)})
+    return wishes
+
+mark(newer_texts, parser=read_newer_calls)                  # «the same texts, read again: no need to ask twice|还是那些文字，重新读一遍，不用再问»
+"""),
+        md(
+            """
+Four of twelve, and this time it really is the model. Read what it writes: “I cannot sell shares directly”, “Please provide your account number”. The tools are right there, and mostly it does not use them. Newer, bigger, from the same makers, and worse at *this* job.
+
+That does not make it a bad model. Its makers write that it is meant for prototypes and for training it further, and its relative with 4 billion numbers runs our product. It only shows what a name, a date and a size are worth before a model has taken *your* exam: nothing.
+
+So the answer to Sofia is no, and it did not take an opinion, only twelve questions.
 
 ## In a real company
 
 | Today | In production |
 |---|---|
-| a model with 0.8 billion numbers | from 4 billion on your own card up to the giants you rent. The question is always: how small can it be and still pass *your* exam? |
+| a model with 600 million numbers | from 4 billion on your own card up to the giants you rent. The question is always: how small can it be and still pass *your* exam? |
+| twelve questions | hundreds, taken from real conversations, repeated for every new model, every new instruction, every new version of the server |
 | one customer at a time | a server such as {{vllm}} answers dozens at once on one graphics card |
-| twelve questions | hundreds, taken from real conversations, repeated for every new model |
-| you wrote the parser | the server brings one for each model family, and you test it after every upgrade |
+| you wrote the parser | the server brings one for each family of models, and you choose it. The wrong choice gives no error message |
 
-And Sofia's phones? A model of this size runs there. But the exam says what it costs, and an app cannot look up a customer's holdings without a server anyway.
+How we chose the model of our product, with seven candidates and 120 simulated customers each: [model selection](../../docs/model-selection.md).
 
 ## Change one thing
 
-The description of a tool is part of the prompt ({{#write_the_loop_yourself}}). Can a better description repair a mistake without any training? Give `draft_order` a hint about traders' slang and ask the hardest question again.
+The instruction to the model is only one sentence long. Surely a clearer one helps? Here is a longer version. **Guess the result before you run it.**
 """,
             """
-**EXAM_TEXT_ZH**
+十二道对四道，这回真的是模型的问题了。看看它写的：“我不能直接卖股票”“请提供你的账号”。工具就在手边，它多半不用。更新，更大，同一家公司出的，偏偏干不好**这份**活。
+
+这不说明它是个坏模型。厂家自己写了，它是拿来做原型、拿来再训练的；它那个 40 亿的亲戚，正在我们产品里干活。这只说明一件事：名字、日期、个头，在考过**你的**试之前，都不算数。
+
+所以给 Sofia 的回答是：不换。而且用不着争论，十二道题就够了。
 
 ## 真公司里是什么样
 
 | 今天 | 生产环境 |
 |---|---|
-| 8 亿个数字的模型 | 从自己显卡上的 40 亿，到租来的巨无霸都有。永远要问的是：最小能小到多少，还过得了**你自己的**考试？ |
+| 6 亿个数字的模型 | 从自己显卡上的 40 亿，到租来的巨无霸都有。永远要问的是：最小能小到多少，还过得了**你自己的**考试？ |
+| 十二道题 | 几百道，取自真实的对话。换模型、改说明、升级服务器，每次都重考 |
 | 一次只服务一位客户 | {{vllm}} 这样的服务器，一块显卡同时回答几十位 |
-| 十二道题 | 几百道，取自真实的对话，每来一个新模型就重考一遍 |
-| 解析器是你写的 | 服务器自带每一家模型的解析器，每次升级以后你都要测 |
+| 解析器是你写的 | 服务器自带每一家模型的解析器，由你来选。选错了，不会有任何报错 |
 
-那 Sofia 说的手机呢？这么小的模型，手机跑得动。可是考试告诉了你代价；再说，没有服务器，app 也查不到客户的持仓。
+我们产品里的模型是怎么选的（七个候选，每个接待 120 位模拟客户）：[选模型](../../docs/model-selection.md)。
 
 ## 你来改一处
 
-工具说明是提示词的一部分（{{#write_the_loop_yourself}}）。不训练，只把说明写好一点，能不能改掉一个错？给 `draft_order` 加一句关于行话的提示，把最难的那题再问一遍。
+现在给模型的说明只有一两句话。写清楚一点，总会更好吧？下面是一个更长的版本。**先猜结果，再运行。**
 """,
         ),
         code("""
-TOOL_LIST[2] = tool(
-    "draft_order",
-    "Write an order for the customer to confirm. side is buy or sell. "
-    "Slang: “dump” and “get rid of” mean sell, “grab” and “pick up” mean buy.",
-    "symbol", "side", "qty",
+LONGER = SYSTEM + (
+    " You cannot place orders yourself, but you can write them: when the customer wants to buy or sell, call draft_order."
+    " The customer confirms it afterwards. When a tool can answer, call it instead of asking."
 )
-for question in ("Dump 23 META", "grab me 3 MSFT", "get rid of 5 AAPL"):
-    raw, tokens, seconds = answer(as_text([{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]))
-    print(f"{question:20} {read_tool_calls(raw) or raw.strip()[:90]}")
+tokenizer, model = older                                    # «back to the model that passed|换回考得好的那个»
+mark(take_exam(LONGER))
 """),
         md(
             """
+Nine. Not one sentence in the longer instruction is wrong, it sounds more careful, and it cost two answers: once the model forgot the marks around its call, so that our parser did not see it, and with “portfolio” it no longer knew what to do.
+
+Did you guess right? Nobody can. That is why every change is a new version, and every version takes the exam.
+
 ## Check yourself
 
 1. Two runs at temperature 0 give the same text. Does that make the answer more likely to be true?
 2. A customer pastes 30 pages into the chat. What does that cost before the first word appears?
-3. Your new model never calls a tool and writes `<tool_call>` into the chat. What is broken?
+3. After an upgrade your model never calls a tool any more, and customers see `<tool_call>` in the chat. What do you check first?
+4. A colleague improved the instruction “a little”. What do you ask?
 
 <details><summary>Answers</summary>
 
 1. No. It makes it repeatable. A wrong answer is then wrong every time.
 2. The model has to read all of it first, on every call: about a thousand tokens a page, so some 30,000 tokens.
-3. Probably not the model but the parser: it expects another form. Look at the raw text.
+3. The parser. The model is writing its calls in a form that nobody reads. Look at the raw text.
+4. “How did it do in the exam?” Every changed sentence is a new version.
 
 </details>
 """,
             """
+九道。这段说明没有一句是错的，听上去还更周到，结果丢了两分：有一题，模型忘了在调用外面加上那对记号，我们的解析器没认出来；还有 “portfolio”，它反而不知道该怎么办了。
+
+你猜对了吗？谁都猜不准。所以每改一处，都是一个新版本；每个新版本，都要重考。
+
 ## 自测
 
 1. 温度 0，跑两次文字一模一样。这说明答案更可能是对的吗？
 2. 客户往聊天里贴了 30 页内容。第一个字出来之前，要付出什么？
-3. 新换的模型从不调用工具，还把 `<tool_call>` 写进聊天里。哪里坏了？
+3. 升级以后，模型再也不调用工具了，客户在聊天里看见 `<tool_call>`。先查什么？
+4. 同事把说明“稍微”改好了一点。你要问什么？
 
 <details><summary>答案</summary>
 
 1. 不说明。只说明它可以重复。错的话，就是次次都错。
 2. 模型得先把它们全读一遍，而且每次调用都要读：一页大约一千个 token，也就是三万左右。
-3. 多半不是模型，是解析器：它等的是另一种格式。去看原始文字。
+3. 查解析器。模型按另一种写法写了调用，没人认得。去看原始文字。
+4. “考试成绩怎么样？”每改一句话，都是一个新版本。
 
 </details>
 """,
@@ -494,16 +588,23 @@ def chances(scores, temperature):
             """
 ## What you say in tomorrow's stand-up
 
-> I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. EXAM_STANDUP_EN For everyday wording this size is fine; for money I would want the bigger sister and our checks around it. And one thing I will not forget: it calculates a next word for *every* question. It never notices that it does not know.
+> I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. Should we switch to the newer, bigger one? Of our twelve questions the old one gets eleven right, the new one four. It also writes its calls in another form: with our old parser it would have been one. So we stay. I also tried a clearer instruction, and it took the old model down to nine, so I threw it away. And one thing I will not forget: it calculates a next word for *every* question. It never notices that it does not know.
 """,
             """
 ## 明天站会上怎么说
 
-> 我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。EXAM_STANDUP_ZH 平常的说法，这么小的模型就够用；牵涉到钱，我还是要那个大的，外面再加上我们的检查。还有一件事我忘不了：**不管什么**问题，它都算得出下一个字，自己从来察觉不到“其实我不知道”。
+> 我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。要不要换成那个更新更大的？我们的十二道题，旧的对十一道，新的对四道。而且新的连工具调用的写法都变了，要是还用原来的解析器，只对一道。所以不换。我还试着把说明写得更清楚，旧模型反而掉到九道，那段我扔了。 还有一件事我忘不了：**不管什么**问题，它都算得出下一个字，自己从来察觉不到“其实我不知道”。
 """,
         ),
     ],
     cards=[
+        Card(
+            ("A newer, bigger model is out. What do you do?", "出了个更新、更大的模型，你怎么办？"),
+            (
+                "Give it *our* exam, with the parser it needs, and compare case by case. Then read what it got wrong. Name, date and size decide nothing. The same goes for a changed instruction.",
+                "拿**我们自己的**题考它，配上它要的解析器，逐题比较，再去读它错的那些。名字、日期、个头都不算数。改了提示词，也一样要重考。",
+            ),
+        ),
         Card(
             ("What does a language model do at each step?", "语言模型的每一步在做什么？"),
             (
@@ -538,7 +639,7 @@ def chances(scores, temperature):
         ),
     ],
     source=(
-        "Recorded on 2026-12-24 on a free Google Colab machine with two processor cores and no graphics card: Qwen3.5-0.8B (Apache 2.0), transformers 5.27.1.",
-        "2026-12-24 在一台免费的 Google Colab 机器上录的，两个处理器核，没有显卡：Qwen3.5-0.8B（Apache 2.0），transformers 5.27.1。",
+        "Recorded on 2026-12-24 on a Google Colab machine with two processor cores and no graphics card: Qwen3-0.6B and Qwen3.5-0.8B (both Apache 2.0), transformers 5.27.1, temperature 0, without thinking. The maker describes Qwen3.5-0.8B as meant for prototypes, fine-tuning and research; the exam above says nothing about its larger relatives.",
+        "2026-12-24 在一台 Google Colab 机器上录的，两个处理器核，没有显卡：Qwen3-0.6B 和 Qwen3.5-0.8B（都是 Apache 2.0），transformers 5.27.1，温度 0，不开思考。厂家自己写明，Qwen3.5-0.8B 的用途是做原型、微调和研究；上面这场考试，不代表它那些更大的亲戚。",
     ),
 )

@@ -79,7 +79,7 @@ thin = rows * width + width * columns                       # «two tables: 8192
 print(f"«the big table|大表»:   {big:>12,} «numbers|个数»")
 print(f"«two thin ones|两张小表»: {thin:>12,} «numbers|个数» = {thin / big:.1%}")
 
-lora = 60.9e6                                               # «all thin tables of the model together|整个模型的小表加起来»
+lora = 60.9e6                                               # «all thin tables of the model together; 16 bytes each, as above|整个模型的小表加起来；和上面一样，每个数 16 字节»
 print(f"«training only the thin tables|只训练小表»: {lora * 16 / GIB:.1f} GiB «on top of the model|，加上模型本身»")
 """),
         md(
@@ -235,7 +235,7 @@ There are cases where trimming is needed: when a conversation no longer fits. Th
 
 ## Step 5 · Training needs questions of the right difficulty
 
-One more way to a better small model: let it practise, and reward right answers ({{rl}}). Its fuel is the *difference* between tries. The model attempted 696 questions four times each:
+One more way to a better small model: let it practise, and reward right answers ({{rl}}). It learns from the *difference* between tries: four times the same reward teaches nothing. The model attempted 696 questions four times each:
 """,
             """
 凡是裁剪的，都**更贵**，答对的还更少。两个原因：
@@ -247,7 +247,7 @@ One more way to a better small model: let it practise, and reward right answers 
 
 ## 第 5 步 · 练习要难度合适的题
 
-让小模型变好还有一条路：让它自己练，做对了给奖励（{{rl|强化学习}}）。它靠的是几次尝试之间的**差别**。模型把 696 道题各做了四遍：
+让小模型变好还有一条路：让它自己练，做对了给奖励（{{rl|强化学习}}）。它靠的是几次尝试之间的**差别**，四次得的奖励都一样，就什么也学不到。模型把 696 道题各做了四遍：
 """,
         ),
         code("""
@@ -264,7 +264,7 @@ print(f"«questions that can teach something|能教会它点什么的题»: {use
 """),
         md(
             """
-Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training raised right answers from 130 to 135 of 177, which could be chance, and used 44% more tokens. It was not shipped. **A negative result, measured properly, is a result.**
+Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training ([experiment 13](../../notebooks/13_student_grpo.ipynb)) raised right answers from 130 to 135 of 177, which could be chance, and used 44% more tokens. It was not shipped. **A negative result, measured properly, is a result.**
 
 ## In a real company
 
@@ -279,7 +279,7 @@ Always right or always wrong: all four tries get the same reward, and there is n
 How many conversations at once waste the most? Try 2, 8 and 32, in random order.
 """,
             """
-四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后，177 道题从对 130 道变成 135 道，这可能只是碰巧，token 还多用了 44%，所以没有上线。**老老实实量出来的“没用”，也是一个结果。**
+四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后（[实验 13](../../notebooks/13_student_grpo.ipynb)），177 道题从对 130 道变成 135 道，这可能只是碰巧，token 还多用了 44%，所以没有上线。**老老实实量出来的“没用”，也是一个结果。**
 
 ## 真公司里是什么样
 
@@ -308,7 +308,7 @@ for at_once in (2, 8, 32):
 
 <details><summary>Answers</summary>
 
-1. The unchanged model flipped 11 answers by itself. 8 better and 13 worse is not far from that; the range includes zero. All we can say is “at most two points worse”.
+1. Even the unchanged model flips 11 answers by itself. The 8-bit version flips 21, 8 for the better and 13 for the worse: more movement, but hardly in one direction, and the range includes zero. All we can say is “at most two points worse”.
 2. At the end. At the beginning it changes the first lines every day, and nothing behind it can come from the cache.
 3. The rest is the arithmetic of long conversations: use shorter ones, or cut long tool results before training.
 
@@ -323,7 +323,7 @@ for at_once in (2, 8, 32):
 
 <details><summary>答案</summary>
 
-1. 什么都不改，自己就会变 11 道。8 道变好、13 道变差，和它差不多，区间里有零。能说的只是“最多差两个点”。
+1. 什么都不改，自己就会变 11 道。8 位的版本变了 21 道：8 道变好、13 道变差。动得多一些，但算不上偏向哪一边，区间里有零。能说的只是“最多差两个点”。
 2. 末尾。放在开头，每天第一行就变了，它后面的一点都用不上缓存。
 3. 剩下的是长对话的中间结果：用短一点的对话，或者训练前先把很长的工具结果截短。
 
@@ -374,7 +374,7 @@ def cost(sent, from_cache, written):
 ## 明天站会上怎么说
 
 > 省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，显存从 70 GiB 降到不到 1 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。
-> 还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍，因为提示词缓存用不上了。
+> 还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍多，因为提示词缓存用不上了。
 """,
         ),
     ],

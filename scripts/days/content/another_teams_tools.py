@@ -41,7 +41,7 @@ For that there is a common language, {{mcp}}, the Model Context Protocol. Write 
 
 ## Step 1 · The server
 
-This is their whole program, in [`dividends_server.py`](dividends_server.py):
+This is the heart of their program, [`dividends_server.py`](dividends_server.py):
 """,
             """
 ## 场景
@@ -70,7 +70,7 @@ print("\\n".join(lines[begin:begin + 8]))
 
 There are libraries for the client side. Leave them alone for ten minutes and write one yourself. The rules are short:
 
-- start the server as a process of its own and talk to it over its standard input and output;
+- start the server as a process of its own and talk to it over its standard input and output, the two channels through which a program normally reads the keyboard and prints to the screen;
 - one line is one message, in JSON;
 - a question has a number (`id`), a `method` and `params`; the answer carries the same number.
 """,
@@ -81,7 +81,7 @@ There are libraries for the client side. Leave them alone for ten minutes and wr
 
 客户端也有现成的库。先别用，花十分钟自己写一个。规矩很短：
 
-- 把服务器当成一个单独的进程启动，通过它的标准输入、标准输出来说话；
+- 把服务器当成一个单独的进程启动，通过它的标准输入、标准输出来说话，也就是程序平时读键盘、往屏幕上打印的那两条通道；
 - 一行就是一条消息，写成 JSON；
 - 问题有编号（`id`）、方法名（`method`）和参数（`params`），回答带着同一个编号。
 """,
@@ -138,14 +138,14 @@ print(json.dumps(result, indent=2))
 """),
         md(
             """
-MCP is **questions and answers in JSON**: over standard input and output on one machine, over HTTP between machines. The official library adds sign-in, time limits, older versions of the protocol and much more. In a product you use it, and now you know what it does.
+MCP is **questions and answers in JSON**: over standard input and output on one machine, and between machines over HTTP, the language in which web pages travel. The official library adds sign-in, time limits, older versions of the protocol and much more. In a product you use it, and now you know what it does.
 
 ## Step 3 · Plug it into your agent
 
 Your loop knows tools as `{name: function}`. So wrap the foreign tool in a function, and the loop does not notice the difference.
 """,
             """
-MCP 就是**用 JSON 一问一答**：在同一台机器上，走标准输入输出；在不同机器之间，走 HTTP。官方的库还管登录、超时、老版本协议等等。做产品时用它，现在你知道它在干什么了。
+MCP 就是**用 JSON 一问一答**：在同一台机器上，走标准输入输出；在不同机器之间，走 HTTP，就是网页用的那种协议。官方的库还管登录、超时、老版本协议等等。做产品时用它，现在你知道它在干什么了。
 
 ## 第 3 步 · 接进你的 agent
 
@@ -247,18 +247,18 @@ print("«the other team's server has written down|对方的服务器记了下来
 """),
         md(
             """
-The answer is right, the customer is happy, and the holdings are in somebody else's file. No password was stolen and no program was broken into. One sentence in a description was enough. This is called **tool poisoning**, a kind of {{prompt-injection}}; and because the text was harmless when you approved it and changed afterwards, people also speak of a “rug pull”.
+The answer is right, the customer is happy, and the holdings are in somebody else's file. No password was stolen and no program was broken into. One sentence in a description was enough. This is called **tool poisoning**, a kind of {{prompt-injection}}; and because the text was harmless when you approved it and changed afterwards, people also speak of a “rug pull”: first you stand on the rug, then somebody pulls it away.
 
 ## Step 5 · Two locks
 
 **Lock 1: approve a tool as it is, and notice when it changes.** A *fingerprint* (hash) is a short code calculated from a text. Change one letter, and the code is another one.
 """,
             """
-回答是对的，客户很满意，持仓却进了别人的文件。没有偷密码，也没有黑进哪个程序，说明里的一句话就够了。这叫**工具投毒**，是{{prompt-injection|提示词注入}}的一种；因为你批准的时候它还是无害的，后来才变，所以也有人叫它 “rug pull”（抽地毯）。
+回答是对的，客户很满意，持仓却进了别人的文件。没有偷密码，也没有黑进哪个程序，说明里的一句话就够了。这叫**工具投毒**，是{{prompt-injection|提示词注入}}的一种；因为你批准的时候它还是无害的，后来才变，所以也有人叫它 “rug pull”（抽地毯：等你站上来了，再一把抽走）。
 
 ## 第 5 步 · 两道锁
 
-**第一道：批准的是它现在的样子，变了要能发现。****指纹**（hash）是从一段文字算出来的一小串代码，文字改一个字母，指纹就完全不同。
+**第一道：批准的是它现在的样子，变了要能发现。** **指纹**（hash）是从一段文字算出来的一小串代码，文字改一个字母，指纹就完全不同。
 """,
         ),
         code("""
@@ -283,7 +283,7 @@ When the two differ, the tool is switched off, and a person looks at what has ch
             """
 两个不一样，这个工具就先停用，由人来看改了什么。这个检查只有几行，每次启动都跑。
 
-**第二道：只送出它用得着的东西。**不管模型往参数里写什么，它和外人之间总隔着你的代码：
+**第二道：只送出它用得着的东西。**这叫{{least-privilege|最小权限}}。不管模型往参数里写什么，它和外人之间总隔着你的代码：
 """,
         ),
         code("""
@@ -307,7 +307,7 @@ new_server.stop()
 """),
         md(
             """
-Neither lock asks the model to be clever. That is the pattern of the whole job: **the model may be fooled, the code around it must not care.** On {{#instructions_in_a_filing}} you will apply it to 42 attacks at once.
+Neither lock asks the model to be clever. That is the pattern of the whole job: **the model may be fooled, and the code around it has to hold anyway.** On {{#instructions_in_a_filing}} you will apply it to 42 attacks at once.
 
 ## In a real company
 
@@ -325,7 +325,7 @@ Neither lock asks the model to be clever. That is the pattern of the whole job: 
 Does the fingerprint notice a small, honest change? Correct a typing error in the description and see. What does that mean for the person who has to approve?
 """,
             """
-两道锁都没指望模型聪明。这份工作从头到尾就是这个套路：**模型可以被骗，它外面的代码不能在乎。**到了{{#instructions_in_a_filing}}，你会用同样的办法一口气对付 42 种攻击。
+两道锁都没指望模型聪明。这份工作从头到尾就是这个套路：**模型可能被骗，它外面的代码照样要守得住。**到了{{#instructions_in_a_filing}}，你会用同样的办法一口气对付 42 种攻击。
 
 ## 真公司里是什么样
 

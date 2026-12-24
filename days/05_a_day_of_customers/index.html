@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 5 · A day of customers: what the dashboard sees, and what really happened</h1>
 <p><strong>Watch one trading day from both sides, and find the sessions your dashboard gets wrong.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 1</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   8:55</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Before it goes on any slide, find out what it counts. Take one day of traffic and read the conversations that the dashboard gets wrong.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -114,9 +114,9 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>50 AAPL, bought at 180 on average.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Python you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -129,13 +129,13 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><strong>counting how often each occurs</strong></td>
   <td><code>Counter(items)</code> is a dictionary from item to count. An item that never occurs gives 0, not an error.</td>
-  <td><code>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
+  <td><code>from collections import Counter<br>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
   <td><code>2</code></td>
 </tr>
 <tr>
   <td><strong>chance that can be repeated</strong></td>
   <td><code>random.Random(21)</code> gives random numbers, but with the same seed (21) always the same ones. So your result matches the text.</td>
-  <td><code>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
+  <td><code>import random<br>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
   <td><code>True</code></td>
 </tr>
 <tr>
@@ -145,7 +145,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>(9, 30)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>Your assistant is live. Someone asks the simplest question of all: <strong>is it any good?</strong></p>
@@ -165,7 +165,7 @@ dashboard itself.</p>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">people</span><span class="p">[:</span><span class="mi">6</span><span class="p">]:</span>                                        <span class="c1"># the first six of the 200</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">user_id</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">risk</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">attentive</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">edits</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">style</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">activity</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"firm"</span><span class="p">,</span> <span class="s2">"risk"</span><span class="p">,</span> <span class="s2">"patience"</span><span class="p">,</span> <span class="s2">"attentive"</span><span class="p">,</span> <span class="s2">"edits"</span><span class="p">,</span> <span class="s2">"style"</span><span class="p">,</span> <span class="s2">"activity"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>user</th><th>firm</th><th>risk</th><th>patience</th><th>attentive</th><th>edits</th><th>style</th><th>activity</th></tr></thead><tbody><tr><td>u-0001</td><td>northbrook</td><td>conservative</td><td>0.71</td><td>0.74</td><td>0.43</td><td>terse</td><td>1.65</td></tr><tr><td>u-0002</td><td>northbrook</td><td>conservative</td><td>0.39</td><td>0.62</td><td>0.33</td><td>terse</td><td>2.0</td></tr><tr><td>u-0003</td><td>northbrook</td><td>aggressive</td><td>0.64</td><td>0.67</td><td>0.59</td><td>plain</td><td>0.62</td></tr><tr><td>u-0004</td><td>northbrook</td><td>balanced</td><td>0.73</td><td>0.97</td><td>0.84</td><td>terse</td><td>1.98</td></tr><tr><td>u-0005</td><td>harbor</td><td>conservative</td><td>0.91</td><td>0.7</td><td>0.52</td><td>typos</td><td>1.07</td></tr><tr><td>u-0006</td><td>northbrook</td><td>conservative</td><td>0.65</td><td>0.81</td><td>0.41</td><td>terse</td><td>0.59</td></tr></tbody></table></div></div><table>
+<span class="n">table</span><span class="p">([</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"firm"</span><span class="p">,</span> <span class="s2">"risk"</span><span class="p">,</span> <span class="s2">"patience"</span><span class="p">,</span> <span class="s2">"attentive"</span><span class="p">,</span> <span class="s2">"edits"</span><span class="p">,</span> <span class="s2">"style"</span><span class="p">,</span> <span class="s2">"activity"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>user</th><th>firm</th><th>risk</th><th>patience</th><th>attentive</th><th>edits</th><th>style</th><th>activity</th></tr></thead><tbody><tr><td>u-0001</td><td>northbrook</td><td>conservative</td><td>0.71</td><td>0.74</td><td>0.43</td><td>terse</td><td>1.65</td></tr><tr><td>u-0002</td><td>northbrook</td><td>conservative</td><td>0.39</td><td>0.62</td><td>0.33</td><td>terse</td><td>2.0</td></tr><tr><td>u-0003</td><td>northbrook</td><td>aggressive</td><td>0.64</td><td>0.67</td><td>0.59</td><td>plain</td><td>0.62</td></tr><tr><td>u-0004</td><td>northbrook</td><td>balanced</td><td>0.73</td><td>0.97</td><td>0.84</td><td>terse</td><td>1.98</td></tr><tr><td>u-0005</td><td>harbor</td><td>conservative</td><td>0.91</td><td>0.7</td><td>0.52</td><td>typos</td><td>1.07</td></tr><tr><td>u-0006</td><td>northbrook</td><td>conservative</td><td>0.65</td><td>0.81</td><td>0.41</td><td>terse</td><td>0.59</td></tr></tbody></table></div></div><div class="scroll"><table>
 <thead>
 <tr>
   <th>Column</th>
@@ -173,6 +173,10 @@ dashboard itself.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+  <td>firm, risk</td>
+  <td>the company they are with, and how much risk they like. Neither matters today</td>
+</tr>
 <tr>
   <td>patience</td>
   <td>how likely they are to try again when an answer is bad. 0.2 leaves quickly</td>
@@ -194,7 +198,7 @@ dashboard itself.</p>
   <td>how many times they open the app on an average day</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>seed=21</code> makes the chance repeatable: with the same number you get the same 200 people every time.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
@@ -305,7 +309,8 @@ writes ten times the right quantity in one draft out of five. It needs no graphi
 <span class="n">real</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">true_success</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">worse</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">confusion</span><span class="p">(</span><span class="n">worse</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dashboard: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   truth: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 103, 'observed_only': 2, 'true_only': 9, 'neither': 6}
-dashboard: 87.5%   truth: 93.3%</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
+dashboard: 87.5%   truth: 93.3%</pre></div></div><p>The four counts compare dashboard and truth. <code>both</code>: both say “success”. <code>neither</code>: both say “failure”. <code>true_only</code>: fine, but the dashboard counts a failure. And <code>observed_only</code>, the dangerous one: it looks like a success and is none. Here is one of those:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">fooled</span><span class="o">.</span><span class="n">intent</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"wanted:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">fooled</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span></pre></div><div class=out><pre>wanted: sell 13 AAPL</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>customer</td><td>I want to sell 13 of my AAPL.</td></tr><tr><td>assistant</td><td>[draft: sell 130 AAPL]</td></tr><tr><td>customer</td><td>[confirm]</td></tr><tr><td>assistant</td><td>Order not placed: insufficient shares.</td></tr></tbody></table></div></div><p>The customer wanted to sell 13 shares, the draft said 130, and they confirmed without looking. The broker refused, because they did not hold
@@ -315,9 +320,9 @@ dashboard: 87.5%   truth: 93.3%</pre></div></div><div class="cell"><div class="c
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"real failures:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">failed</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"with a thumbs down:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">signals</span><span class="p">[</span><span class="s2">"thumbs_down"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">failed</span><span class="p">))</span></pre></div><div class=out><pre>real failures: 8
-with a thumbs down: 4</pre></div></div><p>About half. Most people who are let down just leave.</p>
+with a thumbs down: 4</pre></div></div><p>About half. The other half was let down as well and said nothing.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -338,7 +343,7 @@ with a thumbs down: 4</pre></div></div><p>About half. Most people who are let do
   <td>thousands a day; you read the odd ones, plus a random handful, every week</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>The habit to take with you: <strong>before you try to improve a number, check on a few dozen cases that it means what you think.</strong></p>
 <h2>Change one thing</h2>
 <p>Write a better rule. For an order that the customer rejected without correcting it, say “no verdict” instead of “failure”, and leave it out of the
@@ -379,7 +384,7 @@ imagine; reading real conversations finds the others.</li>
 </details>
 
 <h2>Write it yourself</h2>
-<p>How much work does the assistant make for its customers? Count the messages a customer had to <em>type</em>. Clicks stand in the log too, as <code>[confirm]</code> or <code>[reject]</code>; they do not count.</p>
+<p>How much work does the assistant make for its customers? Count the messages a customer had to <em>type</em>. Clicks stand in the log too, as <code>[confirm]</code> or <code>[reject]</code>; they do not count. Over the whole day it is 199 messages.</p>
 <p><code>record[&quot;turns&quot;]</code> is a list of dictionaries such as <code>{&quot;role&quot;: &quot;user&quot;, &quot;text&quot;: &quot;Buy 22 AAPL.&quot;}</code>. A text can be asked: <code>text.startswith(&quot;[&quot;)</code>.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
@@ -426,12 +431,12 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <h2>Where today's data came from</h2>
-<p>Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507 on a rented graphics card. <code>day_of_traffic.jsonl.gz</code> holds all 120 sessions unchanged. The day in step 6 is computed on your machine.</p>
+<p>Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. <code>day_of_traffic.jsonl.gz</code> holds all 120 sessions unchanged. The day in step 6 is computed on your machine.</p>
 <p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>. They need a GPU.</p>
 <p>← <a href="../04_another_teams_tools/index.html">Day 4 · Another team's tools: MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</a> →</p>
 </article><article lang="zh-CN"><h1>第 5 天 · 一天的客户：看板看到的，和真正发生的</h1>
 <p><strong>从两边看同一个交易日，把看板数错的那些会话找出来。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 1 周</th>
@@ -448,7 +453,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td>客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   8:55</p>
@@ -459,7 +464,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p>先弄清楚它数的到底是什么，再放。拿一天的流量，把看板判错的那几段对话读一遍。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -499,9 +504,9 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td>50 股 AAPL，平均买入价 180。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>会用到的 Python 写法</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th></th>
@@ -514,13 +519,13 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <tr>
   <td><strong>数每样各有几个</strong></td>
   <td><code>Counter(一堆)</code> 是一个字典：每样东西 → 出现了几次。没出现过的给 0，不会报错。</td>
-  <td><code>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
+  <td><code>from collections import Counter<br>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
   <td><code>2</code></td>
 </tr>
 <tr>
   <td><strong>能重来的随机</strong></td>
   <td><code>random.Random(21)</code> 给的是随机数，不过种子（21）一样，每次给的都一样。所以你跑出来的和课文里写的对得上。</td>
-  <td><code>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
+  <td><code>import random<br>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
   <td><code>True</code></td>
 </tr>
 <tr>
@@ -530,7 +535,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td><code>(9, 30)</code></td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>助手上线了。有人问了一个最简单的问题：<strong>它到底好不好？</strong></p>
@@ -548,7 +553,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">people</span><span class="p">[:</span><span class="mi">6</span><span class="p">]:</span>                                        <span class="c1"># 200 人里的前六位</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">p</span><span class="o">.</span><span class="n">user_id</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">risk</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">patience</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">attentive</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">edits</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">style</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">activity</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"firm"</span><span class="p">,</span> <span class="s2">"risk"</span><span class="p">,</span> <span class="s2">"patience"</span><span class="p">,</span> <span class="s2">"attentive"</span><span class="p">,</span> <span class="s2">"edits"</span><span class="p">,</span> <span class="s2">"style"</span><span class="p">,</span> <span class="s2">"activity"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>user</th><th>firm</th><th>risk</th><th>patience</th><th>attentive</th><th>edits</th><th>style</th><th>activity</th></tr></thead><tbody><tr><td>u-0001</td><td>northbrook</td><td>conservative</td><td>0.71</td><td>0.74</td><td>0.43</td><td>terse</td><td>1.65</td></tr><tr><td>u-0002</td><td>northbrook</td><td>conservative</td><td>0.39</td><td>0.62</td><td>0.33</td><td>terse</td><td>2.0</td></tr><tr><td>u-0003</td><td>northbrook</td><td>aggressive</td><td>0.64</td><td>0.67</td><td>0.59</td><td>plain</td><td>0.62</td></tr><tr><td>u-0004</td><td>northbrook</td><td>balanced</td><td>0.73</td><td>0.97</td><td>0.84</td><td>terse</td><td>1.98</td></tr><tr><td>u-0005</td><td>harbor</td><td>conservative</td><td>0.91</td><td>0.7</td><td>0.52</td><td>typos</td><td>1.07</td></tr><tr><td>u-0006</td><td>northbrook</td><td>conservative</td><td>0.65</td><td>0.81</td><td>0.41</td><td>terse</td><td>0.59</td></tr></tbody></table></div></div><table>
+<span class="n">table</span><span class="p">([</span><span class="s2">"user"</span><span class="p">,</span> <span class="s2">"firm"</span><span class="p">,</span> <span class="s2">"risk"</span><span class="p">,</span> <span class="s2">"patience"</span><span class="p">,</span> <span class="s2">"attentive"</span><span class="p">,</span> <span class="s2">"edits"</span><span class="p">,</span> <span class="s2">"style"</span><span class="p">,</span> <span class="s2">"activity"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>user</th><th>firm</th><th>risk</th><th>patience</th><th>attentive</th><th>edits</th><th>style</th><th>activity</th></tr></thead><tbody><tr><td>u-0001</td><td>northbrook</td><td>conservative</td><td>0.71</td><td>0.74</td><td>0.43</td><td>terse</td><td>1.65</td></tr><tr><td>u-0002</td><td>northbrook</td><td>conservative</td><td>0.39</td><td>0.62</td><td>0.33</td><td>terse</td><td>2.0</td></tr><tr><td>u-0003</td><td>northbrook</td><td>aggressive</td><td>0.64</td><td>0.67</td><td>0.59</td><td>plain</td><td>0.62</td></tr><tr><td>u-0004</td><td>northbrook</td><td>balanced</td><td>0.73</td><td>0.97</td><td>0.84</td><td>terse</td><td>1.98</td></tr><tr><td>u-0005</td><td>harbor</td><td>conservative</td><td>0.91</td><td>0.7</td><td>0.52</td><td>typos</td><td>1.07</td></tr><tr><td>u-0006</td><td>northbrook</td><td>conservative</td><td>0.65</td><td>0.81</td><td>0.41</td><td>terse</td><td>0.59</td></tr></tbody></table></div></div><div class="scroll"><table>
 <thead>
 <tr>
   <th>列</th>
@@ -556,6 +561,10 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tr>
 </thead>
 <tbody>
+<tr>
+  <td>firm、risk</td>
+  <td>属于哪家公司、能接受多大风险。今天用不到这两列</td>
+</tr>
 <tr>
   <td>patience</td>
   <td>回答不好时，愿不愿意再试一次。0.2 的人很快就走了</td>
@@ -577,7 +586,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td>平均一天打开几次 app</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p><code>seed=21</code> 让随机可以重来：同一个数字，每次都得到同样的 200 个人。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
@@ -683,7 +692,8 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="n">real</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">true_success</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">worse</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">confusion</span><span class="p">(</span><span class="n">worse</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"看板: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   真相: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 103, 'observed_only': 2, 'true_only': 9, 'neither': 6}
-看板: 87.5%   真相: 93.3%</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
+看板: 87.5%   真相: 93.3%</pre></div></div><p>这四个数，是把看板和真相放在一起比。<code>both</code>：两边都说办成了；<code>neither</code>：两边都说没办成；<code>true_only</code>：其实办成了，看板却记成失败。最危险的是 <code>observed_only</code>：看着像成功，其实不是。挑一个出来看看：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">fooled</span><span class="o">.</span><span class="n">intent</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"想要的:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">fooled</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span></pre></div><div class=out><pre>想要的: sell 13 AAPL</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>客户</td><td>I want to sell 13 of my AAPL.</td></tr><tr><td>助手</td><td>[draft: sell 130 AAPL]</td></tr><tr><td>客户</td><td>[confirm]</td></tr><tr><td>助手</td><td>Order not placed: insufficient shares.</td></tr></tbody></table></div></div><p>客户想卖 13 股，草稿写成 130 股，他没看就点了确认。他手里没有 130 股，券商拒了单。什么都没卖成，看板却记了一次成功：“确认了，没改过”。</p>
@@ -692,9 +702,9 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"真正的失败:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">failed</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"其中点了踩的:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">signals</span><span class="p">[</span><span class="s2">"thumbs_down"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">failed</span><span class="p">))</span></pre></div><div class=out><pre>真正的失败: 8
-其中点了踩的: 4</pre></div></div><p>大约一半。多数人失望了，只是走开，什么也不会说。</p>
+其中点了踩的: 4</pre></div></div><p>大约一半。另一半同样没办成事，却什么也没说。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -715,7 +725,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td>每天几千段；每周挑可疑的读，再随机读几段</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <p>值得带走的习惯：<strong>想提高一个数字之前，先拿几十个例子查一查，它是不是你以为的那个意思。</strong></p>
 <h2>你来改一处</h2>
 <p>写一条更好的规则。客户拒绝了草稿、又没有改，就算“不判”，不算“失败”，也不计入总数。确认了的单子，要看回复：写着 “Order not placed” 的不能算成功。</p>
@@ -754,7 +764,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <h2>自己写一段</h2>
-<p>助手给客户添了多少麻烦？数一数，客户在一段对话里<strong>打了几条字</strong>。点按钮在日志里也占一行，写成 <code>[confirm]</code> 或 <code>[reject]</code>，这种不算。</p>
+<p>助手给客户添了多少麻烦？数一数，客户在一段对话里<strong>打了几条字</strong>。点按钮在日志里也占一行，写成 <code>[confirm]</code> 或 <code>[reject]</code>，这种不算。全天加起来是 199 条。</p>
 <p><code>record[&quot;turns&quot;]</code> 是一个列表，里面是这样的字典：<code>{&quot;role&quot;: &quot;user&quot;, &quot;text&quot;: &quot;Buy 22 AAPL.&quot;}</code>。想知道一段文字是不是以某个字符开头，用 <code>text.startswith(&quot;[&quot;)</code>。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
@@ -800,11 +810,12 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <h2>今天的数据是怎么来的</h2>
-<p>notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507 跑了这一天。<code>day_of_traffic.jsonl.gz</code> 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。</p>
+<p>notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507（产品换成 Qwen3.5-4B 之前的模型）跑了这一天。<code>day_of_traffic.jsonl.gz</code> 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。</p>
 <p>用这些 notebook 做出来的：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>。它们需要显卡。</p>
 <p>← <a href="../04_another_teams_tools/index.html">第 4 天 · 接上别的团队的工具：MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day05.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day05.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="a_day_of_customers"><span lang="en" data-no="Mark day 5 as done" data-yes="✓ Day 5 is done"></span><span lang="zh-CN" data-no="标记第 5 天已完成" data-yes="✓ 第 5 天已完成"></span></button><a class="big" href="../06_is_the_answer_in_there/index.html"><span lang="en">Go on to day 6</span><span lang="zh-CN">继续第 6 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();

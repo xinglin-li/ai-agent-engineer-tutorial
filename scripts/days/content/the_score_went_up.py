@@ -116,7 +116,7 @@ table(["", "«wrong → right|错变对»", "«right → wrong|对变错»"], ro
 """),
         md(
             """
-Read the first line first. It is the {{noise}}: nothing was changed, and one of 435 verdicts flipped.
+Read the first line first. It is the {{noise}}: nothing was changed, and one of 435 verdicts flipped. (Of the 600 stored answers 165 are empty, and those are never shown to a judge.)
 
 Then compare the other two. Most people would expect a different *model* to be the bigger risk. It flipped 15 verdicts, some up and some down, so they nearly cancel out. The new *instructions* flipped 18, and 14 of them in the same direction. **Lopsided is worse than shaky**, because it moves the average.
 
@@ -125,7 +125,7 @@ So the {{judge-drift|judge drifted}}. The agent did not improve.
 ## Step 2 · Read some of the flips
 """,
             """
-先看第一行。那是{{noise|噪声}}：什么都没改，435 条判决里有 1 条变了。
+先看第一行。那是{{noise|噪声}}：什么都没改，435 条判决里有 1 条变了。（600 条里有 165 条没交答案，那些从来不给评委看。）
 
 再比另外两行。多数人以为换**模型**风险更大。它变了 15 条，有往上有往下，差不多抵消了。新**指令**变了 18 条，其中 14 条往同一个方向。**偏向一边，比来回晃更糟**，因为它会推动平均分。
 
@@ -153,14 +153,14 @@ the reference answer, or how sensible the working looks, instead of comparing tw
 
 ## Step 3 · Does it matter?
 
-It is only 1.7 points. And the six versions of the agent keep their order:
+It is only 1.7 points: ten more of 600 answers. And the six versions of the agent keep their order:
 """,
             """
 原来那份长一点的指令，结尾是：*“要检查的回答，和参考答案的最终结果一样吗？你判的是要检查的回答，永远不是参考答案。”* 有人觉得这是废话，删掉了。少了这一句，评委有时候夸的是参考答案，或者夸推导看上去合理，而不是比较两个结果。
 
 ## 第 3 步 · 要紧吗？
 
-只有 1.7 个点。而且 agent 六个版本的排名没变：
+只有 1.7 个点：600 条里多判对了 10 条。而且 agent 六个版本的排名没变：
 """,
         ),
         code("""
@@ -183,7 +183,7 @@ So: stop the e-mail. Then either grade the old answers again with the new instru
 
 ## Step 4 · An alarm for next time
 
-Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance:
+Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance. To be careful, let us calculate with twice that rate, and suppose that each verdict flips on its own, by luck:
 """,
             """
 排名没变，是因为六个版本都由**同一个**评委来判。真正出错的，是拿**上周旧评委的数，和这周新评委的数**去比。而看板每周一干的正好就是这件事。下次 agent 要是真的变差了 2 个点，评委会替它盖住。
@@ -192,7 +192,7 @@ Keep a fixed set of answers and grade it every week. If the verdicts change, the
 
 ## 第 4 步 · 给下次装个警报
 
-留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委自己和自己也有 1/435 不一致，所以两三条可能只是碰巧：
+留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委自己和自己也有 1/435 不一致，所以两三条可能只是碰巧。保守一点，按两倍的机会来算，并且假设每条判决都是各自碰运气翻过来的：
 """,
         ),
         code("""

@@ -1,6 +1,8 @@
-# Data
+# Data for the experiments
 
-Nothing in this folder is committed except this file. Download scripts will fetch each dataset into `data/raw/`, which git ignores.
+You do **not** need this folder for the 20 days: their small samples are in [`days/data/`](../days/data/README.md). It is for the [experiments](../notebooks/README.md), which work with whole data sets. Those are not in the repository. `scripts/download_data.py` fetches the public ones into `data/raw/`, `scripts/parse_filings.py` reads the PDFs, and `scripts/build_research_corpus.py` collects the company reports.
+
+走完那 20 天**用不到**这个文件夹，它们的小样本在 [`days/data/`](../days/data/README.md)。这里是给[大实验](../notebooks/README.zh-CN.md)用的完整数据集，不放在仓库里，由上面几个脚本去下载。
 
 | Dataset | Used for | License | Source |
 |---|---|---|---|

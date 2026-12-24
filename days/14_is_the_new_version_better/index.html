@@ -36,7 +36,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
-article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
 blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
 .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
 .out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
@@ -46,7 +46,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .finish button.yes{background:var(--blue);color:#fff}
 </style><article lang="en"><h1>Day 14 · Is the new version really better? Testing on live customers</h1>
 <p><strong>Run an experiment whose true result you know, and see which ways of reading it find effects that are not there.</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Week 3</th>
@@ -63,7 +63,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>The customers are simulated, on purpose: only then do you know the true answer and can check the method</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   9:00</p>
@@ -74,7 +74,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>How many <em>customers</em> are that? And please check first whether the coin was fair.</p>
 </blockquote>
 <h2>Words you will meet</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Word</th>
@@ -111,7 +111,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span></td>
   <td>Using what you knew about each customer before the experiment to take out part of the noise.</td>
-  <td>It cut the variance by 16% here: free, but no miracle.</td>
+  <td>With it, a real gain was found in 35% of the experiments instead of 30%: free, but no miracle.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="shadow">shadow mode</span></td>
@@ -126,7 +126,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="percentile">p50 and p95</span></td>
   <td>Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.</td>
-  <td>p50 4 seconds, p95 26 seconds.</td>
+  <td>The trained model in our experiments: p50 4 seconds, p95 26 seconds. The usual customer was fine, the unlucky one had left.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="fair-queue">fair queue</span></td>
@@ -134,7 +134,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>A burst of 100 requests: others wait 2.2 seconds instead of 61.</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>The situation</h2>
 <p>A new version has passed every test in the laboratory. Real customers behave differently, so it is tried on them: half get the new version, half keep the old one, chosen at random. That is an <span class="word" role="button" tabindex="0" data-w="ab-test">A/B test</span>. After two weeks you compare.</p>
 <p>It sounds simple. The trouble is that experiments <em>always</em> show a difference, because chance does. Today's traffic is invented, with a known truth. So we can ask a question that is impossible in real life: <strong>how often does our method see an effect when there is none?</strong></p>
@@ -212,7 +212,8 @@ counting customers: false alarms 5.8%</pre></div></div><p>A 95% method may be wr
 <p>Half and half was planned. This is what came out, for two experiments:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">splits</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"experiment A"</span><span class="p">:</span> <span class="p">(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">),</span> <span class="s2">"experiment B"</span><span class="p">:</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">)}</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="n">splits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>                       <span class="c1"># how many standard steps away from half and half</span>
+    <span class="c1"># how many standard deviations from half and half: 1 is ordinary luck, 3 is rare</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>
     <span class="n">chance</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">   chance of such a split or worse: </span><span class="si">{</span><span class="n">chance</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>experiment A: 10,083 / 9,917   chance of such a split or worse: 0.24048
 experiment B: 9,512 / 10,071   chance of such a split or worse: 0.00006</pre></div></div><p>B is a <span class="word" role="button" tabindex="0" data-w="srm">sample ratio mismatch</span>. A fair coin does that about once in 15,000 experiments. In this story the new version crashed for some customers <em>before it could write its log</em>. They are missing from the data, and those who remain look wonderful. No number from such an experiment may be used, however good it is.</p>
@@ -267,7 +268,7 @@ half a point more frequent than before.</p>
 version B, in truth 1.5 points worse
    shadow  3.05% / 0.80%   [+1.40, +3.10] points   STOP</pre></div></div><p>Version B is caught in the shadow, before a single customer meets it. Now look at version A at 5%: the range lies entirely above zero, so it <em>seems</em> to be worse, by chance. Whoever stops at “significantly worse” throws away good versions, especially when looking every day. The rule asks instead: is it worse <strong>by an amount that matters</strong>?</p>
 <h2>Step 6 · One customer blocks the line</h2>
-<p>Not all trouble comes from the model. Four requests can be answered at a time. The firm <code>northbrook</code> sends one every two seconds. In second 60 the firm <code>harbor</code> drops 100 at once.</p>
+<p>Not all trouble comes from the model. Four requests can be answered at a time. The firm <code>northbrook</code> sends one every two seconds on average. In second 60 the firm <code>harbor</code> drops 100 at once.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Four requests can be worked on at a time. Returns how long each request had to wait, for both firms."""</span>
     <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
@@ -313,7 +314,7 @@ version B, in truth 1.5 points worse
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">],</span><span class="w"> </span><span class="mi">95</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">)])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"95 of 100 wait less than (seconds)"</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>95 of 100 wait less than (seconds)</th><th>northbrook</th><th>harbor</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>first come, first served</td><td>60.9</td><td>65.4</td></tr><tr><td><span class="dot good"></span></td><td>the firms take turns</td><td>2.2</td><td>96.1</td></tr></tbody></table></div></div><p>“First come, first served” sounds fair, and lets one customer push everybody else's wait from two seconds to a minute. With a <span class="word" role="button" tabindex="0" data-w="fair-queue">fair queue</span> the small customers hardly notice, and harbor's big batch, which nobody is sitting in front of, takes half a minute longer.</p>
 <h2>In a real company</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>Here</th>
@@ -330,13 +331,13 @@ version B, in truth 1.5 points worse
   <td>one main number, chosen beforehand, and a few safety numbers. With twenty numbers one will look “significant” by chance</td>
 </tr>
 <tr>
-  <td>two weeks in one second</td>
+  <td>two weeks pass in a second</td>
   <td>patience. Whoever looks daily and stops at the first good day finds effects that are not there</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>Change one thing</h2>
-<p>How many customers would be needed to find the two points reliably? Set <code>people</code> to 4,000 and 8,000.</p>
+<p>How many customers would be needed to find the two points reliably? Set <code>people</code> to 4,000, as below, and then to 8,000.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">people</span> <span class="o">=</span> <span class="mi">4000</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
@@ -361,7 +362,7 @@ version B, in truth 1.5 points worse
 </details>
 
 <h2>Write it yourself</h2>
-<p>Make the check of step 3 into a function that a dashboard could run every hour. <code>split_is_fair(a, b)</code>: is a division into <code>a</code> and <code>b</code> customers believable when the coin was fair? Use the rule of thumb: more than three standard steps away from half and half is not. The number of steps is <code>abs(a - b) / math.sqrt(a + b)</code>.</p>
+<p>Make the check of step 3 into a function that a dashboard could run every hour. <code>split_is_fair(a, b)</code>: is a division into <code>a</code> and <code>b</code> customers believable when the coin was fair? Use the rule of thumb: more than three standard deviations away from half and half is not. Their number is <code>abs(a - b) / math.sqrt(a + b)</code>.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
     <span class="c1"># your lines go here</span>
     <span class="k">return</span> <span class="kc">None</span>
@@ -415,7 +416,7 @@ an amount that matters.</p>
 <p>← <a href="../13_the_score_went_up/index.html">Day 13 · The score went up, and nothing had improved</a>  |  <a href="../15_a_smaller_cheaper_model/index.html">Day 15 · Cheaper, without getting worse</a> →</p>
 </article><article lang="zh-CN"><h1>第 14 天 · 新版真的更好吗？在真实客户身上做实验</h1>
 <p><strong>做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。</strong></p>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>第 3 周</th>
@@ -432,7 +433,7 @@ an amount that matters.</p>
   <td>客户是模拟的，这是故意的：只有这样才知道真正的答案，才能检查方法对不对</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   9:00</p>
@@ -443,7 +444,7 @@ an amount that matters.</p>
 <p>那是多少位<strong>客户</strong>？另外，请先查一下硬币公不公平。</p>
 </blockquote>
 <h2>先认识这几个词</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>词</th>
@@ -480,7 +481,7 @@ an amount that matters.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span></td>
   <td>用实验开始前就知道的情况，去掉一部分噪声。</td>
-  <td>这里方差少了 16%：白送的，但不神奇。</td>
+  <td>用了它，真有提升的实验里，看得出来的从 30% 升到 35%：白送的，但不神奇。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="shadow">影子模式</span></td>
@@ -495,7 +496,7 @@ an amount that matters.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="percentile">p50 和 p95</span></td>
   <td>一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。</td>
-  <td>p50 是 4 秒，p95 是 26 秒。</td>
+  <td>实验里训练过的那个模型：p50 是 4 秒，p95 是 26 秒。一般的客户没感觉，运气不好的早走了。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="fair-queue">公平排队</span></td>
@@ -503,7 +504,7 @@ an amount that matters.</p>
   <td>一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>场景</h2>
 <p>新版本在实验室里什么考试都过了。可真实的客户不一样，所以拿到他们身上试：随机挑一半人用新版，另一半照旧。这叫 <span class="word" role="button" tabindex="0" data-w="ab-test">A/B 实验</span>。两周以后来比。</p>
 <p>听着简单。麻烦在于，实验<strong>永远</strong>会显示出差别，因为碰巧也会有差别。今天用的是编出来的流量，真相已知，所以可以问一个现实里没法问的问题：<strong>根本没有效果的时候，我们的方法有多少次会“看到”效果？</strong></p>
@@ -576,7 +577,7 @@ an amount that matters.</p>
 <p>本来计划一半一半。下面是两个实验真正分出来的：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">splits</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"实验 A"</span><span class="p">:</span> <span class="p">(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">),</span> <span class="s2">"实验 B"</span><span class="p">:</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">)}</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="n">splits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>                       <span class="c1"># 离一半一半有几个标准差远</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>                       <span class="c1"># 离一半一半有几个标准差：1 个很平常，3 个就很少见</span>
     <span class="n">chance</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">   碰巧分成这样或更偏的机会: </span><span class="si">{</span><span class="n">chance</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>实验 A: 10,083 / 9,917   碰巧分成这样或更偏的机会: 0.24048
 实验 B: 9,512 / 10,071   碰巧分成这样或更偏的机会: 0.00006</pre></div></div><p>B 就是<span class="word" role="button" tabindex="0" data-w="srm">分组比例不对</span>。公平的硬币，大约 15,000 次实验才会碰上一次这么偏。在这个故事里，新版在一些客户那里<strong>还没来得及写日志就崩了</strong>。这些人没进数据，剩下的看起来棒极了。这种实验，再漂亮的数也不能用。</p>
@@ -629,7 +630,7 @@ an amount that matters.</p>
 B 版，其实差 1.5 个点
    影子      3.05% / 0.80%   [+1.40, +3.10] 个点   停</pre></div></div><p>B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，<strong>看上去</strong>变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的<strong>程度要不要紧</strong>？</p>
 <h2>第 6 步 · 一位客户把队伍堵死了</h2>
-<p>麻烦不全来自模型。同时只能回答四个请求。<code>northbrook</code> 这家每两秒来一个。第 60 秒，<code>harbor</code> 一口气塞进来 100 个。</p>
+<p>麻烦不全来自模型。同时只能回答四个请求。<code>northbrook</code> 这家平均每两秒来一个。第 60 秒，<code>harbor</code> 一口气塞进来 100 个。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""同时能处理四个请求。返回两家公司每个请求各等了多久。"""</span>
     <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
@@ -674,7 +675,7 @@ B 版，其实差 1.5 个点
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">],</span><span class="w"> </span><span class="mi">95</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">)])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"100 个里有 95 个，等不到这么多秒"</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>100 个里有 95 个，等不到这么多秒</th><th>northbrook</th><th>harbor</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>先来先服务</td><td>60.9</td><td>65.4</td></tr><tr><td><span class="dot good"></span></td><td>各家轮流</td><td>2.2</td><td>96.1</td></tr></tbody></table></div></div><p>“先来先服务”听着公平，却让一位客户把所有人的等待从两秒拖到一分钟。换成<span class="word" role="button" tabindex="0" data-w="fair-queue">公平排队</span>，小客户几乎没感觉；harbor 那一大批本来就没人坐在屏幕前等，多花半分钟。</p>
 <h2>真公司里是什么样</h2>
-<table>
+<div class="scroll"><table>
 <thead>
 <tr>
   <th>这里</th>
@@ -695,9 +696,9 @@ B 版，其实差 1.5 个点
   <td>要有耐心。天天看、哪天好看就停，一定会“发现”不存在的效果</td>
 </tr>
 </tbody>
-</table>
+</table></div>
 <h2>你来改一处</h2>
-<p>要多少客户，才能稳稳地发现那 2 个点？把 <code>people</code> 改成 4,000 和 8,000。</p>
+<p>要多少客户，才能稳稳地发现那 2 个点？先像下面这样把 <code>people</code> 改成 4,000，再改成 8,000。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">people</span> <span class="o">=</span> <span class="mi">4000</span>
 
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
@@ -774,12 +775,13 @@ B 版，其实差 1.5 个点
 <p>← <a href="../13_the_score_went_up/index.html">第 13 天 · 分数涨了，可什么都没变好</a>  |  <a href="../15_a_smaller_cheaper_model/index.html">第 15 天 · 更便宜，又不变差</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day14.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/14_is_the_new_version_better/day14.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day14.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/14_is_the_new_version_better/day14.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="is_the_new_version_better"><span lang="en" data-no="Mark day 14 as done" data-yes="✓ Day 14 is done"></span><span lang="zh-CN" data-no="标记第 14 天已完成" data-yes="✓ 第 14 天已完成"></span></button><a class="big" href="../15_a_smaller_cheaper_model/index.html"><span lang="en">Go on to day 15</span><span lang="zh-CN">继续第 15 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script><script>
 const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
 const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"ab-test": {"en": ["A/B test", "Customers are split at random; one half gets the new version, the other the old one, at the same time.", "2,000 users, about 15,800 sessions."], "zh": ["A/B 实验", "把客户随机分成两半，同一段时间里，一半用新版，一半用旧版。", "2,000 个用户，约 15,800 次会话。"]}, "canary": {"en": ["gradual rollout (canary)", "Give the new version to 5% of customers, then to more, and stop when a safety number gets worse.", "Stop when wrong drafts are surely more than half a point worse."], "zh": ["逐步放量（canary）", "先给 5% 的客户用新版，再慢慢加；有一个安全指标变差就停。", "错单比旧版多出半个百分点以上，而且有把握，就停。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "cuped": {"en": ["CUPED", "Using what you knew about each customer before the experiment to take out part of the noise.", "It cut the variance by 16% here: free, but no miracle."], "zh": ["CUPED", "用实验开始前就知道的情况，去掉一部分噪声。", "这里方差少了 16%：白送的，但不神奇。"]}, "fair-queue": {"en": ["fair queue", "A waiting line that takes turns between customers, so one big customer cannot fill it.", "A burst of 100 requests: others wait 2.2 seconds instead of 61."], "zh": ["公平排队", "各家轮流来的排队方式，不会被一个大客户占满。", "一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。"]}, "false-alarm": {"en": ["false alarm", "A test says “something changed” when nothing did.", "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time."], "zh": ["误报", "明明什么都没变，检验却说“变了”。", "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。"]}, "percentile": {"en": ["p50 and p95", "Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.", "p50 4 seconds, p95 26 seconds."], "zh": ["p50 和 p95", "一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。", "p50 是 4 秒，p95 是 26 秒。"]}, "shadow": {"en": ["shadow mode", "The new version runs next to the old one on real traffic, but nobody sees its answers.", "Finds crashes and wrong drafts. Cannot show how customers would react."], "zh": ["影子模式", "新版跟在旧版旁边，处理同样的真实请求，但它的回答不给任何人看。", "能发现崩溃和错单，看不出客户会有什么反应。"]}, "srm": {"en": ["sample ratio mismatch", "The two halves of an experiment are not the size they should be. Something is broken; read no result.", "9,512 against 10,071: the new version crashed before it could write its log."], "zh": ["分组比例不对（SRM）", "实验的两半人数和该有的不一样。说明哪里坏了，什么结果都先别看。", "9,512 对 10,071：新版还没来得及写日志就崩了。"]}, "standard-error": {"en": ["standard error", "How far an average would typically move if you collected the data again.", "The 95% interval is the average plus or minus about two of them."], "zh": ["标准误", "如果把数据重新收集一遍，平均值大概会晃多少。", "平均值上下各加减约两个标准误，就是 95% 区间。"]}};
+<script>const WORDS={"ab-test": {"en": ["A/B test", "Customers are split at random; one half gets the new version, the other the old one, at the same time.", "2,000 users, about 15,800 sessions."], "zh": ["A/B 实验", "把客户随机分成两半，同一段时间里，一半用新版，一半用旧版。", "2,000 个用户，约 15,800 次会话。"]}, "canary": {"en": ["gradual rollout (canary)", "Give the new version to 5% of customers, then to more, and stop when a safety number gets worse.", "Stop when wrong drafts are surely more than half a point worse."], "zh": ["逐步放量（canary）", "先给 5% 的客户用新版，再慢慢加；有一个安全指标变差就停。", "错单比旧版多出半个百分点以上，而且有把握，就停。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "cuped": {"en": ["CUPED", "Using what you knew about each customer before the experiment to take out part of the noise.", "With it, a real gain was found in 35% of the experiments instead of 30%: free, but no miracle."], "zh": ["CUPED", "用实验开始前就知道的情况，去掉一部分噪声。", "用了它，真有提升的实验里，看得出来的从 30% 升到 35%：白送的，但不神奇。"]}, "fair-queue": {"en": ["fair queue", "A waiting line that takes turns between customers, so one big customer cannot fill it.", "A burst of 100 requests: others wait 2.2 seconds instead of 61."], "zh": ["公平排队", "各家轮流来的排队方式，不会被一个大客户占满。", "一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。"]}, "false-alarm": {"en": ["false alarm", "A test says “something changed” when nothing did.", "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time."], "zh": ["误报", "明明什么都没变，检验却说“变了”。", "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。"]}, "percentile": {"en": ["p50 and p95", "Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.", "The trained model in our experiments: p50 4 seconds, p95 26 seconds. The usual customer was fine, the unlucky one had left."], "zh": ["p50 和 p95", "一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。", "实验里训练过的那个模型：p50 是 4 秒，p95 是 26 秒。一般的客户没感觉，运气不好的早走了。"]}, "shadow": {"en": ["shadow mode", "The new version runs next to the old one on real traffic, but nobody sees its answers.", "Finds crashes and wrong drafts. Cannot show how customers would react."], "zh": ["影子模式", "新版跟在旧版旁边，处理同样的真实请求，但它的回答不给任何人看。", "能发现崩溃和错单，看不出客户会有什么反应。"]}, "srm": {"en": ["sample ratio mismatch", "The two halves of an experiment are not the size they should be. Something is broken; read no result.", "9,512 against 10,071: the new version crashed before it could write its log."], "zh": ["分组比例不对（SRM）", "实验的两半人数和该有的不一样。说明哪里坏了，什么结果都先别看。", "9,512 对 10,071：新版还没来得及写日志就崩了。"]}, "standard-error": {"en": ["standard error", "How far an average would typically move if you collected the data again.", "The 95% interval is the average plus or minus about two of them."], "zh": ["标准误", "如果把数据重新收集一遍，平均值大概会晃多少。", "平均值上下各加减约两个标准误，就是 95% 区间。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

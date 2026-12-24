@@ -4,7 +4,7 @@ import json
 import random
 from typing import Any
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, BaseMessage
 
 from tradeassist.graph import SYSTEM_PROMPT, build_graph
 from tradeassist.models import RuleAgentModel, ScriptedChatModel
@@ -69,7 +69,7 @@ def test_a_second_user_message_or_a_stuck_turn_is_not_an_example() -> None:
     graph = build_graph(asks)
     record = run_session(graph, broker, person, Intent("buy", "NVDA", 1), random.Random(0), "s1", 600)
     assert product_example(conversation(graph, person, record)) is None
-    loop = [AIMessage("", tool_calls=[{"name": "get_positions", "args": {}, "id": f"c{i}"}]) for i in range(12)]
+    loop: list[BaseMessage] = [AIMessage("", tool_calls=[{"name": "get_positions", "args": {}, "id": f"c{i}"}]) for i in range(12)]
     graph = build_graph(ScriptedChatModel(responses=loop))
     record = run_session(graph, broker, person, Intent("positions"), random.Random(0), "s2", 600, max_turns=1)
     assert "could not finish" in record.turns[1]["text"]

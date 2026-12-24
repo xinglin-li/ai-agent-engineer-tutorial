@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>04 · Retrieval: what actually finds the evidence</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="04 · Retrieval: what actually finds the evidence" data-zh="04 · 检索：到底什么方法找得到证据">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>04 · Retrieval: what actually finds the evidence</h1>
+<p><strong>The question.</strong> Search by words, by meaning, by both, with a second look?</p>
+<p><strong>What came out.</strong> Knowing which report to look in helps most: the right page is among the first five for 60% of the questions instead of 30%. After that, search by meaning (60%) beats search by words (37%).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>L4, 50 min</td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../07_finding_the_right_page/index.html">Day 7 · Finding the right page: search, how to score it, and a leak</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-24, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/04_retrieval.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>What is compared</h2>
+<p>Two collections, measured in the same way:</p>
+<ul>
+<li><strong>FinanceBench</strong>: 150 questions over 84 company reports. A hit: one of the first pieces covers the page with the evidence. Searched twice, once in all reports (<em>open</em>) and once only in the right one (<em>scoped</em>), because a real product usually knows the company and the year.</li>
+<li><strong>FiQA</strong>: 648 questions from a finance forum over 57,638 answers, marked by people. A well-known collection, so we can check our numbers against a published table: search by words (BM25) should reach 0.236.</li>
+</ul>
+<p>And these ways to search:</p>
+<ul>
+<li>by words (<strong>BM25</strong>);</li>
+<li>by meaning, with two <strong>embedding</strong> models, <code>bge-small</code> and <code>bge-base</code>;</li>
+<li>both lists mixed (<strong>reciprocal rank fusion</strong>);</li>
+<li>the 50 best of the mixed list read again by a slower, more careful model (<strong>reranker</strong>).</li>
+</ul>
+<p>At the end <code>bge-small</code> is trained on the forum's own questions and compared with itself.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">nvidia</span><span class="o">-</span><span class="n">smi</span> <span class="o">--</span><span class="n">query</span><span class="o">-</span><span class="n">gpu</span><span class="o">=</span><span class="n">name</span><span class="p">,</span><span class="n">memory</span><span class="o">.</span><span class="n">total</span> <span class="o">--</span><span class="nb">format</span><span class="o">=</span><span class="n">csv</span></pre></div><div class=out><pre>name, memory.total [MiB]
+NVIDIA L4, 23034 MiB</pre></div></div><h2>1. Code, data, packages</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">DATA</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_DATA_HOME"</span><span class="p">,</span> <span class="s2">"/content/tradeassist-sim-data"</span><span class="p">))</span>  <span class="c1"># a folder on your Drive survives the session</span>
+<span class="n">RAW</span><span class="p">,</span> <span class="n">PROCESSED</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"raw"</span><span class="p">,</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"processed"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">REPO</span><span class="p">,</span> <span class="n">RAW</span><span class="o">.</span><span class="n">exists</span><span class="p">(),</span> <span class="n">PROCESSED</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span></pre></div><div class=out><pre>/content/tradeassist-sim False False</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="n">sentence</span><span class="o">-</span><span class="n">transformers</span> <span class="n">datasets</span></pre></div></div><p>If the data is not there yet, the next cell downloads it from the public sources and reads the PDFs. That takes a few minutes.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"fiqa"</span> <span class="o">/</span> <span class="s2">"corpus.parquet"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span><span class="n">PROCESSED</span> <span class="o">/</span> <span class="s2">"pypdf"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"python"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span> <span class="o">/</span> <span class="s2">"scripts"</span> <span class="o">/</span> <span class="s2">"download_data.py"</span><span class="p">),</span> <span class="s2">"--out"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">RAW</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"python"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span> <span class="o">/</span> <span class="s2">"scripts"</span> <span class="o">/</span> <span class="s2">"parse_filings.py"</span><span class="p">),</span> <span class="s2">"--raw"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">RAW</span><span class="p">),</span> <span class="s2">"--out"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">PROCESSED</span><span class="p">),</span>
+                    <span class="s2">"--parsers"</span><span class="p">,</span> <span class="s2">"pypdf"</span><span class="p">,</span> <span class="s2">"--workers"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">())],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stdout</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">((</span><span class="n">PROCESSED</span> <span class="o">/</span> <span class="s2">"pypdf"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.jsonl"</span><span class="p">))),</span> <span class="s2">"parsed filings"</span><span class="p">)</span></pre></div><div class=out><pre>84 parsed filings</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.benchmarks</span><span class="w"> </span><span class="kn">import</span> <span class="n">financebench_task</span><span class="p">,</span> <span class="n">load_fiqa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.chunk</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHUNKERS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_questions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.dense</span><span class="w"> </span><span class="kn">import</span> <span class="n">DenseIndex</span><span class="p">,</span> <span class="n">SentenceTransformerEmbedder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.fusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrossEncoderScorer</span><span class="p">,</span> <span class="n">rerank</span><span class="p">,</span> <span class="n">rrf</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">BM25Index</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">average</span><span class="p">,</span> <span class="n">evaluate</span><span class="p">,</span> <span class="n">paired</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_parsed</span>
+
+<span class="n">questions</span> <span class="o">=</span> <span class="n">load_questions</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"financebench"</span> <span class="o">/</span> <span class="s2">"financebench_merged.jsonl"</span><span class="p">)</span>
+<span class="n">docs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">e</span><span class="o">.</span><span class="n">doc_name</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">questions</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">q</span><span class="o">.</span><span class="n">evidence</span><span class="p">})</span>
+<span class="n">parsed</span> <span class="o">=</span> <span class="n">load_parsed</span><span class="p">(</span><span class="n">PROCESSED</span><span class="p">,</span> <span class="s2">"pypdf"</span><span class="p">,</span> <span class="n">docs</span><span class="p">)</span>
+<span class="n">fb_chunks_by_doc</span> <span class="o">=</span> <span class="p">{</span><span class="n">d</span><span class="p">:</span> <span class="n">CHUNKERS</span><span class="p">[</span><span class="s2">"fixed"</span><span class="p">](</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">d</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parsed</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>  <span class="c1"># fixed chunks scored best with BM25</span>
+<span class="n">fb_chunks</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">cs</span> <span class="ow">in</span> <span class="n">fb_chunks_by_doc</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cs</span><span class="p">]</span>
+<span class="n">fb_queries</span><span class="p">,</span> <span class="n">fb_qrels</span><span class="p">,</span> <span class="n">fb_scope</span> <span class="o">=</span> <span class="n">financebench_task</span><span class="p">(</span><span class="n">questions</span><span class="p">,</span> <span class="n">fb_chunks_by_doc</span><span class="p">)</span>
+<span class="n">fq_docs</span><span class="p">,</span> <span class="n">fq_queries</span><span class="p">,</span> <span class="n">fq_qrels</span> <span class="o">=</span> <span class="n">load_fiqa</span><span class="p">(</span><span class="n">RAW</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">fb_chunks</span><span class="p">),</span> <span class="s2">"FinanceBench chunks;"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fq_docs</span><span class="p">),</span> <span class="s2">"FiQA documents,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">fq_queries</span><span class="p">),</span> <span class="s2">"test queries"</span><span class="p">)</span></pre></div><div class=out><pre>31292 FinanceBench chunks; 57638 FiQA documents, 648 test queries</pre></div></div><h2>2. One function that tests every way to search</h2>
+<p>Each way gets a question and returns a ranked list. The function runs it on both collections and keeps the result of <em>every single question</em>, which we need later for a fair comparison.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">RESULTS</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fb_search</span><span class="p">,</span> <span class="n">fq_search</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">mode</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"open"</span><span class="p">,</span> <span class="s2">"scoped"</span><span class="p">):</span>
+        <span class="n">rankings</span> <span class="o">=</span> <span class="p">{</span><span class="n">qid</span><span class="p">:</span> <span class="n">fb_search</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">fb_scope</span><span class="p">[</span><span class="n">qid</span><span class="p">]</span> <span class="k">if</span> <span class="n">mode</span> <span class="o">==</span> <span class="s2">"scoped"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">qid</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">fb_queries</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">out</span><span class="p">[</span><span class="sa">f</span><span class="s2">"fb_</span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">rankings</span><span class="p">,</span> <span class="n">fb_qrels</span><span class="p">,</span> <span class="n">ks</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">rankings</span> <span class="o">=</span> <span class="p">{</span><span class="n">qid</span><span class="p">:</span> <span class="n">fq_search</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">qid</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">fq_queries</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"fiqa"</span><span class="p">]</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">rankings</span><span class="p">,</span> <span class="n">fq_qrels</span><span class="p">,</span> <span class="n">ks</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">RESULTS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">out</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"system"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"seconds"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">t0</span><span class="p">)}</span>
+    <span class="n">row</span> <span class="o">|=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"fb_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2"> hit@5"</span><span class="p">:</span> <span class="n">average</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="sa">f</span><span class="s2">"fb_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">"</span><span class="p">])[</span><span class="s2">"hit@5"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"open"</span><span class="p">,</span> <span class="s2">"scoped"</span><span class="p">)}</span>
+    <span class="n">row</span> <span class="o">|=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"fiqa </span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">average</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"fiqa"</span><span class="p">])[</span><span class="n">m</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ndcg@10"</span><span class="p">,</span> <span class="s2">"recall@100"</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="n">row</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ids</span><span class="p">(</span><span class="n">hits</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">chunk_id</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">hits</span><span class="p">]</span>
+
+
+<span class="n">bm25_fb</span><span class="p">,</span> <span class="n">bm25_fq</span> <span class="o">=</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">fb_chunks</span><span class="p">),</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">fq_docs</span><span class="p">)</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">run</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">bm25_fb</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+            <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">bm25_fq</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)))]</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out>
+  <div id="df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>system</th>
+      <th>seconds</th>
+      <th>fb_open hit@5</th>
+      <th>fb_scoped hit@5</th>
+      <th>fiqa ndcg@10</th>
+      <th>fiqa recall@100</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>bm25</td>
+      <td>14</td>
+      <td>0.1533</td>
+      <td>0.3667</td>
+      <td>0.2326</td>
+      <td>0.515</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-1d2b5f32-8acd-4e1f-b746-6f8f9921c0de');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><h2>3. Search by meaning</h2>
+<p>An embedding model turns a text into a list of numbers; texts that mean something similar get similar numbers. All texts are turned once, then each question is compared with all of them. These models want a fixed sentence in front of a question (<code>PREFIX</code>).</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">PREFIX</span> <span class="o">=</span> <span class="s2">"Represent this sentence for searching relevant passages: "</span>
+<span class="n">dense</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">short</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"bge-small"</span><span class="p">,</span> <span class="s2">"BAAI/bge-small-en-v1.5"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"bge-base"</span><span class="p">,</span> <span class="s2">"BAAI/bge-base-en-v1.5"</span><span class="p">)):</span>
+    <span class="n">emb</span> <span class="o">=</span> <span class="n">SentenceTransformerEmbedder</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">query_prefix</span><span class="o">=</span><span class="n">PREFIX</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">dense</span><span class="p">[</span><span class="n">short</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">DenseIndex</span><span class="p">(</span><span class="n">fb_chunks</span><span class="p">,</span> <span class="n">emb</span><span class="p">),</span> <span class="n">DenseIndex</span><span class="p">(</span><span class="n">fq_docs</span><span class="p">,</span> <span class="n">emb</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"embedded in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+    <span class="n">fb_i</span><span class="p">,</span> <span class="n">fq_i</span> <span class="o">=</span> <span class="n">dense</span><span class="p">[</span><span class="n">short</span><span class="p">]</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="n">fb_i</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+                    <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">=</span><span class="n">fq_i</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">))))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>bge-small embedded in 289 s
+bge-base embedded in 787 s</pre>
+  <div id="df-f3475eff-dbbf-4216-9e99-fcaf87684887">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>system</th>
+      <th>seconds</th>
+      <th>fb_open hit@5</th>
+      <th>fb_scoped hit@5</th>
+      <th>fiqa ndcg@10</th>
+      <th>fiqa recall@100</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>bm25</td>
+      <td>14</td>
+      <td>0.1533</td>
+      <td>0.3667</td>
+      <td>0.2326</td>
+      <td>0.5150</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>bge-small</td>
+      <td>18</td>
+      <td>0.3000</td>
+      <td>0.5600</td>
+      <td>0.4035</td>
+      <td>0.6963</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>bge-base</td>
+      <td>20</td>
+      <td>0.3000</td>
+      <td>0.6000</td>
+      <td>0.4062</td>
+      <td>0.7415</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-f3475eff-dbbf-4216-9e99-fcaf87684887')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-f3475eff-dbbf-4216-9e99-fcaf87684887 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-f3475eff-dbbf-4216-9e99-fcaf87684887');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><h2>4. Mix the lists, then look again</h2>
+<p>For mixing only the <em>places</em> in the two lists count, so it does not matter that the scores of the two methods cannot be compared. The reranker reads question and text together, which is slower and usually more precise.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">fused</span><span class="p">(</span><span class="n">fb_or_fq</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">bm25_fb</span> <span class="k">if</span> <span class="n">fb_or_fq</span> <span class="o">==</span> <span class="s2">"fb"</span> <span class="k">else</span> <span class="n">bm25_fq</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">dense</span><span class="p">[</span><span class="s2">"bge-base"</span><span class="p">][</span><span class="mi">0</span> <span class="k">if</span> <span class="n">fb_or_fq</span> <span class="o">==</span> <span class="s2">"fb"</span> <span class="k">else</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">rrf</span><span class="p">([</span><span class="n">ids</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span> <span class="n">ids</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">s</span><span class="p">))])[:</span><span class="n">k</span><span class="p">]</span>
+
+
+<span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s2">"rrf(bm25, bge-base)"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">fused</span><span class="p">(</span><span class="s2">"fb"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">fused</span><span class="p">(</span><span class="s2">"fq"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">)))</span>
+<span class="n">by_id</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fb_chunks</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fq_docs</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">short</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"rerank MiniLM-L6"</span><span class="p">,</span> <span class="s2">"cross-encoder/ms-marco-MiniLM-L6-v2"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"rerank bge-reranker-base"</span><span class="p">,</span> <span class="s2">"BAAI/bge-reranker-base"</span><span class="p">)):</span>
+    <span class="n">scorer</span> <span class="o">=</span> <span class="n">CrossEncoderScorer</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">reranked</span><span class="p">(</span><span class="n">which</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">):</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="n">by_id</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">fused</span><span class="p">(</span><span class="n">which</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="mi">50</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">ids</span><span class="p">(</span><span class="n">rerank</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">candidates</span><span class="p">,</span> <span class="n">scorer</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">candidates</span><span class="p">))))</span>
+
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">reranked</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="s2">"fb"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">f</span><span class="o">=</span><span class="n">reranked</span><span class="p">:</span> <span class="n">f</span><span class="p">(</span><span class="s2">"fq"</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">)))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div><div class=out>
+  <div id="df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>system</th>
+      <th>seconds</th>
+      <th>fb_open hit@5</th>
+      <th>fb_scoped hit@5</th>
+      <th>fiqa ndcg@10</th>
+      <th>fiqa recall@100</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>bm25</td>
+      <td>14</td>
+      <td>0.1533</td>
+      <td>0.3667</td>
+      <td>0.2326</td>
+      <td>0.5150</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>bge-small</td>
+      <td>18</td>
+      <td>0.3000</td>
+      <td>0.5600</td>
+      <td>0.4035</td>
+      <td>0.6963</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>bge-base</td>
+      <td>20</td>
+      <td>0.3000</td>
+      <td>0.6000</td>
+      <td>0.4062</td>
+      <td>0.7415</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>rrf(bm25, bge-base)</td>
+      <td>22</td>
+      <td>0.2467</td>
+      <td>0.5667</td>
+      <td>0.3451</td>
+      <td>0.7123</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>rerank MiniLM-L6</td>
+      <td>186</td>
+      <td>0.3000</td>
+      <td>0.4800</td>
+      <td>0.3740</td>
+      <td>0.6413</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>rerank bge-reranker-base</td>
+      <td>652</td>
+      <td>0.3333</td>
+      <td>0.5400</td>
+      <td>0.3493</td>
+      <td>0.6413</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-8aff4ecb-fdbb-4992-9519-b2ab4cb6a0b5');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><p><strong>How to read it.</strong> <code>hit@5</code>: is the right page among the first five? <code>ndcg@10</code>: how good is the order of the first ten, from 0 to 1? The careful second look costs ten to thirty times the time here and wins almost nothing. These two rerankers are small and a few years old; newer ones do better (notebooks 09 and 16).</p>
+<h2>5. Question by question</h2>
+<p>Two averages side by side hide a lot. So we compare on the same questions: how many does one method win, how many does it lose, and in what range could the true difference lie (95% interval)?</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">paired_table</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">metric_by_task</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">RESULTS</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="n">baseline</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">for</span> <span class="n">task</span><span class="p">,</span> <span class="n">metric</span> <span class="ow">in</span> <span class="n">metric_by_task</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="p">{</span><span class="n">q</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="n">metric</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">RESULTS</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+            <span class="n">b</span> <span class="o">=</span> <span class="p">{</span><span class="n">q</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="n">metric</span><span class="p">]</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">RESULTS</span><span class="p">[</span><span class="n">baseline</span><span class="p">][</span><span class="n">task</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+            <span class="n">p</span> <span class="o">=</span> <span class="n">paired</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"system"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"task"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">metric</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"diff"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"mean_diff"</span><span class="p">],</span>
+                        <span class="s2">"95</span><span class="si">% i</span><span class="s2">nterval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_low'</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_high'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span><span class="p">,</span> <span class="s2">"wins"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"wins"</span><span class="p">],</span> <span class="s2">"losses"</span><span class="p">:</span> <span class="n">p</span><span class="p">[</span><span class="s2">"losses"</span><span class="p">],</span>
+                        <span class="s2">"sign p"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"sign_p"</span><span class="p">],</span> <span class="mi">4</span><span class="p">)})</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<span class="n">paired_table</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span></pre></div><div class=out>
+  <div id="df-e01a7f7c-d345-4822-a8d4-34070e0a06b7">
+    <div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>system</th>
+      <th>task</th>
+      <th>diff</th>
+      <th>95% interval</th>
+      <th>wins</th>
+      <th>losses</th>
+      <th>sign p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>bge-small</td>
+      <td>fb_scoped hit@5</td>
+      <td>0.1933</td>
+      <td>[0.1067, 0.28]</td>
+      <td>39</td>
+      <td>10</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>bge-small</td>
+      <td>fiqa ndcg@10</td>
+      <td>0.1709</td>
+      <td>[0.1474, 0.1952]</td>
+      <td>331</td>
+      <td>81</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>bge-base</td>
+      <td>fb_scoped hit@5</td>
+      <td>0.2333</td>
+      <td>[0.1467, 0.3133]</td>
+      <td>43</td>
+      <td>8</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>bge-base</td>
+      <td>fiqa ndcg@10</td>
+      <td>0.1736</td>
+      <td>[0.1501, 0.1981]</td>
+      <td>347</td>
+      <td>79</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>rrf(bm25, bge-base)</td>
+      <td>fb_scoped hit@5</td>
+      <td>0.2000</td>
+      <td>[0.1267, 0.2733]</td>
+      <td>33</td>
+      <td>3</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>rrf(bm25, bge-base)</td>
+      <td>fiqa ndcg@10</td>
+      <td>0.1125</td>
+      <td>[0.0972, 0.1263]</td>
+      <td>311</td>
+      <td>34</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>rerank MiniLM-L6</td>
+      <td>fb_scoped hit@5</td>
+      <td>0.1133</td>
+      <td>[0.0267, 0.1933]</td>
+      <td>29</td>
+      <td>12</td>
+      <td>0.0115</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>rerank MiniLM-L6</td>
+      <td>fiqa ndcg@10</td>
+      <td>0.1414</td>
+      <td>[0.1216, 0.1622]</td>
+      <td>302</td>
+      <td>79</td>
+      <td>0.0000</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>rerank bge-reranker-base</td>
+      <td>fb_scoped hit@5</td>
+      <td>0.1733</td>
+      <td>[0.0867, 0.2667]</td>
+      <td>37</td>
+      <td>11</td>
+      <td>0.0002</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>rerank bge-reranker-base</td>
+      <td>fiqa ndcg@10</td>
+      <td>0.1167</td>
+      <td>[0.0951, 0.1385]</td>
+      <td>284</td>
+      <td>100</td>
+      <td>0.0000</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+    <div>
+      
+  <div>
+    <button onclick="convertToInteractive('df-e01a7f7c-d345-4822-a8d4-34070e0a06b7')"
+            title="Convert this dataframe to an interactive table."
+           >
+      
+  <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960">
+    <path d="M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z"/>
+  </svg>
+    </button>
+    
+  <script>
+      const buttonEl =
+        document.querySelector('#df-e01a7f7c-d345-4822-a8d4-34070e0a06b7 button.colab-df-convert');
+      buttonEl.style.display =
+        google.colab.kernel.accessAllowed ? 'block' : 'none';
+
+      async function convertToInteractive(key) {
+        const element = document.querySelector('#df-e01a7f7c-d345-4822-a8d4-34070e0a06b7');
+        const dataTable =
+          await google.colab.kernel.invokeFunction('convertToInteractive',
+                                                    [key], {});
+        if (!dataTable) return;
+
+        const docLinkHtml = 'Like what you see? Visit the ' +
+          '<a target="_blank" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'
+          + ' to learn more about interactive tables.';
+        element.innerHTML = '';
+        dataTable['output_type'] = 'display_data';
+        await google.colab.output.renderOutput(dataTable, element);
+        const docLink = document.createElement('div');
+        docLink.innerHTML = docLinkHtml;
+        element.appendChild(docLink);
+      }
+    </script>
+  </div>
+  
+    </div>
+  </div>
+  </div></div><p>Beating the simplest method is easy. The comparison that matters for the product is against the <em>best single</em> method: do mixing or a second look add anything to <code>bge-base</code>?</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">paired_table</span><span class="p">(</span><span class="s2">"bge-base"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span></pre></div></div><h2>6. Who may see what, again</h2>
+<p>Search by meaning must also leave out other firms' notes before it picks the best ones.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.notes</span><span class="w"> </span><span class="kn">import</span> <span class="n">tenant_notes</span>
+
+<span class="n">notes</span> <span class="o">=</span> <span class="n">tenant_notes</span><span class="p">(</span><span class="s2">"harbor"</span><span class="p">,</span> <span class="p">[</span><span class="s2">"3M"</span><span class="p">],</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">mixed</span> <span class="o">=</span> <span class="n">DenseIndex</span><span class="p">(</span><span class="n">fb_chunks_by_doc</span><span class="p">[</span><span class="s2">"3M_2018_10K"</span><span class="p">]</span> <span class="o">+</span> <span class="n">notes</span><span class="p">,</span> <span class="n">dense</span><span class="p">[</span><span class="s2">"bge-small"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">embedder</span><span class="p">)</span>
+<span class="n">query</span> <span class="o">=</span> <span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">text</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"harbor sees:"</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">tenant</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">mixed</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"northbrook sees:"</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">tenant</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">mixed</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)])</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">tenant</span> <span class="o">!=</span> <span class="s2">"harbor"</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">mixed</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span></pre></div><div class=out><pre>harbor sees: ['harbor', 'public', 'public']
+northbrook sees: ['public', 'public', 'public']</pre></div></div><h2>7. Train the small embedding model</h2>
+<p>One round over the forum's training questions. For each question, its own answer should come close, and the answers to the other questions in the same batch should move away. Then the comparison on 648 questions it has never seen, and on FinanceBench, which is a very different kind of text.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="k">for</span> <span class="n">fb_i</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">dense</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>  <span class="c1"># move the earlier models off the GPU, or training runs out of memory</span>
+    <span class="n">fb_i</span><span class="o">.</span><span class="n">embedder</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cpu"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"scorer"</span><span class="p">,</span> <span class="s2">"reranked"</span><span class="p">):</span>
+    <span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">empty_cache</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"GPU memory in use: </span><span class="si">{</span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">memory_allocated</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e9</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> GB"</span><span class="p">)</span></pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dataset</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">SentenceTransformerTrainer</span><span class="p">,</span> <span class="n">SentenceTransformerTrainingArguments</span><span class="p">,</span> <span class="n">losses</span>
+
+<span class="n">_</span><span class="p">,</span> <span class="n">train_queries</span><span class="p">,</span> <span class="n">train_qrels</span> <span class="o">=</span> <span class="n">load_fiqa</span><span class="p">(</span><span class="n">RAW</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">)</span>
+<span class="n">doc_text</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">chunk_id</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">fq_docs</span><span class="p">}</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">PREFIX</span> <span class="o">+</span> <span class="n">train_queries</span><span class="p">[</span><span class="n">q</span><span class="p">],</span> <span class="n">doc_text</span><span class="p">[</span><span class="n">d</span><span class="p">])</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">rel</span> <span class="ow">in</span> <span class="n">train_qrels</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">train_queries</span>
+         <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">rel</span> <span class="k">if</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">doc_text</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">),</span> <span class="s2">"training pairs"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"BAAI/bge-small-en-v1.5"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">max_seq_length</span> <span class="o">=</span> <span class="mi">256</span>  <span class="c1"># training memory grows with sequence length; FiQA answers rarely need more</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">SentenceTransformerTrainingArguments</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="s2">"/content/bge-small-fiqa"</span><span class="p">,</span> <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                            <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-5</span><span class="p">,</span> <span class="n">warmup_ratio</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+                                            <span class="n">bf16</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">report_to</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">save_strategy</span><span class="o">=</span><span class="s2">"no"</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">SentenceTransformerTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span>
+                                     <span class="n">train_dataset</span><span class="o">=</span><span class="n">Dataset</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span><span class="s2">"anchor"</span><span class="p">:</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">],</span> <span class="s2">"positive"</span><span class="p">:</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">]}),</span>
+                                     <span class="n">loss</span><span class="o">=</span><span class="n">losses</span><span class="o">.</span><span class="n">MultipleNegativesRankingLoss</span><span class="p">(</span><span class="n">model</span><span class="p">))</span>
+<span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"trained in </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">max_seq_length</span> <span class="o">=</span> <span class="mi">512</span>
+<span class="n">tuned</span> <span class="o">=</span> <span class="n">SentenceTransformerEmbedder</span><span class="p">(</span><span class="s2">"bge-small-fiqa"</span><span class="p">,</span> <span class="n">query_prefix</span><span class="o">=</span><span class="n">PREFIX</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">)</span>
+<span class="n">fb_t</span><span class="p">,</span> <span class="n">fq_t</span> <span class="o">=</span> <span class="n">DenseIndex</span><span class="p">(</span><span class="n">fb_chunks</span><span class="p">,</span> <span class="n">tuned</span><span class="p">),</span> <span class="n">DenseIndex</span><span class="p">(</span><span class="n">fq_docs</span><span class="p">,</span> <span class="n">tuned</span><span class="p">)</span>
+<span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="s2">"bge-small fine-tuned on FiQA"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">fb_t</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">)),</span>
+                <span class="k">lambda</span> <span class="n">q</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n">ids</span><span class="p">(</span><span class="n">fq_t</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span><span class="p">))))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span></pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">paired_table</span><span class="p">(</span><span class="s2">"bge-small"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">,</span> <span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">})</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">"system == 'bge-small fine-tuned on FiQA'"</span><span class="p">)</span></pre></div></div><h2>8. Keep the results</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="n">summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">out</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"summary"</span><span class="p">:</span> <span class="n">summary</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">),</span>
+       <span class="s2">"paired_vs_bm25"</span><span class="p">:</span> <span class="n">paired_table</span><span class="p">(</span><span class="s2">"bm25"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"fb_scoped"</span><span class="p">:</span> <span class="s2">"hit@5"</span><span class="p">,</span> <span class="s2">"fiqa"</span><span class="p">:</span> <span class="s2">"ndcg@10"</span><span class="p">})</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">)}</span>
+<span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/retrieval-04.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span></pre></div></div><h2>Check yourself</h2>
+<ol>
+<li>Our search by words gets 0.233 on the forum questions, the published table says 0.236. Why check that before anything else?</li>
+<li>What helped more on the company reports: a better method, or knowing the right report?</li>
+<li>Did mixing the two lists beat both of them?</li>
+<li>The training helps on the forum. What does it do on company reports, and what follows from that?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>If the simplest method were far off, the mistake would be in our measurement, and every later number would be worthless.</li>
+<li>Knowing the report: from 30% to 60% with the same model. That costs nothing but a question back to the customer.</li>
+<li>No. It is better than the word search and worse than <code>bge-base</code> alone. A weak partner pulls a strong one down.</li>
+<li>Compare the last table with your guess. A model trained on one kind of text does not automatically get better on another.</li>
+</ol>
+</details>
+
+</article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

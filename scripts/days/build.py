@@ -29,11 +29,15 @@ from kit import (  # noqa: E402
     file_name,
     glossary_markdown,
     notebook,
+    number,
     play_back,
     python_markdown,
     run,
     save,
 )
+
+
+PLANNED = {"one_agent_or_several": ("One agent, or several?", "一个 agent，还是好几个？")}
 
 
 def all_days() -> list[Day]:
@@ -67,6 +71,8 @@ def day_table(lang: str) -> None:
         parts.append((f"### Week {week} · {name[0]}\n\n{about[0]}\n", f"### 第 {week} 周 · {name[1]}\n\n{about[1]}\n")[i])
         parts.append(("| Day | | What you do | Minutes |", "| 天 | | 做什么 | 分钟 |")[i] + "\n|---|---|---|---|")
         parts += [f"| {d.number} | [{d.title[i]}](days/{d.folder.name}/{file_name(d.slug, lang)}) | {d.goal[i]} | {d.minutes} |" for d in all_days() if d.slug in slugs]
+        written = {d.slug for d in all_days()}
+        parts += [f"| {number(slug)} | {PLANNED[slug][i]} | {('being written', '正在写')[i]} | |" for slug in slugs if slug not in written]
         parts.append("")
     before, rest = path.read_text(encoding="utf-8").split(start)
     path.write_text(f"{before}{start}\n\n" + "\n".join(parts) + f"\n{end}{rest.split(end)[1]}", encoding="utf-8", newline="\n")

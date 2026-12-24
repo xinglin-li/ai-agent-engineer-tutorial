@@ -1,4 +1,4 @@
-"""Builds the data pages: plain HTML files that show the records behind a lesson, in English and Chinese on one page.
+"""Builds the data pages: plain HTML files that show the records behind a day, in English and Chinese on one page.
 
 A page needs nothing but a browser. A button switches the language, and every glossary word opens a short explanation.
 
@@ -296,6 +296,8 @@ Section = tuple[Pair, Pair, Html]
 
 def shell(path: Path, title: Pair, body: str, links: str) -> None:
     """The frame of every page: top line, language button, glossary cards. Only the words a page uses travel with it."""
+    if path.parent == DAYS:  # links to days are written for the pages one folder down
+        body = body.replace('href="../', 'href="')
     used = sorted(set(re.findall(r'data-w="([\w-]+)"', body)))
     words = {k: {lang: [refs(x, lang, None) for x in texts] for lang, texts in (("en", (t.en, t.means_en, t.example_en)), ("zh", (t.zh, t.means_zh, t.example_zh)))} for k in used for t in [TERMS[k]]}
     text = (

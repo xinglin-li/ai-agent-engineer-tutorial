@@ -71,7 +71,7 @@ def test_registering_gives_versions_and_does_not_duplicate(tmp_path: Path) -> No
     )
     model = client.get_logged_model(latest.tags["model_id"])
     assert model.params["learning_rate"] == "3e-05" and model.params["base_model"] == "dmis-lab/UltraBERT-150M"
-    assert {m.key for m in model.metrics} >= {"auroc"}
+    assert {m.key for m in model.metrics or []} >= {"auroc"}
     files = {f.path for f in client.list_logged_model_artifacts(model.model_id)}
     assert {"config.json", "recipe.json"} <= files
 
@@ -113,5 +113,5 @@ def test_a_trace_names_every_model_and_version(deployment: Deployment) -> None:
     assert chat[0].attributes["tradeassist.model.base_revision"] == "851bf6e"
     tool = next(s for s in trace.data.spans if s.name == "get_positions")
     assert tool.attributes["tradeassist.guard.model"] == "tradeassist-guard@2"
-    app = mlflow.get_logged_model(mlflow.get_active_model_id())
+    app = mlflow.get_logged_model(str(mlflow.get_active_model_id()))
     assert app.tags["component.chat"] == "tradeassist-student@3"

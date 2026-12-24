@@ -81,12 +81,12 @@ table(["«how it ended|怎么结束的»", "«runs|次数»"], rows, ["good", ""
 """),
         md(
             """
-Look at the two yellow rows. In 139 of 177 cases there is no wrong answer. There is **no answer at all**. Only 12 times did the model hand in something wrong. So the question is not “why does it know so little?” but “why does it not finish?”
+Look at the two yellow rows. In 139 of 177 cases the model was not wrong. It **handed in nothing**. Only 12 times did it hand in a wrong answer. So the question is not “why does it know so little?” but “why does it not finish?”
 
 ## Step 2 · Read one that ran out of steps
 """,
             """
-看黄色的两行。177 次里有 139 次，不是答错了，而是**根本没有答案**。真正交上来又错了的，只有 12 次。所以要问的不是“它为什么懂得这么少”，而是“它为什么做不完”。
+看黄色的两行。177 次里有 139 次，不是答错了，而是**什么都没交上来**。真正交上来又错了的，只有 12 次。所以要问的不是“它为什么懂得这么少”，而是“它为什么做不完”。
 
 ## 第 2 步 · 读一次“步数用完”的
 """,
@@ -141,12 +141,12 @@ show(other["steps"][at - 3:at + 3])
 """),
         md(
             """
-As soon as the message names the document, `hd_10k_2024`, the next call is right. The model could do it all along. It was missing one piece of information, and the tool had it.
+As soon as the message names the document, `hd_10k_2024`, the next call is right. Nothing was wrong with the model here. It was missing one piece of information, and the tool had it.
 
 Two cases are still only stories. How common is it?
 """,
             """
-报错里一出现文件名 `hd_10k_2024`，下一次调用就对了。模型一直都会，它只是少了一条信息，而这条信息就在工具手里。
+报错里一出现文件名 `hd_10k_2024`，下一次调用就对了。毛病不在模型身上：它只是少了一条信息，而这条信息就在工具手里。
 
 两个例子还只是故事。它有多常见？
 """,
@@ -192,7 +192,7 @@ print("«and the right value was in the last message|最后那句话里其实有
 """),
         md(
             """
-**45 right answers were lost at the counter.** That is twice as many as were counted as right.
+**45 right answers were lost at the counter.** That is more than twice as many as were counted as right.
 
 (One caution: an {{answer-key}} in code found the right value somewhere in those messages. A few may be there by accident.)
 
@@ -208,7 +208,7 @@ So far nobody has touched the model. We have found three faults, and all three a
 Here is the new error message in the code:
 """,
             """
-**45 个正确答案，丢在了交卷的那一步。** 比算作答对的多一倍。
+**45 个正确答案，丢在了交卷的那一步。** 是算作答对的两倍还多。
 
 （提醒一句：这是代码拿{{answer-key|答案键}}在那些话里找到了正确的数，个别可能是碰巧。）
 
@@ -289,7 +289,7 @@ for version, name in versions.items():
         md(
             """
 - **Repairing the tools: +50 points.** No doubt possible.
-- **Training on top: +4.5 points**, and the {{confidence-interval|interval}} still contains zero. Probably better, not proven. What training did clearly buy is in the last lines: less than half the tokens, because the model stopped wandering about.
+- **Training on top: +4.5 points**, and the {{confidence-interval|interval}}, the range in which the true gain probably lies, still contains zero. Probably better, not proven. What training did clearly buy is in the last lines: less than half the {{token|tokens}}, because the model stopped wandering about.
 
 Had we trained first, the model would have learned to live with a bad error message. And we would have written in the report: “training raised the result from 21 to 117”.
 
@@ -309,7 +309,7 @@ That is normal. You remove the largest cause, and the next one becomes visible. 
 """,
             """
 - **修工具：涨 50 个点。** 毫无疑问。
-- **再加训练：涨 4.5 个点**，而且{{confidence-interval|区间}}里还有零。多半变好了，但不能下结论。训练真正换来的写在最后几行：token 不到一半，因为模型不再乱转了。
+- **再加训练：涨 4.5 个点**，而且{{confidence-interval|区间}}（真正的涨幅多半落在这个范围里）还包含零。多半变好了，但不能下结论。训练真正换来的写在最后几行：{{token}} 不到一半，因为模型不再乱转了。
 
 要是先去训练，模型学会的就是怎么和一句糟糕的报错共处。报告上还会写着：“训练让成绩从 21 升到了 117。”
 
@@ -425,13 +425,13 @@ def longest_streak(run):
             """
 ## What you say in tomorrow's stand-up
 
-> A small model got 21 of 177 questions right. Before training it I looked at how the runs ended: in 139 there was no answer at all. I read a few. An error message didn't say what to do, so the model repeated the same call until its steps ran out. And in 45 runs it had the right answer and never pressed “submit”. I repaired the messages and added one
+> A small model got 21 of 177 questions right. Before training it I looked at how the runs ended: in 139 nothing was handed in. I read a few. An error message didn't say what to do, so the model repeated the same call until its steps ran out. And in 45 runs it had the right answer and never pressed “submit”. I repaired the messages and added one
 > reminder: 109 right, same model. Training after that added eight, but halved the cost. If I'd trained first, I would have given training the credit for all of it.
 """,
             """
 ## 明天站会上怎么说
 
-> 一个小模型，177 道题只对了 21 道。训练之前，我先看每次是怎么结束的：有 139 次根本没有答案。挑了几次来读：有一句报错没说该怎么办，模型就反复发同一个调用，直到步数用完；还有 45 次，它明明写出了正确答案，却没有提交。
+> 一个小模型，177 道题只对了 21 道。训练之前，我先看每次是怎么结束的：有 139 次什么都没交。挑了几次来读：有一句报错没说该怎么办，模型就反复发同一个调用，直到步数用完；还有 45 次，它明明写出了正确答案，却没有提交。
 > 我改了几句提示，加了一次提醒：同一个模型，对了 109 道。之后再训练，只多了 8 道，不过花费减了一半。要是先训练，这些功劳就全记到训练头上了。
 """,
         ),

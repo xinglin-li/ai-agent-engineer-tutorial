@@ -74,9 +74,9 @@ _add(
     "regex",
     "searching with a pattern",
     "按样子找文字",
-    r"`re` finds text by its form. `\d+` means one or more digits, `[A-Z]` a capital letter, `\b` the edge of a word. `re.findall` returns all places that fit.",
-    r"`re` 按“长什么样”来找文字。`\d+` 是一个或多个数字，`[A-Z]` 是一个大写字母，`\b` 是单词的边界。`re.findall` 把符合的全找出来。",
-    r're.findall(r"ACCT-\d+", "move it from ACCT-1001 to ACCT-2002")',
+    r"`re` finds text by its form. `\d+` means one or more digits, `[A-Z]` a capital letter, `\b` the edge of a word. `re.findall` returns all places that fit, `re.search` only the first. With `re.IGNORECASE`, capital and small letters count as the same.",
+    r"`re` 按“长什么样”来找文字。`\d+` 是一个或多个数字，`[A-Z]` 是一个大写字母，`\b` 是单词的边界。`re.findall` 把符合的全找出来，`re.search` 只找第一个。加上 `re.IGNORECASE`，大小写就不分了。",
+    ('import re\nre.findall(r"ACCT-\\d+", "move it from ACCT-1001 to ACCT-2002")'),
     "['ACCT-1001', 'ACCT-2002']",
     r"\bre\.\w+\(",
 )
@@ -155,8 +155,8 @@ _add(
     "unpacking",
     "several names at once",
     "一次起好几个名字",
-    "When each item has several parts, a loop can name them all: `for firm, user in pairs`. A `*` spreads a list out inside another.",
-    "每一项都有几个部分时，循环里可以一次全起好名字：`for firm, user in pairs`。列表前面加 `*`，是把它摊开放进另一个里。",
+    "When each item has several parts, a loop can name them all: `for firm, user in pairs`. A `*` spreads a list out inside another: `[*[1, 2], 3]` is `[1, 2, 3]`.",
+    "每一项都有几个部分时，循环里可以给它们一次都起上名字：`for firm, user in pairs`。列表前面加 `*`，是把它摊开放进另一个里：`[*[1, 2], 3]` 就是 `[1, 2, 3]`。",
     "[user for firm, user in [('northbrook', 'alice'), ('harbor', 'carol')]]",
     "['alice', 'carol']",
     r"\bfor \(?\w+, \w|\[\*|, \*\w",
@@ -197,7 +197,7 @@ _add(
     "数每样各有几个",
     "`Counter(items)` is a dictionary from item to count. An item that never occurs gives 0, not an error.",
     "`Counter(一堆)` 是一个字典：每样东西 → 出现了几次。没出现过的给 0，不会报错。",
-    'Counter(["buy", "sell", "buy"])["buy"]',
+    ('from collections import Counter\nCounter(["buy", "sell", "buy"])["buy"]'),
     "2",
     r"\bCounter\(",
 )
@@ -207,7 +207,7 @@ _add(
     "会自己开头的字典",
     "`defaultdict(list)` creates an empty list when a key is used for the first time. So you can append without asking whether the key is there.",
     "`defaultdict(list)`：一个键第一次用到时，它自己先放一个空列表。所以可以直接 append，不用先问有没有。",
-    'd = defaultdict(list); d["buy"].append(10); print(dict(d))',
+    ('from collections import defaultdict\nd = defaultdict(list)\nd["buy"].append(10)\nprint(dict(d))'),
     "{'buy': [10]}",
     r"\bdefaultdict\(",
 )
@@ -248,7 +248,7 @@ _add(
     "带名字零件的东西",
     'An object keeps its parts behind a dot: `position.qty`. A dictionary keeps them behind a key: `record["qty"]`. Data from files comes as dictionaries, data from the product\'s code mostly as objects.',
     '对象的零件用点来拿：`position.qty`。字典用键来拿：`record["qty"]`。从文件读出来的多半是字典，产品代码给的多半是对象。',
-    'Position("AAPL", 50, 180.0).qty',
+    ('from tradeassist.broker import Position\nPosition("AAPL", 50, 180.0).qty'),
     "50",
     r"\.(?:qty|user_id|content|text)\b",
 )
@@ -319,7 +319,7 @@ _add(
     "能重来的随机",
     "`random.Random(21)` gives random numbers, but with the same seed (21) always the same ones. So your result matches the text.",
     "`random.Random(21)` 给的是随机数，不过种子（21）一样，每次给的都一样。所以你跑出来的和课文里写的对得上。",
-    "random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)",
+    ("import random\nrandom.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)"),
     "True",
     r"random\.Random\(|default_rng\(",
 )
@@ -329,7 +329,7 @@ _add(
     "整排数字一起算",
     "A numpy array is a row of numbers that calculates as one: `a - b` subtracts item by item, `a > 1` answers for each, `a[a > 1]` keeps those that fit, `a.mean()` is the average.",
     "numpy 数组是一排数字，可以整排一起算：`a - b` 一个对一个地减，`a > 1` 每个都回答一次，`a[a > 1]` 留下符合的，`a.mean()` 是平均。",
-    "a = np.array([1, 2, 6]); print((a - 1).tolist(), a[a > 1].tolist(), float(a.mean()))",
+    ("import numpy as np\na = np.array([1, 2, 6])\nprint((a - 1).tolist(), a[a > 1].tolist(), float(a.mean()))"),
     "[0, 1, 5] [2, 6] 3.0",
     r"\bnp\.",
 )
@@ -339,7 +339,7 @@ _add(
     "表格",
     '`log["firm"]` is a column, `log[log["firm"] == "harbor"]` keeps some rows, and `log.groupby("firm")["ok"].mean()` calculates the average for each firm.',
     '`log["firm"]` 是一列，`log[log["firm"] == "harbor"]` 只留某些行，`log.groupby("firm")["ok"].mean()` 给每家公司各算一个平均。',
-    't = pd.DataFrame({"firm": ["a", "a", "b"], "ok": [1, 0, 1]}); print(t.groupby("firm")["ok"].mean().to_dict())',
+    ('import pandas as pd\nt = pd.DataFrame({"firm": ["a", "a", "b"], "ok": [1, 0, 1]})\nprint(t.groupby("firm")["ok"].mean().to_dict())'),
     "{'a': 0.5, 'b': 1.0}",
     r"\bpd\.",
 )
@@ -360,7 +360,7 @@ _add(
     "文件和文件夹",
     '`Path("a") / "b.txt"` is the file b.txt in the folder a. `.read_text()` reads it, `.exists()` asks whether it is there.',
     '`Path("a") / "b.txt"` 就是文件夹 a 里的 b.txt。`.read_text()` 把它读出来，`.exists()` 问它在不在。',
-    '(Path("a") / "b.txt").name',
+    ('from pathlib import Path\n(Path("a") / "b.txt").name'),
     "'b.txt'",
     r"\bPath\(",
 )
@@ -370,7 +370,7 @@ _add(
     "从文字到字典",
     "JSON is the form in which programs send each other data. `json.loads(text)` makes a dictionary from it, `json.dumps(d)` a text.",
     "JSON 是程序之间传数据用的写法。`json.loads(文字)` 把它变成字典，`json.dumps(字典)` 变回文字。",
-    """json.loads('{"symbol": "NVDA", "qty": 10}')["qty"]""",
+    ('import json\njson.loads(\'{"symbol": "NVDA", "qty": 10}\')["qty"]'),
     "10",
     r"\bjson\.\w+\(",
 )
@@ -380,7 +380,7 @@ _add(
     "启动另一个程序",
     "`subprocess.run([program, argument, ...])` starts a program of its own and waits until it ends. If it crashes, your notebook goes on.",
     "`subprocess.run([程序, 参数, ...])` 启动一个独立的程序，等它结束。它崩了，你的 notebook 不受影响。",
-    'subprocess.run([sys.executable, "-c", "print(1 + 1)"], capture_output=True, text=True).stdout.strip()',
+    ('import subprocess\nimport sys\nsubprocess.run([sys.executable, "-c", "print(1 + 1)"], capture_output=True, text=True).stdout.strip()'),
     "'2'",
     r"\bsubprocess\.",
 )
@@ -390,7 +390,7 @@ _add(
     "几件事同时做",
     "A thread runs a function beside the rest of the program. `start()` sets it going, `join()` waits until it is done.",
     "线程让一个函数和程序的其他部分同时跑。`start()` 让它开始，`join()` 等它做完。",
-    'done = []; t = threading.Thread(target=done.append, args=("ok",)); t.start(); t.join(); print(done)',
+    ('import threading\ndone = []\nt = threading.Thread(target=done.append, args=("ok",))\nt.start()\nt.join()\nprint(done)'),
     "['ok']",
     r"\bthreading\.",
 )

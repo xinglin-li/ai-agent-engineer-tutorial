@@ -1,0 +1,164 @@
+"""The tutorial holds together: what is saved in days/ and docs/ is what the sources say, and no link or word leads nowhere.
+
+These tests run no notebook. `scripts/days/build.py` does that, and refuses to save one that fails.
+"""
+
+from __future__ import annotations
+
+import ast
+import contextlib
+import importlib
+import io
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+pytest.importorskip("nbformat", reason="needs the packages of the days: uv run --group days pytest")
+pytest.importorskip("mistune")
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts" / "days"), str(ROOT / "scripts" / "days" / "content")]
+
+build = importlib.import_module("build")
+kit = importlib.import_module("kit")
+experiments = importlib.import_module("experiments")
+experimentpages = importlib.import_module("experimentpages")
+python_notes = importlib.import_module("python_notes")
+
+DAYS: list[Any] = build.all_days()
+LANGS = ("en", "zh")
+
+
+def _saved(day: Any, lang: str) -> list[dict[str, Any]]:
+    path = day.folder / kit.file_name(day.slug, lang)
+    cells: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["cells"]
+    return cells
+
+
+def _text(cell: dict[str, Any]) -> str:
+    return "".join(cell["source"])
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("day", DAYS, ids=lambda d: d.slug)
+def test_a_saved_day_is_what_its_source_says_and_ran_without_an_error(day: Any, lang: str) -> None:
+    expected = [(c.cell_type, c.source) for c in kit.notebook(day, lang, DAYS).cells]
+    saved = _saved(day, lang)
+    assert [(c["cell_type"], _text(c)) for c in saved] == expected, "run scripts/days/build.py"
+    outputs = [o for c in saved if c["cell_type"] == "code" for o in c["outputs"]]
+    assert outputs
+    assert not [o for o in outputs if o["output_type"] == "error"]
+
+
+@pytest.mark.parametrize("day", DAYS, ids=lambda d: d.slug)
+def test_a_day_has_everything_a_day_needs(day: Any) -> None:
+    text = "\n".join(c.text[0] for c in day.cells)
+    for part in ("## In a real company", "## Change one thing", "## Check yourself", "## Write it yourself", "stand-up", "Answers</summary>"):
+        assert part in text, part
+    assert day.inbox
+    assert 3 <= len(day.cards) <= 8
+    assert day.source[0]
+    assert day.source[1]
+
+
+def test_no_placeholder_is_left() -> None:
+    for path in [*(ROOT / "scripts/days/content").glob("*.py"), ROOT / "README.md", ROOT / "README.zh-CN.md"]:
+        assert not re.findall(r"\b[A-Z0-9]+(?:_[A-Z0-9]+)*_(?:EN|ZH)\b", path.read_text(encoding="utf-8")), path.name
+
+
+def test_the_examples_of_the_python_notes_give_the_results_they_claim() -> None:
+    for note in python_notes.NOTES.values():
+        lines, printed = ast.parse(note.example).body, io.StringIO()
+        names: dict[str, Any] = {}
+        last = lines.pop() if isinstance(lines[-1], ast.Expr) else None
+        with contextlib.redirect_stdout(printed):
+            exec(compile(ast.Module(lines, []), note.name_en, "exec"), names)  # our own examples
+            value = eval(compile(ast.Expression(last.value), note.name_en, "eval"), names) if last else None
+            if value is not None:  # like a notebook, which shows the value of the last line
+                print(repr(value))
+        assert printed.getvalue().strip() == note.result.strip(), note.name_en
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_lists_in_docs_are_up_to_date(lang: str) -> None:
+    ending = "" if lang == "en" else ".zh-CN"
+    for name, text in (("glossary", kit.glossary_markdown(lang)), ("python", kit.python_markdown(lang)), ("must-know", kit.cards_markdown(DAYS, lang))):
+        assert (ROOT / "docs" / f"{name}{ending}.md").read_text(encoding="utf-8") == text, name
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_readme_lists_every_day(lang: str) -> None:
+    readme = (ROOT / ("README.md" if lang == "en" else "README.zh-CN.md")).read_text(encoding="utf-8")
+    for day in DAYS:
+        assert f"| {day.number} | [{day.title[LANGS.index(lang)]}](days/{day.folder.name}/{kit.file_name(day.slug, lang)})" in readme
+
+
+def test_every_sample_file_is_described_with_the_days_that_use_it() -> None:
+    readme = (ROOT / "days/data/README.md").read_text(encoding="utf-8")
+    rows = {name: row for row in readme.splitlines() for name in re.findall(r"`([\w.]+\.(?:json|jsonl|csv)(?:\.gz)?)`", row.split("|")[1] if row.startswith("|") else "")}
+    files = {p.name for p in (ROOT / "days/data").iterdir()} - {"README.md", "OpenMDW-1.1.txt"}
+    assert files == set(rows)
+    for day in DAYS:
+        source = "\n".join(c.text[0] for c in day.cells if c.kind == "code")
+        for name in files:
+            if name in source:
+                assert str(day.number) in rows[name].split("|")[3].replace(",", " ").split(), f"{name}: day {day.number}"
+
+
+@pytest.mark.parametrize("e", experiments.EXPERIMENTS, ids=lambda e: e.file)
+def test_an_experiment_opens_with_its_question_and_its_answer(e: Any) -> None:
+    first = _text(json.loads((ROOT / "notebooks" / f"{e.file}.ipynb").read_text(encoding="utf-8"))["cells"][0])
+    assert first.startswith(f"# {e.number} · {e.title[0]}\n")
+    assert e.question[0] in first
+    assert e.answer[0] in first
+
+
+def test_the_list_of_experiments_is_complete_and_up_to_date() -> None:
+    assert [e.file for e in experiments.EXPERIMENTS] == sorted(p.stem for p in (ROOT / "notebooks").glob("*.ipynb"))
+    assert {d for e in experiments.EXPERIMENTS for d in e.days} <= set(kit.ORDER)
+    for lang, name in (("en", "README.md"), ("zh", "README.zh-CN.md")):
+        assert (ROOT / "notebooks" / name).read_text(encoding="utf-8") == experimentpages.readme(DAYS, lang), name
+
+
+def _markdown_files() -> list[tuple[Path, str]]:
+    skip = {".venv", "node_modules", ".git"}
+    files = [(p, p.read_text(encoding="utf-8")) for p in ROOT.rglob("*.md") if not skip & set(p.relative_to(ROOT).parts)]
+    for p in [*(ROOT / "days").rglob("*.ipynb"), *(ROOT / "notebooks").glob("*.ipynb")]:
+        if ".ipynb_checkpoints" not in p.parts:
+            cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
+            files.append((p, "\n".join(_text(c) for c in cells if c["cell_type"] == "markdown")))
+    return files
+
+
+def _anchors(text: str) -> set[str]:
+    heads = [re.sub(r"[^\w\- ]", "", re.sub(r"[`*]", "", h).strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text, flags=re.M)]
+    return {*heads, *re.findall(r'(?:id|name)="([^"]+)"', text)}
+
+
+def test_every_link_leads_somewhere() -> None:
+    broken = []
+    for path, text in _markdown_files():
+        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        for url in re.findall(r"\]\(([^)\s]+)\)", text):
+            if re.match(r"(https?|mailto):", url):
+                continue
+            target, _, anchor = url.partition("#")
+            file = (path.parent / target).resolve() if target else path
+            if not file.exists():
+                broken.append(f"{path.relative_to(ROOT)}: {url}")
+            elif anchor and file.suffix == ".md" and anchor not in _anchors(file.read_text(encoding="utf-8")):
+                broken.append(f"{path.relative_to(ROOT)}: {url} (no such heading)")
+    assert broken == []
+
+
+def test_every_link_of_the_web_pages_leads_somewhere() -> None:
+    broken = []
+    for path in (ROOT / "days").rglob("*.html"):
+        page = re.sub(r"<script.*?</script>", "", path.read_text(encoding="utf-8"), flags=re.S)
+        links = {u.partition("#")[0].partition("?")[0] for u in re.findall(r'(?:href|src)="([^"]+)"', page) if not re.match(r"(https?|data|mailto):", u)}
+        broken += [f"{path.relative_to(ROOT)}: {u}" for u in links if u and not (path.parent / u).resolve().exists()]
+    assert broken == []

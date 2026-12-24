@@ -1,11 +1,12 @@
 """Hard negatives for retrieval fine-tuning: hard but not secretly relevant, and only for pairs the teacher believes."""
 
 import math
+from collections.abc import Callable
 
 from tradeassist.rag.finetune import margin_rows, mine_hard_negatives
 
 
-def _scorer(scores: dict[str, float]):
+def _scorer(scores: dict[str, float]) -> Callable[[str, list[str]], list[float]]:
     def score(query: str, texts: list[str]) -> list[float]:
         return [scores[t] for t in texts]
 

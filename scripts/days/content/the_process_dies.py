@@ -4,7 +4,7 @@ from kit import Card, Day, Message, code, exercise, md
 
 DAY = Day(
     slug="the_process_dies",
-    title=("The process dies in the middle of an order", "下单下到一半，进程死了"),
+    title=("The process dies in the middle of an order", "下单下到一半，程序死了"),
     goal=(
         "Kill the program at the worst possible moment, start it again, and count how often the customer has bought.",
         "在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。",
@@ -80,7 +80,7 @@ The solution is on the other side. Each request carries a number, an {{idempoten
             """
 想买 10 股，买成了 20 股。“那就别发两次”不是办法：崩溃以后，程序没法知道第一次到底送到了没有。
 
-办法在对面。每个请求都带一个编号，叫{{idempotency-key|防重复编号}}。券商记住每个编号的回答，再见到同一个，就把上次的回答再给一遍：
+办法在券商那一边。每个请求都带一个编号，叫{{idempotency-key|防重复编号}}。券商记住每个编号的回答，再见到同一个，就把上次的回答再给一遍：
 """,
         ),
         code("""
@@ -298,7 +298,7 @@ for name, way in ways.items():
 Minus 40,000 dollars. Each of the five looked at a balance that was still correct, and wrong a moment later. This is a {{race-condition}}. The repair: checking and buying happen in **one step that only one caller can enter at a time**. It is the first line of the broker's `execute`:
 """,
             """
-负 40,000 美元。五个人看到的余额，看的时候都还对，过一会儿就错了。这叫{{race-condition|抢跑}}。修法是：检查和买入放进**同一步，一次只准进一个人**。就是券商 `execute` 里的第一行：
+负 40,000 美元。五个人看到的余额，看的时候都还对，过一会儿就错了。这叫{{race-condition|竞态}}：几个人抢着用同一份信息，等用到的时候，它已经过时了。修法是：检查和买入放进**同一步，一次只准进一个人**。就是券商 `execute` 里的第一行：
 """,
         ),
         code("""
@@ -314,12 +314,12 @@ print(excerpt(Broker.execute, "def execute", "elif reasons"))
 | Here | In production |
 |---|---|
 | a lock inside one program | several machines: the database has to do it, with an update such as “subtract 13,000 *where cash is at least 13,000*” |
-| the broker is ours and knows the number | read the documentation of the other side: does it accept such a number, and for how long? Many forget it after 24 hours. After that, *ask* whether the order exists before sending it again |
-| the job runs for seconds | for jobs of hours or days, with waiting for people in between, there are special systems such as Temporal. They too can run a step twice, so the number is needed there as well |
+| the broker is ours and knows the number | read the documentation of the other side: does it accept such a number, and for how long? Some forget it after a day. After that, *ask* whether the order exists before sending it again |
+| the job runs for seconds | for jobs of hours or days, with waiting for people in between, there are special systems, such as Temporal, which keep track of every step for you. They too can run a step twice, so the number is needed there as well |
 
 ## Change one thing
 
-Use `sync` in `worker.py`, but let the process die in step 1 instead of 6 (change `number == 6`). What is in the file after the crash? Predict it, then run the cell of step 3 again.
+Use `sync` in `worker.py`, but let the process die in step 1 instead of 6: open the file in this folder and change `number == 6`. What is in the file after the crash? Predict it, then run the cell of step 3 again.
 
 ## Check yourself
 
@@ -341,12 +341,12 @@ Use `sync` in `worker.py`, but let the process die in step 1 instead of 6 (chang
 | 这里 | 生产环境 |
 |---|---|
 | 锁在一个程序里 | 有好几台机器，得由数据库来做，用这样的更新：“减去 13,000，**条件是现金至少有 13,000**” |
-| 券商是自己的，认得这个编号 | 去读对方的文档：收不收这种编号？记多久？很多家 24 小时就忘。过了时间，要先**问一句**这张单在不在，再决定发不发 |
-| 任务跑几秒 | 跑几小时、几天、中间还要等人的任务，有专门的系统，比如 Temporal。它们也可能把一步跑两遍，所以编号照样需要 |
+| 券商是自己的，认得这个编号 | 去读对方的文档：收不收这种编号？记多久？有的一天就忘。过了时间，要先**问一句**这张单在不在，再决定发不发 |
+| 任务跑几秒 | 跑几小时、几天、中间还要等人的任务，有专门的系统，比如 Temporal，每一步做到哪儿都替你记着。它们也可能把一步跑两遍，所以编号照样需要 |
 
 ## 你来改一处
 
-在 `worker.py` 里，用 `sync`，但让进程死在第 1 步，不是第 6 步（改 `number == 6`）。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。
+在 `worker.py` 里，用 `sync`，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 `number == 6` 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。
 
 ## 自测
 
@@ -448,7 +448,7 @@ def with_retries(call, tries=3):
         ),
         Card(
             ("What does a checkpoint give you, and what does it demand?", "存档给了你什么，又要求什么？"),
-            ("After a crash the run goes on at the last saved step. In return every step must be safe to run twice.", "崩溃以后，能从最后存好的那一步接着跑。代价是：每一步都必须跑两遍也没事。"),
+            ("After a crash the run goes on at the last saved step. In return every step must be safe to run twice.", "崩溃以后，能从最后存好的那一步接着跑。代价是：每一步都要经得起再跑一遍。"),
         ),
         Card(
             ("Five orders at once: how do you prevent overspending?", "五张单同时来，怎么防止花超？"),

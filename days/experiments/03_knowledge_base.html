@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>03 · Building the knowledge base</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="03 · Building the knowledge base" data-zh="03 · 建知识库">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>03 · Building the knowledge base</h1>
+<p><strong>The question.</strong> After reading and cutting 84 reports: is the answer still in there, in one piece?</p>
+<p><strong>What came out.</strong> Reading lost nothing. Cutting did the damage: with pieces of 1,500 characters the evidence stays whole for 67% of 150 questions, with whole pages for all of them.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>an ordinary computer, 1 min</td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../06_is_the_answer_in_there/index.html">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-24, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/03_knowledge_base.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>Why this comes first</h2>
+<p>Before anybody improves a search, one question has to be answered: <strong>is the answer in there at all, and in one piece?</strong> A search cannot find text that was lost when the PDF was read, and it cannot return one piece that contains an answer which was cut in two.</p>
+<p>The data is FinanceBench's public sample: 150 questions over 84 real company reports, each with the page its answer comes from. We compare two programs that read PDFs (pypdf, pdfplumber) and three ways of cutting the text (whole pages; every 1,500 characters with an overlap of 200; paragraphs up to 1,200 characters), six knowledge bases in all.</p>
+<h2>1. Code and data</h2>
+<p><code>scripts/download_data.py</code> and <code>scripts/parse_filings.py</code> prepare the data; the second one takes a while, because 12,013 pages are read twice.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">DATA</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_DATA_HOME"</span><span class="p">,</span> <span class="s2">"/content/tradeassist-sim-data"</span><span class="p">))</span>  <span class="c1"># a folder on your Drive survives the session</span>
+<span class="n">RAW</span><span class="p">,</span> <span class="n">PROCESSED</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"raw"</span><span class="p">,</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"processed"</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">REPO</span><span class="p">,</span> <span class="n">RAW</span><span class="o">.</span><span class="n">exists</span><span class="p">(),</span> <span class="n">PROCESSED</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span></pre></div><div class=out><pre>/content/tradeassist-sim True True</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span></pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.chunk</span><span class="w"> </span><span class="kn">import</span> <span class="n">CHUNKERS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_questions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.coverage</span><span class="w"> </span><span class="kn">import</span> <span class="n">THRESHOLD</span><span class="p">,</span> <span class="n">coverage_rows</span><span class="p">,</span> <span class="n">recall</span><span class="p">,</span> <span class="n">summarize</span><span class="p">,</span> <span class="n">tokens</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">PARSERS</span><span class="p">,</span> <span class="n">load_parsed</span>
+
+<span class="n">questions</span> <span class="o">=</span> <span class="n">load_questions</span><span class="p">(</span><span class="n">RAW</span> <span class="o">/</span> <span class="s2">"financebench"</span> <span class="o">/</span> <span class="s2">"financebench_merged.jsonl"</span><span class="p">)</span>
+<span class="n">docs</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">e</span><span class="o">.</span><span class="n">doc_name</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">questions</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">q</span><span class="o">.</span><span class="n">evidence</span><span class="p">})</span>
+<span class="n">parsed</span> <span class="o">=</span> <span class="p">{</span><span class="n">parser</span><span class="p">:</span> <span class="n">load_parsed</span><span class="p">(</span><span class="n">PROCESSED</span><span class="p">,</span> <span class="n">parser</span><span class="p">,</span> <span class="n">docs</span><span class="p">)</span> <span class="k">for</span> <span class="n">parser</span> <span class="ow">in</span> <span class="n">PARSERS</span><span class="p">}</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">questions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">questions</span><span class="p">),</span> <span class="s2">"questions over"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">),</span> <span class="s2">"filings"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">question</span><span class="p">[:</span><span class="mi">200</span><span class="p">],</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">-&gt;"</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">answer</span><span class="p">,</span> <span class="s2">"| evidence page"</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">evidence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">page</span><span class="p">,</span> <span class="s2">"of"</span><span class="p">,</span> <span class="n">q</span><span class="o">.</span><span class="n">evidence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">doc_name</span><span class="p">)</span></pre></div><div class=out><pre>150 questions over 84 filings
+What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.
+-&gt; $1577.00 | evidence page 59 of 3M_2018_10K</pre></div></div><h2>2. The same page, read by two programs</h2>
+<p>pypdf keeps the spaces of the PDF, pdfplumber puts the letters where they stand on the page. Look at the page with the answer to the first question, a table with cash flows.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">e</span> <span class="o">=</span> <span class="n">q</span><span class="o">.</span><span class="n">evidence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">parser</span> <span class="ow">in</span> <span class="n">PARSERS</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"===== </span><span class="si">{</span><span class="n">parser</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">parsed</span><span class="p">[</span><span class="n">parser</span><span class="p">][</span><span class="n">e</span><span class="o">.</span><span class="n">doc_name</span><span class="p">][</span><span class="n">e</span><span class="o">.</span><span class="n">page</span><span class="p">]</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">700</span><span class="p">])</span></pre></div><div class=out><pre>===== pypdf
+Table of Contents
+3M Company and Subsidiaries
+Consolidated Statement of Cash Flow s
+Years ended December 31
+
+(Millions)     2018     2017     2016
+Cash Flows from Operating Activities
+Net income including noncontrolling interest  $ 5,363  $ 4,869  $ 5,058
+Adjustments to reconcile net income including noncontrolling interest to net cash
+provided by operating activities
+Depreciation and amortization   1,488   1,544   1,474
+Company pension and postretirement contributions   (370)  (967)  (383)
+Company pension and postretirement expense   410   334   250
+Stock-based compensation expense   302   324   298
+Gain on sale of businesses   (545)  (586)  (111)
+Deferre
+===== pdfplumber
+Table of Contents
+3M Company and Subsidiaries
+Consolidated Statement of Cash Flow s
+Years ended December 31
+(Millions) 2018 2017 2016
+Cash Flows from Operating Activities
+Net income including noncontrolling interest $ 5,363 $ 4,869 $ 5,058
+Adjustments to reconcile net income including noncontrolling interest to net cash
+provided by operating activities
+Depreciation and amortization 1,488 1,544 1,474
+Company pension and postretirement contributions (370) (967) (383)
+Company pension and postretirement expense 410 334 250
+Stock-based compensation expense 302 324 298
+Gain on sale of businesses (545) (586) (111)
+Deferred income taxes (57) 107 7
+Changes in assets and liabilities
+Accounts receivabl</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+
+<span class="n">stats</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">parser</span> <span class="ow">in</span> <span class="n">PARSERS</span><span class="p">:</span>
+    <span class="n">pages</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">parsed</span><span class="p">[</span><span class="n">parser</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">]</span>
+    <span class="n">stats</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"parser"</span><span class="p">:</span> <span class="n">parser</span><span class="p">,</span> <span class="s2">"pages"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">),</span>
+                  <span class="s2">"empty pages"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">),</span>
+                  <span class="s2">"chars per page"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">)),</span>
+                  <span class="c1"># the paragraph chunker splits on lines that hold only whitespace</span>
+                  <span class="s2">"blank lines per page"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\n\s*\n"</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">text</span><span class="p">))</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">pages</span><span class="p">),</span> <span class="mi">1</span><span class="p">)})</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">stats</span><span class="p">)</span></pre></div><div class=out><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>parser</th>
+      <th>pages</th>
+      <th>empty pages</th>
+      <th>chars per page</th>
+      <th>blank lines per page</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>pypdf</td>
+      <td>12013</td>
+      <td>65</td>
+      <td>3383</td>
+      <td>1.5</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>pdfplumber</td>
+      <td>12013</td>
+      <td>65</td>
+      <td>3321</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><h2>3. Six knowledge bases, two numbers for each</h2>
+<ul>
+<li><strong>survives parsing</strong>: how much of the page's text (words and numbers) is still there after reading the PDF;</li>
+<li><strong>in one chunk</strong>: for how many questions one single piece contains at least 80% of the evidence.</li>
+</ul>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">table</span><span class="p">,</span> <span class="n">all_rows</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">parser</span> <span class="ow">in</span> <span class="n">PARSERS</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">chunker</span> <span class="ow">in</span> <span class="n">CHUNKERS</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">coverage_rows</span><span class="p">(</span><span class="n">questions</span><span class="p">,</span> <span class="n">parsed</span><span class="p">[</span><span class="n">parser</span><span class="p">],</span> <span class="n">chunker</span><span class="p">)</span>
+        <span class="n">all_rows</span><span class="p">[(</span><span class="n">parser</span><span class="p">,</span> <span class="n">chunker</span><span class="p">)]</span> <span class="o">=</span> <span class="n">rows</span>
+        <span class="n">n_chunks</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">CHUNKERS</span><span class="p">[</span><span class="n">chunker</span><span class="p">](</span><span class="n">pages</span><span class="p">))</span> <span class="k">for</span> <span class="n">pages</span> <span class="ow">in</span> <span class="n">parsed</span><span class="p">[</span><span class="n">parser</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+        <span class="n">table</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"parser"</span><span class="p">:</span> <span class="n">parser</span><span class="p">,</span> <span class="s2">"chunker"</span><span class="p">:</span> <span class="n">chunker</span><span class="p">,</span> <span class="s2">"chunks"</span><span class="p">:</span> <span class="n">n_chunks</span><span class="p">,</span> <span class="o">**</span><span class="n">summarize</span><span class="p">(</span><span class="n">rows</span><span class="p">)})</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">table</span><span class="p">)</span></pre></div><div class=out><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>parser</th>
+      <th>chunker</th>
+      <th>chunks</th>
+      <th>questions</th>
+      <th>survives_parsing</th>
+      <th>in_one_chunk</th>
+      <th>mean_chunk_recall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>pypdf</td>
+      <td>page</td>
+      <td>11948</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>1.000</td>
+      <td>0.998</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>pypdf</td>
+      <td>fixed</td>
+      <td>31292</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>0.673</td>
+      <td>0.874</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>pypdf</td>
+      <td>paragraph</td>
+      <td>17752</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>0.920</td>
+      <td>0.953</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>pdfplumber</td>
+      <td>page</td>
+      <td>11948</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>1.000</td>
+      <td>0.998</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>pdfplumber</td>
+      <td>fixed</td>
+      <td>30725</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>0.660</td>
+      <td>0.874</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>pdfplumber</td>
+      <td>paragraph</td>
+      <td>11948</td>
+      <td>150</td>
+      <td>1.0</td>
+      <td>1.000</td>
+      <td>0.998</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><strong>How to read it.</strong> <code>survives_parsing</code> is 1.0 everywhere: nothing got lost while reading. <code>in_one_chunk</code> is where the difference is. Cutting every 1,500 characters goes straight through the tables.</p>
+<p>One line looks strange: with pdfplumber, “paragraph” gives exactly as many pieces as “page”. That program leaves no empty lines, so there is nothing to tell paragraphs apart.</p>
+<h2>4. What a cut looks like</h2>
+<p>A question whose evidence was cut into pieces: even the best one holds only part of it.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.chunk</span><span class="w"> </span><span class="kn">import</span> <span class="n">chunk_fixed</span>
+
+<span class="n">split</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">all_rows</span><span class="p">[(</span><span class="s2">"pypdf"</span><span class="p">,</span> <span class="s2">"fixed"</span><span class="p">)]</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="s2">"in_one_chunk"</span><span class="p">])</span>
+<span class="n">sq</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">questions</span> <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">id</span> <span class="o">==</span> <span class="n">split</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span>
+<span class="n">ev</span> <span class="o">=</span> <span class="n">sq</span><span class="o">.</span><span class="n">evidence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sq</span><span class="o">.</span><span class="n">question</span><span class="p">[:</span><span class="mi">160</span><span class="p">],</span> <span class="s2">"</span><span class="se">\n</span><span class="s2"> chunk recall"</span><span class="p">,</span> <span class="n">split</span><span class="p">[</span><span class="s2">"chunk_recall"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"--- evidence:"</span><span class="p">,</span> <span class="n">ev</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">300</span><span class="p">])</span>
+<span class="n">gold</span> <span class="o">=</span> <span class="n">tokens</span><span class="p">(</span><span class="n">ev</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+<span class="n">covering</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chunk_fixed</span><span class="p">(</span><span class="n">parsed</span><span class="p">[</span><span class="s2">"pypdf"</span><span class="p">][</span><span class="n">ev</span><span class="o">.</span><span class="n">doc_name</span><span class="p">])</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">page_start</span> <span class="o">&lt;=</span> <span class="n">ev</span><span class="o">.</span><span class="n">page</span> <span class="o">&lt;=</span> <span class="n">c</span><span class="o">.</span><span class="n">page_end</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">covering</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--- </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">chunk_id</span><span class="si">}</span><span class="s2"> pages </span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">page_start</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">c</span><span class="o">.</span><span class="n">page_end</span><span class="si">}</span><span class="s2">: recall </span><span class="si">{</span><span class="n">recall</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="o">.</span><span class="n">text</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow stateme
+ chunk recall 0.595
+--- evidence: Table of Contents
+3M Company and Subsidiaries
+Consolidated Statement of Cash Flow s
+Years ended December 31
+
+(Millions)
+
+2018
+
+2017
+
+2016
+
+Cash Flows from Operating Activities
+
+Net income including noncontrolling interest
+
+$
+5,363
+$
+4,869
+$
+5,058
+Adjustments to reconcile net i
+--- 3M_2018_10K:c164 pages 58-59: recall 0.35
+--- 3M_2018_10K:c165 pages 59-59: recall 0.59
+--- 3M_2018_10K:c166 pages 59-60: recall 0.54</pre></div></div><h2>5. Check the exam before you blame the student</h2>
+<p>At first both programs failed on the same eight questions. The mistake was in the benchmark: in some of its texts the spaces between the words are missing. <code>accountspayable</code> will never be found on a page that says <code>Accounts payable</code>. The measurement now ignores spaces.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">weird</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">q_</span> <span class="ow">in</span> <span class="n">questions</span> <span class="k">for</span> <span class="n">e_</span> <span class="ow">in</span> <span class="n">q_</span><span class="o">.</span><span class="n">evidence</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">(</span><span class="n">e_</span><span class="o">.</span><span class="n">full_page</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">25</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">isalpha</span><span class="p">()]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">weird</span><span class="p">),</span> <span class="s2">"label tokens longer than 25 letters, for example:"</span><span class="p">,</span> <span class="n">weird</span><span class="p">[:</span><span class="mi">6</span><span class="p">])</span></pre></div><div class=out><pre>160 label tokens longer than 25 letters, for example: ['netearningsattributabletobestbuyco', 'sellinggeneralandadministrativeexpenses', 'averagecommonsharesoutstanding', 'netearningsfromcontinuingoperations', 'fromdiscon</pre></div></div><h2>6. Who may see what</h2>
+<p>The reports are public. But each firm also has notes of its own, which only its people may read. The search has to leave out the other firms' documents <strong>before</strong> it picks the best results. If it picks first and throws away afterwards, results go missing.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">BM25Index</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.notes</span><span class="w"> </span><span class="kn">import</span> <span class="n">tenant_notes</span>
+
+<span class="n">companies</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">x</span><span class="o">.</span><span class="n">company</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">questions</span><span class="p">})</span>
+<span class="n">public</span> <span class="o">=</span> <span class="n">CHUNKERS</span><span class="p">[</span><span class="s2">"page"</span><span class="p">](</span><span class="n">parsed</span><span class="p">[</span><span class="s2">"pypdf"</span><span class="p">][</span><span class="s2">"3M_2018_10K"</span><span class="p">])</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">public</span> <span class="o">+</span> <span class="n">tenant_notes</span><span class="p">(</span><span class="s2">"harbor"</span><span class="p">,</span> <span class="n">companies</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">tenant_notes</span><span class="p">(</span><span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">companies</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">query</span> <span class="o">=</span> <span class="s2">"house view on 3M thesis and main risk"</span>
+<span class="k">for</span> <span class="n">tenant</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"harbor"</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"===== </span><span class="si">{</span><span class="n">tenant</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">chunk</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">tenant</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">6.2f</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">chunk</span><span class="o">.</span><span class="n">tenant</span><span class="si">:</span><span class="s2">10</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">[:</span><span class="mi">90</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>===== harbor
+    4.58  harbor     Harbor Advisory house view on 3M: underweight. Our thesis rests on pricing power in a conc
+    4.21  harbor     Harbor Advisory house view on Paypal: equal weight. Our thesis rests on exposure to a slow
+    4.21  harbor     Harbor Advisory house view on American Express: underweight. Our thesis rests on execution
+===== northbrook
+    4.44  northbrook Northbrook Securities house view on 3M: overweight. Our thesis rests on margin recovery as
+    4.21  northbrook Northbrook Securities house view on Verizon: underweight. Our thesis rests on pricing powe
+    4.21  northbrook Northbrook Securities house view on JPMorgan: equal weight. Our thesis rests on execution</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">after</span> <span class="o">=</span> <span class="n">BM25Index</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">chunks</span><span class="p">,</span> <span class="n">filter_mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>  <span class="c1"># the anti-pattern, kept for drills</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"k=</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: filter inside the search -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="s1">'northbrook'</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">))</span><span class="si">}</span><span class="s2"> results, "</span>
+          <span class="sa">f</span><span class="s2">"filter after top-k -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">after</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="s1">'northbrook'</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">))</span><span class="si">}</span><span class="s2"> results"</span><span class="p">)</span></pre></div><div class=out><pre>k=1: filter inside the search -&gt; 1 results, filter after top-k -&gt; 0 results
+k=3: filter inside the search -&gt; 3 results, filter after top-k -&gt; 2 results
+k=5: filter inside the search -&gt; 5 results, filter after top-k -&gt; 4 results</pre></div></div><p><strong>How to read it.</strong> The customer asked for five results and gets four, because one of the best five belonged to the other firm and was thrown away afterwards.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>What matters more for keeping the evidence in one piece, the program that reads or the way you cut?</li>
+<li>Whole pages keep everything together. Why not simply always use whole pages?</li>
+<li>What would you have reported about the two programs without section 5?</li>
+<li>Why is “search first, filter afterwards” dangerous even when it seems to work?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>The cutting: 67% against 100%. Which program read the PDF makes almost no difference <em>here</em>. (For tables it does: notebook 12.)</li>
+<li>Long pieces cost more to read, and a long text says a little about everything, which makes it harder to find. The balance is measured in notebook 16.</li>
+<li>That both lose text on eight questions. Neither does.</li>
+<li>The customer gets fewer results or none. And as soon as the filter has a bug, a stranger's document is on the screen.</li>
+</ol>
+</details>
+
+</article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

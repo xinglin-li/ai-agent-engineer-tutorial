@@ -2,7 +2,11 @@
 
 Last updated: 2026-12-24
 
-Every component is chosen against what is current on the day of the choice, then measured on this project's own data. Vendor numbers are leads, not evidence: the same model's BFCL v4 score appears as 50.3, 56.8 and 63.9 in three different model cards.
+**In one minute.** Which model should the product use? We took seven open models that were current in December 2026, let each serve the same 120 simulated customers, and compared customer by customer. Qwen3.5-4B served 119 of 120, as many as its larger sister with 9 billion numbers, and it was faster. So it became the product's model. The same was done for the search models, the reranker and the judge further down.
+
+You can use the method for your own product: (1) list what is current today, (2) throw out what you may not use (license) or cannot run, (3) give all the rest *your* exam, not the maker's, (4) compare case by case, (5) read the failures before you decide. On [day 3](../days/03_a_real_model/day03.ipynb) you do this on a small scale.
+
+Numbers of the makers are a hint and no proof: for one and the same model, a well-known tool-calling score appears as 50.3, 56.8 and 63.9 on three different pages.
 
 ## Product LLM (tool calling)
 

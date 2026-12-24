@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>14 · Repairing the grade</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="14 · Repairing the grade" data-zh="14 · 修好评分标准">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="../experiments.html"><span lang="en">All experiments</span><span lang="zh-CN">全部大实验</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><p lang="zh-CN"><span lang="en"></span><span lang="zh-CN">解说是英文的；这个实验问了什么、结果是什么，中文版见</span><a href="../experiments.html">大实验总表</a>。</p><article lang="en-US"><h1>14 · Repairing the grade</h1>
+<p><strong>The question.</strong> The automatic grade says “wrong”. Is it?</p>
+<p><strong>What came out.</strong> Often not. It wanted every bold number of the reference, even page numbers. With a proper answer key the large model gets 60% instead of 43%, and the grade agrees with a careful reader in 90% of the cases instead of 74%.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th></th>
+  <th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Our run</td>
+  <td>A100, 21 min</td>
+</tr>
+<tr>
+  <td>Reads the results of</td>
+  <td><a href="06_research_baseline.html">06</a>, <a href="07_teacher_data.html">07</a></td>
+</tr>
+<tr>
+  <td>Used in the tutorial</td>
+  <td><a href="../11_read_the_failures_first/index.html">Day 11 · Read the failures first</a>, <a href="../12_be_the_judge/index.html">Day 12 · Be the judge: label fifty answers</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The results under the cells are from our own run on 2026-12-22, so you can read this notebook without running anything. To run it: <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/14_answer_keys.ipynb">open it in Google Colab</a>. <a href="../experiments.html">All experiments</a></p>
+<h2>The grade was wrong</h2>
+<p>An automatic grade decides which conversations become training data, what is rewarded, and who wins the exam. We had read 41 answers it had failed, and about half of them were <em>right</em>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Question</th>
+  <th>The answer</th>
+  <th>Why it failed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Amazon's stock-based compensation in 2022</td>
+  <td>$19,621 million, as in the reference</td>
+  <td>the reference also has “<strong>Page 36</strong>” and “<strong>Page 61</strong>” in bold</td>
+</tr>
+<tr>
+  <td>Disney's revenue for a full year at the current rate</td>
+  <td>$98.76 billion, as in the reference</td>
+  <td>the reference mentions last year's $91.36 billion</td>
+</tr>
+<tr>
+  <td>American Express against its 10% target</td>
+  <td>−200 basis points, as in the reference</td>
+  <td>three growth rates from the background were missing</td>
+</tr>
+</tbody>
+</table></div>
+<p>The grade demanded <em>every</em> bold number of the reference. And it passed answers it could not judge at all: one reference had only the name of an accounting rule in bold.</p>
+<p>Two repairs:</p>
+<ol>
+<li><strong>A page number is not an amount.</strong> Days, page numbers and section numbers are skipped; that is code with tests.</li>
+<li><strong>An answer key.</strong> A model reads question and reference once and writes down the final figures. Code checks that they really stand in the reference, and from then on code does all the marking, always in the same way.</li>
+</ol>
+<h2>1. Code, data, packages</h2>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"USE_HUB_KERNELS"</span><span class="p">,</span> <span class="s2">"NO"</span><span class="p">)</span>  <span class="c1"># no kernels fetched from the Hub at run time; same setup as the local tests</span>
+
+<span class="n">LOCAL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_HOME"</span><span class="p">)</span>  <span class="c1"># set it, and TRADEASSIST_DATA_HOME, to work on your own machine</span>
+<span class="n">REPO</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">LOCAL</span> <span class="ow">or</span> <span class="s2">"/content/tradeassist-sim"</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">REPO</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>  <span class="c1"># a fresh Colab machine: get the code</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"clone"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"https://github.com/xinglin-li/ai-agent-engineer-tutorial"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">REPO</span><span class="p">)],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">DATA</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"TRADEASSIST_DATA_HOME"</span><span class="p">,</span> <span class="s2">"/content/tradeassist-sim-data"</span><span class="p">))</span>  <span class="c1"># a folder on your Drive survives the session</span>
+<span class="n">DB</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"research"</span> <span class="o">/</span> <span class="s2">"research.duckdb"</span>
+<span class="n">FA</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"raw"</span> <span class="o">/</span> <span class="s2">"finance-agents"</span>
+<span class="n">RUNS</span> <span class="o">=</span> <span class="n">DATA</span> <span class="o">/</span> <span class="s2">"runs"</span>
+<span class="n">RUNS</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">DB</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/content/drive"</span><span class="p">):</span>  <span class="c1"># DuckDB reads randomly; a mounted Drive is slow at that</span>
+    <span class="n">local_db</span> <span class="o">=</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s2">"/content/research.duckdb"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">local_db</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">or</span> <span class="n">local_db</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span> <span class="o">!=</span> <span class="n">DB</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_size</span><span class="p">:</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">DB</span><span class="p">,</span> <span class="n">local_db</span><span class="p">)</span>
+    <span class="n">DB</span> <span class="o">=</span> <span class="n">local_db</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">DB</span><span class="o">.</span><span class="n">exists</span><span class="p">(),</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">RUNS</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.json*"</span><span class="p">))])</span></pre></div><div class=out><pre>True ['06-grades.jsonl', '06-heldout-nemotron-ids.json', '06-judge-calibration.jsonl', '06-manifest.json', '06-muse-glimmer-1.5-fp8-low.jsonl', '06-qwen3.5-4b.jsonl', '07-injection-texts.jsonl', '07-manifest.json', '07-r</pre></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="err">!</span><span class="n">uv</span> <span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">system</span> <span class="o">-</span><span class="n">q</span> <span class="o">--</span><span class="n">reinstall</span><span class="o">-</span><span class="n">package</span> <span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span> <span class="n">vllm</span><span class="o">==</span><span class="mf">0.35.0</span> <span class="n">flash</span><span class="o">-</span><span class="n">linear</span><span class="o">-</span><span class="n">attention</span> <span class="o">/</span><span class="n">content</span><span class="o">/</span><span class="n">tradeassist</span><span class="o">-</span><span class="n">sim</span></pre></div></div><div class="cell"><details><summary><span lang="en">80 lines of code</span><span lang="zh-CN">80 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">md</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
+
+<span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
+<span class="c1"># installed copy of the package that predates the registry module.</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"14_answer_keys.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"d0d513a7f1a7ac8e9e5e99edebdaf17f75dbaaaa8d23e598211e9403dd6feedd"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
+<span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
+<span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>
+             <span class="s2">"flash-linear-attention"</span><span class="p">,</span> <span class="s2">"tradeassist-sim"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hf_revision</span><span class="p">(</span><span class="n">repo_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The Hugging Face commit the files of `repo_id` come from (the snapshot folder is named after it)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot_download</span>
+
+    <span class="k">return</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">snapshot_download</span><span class="p">(</span><span class="n">repo_id</span><span class="p">,</span> <span class="n">allow_patterns</span><span class="o">=</span><span class="p">[</span><span class="s2">"config.json"</span><span class="p">]))</span><span class="o">.</span><span class="n">name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">data_entry</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A data file as a recipe records it: name, SHA-256, rows (lines)."""</span>
+    <span class="n">h</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(),</span> <span class="mi">0</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+            <span class="n">rows</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span> <span class="s2">"rows"</span><span class="p">:</span> <span class="n">rows</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">file_entry</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A binary file (a database, an archive): name and SHA-256."""</span>
+    <span class="n">h</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="nb">iter</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">),</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+            <span class="n">h</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">block</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">h</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">environment</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">libs</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">LIBRARIES</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">libs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">md</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">md</span><span class="o">.</span><span class="n">PackageNotFoundError</span><span class="p">:</span>
+            <span class="k">pass</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+        <span class="n">gpu</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">get_device_name</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"cpu"</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="n">gpu</span> <span class="o">=</span> <span class="s2">"unknown"</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"hardware"</span><span class="p">:</span> <span class="n">gpu</span><span class="p">,</span> <span class="s2">"libraries"</span><span class="p">:</span> <span class="n">libs</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"python"</span><span class="p">:</span> <span class="n">platform</span><span class="o">.</span><span class="n">python_version</span><span class="p">()}}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">recipe_id</span><span class="p">(</span><span class="n">recipe</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">recipe</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"created"</span><span class="p">,</span> <span class="s2">"recipe_id"</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_recipe</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""recipe.json next to a trained model's weights: what it was trained from, on what, how, and how it scored."""</span>
+    <span class="n">recipe</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"schema"</span><span class="p">:</span> <span class="s2">"tradeassist-recipe/1"</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">,</span> <span class="s2">"code_commit"</span><span class="p">:</span> <span class="n">CODE_COMMIT</span><span class="p">,</span> <span class="s2">"notebook"</span><span class="p">:</span> <span class="n">NOTEBOOK</span><span class="p">,</span>
+              <span class="o">**</span><span class="n">environment</span><span class="p">(),</span> <span class="s2">"created"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)}</span>
+    <span class="n">recipe</span><span class="p">[</span><span class="s2">"recipe_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">recipe_id</span><span class="p">(</span><span class="n">recipe</span><span class="p">)</span>
+    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span> <span class="s2">"recipe.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">recipe</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">recipe</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: recipe </span><span class="si">{</span><span class="n">recipe</span><span class="p">[</span><span class="s1">'recipe_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">recipe</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What a data-generation or evaluation run used and produced, for runs that train no model."""</span>
+    <span class="n">manifest</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"schema"</span><span class="p">:</span> <span class="s2">"tradeassist-manifest/1"</span><span class="p">,</span> <span class="o">**</span><span class="n">fields</span><span class="p">,</span> <span class="s2">"code_commit"</span><span class="p">:</span> <span class="n">CODE_COMMIT</span><span class="p">,</span> <span class="s2">"notebook"</span><span class="p">:</span> <span class="n">NOTEBOOK</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">environment</span><span class="p">(),</span> <span class="s2">"created"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(</span><span class="n">timespec</span><span class="o">=</span><span class="s2">"seconds"</span><span class="p">)}</span>
+    <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"manifest written:"</span><span class="p">,</span> <span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">manifest</span></pre></div></details></div><div class="cell"><details><summary><span lang="en">53 lines of code</span><span lang="zh-CN">53 行代码</span></summary><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">gc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">vllm_chat_model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.answer_keys</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_key</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_nemotron_rl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.evaluate</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunRecord</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.grade</span><span class="w"> </span><span class="kn">import</span> <span class="n">REFERENCE_PROMPT</span><span class="p">,</span> <span class="n">ChatCorrectnessJudge</span><span class="p">,</span> <span class="n">judge_agreement</span><span class="p">,</span> <span class="n">key_numbers</span><span class="p">,</span> <span class="n">numeric_match</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research.sft</span><span class="w"> </span><span class="kn">import</span> <span class="n">select_sft</span><span class="p">,</span> <span class="n">sft_example</span>
+
+<span class="n">NO_MM</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"--limit-mm-per-prompt"</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"image"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"video"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"audio"</span><span class="p">:</span> <span class="mi">0</span><span class="p">})]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">extra</span><span class="p">,</span> <span class="n">max_len</span><span class="p">,</span> <span class="n">util</span><span class="p">):</span>
+    <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">empty_cache</span><span class="p">()</span>
+    <span class="n">free</span><span class="p">,</span> <span class="n">total</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">mem_get_info</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">free</span> <span class="o">&lt;</span> <span class="n">util</span> <span class="o">*</span> <span class="n">total</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vLLM wants </span><span class="si">{</span><span class="n">util</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB but </span><span class="si">{</span><span class="n">free</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB is free"</span><span class="p">)</span>
+    <span class="n">log</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"/content/vllm-</span><span class="si">{</span><span class="n">repo</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">.log"</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">([</span><span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"serve"</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="s2">"--max-model-len"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">max_len</span><span class="p">),</span> <span class="s2">"--gpu-memory-utilization"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">util</span><span class="p">),</span> <span class="o">*</span><span class="n">extra</span><span class="p">],</span>
+                            <span class="n">stdout</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">log</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">),</span> <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">STDOUT</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="s2">"http://localhost:8000/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+            <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="mi">1500</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="n">log</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()[</span><span class="o">-</span><span class="mi">4000</span><span class="p">:])</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> did not start"</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> ready after </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> s"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">proc</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="n">proc</span><span class="p">):</span>
+    <span class="n">proc</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">kill</span><span class="p">()</span>
+        <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span></pre></div></details></div><h2>2. The answers to be marked</h2>
+<p>Every answer from notebooks 06 and 07. The questions built from reported figures keep their marks: code wrote those references, and they contain nothing but the result.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">TASKS</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">:</span> <span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">load_nemotron_rl</span><span class="p">(</span><span class="n">FA</span> <span class="o">/</span> <span class="s2">"nemotron-rl-finance"</span> <span class="o">/</span> <span class="s2">"train.jsonl"</span><span class="p">,</span> <span class="n">difficulty</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)}</span>
+<span class="n">FILES</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">RUNS</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.jsonl"</span><span class="p">)</span> <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(06-(qwen|muse)|07-(teacher|student)-runs|10-qwen).*"</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+<span class="n">answers</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FILES</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span> <span class="ow">in</span> <span class="n">TASKS</span><span class="p">:</span>
+            <span class="n">answers</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"file"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"task_id"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">model</span><span class="p">,</span> <span class="s2">"answer"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">,</span> <span class="s2">"submitted"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">submitted</span><span class="p">})</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">answers</span><span class="p">)</span>
+<span class="n">pool</span><span class="p">[</span><span class="s2">"answered"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">answer</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">""</span>
+<span class="n">asked</span> <span class="o">=</span> <span class="p">[</span><span class="n">TASKS</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">task_id</span><span class="p">))]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">asked</span><span class="p">),</span> <span class="s2">"tasks"</span><span class="p">)</span>
+<span class="n">pool</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"file"</span><span class="p">)</span><span class="o">.</span><span class="n">answered</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"size"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">])</span></pre></div><div class=out><pre>712 tasks</pre><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>size</th>
+      <th>sum</th>
+    </tr>
+    <tr>
+      <th>file</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>06-muse-glimmer-1.5-fp8-low.jsonl</th>
+      <td>100</td>
+      <td>77</td>
+    </tr>
+    <tr>
+      <th>06-qwen3.5-4b.jsonl</th>
+      <td>100</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <th>07-student-runs.jsonl</th>
+      <td>612</td>
+      <td>324</td>
+    </tr>
+    <tr>
+      <th>07-teacher-runs.jsonl</th>
+      <td>612</td>
+      <td>495</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><h2>3. The key, then a second opinion</h2>
+<p>The same model does two different jobs. First it writes the key, <em>without seeing any answer</em>. Then it judges each answer against the full reference. That second job catches what a list of figures cannot: “beat by 3%” and “missed by 3%” contain the same number.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">JUDGE</span> <span class="o">=</span> <span class="s2">"google/gemma-4-31B-it-qat-w4a16-ct"</span>
+<span class="n">keys_path</span><span class="p">,</span> <span class="n">verdicts_path</span> <span class="o">=</span> <span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"14-answer-keys.jsonl"</span><span class="p">,</span> <span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"14-judge-verdicts.jsonl"</span>
+<span class="n">proc</span> <span class="o">=</span> <span class="n">serve</span><span class="p">(</span><span class="n">JUDGE</span><span class="p">,</span> <span class="n">NO_MM</span><span class="p">,</span> <span class="n">max_len</span><span class="o">=</span><span class="mi">16384</span><span class="p">,</span> <span class="n">util</span><span class="o">=</span><span class="mf">0.90</span><span class="p">)</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">vllm_chat_model</span><span class="p">(</span><span class="s2">"http://localhost:8000/v1"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">JUDGE</span><span class="p">,</span> <span class="n">thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="n">extract_key</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">question</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">expected</span><span class="p">),</span> <span class="n">asked</span><span class="p">))</span>
+    <span class="n">keys_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">:</span> <span class="n">v</span><span class="p">,</span> <span class="s2">"reply"</span><span class="p">:</span> <span class="n">reply</span><span class="p">})</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+                                 <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">reply</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">found</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">asked</span><span class="p">)</span><span class="si">}</span><span class="s2"> keys in </span><span class="si">{</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+    <span class="n">judge</span> <span class="o">=</span> <span class="n">ChatCorrectnessJudge</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">REFERENCE_PROMPT</span><span class="p">)</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span> <span class="k">as</span> <span class="n">ex</span><span class="p">:</span>
+        <span class="n">read</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ex</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">judge</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">TASKS</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">]</span><span class="o">.</span><span class="n">question</span><span class="p">,</span> <span class="p">[</span><span class="n">TASKS</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">]</span><span class="o">.</span><span class="n">expected</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">),</span> <span class="n">pool</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">answered</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> answers judged in </span><span class="si">{</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="n">stop</span><span class="p">(</span><span class="n">proc</span><span class="p">)</span>
+<span class="n">pool</span><span class="p">[</span><span class="s2">"judge"</span><span class="p">],</span> <span class="n">pool</span><span class="p">[</span><span class="s2">"judge_reply"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">ok</span> <span class="k">for</span> <span class="n">ok</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">read</span><span class="p">],</span> <span class="p">[</span><span class="n">reply</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">reply</span> <span class="ow">in</span> <span class="n">read</span><span class="p">]</span>
+<span class="n">KEYS</span> <span class="o">=</span> <span class="p">{</span><span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">found</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"questions without a numeric key:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="ow">not</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">KEYS</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s2">"question"</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">question</span><span class="p">[:</span><span class="mi">110</span><span class="p">],</span> <span class="s2">"key"</span><span class="p">:</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">KEYS</span><span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">task_id</span><span class="p">])</span> <span class="ow">or</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"reference bold numbers"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">key_numbers</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">expected</span><span class="p">))}</span>
+              <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">asked</span><span class="p">[:</span><span class="mi">12</span><span class="p">]])</span></pre></div><div class=out><pre>google/gemma-4-31B-it-qat-w4a16-ct ready after 100 s
+712 keys in 6.0 min
+917 answers judged in 12.9 min
+questions without a numeric key: 215</pre><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>question</th>
+      <th>key</th>
+      <th>reference bold numbers</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Are there any adjustments to GAAP earnings men...</td>
+      <td>none</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Did 3M Company (NYSE:MMM) beat or miss its 22....</td>
+      <td>90 basis points</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Project the potential tax deduction loss for P...</td>
+      <td>$253,424.85</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Estimate the leverage increase for Best Buy Co...</td>
+      <td>0.44x</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>How did external factors such as foreign excha...</td>
+      <td>none</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>How does the reduction in Commercial Paper out...</td>
+      <td>none</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>How did the conversion of redeemable convertib...</td>
+      <td>$557.85 million</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Did The Home Depot (NYSE:HD) beat or miss its ...</td>
+      <td>missed by 1.33%</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Compare the corporate governance structures re...</td>
+      <td>none</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>What percentage of the total Property, Plant, ...</td>
+      <td>79.69%</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>What is the sum of the principal amounts for t...</td>
+      <td>$1,500,000,000; $522,750,000; 2.87</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Estimate the annual interest expense burden fo...</td>
+      <td>$63,848,750.00; $58,978,750.00</td>
+      <td>7</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><h2>4. The old grade, the new grade, the judge</h2>
+<p>Where the new grade and the judge disagree, read the answers. The judge's sentence says what it saw.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">matches</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">answer</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="ow">and</span> <span class="n">numeric_match</span><span class="p">(</span><span class="n">expected</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span> <span class="o">==</span> <span class="mf">1.0</span>
+
+
+<span class="n">pool</span><span class="p">[</span><span class="s2">"has_key"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">KEYS</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">task_id</span><span class="p">]</span>
+<span class="n">pool</span><span class="p">[</span><span class="s2">"old"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">matches</span><span class="p">(</span><span class="n">TASKS</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">]</span><span class="o">.</span><span class="n">expected</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()]</span>
+<span class="n">pool</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">bool</span><span class="p">(</span><span class="n">KEYS</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">])</span> <span class="ow">and</span> <span class="n">matches</span><span class="p">(</span><span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">**"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">KEYS</span><span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">]),</span> <span class="n">r</span><span class="o">.</span><span class="n">answer</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()]</span>
+<span class="n">pool</span><span class="p">[</span><span class="s2">"right"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pool</span><span class="o">.</span><span class="n">judge</span> <span class="o">&amp;</span> <span class="n">pool</span><span class="o">.</span><span class="n">key</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">has_key</span><span class="p">,</span> <span class="n">pool</span><span class="o">.</span><span class="n">old</span><span class="p">)</span>  <span class="c1"># without a key, the old and stricter grade</span>
+<span class="n">verdicts_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">pool</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"answer"</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"records"</span><span class="p">)))</span>
+<span class="n">graded</span> <span class="o">=</span> <span class="n">pool</span><span class="p">[</span><span class="n">pool</span><span class="o">.</span><span class="n">has_key</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">graded</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"file"</span><span class="p">)[[</span><span class="s2">"old"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">,</span> <span class="s2">"judge"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">graded</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"file"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()))</span>
+<span class="n">answered</span> <span class="o">=</span> <span class="n">graded</span><span class="p">[</span><span class="n">graded</span><span class="o">.</span><span class="n">answered</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"old"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">judge_agreement</span><span class="p">(</span><span class="n">answered</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">answered</span><span class="o">.</span><span class="n">judge</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> against the judge, </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'n'</span><span class="p">]</span><span class="si">}</span><span class="s2"> answered: agreement </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'accuracy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, kappa </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'kappa'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> "</span>
+          <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'kappa_ci'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">a</span><span class="p">[</span><span class="s1">'kappa_ci'</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="n">differ</span> <span class="o">=</span> <span class="n">answered</span><span class="p">[</span><span class="n">answered</span><span class="o">.</span><span class="n">key</span> <span class="o">!=</span> <span class="n">answered</span><span class="o">.</span><span class="n">judge</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">differ</span><span class="p">),</span> <span class="s2">"disagreements between key and judge"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_colwidth"</span><span class="p">,</span> <span class="mi">220</span><span class="p">)</span>
+<span class="n">differ</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="p">[</span><span class="n">KEYS</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">differ</span><span class="o">.</span><span class="n">task_id</span><span class="p">])</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">differ</span><span class="p">)),</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)[[</span><span class="s2">"key"</span><span class="p">,</span> <span class="s2">"judge"</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">,</span> <span class="s2">"judge_reply"</span><span class="p">]]</span></pre></div><div class=out><pre>                                     old    key  judge  right    n
+file
+06-muse-glimmer-1.5-fp8-low.jsonl  0.532  0.688  0.623  0.623   77
+06-qwen3.5-4b.jsonl                0.078  0.117  0.104  0.104   77
+07-student-runs.jsonl              0.198  0.321  0.286  0.279  420
+07-teacher-runs.jsonl              0.429  0.598  0.581  0.550  420
+old against the judge, 628 answered: agreement 0.742, kappa 0.49 (0.42 to 0.55)
+key against the judge, 628 answered: agreement 0.904, kappa 0.78 (0.72 to 0.83)
+60 disagreements between key and judge</pre><div>
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>key</th>
+      <th>judge</th>
+      <th>values</th>
+      <th>judge_reply</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>806</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[$66,047,674, 5 months]</td>
+      <td>INCORRECT\n\nThe answer to check correctly identifies the FedEx total, but it fails to provide the 5-month salary forfeiture period for Fox Corporation, incorrectly claiming that the company was acquired and no filin...</td>
+    </tr>
+    <tr>
+      <th>994</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[57.82%]</td>
+      <td>INCORRECT. While the percentage increase is correct, the answer to check incorrectly claims that no filing dated November 27, 2019 exists, whereas the reference answer identifies it as a Form 8-K signed by Rohan Weer...</td>
+    </tr>
+    <tr>
+      <th>1417</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[0.00x, 32.96x, 134.81x, 154.09x]</td>
+      <td>INCORRECT. The answer to check includes a calculation for Fiscal 2022 annual compensation (179.16x) which was not requested by the question, and while it reaches the correct results for FY2020, FY2021, and the FY2022...</td>
+    </tr>
+    <tr>
+      <th>856</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[6.88 years]</td>
+      <td>INCORRECT\n\nThe answer to check calculates a time span of 6.83 years based on month-endpoints, whereas the reference answer identifies specific filing dates (January 8, 2019, and November 24, 2025) to arrive at 6.88...</td>
+    </tr>
+    <tr>
+      <th>326</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[232,905 shares, 0 shares]</td>
+      <td>INCORRECT. The answer to check fails to identify that The Trade Desk repurchased 0 shares, incorrectly stating that the information was unavailable and that a comparison could not be made.</td>
+    </tr>
+    <tr>
+      <th>77</th>
+      <td>True</td>
+      <td>False</td>
+      <td>[$9,622,555]</td>
+      <td>INCORRECT. The answer to check provides a total of $10,875,000 based on base-salary rates, whereas the reference answer provides the actual compensation paid of $9,622,555.</td>
+    </tr>
+    <tr>
+      <th>991</th>
+      <td>False</td>
+      <td>True</td>
+      <td>[$41,718,178]</td>
+      <td>CORRECT\n\nThe answer to check reaches the same final result as the reference answer, correctly identifying that CVS's pension risk is a minor, legacy executive obligation while Alphabet's content moderation risk is ...</td>
+    </tr>
+    <tr>
+      <th>1416</th>
+      <td>False</td>
+      <td>True</td>
+      <td>[$48,750,000, $10,000,000, $38,750,000, 4.88x]</td>
+      <td>CORRECT\n\nThe answer to check reaches the same final results as the reference answer, correctly calculating the annual interest expense ($48.75 million), the equity awards ($10 million), and the difference ($38.75 m...</td>
+    </tr>
+    <tr>
+      <th>1058</th>
+      <td>False</td>
+      <td>True</td>
+      <td>[$6.6 billion, $1.17 billion]</td>
+      <td>CORRECT\n\nThe answer reaches the same final result as the reference, concluding that Kraft Heinz's activities resulted in positive, predictable cash inflows and debt reduction, while 3M's litigation represents a hig...</td>
+    </tr>
+    <tr>
+      <th>710</th>
+      <td>False</td>
+      <td>True</td>
+      <td>[$150 million]</td>
+      <td>CORRECT. The answer accurately identifies the two-part financial commitment structure (upfront tuition and reimbursement for books/fees) for the specified period.</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div><p><strong>How to read it.</strong> <code>old</code> failed 57% of the large model's training runs, <code>key</code> only 40%. Nobody had become better; we had measured wrongly. Agreement with the judge rose from 74% to 90%.</p>
+<h2>5. The training data, second version</h2>
+<p>The same conversations as before, marked again. One is kept if the key is found <strong>and</strong> the judge agrees. A wrong example teaches a wrong habit, so here both have to say yes.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">right</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">pool</span><span class="p">[</span><span class="n">pool</span><span class="o">.</span><span class="n">file</span> <span class="o">==</span> <span class="s2">"07-teacher-runs.jsonl"</span><span class="p">]</span><span class="o">.</span><span class="n">itertuples</span><span class="p">()</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">right</span><span class="p">}</span>
+<span class="n">before</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"07-sft.jsonl"</span><span class="p">)]</span>
+<span class="n">xbrl_kept</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">[</span><span class="s2">"task_id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">before</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"xbrl"</span><span class="p">}</span>
+<span class="n">teacher</span> <span class="o">=</span> <span class="p">[</span><span class="n">RunRecord</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">))</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"07-teacher-runs.jsonl"</span><span class="p">)]</span>
+<span class="n">kept</span> <span class="o">=</span> <span class="n">select_sft</span><span class="p">([(</span><span class="n">r</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span> <span class="ow">in</span> <span class="n">right</span> <span class="ow">or</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span> <span class="ow">in</span> <span class="n">xbrl_kept</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">teacher</span><span class="p">])</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"07-sft-v2.jsonl"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">task_id</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="o">**</span><span class="n">sft_example</span><span class="p">(</span><span class="n">r</span><span class="p">)})</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">ids</span><span class="p">,</span> <span class="n">old_ids</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="o">.</span><span class="n">task_id</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">},</span> <span class="p">{</span><span class="n">e</span><span class="p">[</span><span class="s2">"task_id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">before</span><span class="p">}</span>
+<span class="n">RESULTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"grades"</span><span class="p">:</span> <span class="n">graded</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"file"</span><span class="p">)[[</span><span class="s2">"old"</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">,</span> <span class="s2">"judge"</span><span class="p">,</span> <span class="s2">"right"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="s2">"index"</span><span class="p">),</span>
+           <span class="s2">"tasks"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">asked</span><span class="p">),</span> <span class="s2">"without_key"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="ow">not</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">KEYS</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
+           <span class="s2">"sft"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"v1"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">old_ids</span><span class="p">),</span> <span class="s2">"v2"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="s2">"new"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span> <span class="o">-</span> <span class="n">old_ids</span><span class="p">),</span> <span class="s2">"gone"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">old_ids</span> <span class="o">-</span> <span class="n">ids</span><span class="p">)}}</span>
+<span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"14-results.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">RESULTS</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">RESULTS</span><span class="p">[</span><span class="s2">"sft"</span><span class="p">])</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">r</span><span class="o">.</span><span class="n">source</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">])</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span></pre></div><div class=out><pre>{'v1': 1052, 'v2': 1111, 'new': 74, 'gone': 15}</pre><pre>xbrl           844
+nemotron-rl    267
+Name: count, dtype: int64</pre></div></div><p><strong>How to read it.</strong> 74 conversations came in that had been thrown away before, and 15 went out that should never have been in.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">write_manifest</span><span class="p">(</span>
+    <span class="n">RUNS</span> <span class="o">/</span> <span class="s2">"14-manifest.json"</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"answer keys and grades"</span><span class="p">,</span>
+    <span class="n">models</span><span class="o">=</span><span class="p">{</span><span class="s2">"judge"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"repo"</span><span class="p">:</span> <span class="n">JUDGE</span><span class="p">,</span> <span class="s2">"revision"</span><span class="p">:</span> <span class="n">hf_revision</span><span class="p">(</span><span class="n">JUDGE</span><span class="p">),</span> <span class="s2">"thinking"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"max_model_len"</span><span class="p">:</span> <span class="mi">16384</span><span class="p">}},</span>
+    <span class="n">serving</span><span class="o">=</span><span class="p">{</span><span class="s2">"vllm"</span><span class="p">:</span> <span class="s2">"0.35.0"</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">},</span>
+    <span class="n">inputs</span><span class="o">=</span><span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">FA</span> <span class="o">/</span> <span class="s2">"nemotron-rl-finance"</span> <span class="o">/</span> <span class="s2">"train.jsonl"</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">FILES</span><span class="p">],</span>
+    <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="n">data_entry</span><span class="p">(</span><span class="n">RUNS</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"14-answer-keys.jsonl"</span><span class="p">,</span> <span class="s2">"14-judge-verdicts.jsonl"</span><span class="p">,</span> <span class="s2">"07-sft-v2.jsonl"</span><span class="p">)],</span>
+    <span class="n">results</span><span class="o">=</span><span class="n">RESULTS</span><span class="p">,</span>
+<span class="p">)</span></pre></div><div class=out><pre>manifest written: 14-manifest.json</pre><pre>{'schema': 'tradeassist-manifest/1',
+ 'kind': 'answer keys and grades',
+ 'models': {'judge': {'repo': 'google/gemma-4-31B-it-qat-w4a16-ct',
+   'revision': '52f3f65bc7a02d555763bc923bd1d9094898219d',
+   'thinking': False,
+   'max_model_len': 16384}},
+ 'serving': {'vllm': '0.35.0', 'temperature': 0.0},
+ 'inputs': [{'file': 'train.jsonl',
+   'sha256': '7911900f170d35a3ddd121a4fc61ec672bfe10f29dd6f1629b75dda6aea2427b',
+   'rows': 10084},
+  {'file': '06-muse-glimmer-1.5-fp8-low.jsonl',
+   'sha256': '5072ed9fbb61c2671ba5af693dd320774486a187a1e36a3ca9d8930ed7bda73b',
+   'rows': 305},
+  {'file': '06-qwen3.5-4b.jsonl',
+   'sha256': 'cee89e8b42c5294be9ffcb81b860a03dfc7f5b45dc14bebf59e77ca2e2bb72b5',
+   'rows': 305},
+  {'file': '07-student-runs.jsonl',
+   'sha256': '1b0c85701c7f6a8f5fe0200a5f84e5958321e73793de1ece8dc09ab8a1336ea0',
+   'rows': 1512},
+  {'file': '07-teacher-runs.jsonl',
+   'sha256': '45b6ac9a242ec0d7444d461240959e939a90ffbce4271de34e2493c9e92ffc24',
+   'rows': 1512}],
+ 'outputs': [{'file': '14-answer-keys.jsonl',
+   'sha256': '4060433023c57a49c7cff312f97a9eb1982a28ad4ab471dc2327e7c41b69eb9e',
+   'rows': 712},
+  {'file': '14-judge-verdicts.jsonl',
+   'sha256': '55c838d841efa60367a9f8f5d9b09e84a92774dc912785f45d93e5030ce4f762',
+   'rows': 1424},
+  {'file': '07-sft-v2.jsonl',
+   'sha256': '2af594ab5c840caf9cc8a6e106e9c9bb2861d3f7f3f19c9b34fc5eacfc59d7c4',
+   'rows': 1111}],
+ 'results': {'grades': {'06-muse-glimmer-1.5-fp8-low.jsonl': {'old': 0.5325,
+    'key': 0.6883,
+    'judge': 0.6234,
+    'right': 0.6234},
+   '06-qwen3.5-4b.jsonl': {'old': 0.0779,
+    'key': 0.1169,
+    'judge': 0.1039,
+    'right': 0.1039},
+   '07-student-runs.jsonl': {'old': 0.1976,
+    'key': 0.3214,
+    'judge': 0.2857,
+    'right': 0.2786},
+   '07-teacher-runs.jsonl': {'old': 0.4286,
+    'key': 0.5976,
+    'judge': 0.581,
+    'right': 0.55}},
+  'tasks': 712,
+  'without_key': 215,
+  'sft': {'v1': 1052, 'v2': 1111, 'new': 74, 'gone': 15}},
+ 'code_commit': 'cbb9712b8fb037da35f769e35f25ad6a0ea4f59c',
+ 'notebook': {'file': '14_answer_keys.ipynb',
+  'cells_sha256': '3ca990955a20bf9383e8eb455a81ea339aded8c47d75d0f707a171473663d424'},
+ 'hardware': 'NVIDIA A100-SXM4-40GB',
+ 'libraries': {'torch': '2.14.0',
+  'transformers': '5.24.1',
+  'peft': '0.22.0',
+  'sentence-transformers': '5.7.0',
+  'vllm': '0.35.0',
+  'datasets': '5.0.1',
+  'accelerate': '1.16.0',
+  'flash-linear-attention': '0.6.2',
+  'tradeassist-sim': '0.0.1',
+  'python': '3.13.18'},
+ 'created': '2026-12-22T06:03:54+00:00'}</pre></div></div><h2>What follows from this</h2>
+<ul>
+<li>Whatever gives the marks makes mistakes, and nobody notices until somebody reads the failures one by one.</li>
+<li>Let a model do the <em>reading</em> once, where you can check its work. Let code do the <em>marking</em>.</li>
+<li>When the grade changes, everything built on it has to be done again: training data, rewards, reports. That is why the files carry a version number.</li>
+</ul>
+</article><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</script>
+</main>
+<script>const WORDS={};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

@@ -1,7 +1,9 @@
-"""Notebooks stay valid: every code cell parses once shell (!) and magic (%) lines are removed."""
+"""The experiments stay valid: their code parses, their results are saved, and each keeps the parts its question needs."""
 
 import ast
+import hashlib
 import json
+import re
 from pathlib import Path
 
 NOTEBOOKS = sorted(Path("notebooks").glob("*.ipynb"))
@@ -36,12 +38,44 @@ def test_first_notebook_covers_the_lesson() -> None:
         assert needle in text, needle
 
 
-def test_notebooks_are_saved_without_outputs() -> None:
+def test_an_experiment_is_saved_with_the_results_of_our_run_or_says_that_there_are_none() -> None:
     for path in NOTEBOOKS:
-        for cell in _cells(path):
-            if cell["cell_type"] == "code":
-                assert cell.get("outputs") == [], path.name
-                assert cell.get("execution_count") is None, path.name
+        cells = _cells(path)
+        outputs = [o for c in cells if c["cell_type"] == "code" for o in c["outputs"]]  # type: ignore[attr-defined]
+        if "Our run is not finished yet" in _source(cells[0]):
+            assert outputs == [], path.name
+            continue
+        assert "from our own run" in _source(cells[0]), path.name
+        assert outputs, path.name
+        assert not [o for o in outputs if o["output_type"] == "error"], path.name
+
+
+def test_the_results_name_nobody_and_no_folder_of_our_computers() -> None:
+    private = re.compile(r"[A-Z]:\\\\|/Users/\w|/home/\w|\b[\w.+-]+@(?!v?\d)[\w-]+\.(?:com|org|net)\b|\bhf_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9]{20,}")
+    for path in NOTEBOOKS:
+        found = private.findall(path.read_text(encoding="utf-8"))
+        assert found == [], path.name
+
+
+def test_the_fingerprint_in_a_recipe_is_the_one_of_the_notebook() -> None:
+    """A recipe names the notebook that made a model by a hash of all its other cells. Whoever edits a cell renews it."""
+    checked = 0
+    for path in NOTEBOOKS:
+        cells = _cells(path)
+        own = [c for c in cells if '"cells_sha256": "' in _source(c)]
+        if own:
+            checked += 1
+            digest = hashlib.sha256("\n\0".join(_source(c) for c in cells if c is not own[0]).encode()).hexdigest()
+            assert digest in _source(own[0]), path.name
+    assert checked >= 15
+
+
+def test_everybody_can_start_an_experiment() -> None:
+    """The first cells fetch the public repository. They must not need a private Drive folder."""
+    for path in NOTEBOOKS:
+        code = "\n".join(_source(c) for c in _cells(path) if c["cell_type"] == "code")
+        assert '"git", "clone"' in code, path.name
+        assert "drive.mount" not in code, path.name
 
 
 def test_second_notebook_covers_the_lesson() -> None:

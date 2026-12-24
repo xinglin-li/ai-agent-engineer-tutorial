@@ -31,7 +31,7 @@ DAY = Day(
             """
 ## The situation
 
-The product is live, with a small model that you run yourself and a large one that you rent. Today you live through three weeks. Each begins with somebody saying something reasonable that turns out to be only half true.
+The product is live, with a small model that you run yourself and a large one that you rent. Today you live through three cases. Each begins with somebody saying something reasonable that turns out to be only half true.
 
 ## Part 1 · “Just use the big model for everything”
 
@@ -42,7 +42,7 @@ There is a way between: a {{cascade}}. The small model answers first. If its ans
             """
 ## 场景
 
-产品上线了，用一个自己跑的小模型，和一个租来的大模型。今天一口气过三个星期，每个星期都从一句很有道理、其实只对了一半的话开始。
+产品上线了，用一个自己跑的小模型，和一个租来的大模型。今天要过三关，每一关都从一句很有道理、其实只对了一半的话开始。
 
 ## 第一部分 · “全用大模型不就行了”
 
@@ -77,12 +77,12 @@ table(["«what the program sees|程序看得见的»", "«questions|几道题»"
 """),
         md(
             """
-The first sign is the best: with a figure from nowhere, asking the large model doubles the right answers. The red line is a surprise: where the small model gave up entirely, the large one found nothing either. There it is better to tell the customer at once than to spend money.
+The first sign is the best: with a figure from nowhere, asking the large model doubles the right answers. The red line is a surprise: where the small model handed in nothing at all, the large one had no right answer either. There it is better to tell the customer at once than to spend money.
 
 What does it come to?
 """,
             """
-第一个信号最值钱：有来历不明的数，转给大模型，答对的翻一倍。红色那行让人意外：小模型彻底放弃的题，大模型也一道没答出来。这种不如直接告诉客户找不到，别再花钱。
+第一个信号最值钱：有来历不明的数，转给大模型，答对的翻一倍。红色那行让人意外：小模型一个字都没交的题，大模型也一道没答对。这种不如直接告诉客户找不到，别再花钱。
 
 合起来算算账：
 """,
@@ -110,6 +110,7 @@ for name, way in ways.items():
     ok, seconds, tokens = zip(*[way(pair) for pair in pairs])                # «from 177 triples to three lists|177 个三元组，变成三个列表»
     typical = sorted(seconds)[len(seconds) // 2]
     rows.append([name, f"{mean(ok):.0%}", f"{sum(tokens) / 1e6:.1f}", f"{typical:.0f}"])
+print("«questions passed on to the large model|转给大模型的题»:", sum(pass_on(pair) for pair in pairs), "/", len(pairs))
 table(["", "«right|答对»", "«tokens of the large model, millions|大模型的 token，百万»", "«typical wait, seconds|一般等几秒»"], rows, ["", "good", ""])
 """),
         md(
@@ -151,28 +152,28 @@ table(head, rows, ["", "bad", "good"])
 """),
         md(
             """
-(62% on a normal day is poor. Part 3 explains why; here only the difference matters.)
+(62% on a normal day is poor. You will find out why in part 3; here only the difference matters.)
 
 Look at the last column of the red line. The conversations are **faster** on the bad day! Failing takes no time. Whoever has only a speed gauge on the wall sees the best day of the month, while every second customer is thrown out.
 
 Two things to remember:
 
 - {{retry|Trying again}} does not help when capacity is missing. It adds requests to a queue that is already too long. It is right for a short hiccup, with growing pauses.
-- {{failover|Switching at once}} to a second provider kept every single conversation as good as normal. It has to be prepared before the bad day.
+- {{failover|Switching at once}} to a second provider: not one conversation broke off, and as many customers were served as on a normal day. It has to be prepared before the bad day.
 
 ### Thursday: everything returns 200
 
 The model server gets an upgrade in the night. In the morning each request succeeds: status 200, no errors, normal speed. Then the first customers write.
 """,
             """
-（平常日子也只有 62%，偏低。原因在第三部分，这里只看差别。）
+（平常日子也只有 62%，低得可疑。原因到第三部分就清楚了，这里只看差别。）
 
-看红色那行的最后一列。出事那天，对话反而**更快**了！失败是不花时间的。墙上要是只挂着一个速度表，看到的是这个月最顺的一天，而每两位客户就有一位被踢了出去。
+看红色那行的最后一列。出事那天，对话反而**更快**了！失败是不花时间的。墙上要是只挂着一个速度表，看到的是这个月最顺的一天，而每两位客户，就有一位聊到一半断了线。
 
 两个教训：
 
 - 容量不够的时候，{{retry|重试}}没有用，只是往已经太长的队伍里再加人。它适合偶尔的抖动，而且间隔要越来越长。
-- {{failover|马上切换}}到第二家，每一段对话都和平时一样好。不过要在出事之前就准备好。
+- {{failover|马上切换}}到第二家：对话一段都没断，办成事的客户和平时一样多。不过要在出事之前就准备好。
 
 ### 周四：全都返回 200
 
@@ -246,16 +247,16 @@ table(["", "«customers who got what they wanted|办成了事的客户»", "«dr
 """),
         md(
             """
-The second line is a disaster: 91 people who had only asked a question were shown an order. In all its training examples every answer had been a tool call. It had never seen somebody simply being answered. **Its own exam had covered only research, and it had passed.**
+The second line is a disaster, and it is the 62% of part 2: those days ran with exactly this model. 91 people who had only asked a question were shown an order. In all its training examples every answer had been a tool call. It had never seen somebody simply being answered. **Its own exam had covered only research, and it had passed.**
 
-So it was trained again, with product conversations mixed in, and the {{release-check}} now covers both jobs: at most 5 points worse than before, at the bad end of the range. Result: −0.3 points [−1.9, +1.4]. Passed.
+So it was trained again, with product conversations mixed in, and the {{release-check}} now covers both jobs: at most 5 points worse than before, even at the bad end of the range in which the true change probably lies. Result: −0.3 points, range [−1.9, +1.4]. Passed.
 
 Would you release it? First sort the conversations by *how the customer asked*, and look for wordings that always worked before and never work now:
 """,
             """
-第二行是灾难：91 个只是来问问题的人，看到了一张买卖单。训练用的例子里，每个回答都是工具调用，它从来没见过“客户问一句、答一句”是什么样。**它自己的考试只考了研究，它过了。**
+第二行是灾难，第二部分那个 62% 就是它：那几天跑的正是这个模型。91 个只是来问问题的人，看到的是一张订单草稿。训练用的例子里，每个回答都是工具调用，它从来没见过“客户问一句、答一句”是什么样。**它自己的考试只考了研究，它过了。**
 
-于是把产品里的对话混进去重新训练，{{release-check|上线检查}}也改成两样都考：就算取区间最差的那头，也不能比以前差 5 个点以上。结果：−0.3 个点 [−1.9, +1.4]。过了。
+于是把产品里的对话混进去重新训练，{{release-check|上线检查}}也改成两样都考：真正的变化大概落在一个区间里，就算取最差的那头，也不能比以前差 5 个点以上。结果：−0.3 个点，区间 [−1.9, +1.4]。过了。
 
 你会让它上线吗？先按**客户怎么问的**把对话分堆，找出以前次次都行、现在次次都不行的问法：
 """,
@@ -295,7 +296,7 @@ for name in ("before training", "trained on both"):
             """
 “px” is short for *price*. The new version reads it as “buy”. Four conversations of 360, invisible in an average that moved by 0.3 points, and for those customers it is wrong every time. This is what looking at {{slice|slices}} is for.
 
-What was done in the end? Neither. The two jobs were kept apart: the server holds one base model and lays the {{adapter}} over it only for research requests. Research keeps its gain, trading stays as it was.
+What was done in the end? Neither. The two jobs were kept apart: the server holds the original model once and lays the {{adapter}} over it only for research requests. Research keeps its gain, trading stays as it was.
 
 ## In a real company
 
@@ -312,7 +313,7 @@ The provider's capacity is back, and the bill arrives. You want to pass on fewer
             """
 “px” 是 price（价格）的缩写，新版本把它当成了“买”。360 段对话里只有 4 段，平均分只动了 0.3 个点，根本看不出来；可对这几位客户来说，每次都是错的。按{{slice|切片}}去看，就是为了这个。
 
-最后怎么办的？两个都没用。两份工作分开：服务器上只放一个底座模型，只有研究类的请求才盖上{{adapter|适配器}}。研究保住了进步，下单和以前一样。
+最后怎么办的？两个都没采用。两份工作分开：服务器上只放一个原来的模型，只有研究类的请求才盖上{{adapter|适配器}}。研究保住了进步，下单和以前一样。
 
 ## 真公司里是什么样
 

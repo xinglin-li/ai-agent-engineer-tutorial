@@ -1,42 +1,45 @@
-# TradeAssist：把一个 AI agent 真的跑在线上，是什么体验
+# 当 AI Agent 工程师的第一个月
 
-[English](README.md)
+[English](README.md) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
 
-**一门在自己电脑上就能学的课。** 我们给一个券商的 app 做了一个 AI 助手，让模拟的客户来用，故意弄坏，再修好。每一段对话、每一行日志、每一个错误的回答、每一次实验，都留着。16 课里，你就拿这些记录来干活，像这种公司里的工程师，在一个普通的周一早上那样。
+[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-先看其中一条。客户打了 `px SPY`，这是交易员的简写，意思是“SPY 现在什么价？”
+**一门模拟上班的教程。**你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分一夜之间掉了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，然后告诉团队你发现了什么。
 
-| 版本 | 平均成绩 | 客户得到什么 |
+会基础的 Python，有台笔记本就行。不需要显卡，不用注册账号，不用 API key，也不用懂机器学习。
+
+[![教程的首页](docs/images/home.zh-CN.png)](days/index.html)
+
+## 先尝一口
+
+客户打了 `px SPY`。这是交易员的简写，意思是“SPY 现在什么价？”
+
+| 版本 | 办成事的客户 | 这位客户得到什么 |
 |---|---|---|
-| 旧版 | 360 位客户，办成 351 位 | “The current price of SPY is $600.00.”（报了价格） |
-| 新版 | 360 位客户，办成 350 位 | 一张买 1 股 SPY 的单子 |
+| 旧版 | 360 位里 351 位 | “The current price of SPY is $600.00.”（报了价格） |
+| 新版 | 360 位里 350 位 | 一张买 1 股 SPY 的单子 |
 
-平均分几乎没动，可对这位客户来说，新版次次都错。怎么才能抢在客户前面发现它？这是第 16 课。
-
-![一段对话，拆成 14 个被记下来的步骤](docs/images/trace.zh-CN.png)
-
-*第 1 课的数据网页：助手把一句话变成一张待确认的单子，这中间系统记下的全部东西。*
+平均分几乎没动，新版眼看就要上线。可对这位客户来说，它次次都错。怎样才能抢在他找上门之前，先把他找出来？这是[第 19 天](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)的事。
 
 ## 开始
 
-你需要一台电脑，和一点基础的 Python（函数、列表、字典）。**不需要**显卡，不需要注册任何账号，也不需要懂机器学习。
+**只想读。**就在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
 
-1. 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)。它会替你下载合适的 Python 和所有的包。
-2. 打开终端：
+**读得更舒服。**把文件拿到自己电脑上（`git clone`，或者点绿色的 *Code* 按钮 → *Download ZIP*），双击 `days/index.html`。内容一样，另外还能：点一下带虚线的词就有解释，放大看每一天的数据，翻必背卡片，给学完的日子打勾。什么都不用装。
+
+**自己跑，自己改。**装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
 
 ```
-git clone https://github.com/xinglin-li/tradeassist-sim
-cd tradeassist-sim
-uv run --group lessons jupyter lab lessons/01_one_conversation/lesson.zh-CN.ipynb
+git clone https://github.com/xinglin-li/ai-agent-engineer-tutorial
+cd ai-agent-engineer-tutorial
+uv run --group days jupyter lab days/01_one_conversation/day01.zh-CN.ipynb
 ```
 
-第一次启动要下载包，得等几分钟。浏览器会打开第一课，按 **Shift + Enter** 运行一格，跳到下一格。
+第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。
 
-**只想先看看？** `git clone` 以后，双击打开 `lessons/index.html`。每一课有一页，直接给你看真实的数据，中英文都有；带虚线的词，点一下就有解释。这样看不用装任何东西。也可以直接在 GitHub 上读每一课，运行结果都存在里面。
+## 这一个月
 
-## 课程
-
-第 1 到 5 课按顺序来，后面的挑感兴趣的学。
+第一周按顺序来，后面的挑感兴趣的学。
 
 <!-- days: written by scripts/days/build.py -->
 
@@ -48,6 +51,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 |---|---|---|---|
 | 1 | [一次对话：从一句话到一张单](days/01_one_conversation/day01.zh-CN.ipynb) | 跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。 | 45 |
 | 2 | [自己手写一个 agent](days/02_write_the_loop_yourself/day02.zh-CN.ipynb) | 不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。 | 60 |
+| 3 | [在自己电脑上跑一个真模型](days/03_a_real_model/day03.zh-CN.ipynb) | 加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。 | 70 |
 | 4 | [接上别的团队的工具：MCP](days/04_another_teams_tools/day04.zh-CN.ipynb) | 把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。 | 60 |
 | 5 | [一天的客户：看板看到的，和真正发生的](days/05_a_day_of_customers/day05.zh-CN.ipynb) | 从两边看同一个交易日，把看板数错的那些会话找出来。 | 50 |
 
@@ -82,63 +86,81 @@ agent 是什么做的，一个真的产品怎么搭起来。
 | 天 | | 做什么 | 分钟 |
 |---|---|---|---|
 | 16 | [有人在文件里藏了指令](days/16_instructions_in_a_filing/day16.zh-CN.ipynb) | 假设模型已经被彻底骗了，看看还有什么能保护客户。 | 55 |
-| 17 | [下单下到一半，进程死了](days/17_the_process_dies/day17.zh-CN.ipynb) | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | 50 |
+| 17 | [下单下到一半，程序死了](days/17_the_process_dies/day17.zh-CN.ipynb) | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | 50 |
 | 18 | [转人工的客户变多了](days/18_more_customers_want_a_person/day18.zh-CN.ipynb) | 报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。 | 50 |
 | 19 | [模型厂商出事的一天，和一次看着没问题的上线](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb) | 跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。 | 60 |
+| 20 | 一个 agent，还是好几个？ | 正在写 | |
 
 <!-- /days -->
 
-每一课都是同样的走法：先给一个场景，认识会碰到的词，看真实的数据，用代码一步步解决，再说真公司里怎么做，留一处让你自己改，最后是几道带答案的题。
+### 每一天是这样过的
 
-所有的技术词都在[名词表](docs/glossary.zh-CN.md)里，用大白话解释，各配一个这个项目里的例子。
+| 来了一条消息 | 先看真实的数据 | 把要紧的记住 |
+|---|---|---|
+| [![同事发来的消息](docs/images/inbox.zh-CN.png)](days/17_the_process_dies/day17.zh-CN.ipynb) | [![一段对话里被记下来的每一步](docs/images/data.zh-CN.png)](days/01_one_conversation/data.html) | [![一张必背卡片](docs/images/card.zh-CN.png)](docs/must-know.zh-CN.md) |
 
-## 这个产品做什么
+1. **收件箱。**同事想要什么，用他们自己的话说。
+2. **今天会遇到的词**，用大白话解释；还有你没见过的 Python 写法。
+3. **真实的数据。**一段对话、一份日志、一份年报、一个错误的答案。先看，再算。
+4. **代码**，一小步一小步来，每一步下面就是结果。
+5. **真公司里是什么样。**不是教程的时候，有哪些不同。
+6. **轮到你了。**先改一处，再自己写一段。有个小检查会告诉你写对没有，参考答案折叠在下面。
+7. **明天站会上怎么说。**几句话说不清楚，就是还没弄懂。
+8. **必背。**每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
 
-TradeAssist 替券商的客户做两件事：
-
-- **接单。** “买 10 股 NVDA”会变成一张草稿。客户看过、点了确认，普通的代码才去检查限额，然后买入。模型没有“买”这个工具，所以不管谁对它说什么，它都买不了。
-- **查公司。** “Lowe's 2023 年收入涨了多少？”它去搜上市公司交给美国证监会（SEC）的报告，打开对的那份，找到那一段，算出来，连出处一起回答。
-
-各个部分怎么配合，有一张图：[docs/how-it-works.zh-CN.md](docs/how-it-works.zh-CN.md)。
-
-### 哪些是真的，哪些是编的
+## 哪些是真的，哪些是编的
 
 | 真的 | 编的 |
 |---|---|
-| 模型，和它们给出的每一个回答；公司的报告；理财论坛上大家问的问题；所有量出来的时间、分数和花费 | 客户、公司、账户和股价；出事的那几天，是故意弄出来的 |
+| 模型，以及它们给出的每一个回答 | 客户、公司、账户，还有你的同事 |
+| 公司财报，都是正式提交给美国证监会（SEC）的 | 股价 |
+| 财经论坛上真人提的问题 | 那些倒霉的日子：是我们故意弄出来的 |
+| 所有量出来的时间、分数、费用 | |
 
-每一课开头都写着，这一课的数据哪些是真的，哪些是编的。
+每一天的开头都写明，当天的数据哪些是真、哪些是编。结果都不是编的：它们来自 [23 个大实验](notebooks/README.zh-CN.md)，在租来的显卡上跑的。那些实验也都在这里，连打印出来的东西一起。
 
-## 做出来的结果
+## 都发现了什么
 
-| 问题 | 答案 | 哪一课 |
+这些你会自己发现。要是现在只有一分钟：
+
+| 问题 | 答案 | 哪一天 |
 |---|---|---|
-| 先改工具，还是先换更好的模型？ | 先改工具。修好工具，一个小模型 177 道题从答对 21 道变成 109 道；之后再训练，117 道。 | [9](lessons/09_read_the_failures_first/lesson.zh-CN.ipynb) |
-| 用哪个程序读 PDF，有关系吗？ | 有。最简单的那个，表格里只有 64% 的行还是完整的；好一点的，99%。 | [3](lessons/03_is_the_answer_in_there/lesson.zh-CN.ipynb) |
-| 找到的证据更多，回答就更对吗？ | 几乎没有。找到证据的题从 81% 升到 95%，答对的从 48% 到 49%，时间却慢了将近六倍。 | [6](lessons/06_520_ways_to_search/lesson.zh-CN.ipynb) |
-| 模型里每个数从 16 位压到 4 位，会变笨吗？ | 量不出来：640 道题答对 560，原来是 557。同一个模型问两遍，自己就有 11 道不一样。 | [12](lessons/12_a_smaller_cheaper_model/lesson.zh-CN.ipynb) |
-| 把长对话的旧内容砍掉，能省钱吗？ | 不能。答对的更少，花的钱反而是 1.5 到 2.1 倍。 | [12](lessons/12_a_smaller_cheaper_model/lesson.zh-CN.ipynb) |
-| 训练来做研究的模型，能不能也接单？ | 不能：360 位客户只办成 225 位，原来是 351 位。一台服务器做两份工作可以，只要每个请求用自己的那个版本。 | [16](lessons/16_a_bad_day_at_the_provider/lesson.zh-CN.ipynb) |
-| 文件里的一句话，能混进助手的记忆吗？ | 有个很流行的现成记忆系统，后来对 40 位客户里的 30 位，把它当成客户自己的愿望说了出来。会检查“这是谁说的”的那种，一位都没有。 | [8](lessons/08_a_memory_nobody_asked_for/lesson.zh-CN.ipynb) |
-| 只改了评委的说明，会怎样？ | 435 个一字未改的回答，18 个换了结论，其中 14 个变好。分数涨了，其实什么都没变好。 | [11](lessons/11_the_score_went_up/lesson.zh-CN.ipynb) |
+| 该换工具，还是换模型？ | 先修工具。把报错写清楚、加一次提醒，同一个小模型 177 道题就从答对 21 道升到 109 道；之后再训练，117 道。 | [11](days/11_read_the_failures_first/day11.zh-CN.ipynb) |
+| 更新、更大的模型，就更好吗？ | 对我们来说不是。同一家公司出的，更新更大的那个，我们 12 道考题只对 4 道，旧的对 11 道。把说明写得“更清楚”，旧的反而掉到 9 道。 | [3](days/03_a_real_model/day03.zh-CN.ipynb) |
+| 用哪个程序读 PDF，有区别吗？ | 有。最简单的那个，只有 64% 的表格行保持完整；好一点的，99%。 | [6](days/06_is_the_answer_in_there/day06.zh-CN.ipynb) |
+| 证据给得越多，答案就越好吗？ | 几乎没有。找到证据的题从 81% 升到 95%，时间要将近六倍，答对的只从 48% 升到 49%。 | [9](days/09_ways_to_search/day09.zh-CN.ipynb) |
+| 文档里的一句话，会不会溜进助手的记忆？ | 会。一个流行的现成记忆库，对 40 位客户里的 30 位，把那句话当成了客户自己的愿望。会核对“这话是谁说的”的那一个，一次都没上当。 | [10](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb) |
+| 质量分涨了，产品变好了吗？ | 也许只是评委变了。给评委的说明缩短以后，435 个**一字未改**的答案里，有 14 个从不过关变成了过关。 | [13](days/13_the_score_went_up/day13.zh-CN.ipynb) |
+| 模型的数字从 16 位存成 4 位，会变笨吗？ | 量不出来：640 道题，对 560 道和 557 道。同一个模型问两遍，本来就有 11 道不一样。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |
+| 把长对话的旧内容删掉，省钱吗？ | 不省。答对的变少，花费是 1.5 到 2.1 倍。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |
+| 为做研究训练过的模型，还会接单吗？ | 它忘了：360 位客户，办成事的从 351 位掉到 225 位。 | [19](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb) |
 
-这些数的误差有多大、怎么量的，都在下面那些大 notebook 里。
+## 你可能想问
 
-## 有显卡的话，再往下走
+**我的 Python 够用吗？**看得懂循环、函数、列表、字典，就够了。超出这些的写法，第一次出现的那天会讲，也都收在 [Python 小抄](docs/python.zh-CN.md)里。
 
-这些课用的数据，是 23 本更大的 [notebook](notebooks/README.zh-CN.md) 做出来的：给真实的报告建搜索、训练模型、跑实验。它们要租一块显卡（Google Colab 就行），一本要 15 分钟到 8 小时。学课程用不着它们。
+**要多久？**一天一小时左右，20 天。没人催你。
 
-## 东西都在哪
+**要显卡吗？**这 20 天不用。只有那些[大实验](notebooks/README.zh-CN.md)要，而实验是可以只读不跑的。
+
+**要 OpenAI 或 Anthropic 的 key 吗？**不要。多数日子用的是真模型留下的回答，或者一个小替身。第 3 天，会有一个真模型在你自己的处理器上跑起来。
+
+**教的是哪个框架？**先不用框架，手写一个 agent。产品本身用的是 [LangGraph](https://github.com/langchain-ai/langgraph)，到时候你说得出为什么。
+
+**学完能找到工作吗？**这个谁也不敢保证。但你会有二十个讲得清楚的案例：什么坏了，你怎么发现的，改了什么，又怎么知道真的变好了。
+
+## 什么在哪里
 
 | 文件夹 | |
 |---|---|
-| [`lessons/`](lessons) | 16 课、数据网页，和剪好的[小份数据](lessons/data/README.md) |
-| [`src/tradeassist/`](src/tradeassist) | 产品本身：对话流程、工具、券商、搜索、记忆、护栏，还有模拟器 |
-| [`notebooks/`](notebooks/README.zh-CN.md) | 23 个大实验 |
-| [`docs/`](docs) | [它是怎么工作的](docs/how-it-works.zh-CN.md)、[名词表](docs/glossary.zh-CN.md)、[模型是怎么选的](docs/model-selection.md)、[训练出来的模型的说明卡](docs/model-card-student.md)、[做完了什么，没做什么](docs/ROADMAP.md)（后三份是英文） |
-| [`tests/`](tests) | 三百多个测试；`uv run pytest` 几分钟跑完，不用任何模型 |
-| [`scripts/`](scripts) | 生成课程、下载数据、给训练好的模型登记版本 |
+| [`days/`](days) | 20 天：每天一本 notebook（中英文各一）、一个网页，还有一页放大看数据。小份的[数据样本](days/data/README.md) |
+| [`docs/`](docs) | [它是怎么工作的](docs/how-it-works.zh-CN.md) · [必背卡片](docs/must-know.zh-CN.md) · [名词表](docs/glossary.zh-CN.md) · [Python 小抄](docs/python.zh-CN.md) · [模型是怎么选的](docs/model-selection.md) · [做完了什么，还没做什么](docs/ROADMAP.zh-CN.md) |
+| [`src/tradeassist/`](src/tradeassist) | 产品本身：对话流程、工具、券商、搜索、记忆、防护，还有模拟的客户 |
+| [`notebooks/`](notebooks/README.zh-CN.md) | 23 个大实验，带着结果 |
+| [`tests/`](tests) | 三百多个测试；`uv run pytest` 几分钟跑完，不需要模型 |
+
+发现错误，或者有哪句话要读两遍才懂？请[告诉我们](CONTRIBUTING.md)。在这里，这两种都算 bug。
 
 ## 许可
 
-代码是 [MIT 许可](LICENSE)。样本里有几份公开数据集的片段，它们有自己的许可，其中一份不许商用，见 [lessons/data](lessons/data/README.md#licenses)。没有一条记录来自真实的客户。
+代码用 [MIT 许可](LICENSE)。数据样本里有几份公开数据集的片段，它们有各自的许可，其中一份只允许非商业用途：见 [days/data](days/data/README.md#licenses)。没有任何一条记录来自真实客户，这里的内容也都不是投资建议。

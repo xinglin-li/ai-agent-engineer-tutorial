@@ -64,7 +64,7 @@ In the first story, rolling back helps. In the second, it does nothing at all.
 The log says what each conversation was about. For each kind, two things: its share of all conversations, and how often it was handed over.
 """,
             """
-从 7.8% 到 11.7%。这是真的，碰巧不可能差这么多。
+从 7.8% 到 11.7%。这是真的，差这么多，不会是碰巧。
 
 **先别往下看**：写下**两个**完全不同的故事，都能产生这两个数。
 
@@ -110,6 +110,8 @@ How much of the 3.9 points does each explain? The change can be split exactly in
 
 - mix = change of its share × its average rate
 - rate = change of its rate × its average share
+
+(Average means: halfway between the two weeks. Only then do the two parts add up exactly to the change.)
 """,
             """
 变的不是一样，是两样：
@@ -121,6 +123,8 @@ How much of the 3.9 points does each explain? The change can be split exactly in
 
 - 占比的部分 = 占比的变化 × 平均的转人工率
 - 比率的部分 = 转人工率的变化 × 平均的占比
+
+（“平均”指两个星期的中间值。只有这样取，两部分加起来才正好等于总的变化。）
 """,
         ),
         code("""
@@ -169,12 +173,12 @@ print(per_day.to_string())
 """),
         md(
             """
-Now it is easy to see. `northbrook` is as always. `harbor` jumps from about 8% to nearly half, on **day 10**, the day on which `tools-v7` appears in the log. Harbor's orders are only one conversation in twenty; in the total they made just over one point. A fault that hits one firm hard is almost invisible in the average.
+Now it is easy to see. `northbrook` is as always. `harbor` jumps from about 8% to nearly half, on **day 10**, the day on which `tools-v7` appears in the log. Harbor sends one order in five, and its orders are only one conversation in twenty; in the total they made just over one point. A fault that hits one firm hard is almost invisible in the average.
 
 ## Step 3 · What do the customers of harbor run into?
 """,
             """
-现在一眼就看出来了。`northbrook` 和平时一样。`harbor` 从 8% 左右一下跳到将近一半，就在**第 10 天**，日志里 `tools-v7` 第一次出现的那天。harbor 的下单只占全部对话的二十分之一，在总数里只值一个点出头。一个故障把一家公司打得很惨，在平均数里却几乎看不见。
+现在一眼就看出来了。`northbrook` 和平时一样。`harbor` 从 8% 左右一下跳到将近一半，就在**第 10 天**，日志里 `tools-v7` 第一次出现的那天。harbor 的下单占所有下单的五分之一，占全部对话的二十分之一，对总数的影响只有一个点出头。一个故障把一家公司打得很惨，在平均数里却几乎看不见。
 
 ## 第 3 步 · harbor 的客户碰到了什么？
 """,
@@ -195,7 +199,7 @@ print(f"«the rate of the whole week would be|整个第 2 周的比率会是» {
 """),
         md(
             """
-“account rules missing”. The new version of the tools was released without harbor's rules, so nearly every order limit check there fails.
+“account rules missing”. The new version of the tools was released without harbor's own limits (how much one order may cost), so the check has nothing to compare with and passes the case to a person.
 
 **Your report, in three sentences**, before you open the example:
 
@@ -215,13 +219,14 @@ The last half-sentence is important. If you do not say it, on Tuesday someone wi
 | the reason stands in the log | only if somebody wrote it there. Good error messages are half of every investigation |
 | the version stands in each line | always write it down. Without that column, finding the cause would take a week |
 | repaired by going back | plus a test which would have stopped the release: run each firm's rules against the new version |
+| three sentences for the team | plus a *post-mortem* a few days later: a page on what happened, who was hit, why, and which test is new. Without names, because the aim is a better system and not a culprit |
 
 ## Change one thing
 
 Split by *firm* instead of by kind of request. Do mix and rate still have the same size? What does that tell you?
 """,
             """
-“account rules missing”（账户规则丢了）。新版工具发布的时候，没带上 harbor 的规则，所以那边几乎每次限额检查都过不了。
+“account rules missing”（账户规则丢了）。新版工具发布的时候，没带上 harbor 自己的限额（一张单最多能下多少钱），检查时没有东西可比，就转给了人工。
 
 **用三句话写你的报告**，写完再打开例子：
 
@@ -241,6 +246,7 @@ Split by *firm* instead of by kind of request. Do mix and rate still have the sa
 | 原因就写在日志里 | 前提是有人写进去。好的报错信息，等于查了一半 |
 | 每一行都写着版本 | 一定要记。没有这一列，得查上一个星期 |
 | 退回旧版就修好了 | 还要加一个本该拦住它的测试：每家公司的规则，都拿新版跑一遍 |
+| 三句话讲给团队听 | 几天以后再写一份**复盘**（post-mortem）：一页纸，写清楚发生了什么、影响了谁、为什么、新加了哪个测试。不点名，因为目的是把系统改好，不是找人背锅 |
 
 ## 你来改一处
 
@@ -291,12 +297,12 @@ Now everything seems to be “rate”. The same data, another story! The split o
         *exercise(
             (
                 """
-Next time you want the answer in a minute. Write `grew_most(log)`: which reason for a hand-off grew the most from week 1 to week 2?
+Next time you want to find this in a minute. Write `grew_most(log)`: which reason for a hand-off grew the most from week 1 to week 2?
 
 One way: keep the rows with `log["handed over"] == 1`, then `groupby(["reason", "week"]).size().unstack("week", fill_value=0)` gives a table with one row per reason and a column for each week. `x.idxmax()` is the name of the largest entry.
 """,
                 """
-下次你希望一分钟就查出来。写出 `grew_most(log)`：从第 1 周到第 2 周，哪个转人工的原因涨得最多？
+下次，你希望一分钟就能查出来。写出 `grew_most(log)`：从第 1 周到第 2 周，哪个转人工的原因涨得最多？
 
 一种做法：先留下 `log["handed over"] == 1` 的行，再用 `groupby(["reason", "week"]).size().unstack("week", fill_value=0)`，得到一张表，一行一个原因，一列一周。`x.idxmax()` 给出最大的那一项的名字。
 """,

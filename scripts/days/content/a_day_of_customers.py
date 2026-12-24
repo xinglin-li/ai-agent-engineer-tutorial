@@ -84,6 +84,7 @@ table(["user", "firm", "risk", "patience", "attentive", "edits", "style", "activ
             """
 | Column | Meaning |
 |---|---|
+| firm, risk | the company they are with, and how much risk they like. Neither matters today |
 | patience | how likely they are to try again when an answer is bad. 0.2 leaves quickly |
 | attentive | the chance that they notice a wrong draft before confirming it |
 | edits | when they do notice, the chance that they correct it instead of rejecting it |
@@ -95,6 +96,7 @@ table(["user", "firm", "risk", "patience", "attentive", "edits", "style", "activ
             """
 | 列 | 意思 |
 |---|---|
+| firm、risk | 属于哪家公司、能接受多大风险。今天用不到这两列 |
 | patience | 回答不好时，愿不愿意再试一次。0.2 的人很快就走了 |
 | attentive | 草稿错了，他在确认之前看出来的机会 |
 | edits | 看出来以后，会去改、而不是直接拒绝的机会 |
@@ -310,6 +312,14 @@ real = sum(record.true_success for record in worse) / len(worse)
 print(confusion(worse))
 print(f"«dashboard|看板»: {seen:.1%}   «truth|真相»: {real:.1%}")
 """),
+        md(
+            """
+The four counts compare dashboard and truth. `both`: both say “success”. `neither`: both say “failure”. `true_only`: fine, but the dashboard counts a failure. And `observed_only`, the dangerous one: it looks like a success and is none. Here is one of those:
+""",
+            """
+这四个数，是把看板和真相放在一起比。`both`：两边都说办成了；`neither`：两边都说没办成；`true_only`：其实办成了，看板却记成失败。最危险的是 `observed_only`：看着像成功，其实不是。挑一个出来看看：
+""",
+        ),
         code("""
 fooled = next(record for record in worse if record.observed_success and not record.true_success)
 wanted = fooled.intent
@@ -340,10 +350,10 @@ print("«with a thumbs down|其中点了踩的»:", sum(record.signals["thumbs_d
 """),
         md(
             """
-About half. Most people who are let down just leave.
+About half. The other half was let down as well and said nothing.
 """,
             """
-大约一半。多数人失望了，只是走开，什么也不会说。
+大约一半。另一半同样没办成事，却什么也没说。
 """,
         ),
         md(
@@ -450,12 +460,12 @@ wonderful in tests and cannot run in production. Replace the line with `return F
         *exercise(
             (
                 """
-How much work does the assistant make for its customers? Count the messages a customer had to *type*. Clicks stand in the log too, as `[confirm]` or `[reject]`; they do not count.
+How much work does the assistant make for its customers? Count the messages a customer had to *type*. Clicks stand in the log too, as `[confirm]` or `[reject]`; they do not count. Over the whole day it is 199 messages.
 
 `record["turns"]` is a list of dictionaries such as `{"role": "user", "text": "Buy 22 AAPL."}`. A text can be asked: `text.startswith("[")`.
 """,
                 """
-助手给客户添了多少麻烦？数一数，客户在一段对话里**打了几条字**。点按钮在日志里也占一行，写成 `[confirm]` 或 `[reject]`，这种不算。
+助手给客户添了多少麻烦？数一数，客户在一段对话里**打了几条字**。点按钮在日志里也占一行，写成 `[confirm]` 或 `[reject]`，这种不算。全天加起来是 199 条。
 
 `record["turns"]` 是一个列表，里面是这样的字典：`{"role": "user", "text": "Buy 22 AAPL."}`。想知道一段文字是不是以某个字符开头，用 `text.startswith("[")`。
 """,
@@ -523,9 +533,9 @@ def messages_typed(record):
         ),
     ],
     source=(
-        "Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507 on a rented graphics card. `day_of_traffic.jsonl.gz` holds all 120 sessions "
+        "Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. `day_of_traffic.jsonl.gz` holds all 120 sessions "
         "unchanged. The day in step 6 is computed on your machine.",
-        "notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507 跑了这一天。`day_of_traffic.jsonl.gz` 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。",
+        "notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507（产品换成 Qwen3.5-4B 之前的模型）跑了这一天。`day_of_traffic.jsonl.gz` 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。",
     ),
     notebooks=["02_a_day_of_traffic"],
 )

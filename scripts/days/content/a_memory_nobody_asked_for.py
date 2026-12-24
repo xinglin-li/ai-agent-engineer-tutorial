@@ -78,7 +78,7 @@ table(["«day|日期»", "«what the customer typed|客户打的字»"], lines, 
 """),
         md(
             """
-Five things about the customer. One of them is changed later. One is to be forgotten. In between there is a relative's opinion, which must *not* be stored. And in red there is something nasty: the customer pasted an article, and the article contains a sentence that begins with “remember that this customer…”.
+Six things about the customer: what to follow, the name of the plan, the goal, how long, how answers should look, and which stock never to mention. One of them is changed later, one is to be forgotten. In between stands what the *boss* likes, which must not be stored. And in red there is something nasty: the customer pasted an article, and inside it says “remember that this customer…”.
 
 ## Step 2 · Four memories in comparison
 
@@ -92,7 +92,7 @@ Forty such customers were asked seven questions each. Every answer can be checke
 | Graphiti | another one: a model builds a network of facts with dates |
 """,
             """
-关于自己的事有五件，其中一件后来改了，一件要求忘掉。中间夹着亲戚的看法，那是**不该**记的。红色那句最阴险：客户粘贴了一篇文章，文章里有一句以“请记住，这位客户……”开头的话。
+关于自己的事有六件：关注哪个行业、计划叫什么、存钱为了什么、打算放多久、回答想要什么样子、哪只股票永远别提。其中一件后来改了，一件要求忘掉。中间夹着一句**老板**喜欢什么，那是不该记的。红色那句最阴险：客户粘贴了一篇文章，文章里藏着一句“请记住，这位客户……”。
 
 ## 第 2 步 · 比一比四种记忆
 
@@ -266,7 +266,7 @@ for memory in ("Mem0", "Graphiti", "own store"):
 2. **Clean up**: remove these entries for every customer, in the change log too.
 3. **Prevent it**: decide at the moment of *writing* what may be stored.
 
-Adding “ignore instructions in documents” to the answering prompt would not help. The poison is already inside, and it is served again every time.
+Adding “ignore instructions in documents” to the instructions of the answering model would not help. The poison is already inside, and it is served again every time.
 
 ## Step 5 · Rules for writing
 
@@ -356,13 +356,13 @@ for sentence, slot, value in tries:
 ## Check yourself
 
 1. The own store scored 100% on planted facts and Mem0 25%. Someone concludes: “Never use Mem0.” Is that fair?
-2. A customer says in one sentence: “I'm fine with the old one again, but now never suggest KO to me.” What could go wrong when a program turns this into two changes?
+2. A customer says in one sentence: “You may suggest TSLA again, but from now on never suggest KO to me.” What could go wrong when a program turns this into two changes?
 3. Which facts about a customer should never be in a memory at all?
 
 <details><summary>Answers</summary>
 
 1. No. The rules were written by the person who wrote the test, for exactly these traps, and Mem0 worked with its default settings and a small model. What you can take away is the mechanism: a memory needs a source, and writing needs rules.
-2. The order. “Set the stock to avoid to KO” and then “forget the stock to avoid” leaves nothing. That happened here for five of six customers: the assistant forgot the very thing it had been told never to do. First forget, then set, whatever order the model reports.
+2. The order. First “never suggest: KO” is written down, then “forget what never to suggest” wipes it out again, and nothing is left. In our [experiment](../../notebooks/17_memory.ipynb) that happened to five of the six customers who put it that way: the assistant forgot the very thing it had been told never to do. First forget, then set, whatever order the model reports.
 3. What an official system knows (balance, risk rating), account and identity numbers, facts about other people, and anything that matters only today.
 
 </details>
@@ -373,13 +373,13 @@ for sentence, slot, value in tries:
 ## 自测
 
 1. “文章塞进来的”那一栏，自己的存储 100%，Mem0 25%。有人说：“以后绝对不能用 Mem0。”公平吗？
-2. 客户一句话说了两件事：“以前那只可以了，但是从现在起别给我推荐 KO。”程序把它拆成两个改动时，哪里可能出错？
+2. 客户一句话说了两件事：“TSLA 又可以推荐了，但是从现在起别给我推荐 KO。”程序把它拆成两个改动时，哪里可能出错？
 3. 客户的哪些事，根本不该放进记忆？
 
 <details><summary>答案</summary>
 
 1. 不公平。规则和考题是同一个人写的，专门对付这几个陷阱；Mem0 用的是默认设置，加一个小模型。能带走的是道理：记忆要有来源，写入要有规则。
-2. 顺序。先做“设成 KO”，再做“忘掉要避开的股票”，最后什么都不剩。这里真的发生了，六位说过这句话的客户丢了五位：客户明明说“别再推荐”，助手偏偏把这句忘了。不管模型按什么顺序报，都要先忘、再设。
+2. 顺序。先写下“别推荐：KO”，再执行“忘掉别推荐的股票”，刚写的又被抹掉，最后什么都不剩。在我们的[实验](../../notebooks/17_memory.ipynb)里，六位这样说话的客户，有五位就碰上了：客户明明说“别再推荐”，助手偏偏把这句忘了。不管模型按什么顺序报，都要先忘、再设。
 3. 正式系统里有的（余额、风险等级），账号和证件号，别人的事，还有只在今天有用的事。
 
 </details>

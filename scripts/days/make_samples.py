@@ -41,6 +41,27 @@ def jsonl(path: Path) -> list[Any]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
+@maker("a_real_model")
+def small_model(data: Path) -> None:
+    """Day 3: tokens and chances from another machine, the prompt and the three exams from the recorded notebook."""
+    cells = json.loads((Path(__file__).parent / "recorded" / "a_real_model.en.json").read_text(encoding="utf-8"))
+
+    def printed(needle: str) -> str:
+        cell = next(c for c in cells if needle in c["source"])
+        return "\n".join("".join(o.get("text") or o["data"]["text/plain"]) for o in cell["outputs"])
+
+    names: dict[str, Any] = {}
+    exec(next(c["source"] for c in cells if "def take_exam" in c["source"]).split("def take_exam")[0], names)  # our own list of questions
+    exam = [{"question": q, "expected": f"{e[0]} {', '.join(e[1].values())}".strip() if e else "no tool"} for q, e in names["exam"]]
+    for who, needle in (("older", "mark(first_texts)"), ("newer", "parser=read_newer_calls"), ("longer", "take_exam(LONGER)")):
+        rows = [line.split(" | ", 2) for line in printed(needle).splitlines() if line.count(" | ") >= 2][1:]
+        for x, (question, mark, text) in zip(exam, rows, strict=True):
+            assert question == x["question"]
+            x[who] = {"right": mark == "✓", "text": text.strip()}
+    tokens = json.loads((data / "runs" / "small-model-tokens.json").read_text(encoding="utf-8"))
+    write("small_model.json", {**tokens, "prompt": printed("def as_text").split("\ntokens:")[0].strip(), "exam": exam})
+
+
 @maker("one_conversation")
 def one_conversation(data: Path) -> None:
     """One turn of the real model, from the trace store notebook 02 saved."""
