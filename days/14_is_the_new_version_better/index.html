@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 14 · Is the new version really better? Testing on live customers</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="Day 14 · Is the new version really better? Testing on live customers" data-zh="第 14 天 · 新版真的更好吗？在真实客户身上做实验">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../13_the_score_went_up/index.html">← 13</a><a href="../15_a_smaller_cheaper_model/index.html">15 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><article lang="en"><h1>Day 14 · Is the new version really better? Testing on live customers</h1>
+<p><strong>Run an experiment whose true result you know, and see which ways of reading it find effects that are not there.</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Week 3</th>
+  <th>Time</th>
+  <th>You need</th>
+  <th>Real or invented?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Is it any good?</td>
+  <td>about 55 minutes</td>
+  <td>a laptop; no GPU, no account</td>
+  <td>The customers are simulated, on purpose: only then do you know the true answer and can check the method</td>
+</tr>
+</tbody>
+</table>
+<h2>Your inbox this morning</h2>
+<blockquote>
+<p><strong>Sofia · product</strong>   9:00</p>
+<p>The experiment has run for two weeks: <strong>15,830 conversations</strong>! That is a lot. So, is the new version better?</p>
+</blockquote>
+<blockquote>
+<p><strong>Mei · team lead</strong>   9:06</p>
+<p>How many <em>customers</em> are that? And please check first whether the coin was fair.</p>
+</blockquote>
+<h2>Words you will meet</h2>
+<table>
+<thead>
+<tr>
+  <th>Word</th>
+  <th>What it means</th>
+  <th>In this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="ab-test">A/B test</span></td>
+  <td>Customers are split at random; one half gets the new version, the other the old one, at the same time.</td>
+  <td>2,000 users, about 15,800 sessions.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="standard-error">standard error</span></td>
+  <td>How far an average would typically move if you collected the data again.</td>
+  <td>The 95% interval is the average plus or minus about two of them.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="confidence-interval">95% interval</span></td>
+  <td>The range the true difference probably lies in. If it includes zero, “no difference” is still possible.</td>
+  <td>+4.5 points [−1.1, +10.2]: probably better, not proven.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="false-alarm">false alarm</span></td>
+  <td>A test says “something changed” when nothing did.</td>
+  <td>A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="srm">sample ratio mismatch</span></td>
+  <td>The two halves of an experiment are not the size they should be. Something is broken; read no result.</td>
+  <td>9,512 against 10,071: the new version crashed before it could write its log.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span></td>
+  <td>Using what you knew about each customer before the experiment to take out part of the noise.</td>
+  <td>It cut the variance by 16% here: free, but no miracle.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="shadow">shadow mode</span></td>
+  <td>The new version runs next to the old one on real traffic, but nobody sees its answers.</td>
+  <td>Finds crashes and wrong drafts. Cannot show how customers would react.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="canary">gradual rollout (canary)</span></td>
+  <td>Give the new version to 5% of customers, then to more, and stop when a safety number gets worse.</td>
+  <td>Stop when wrong drafts are surely more than half a point worse.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="percentile">p50 and p95</span></td>
+  <td>Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.</td>
+  <td>p50 4 seconds, p95 26 seconds.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="fair-queue">fair queue</span></td>
+  <td>A waiting line that takes turns between customers, so one big customer cannot fill it.</td>
+  <td>A burst of 100 requests: others wait 2.2 seconds instead of 61.</td>
+</tr>
+</tbody>
+</table>
+<h2>The situation</h2>
+<p>A new version has passed every test in the laboratory. Real customers behave differently, so it is tried on them: half get the new version, half keep the old one, chosen at random. That is an <span class="word" role="button" tabindex="0" data-w="ab-test">A/B test</span>. After two weeks you compare.</p>
+<p>It sounds simple. The trouble is that experiments <em>always</em> show a difference, because chance does. Today's traffic is invented, with a known truth. So we can ask a question that is impossible in real life: <strong>how often does our method see an effect when there is none?</strong></p>
+<h2>Step 1 · The data</h2>
+<p>2,000 customers, two weeks.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">table</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">people</span><span class="o">=</span><span class="mi">2000</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An invented experiment. Each customer succeeds at a rate of their own; most come a few times, some very often."""</span>
+    <span class="c1"># one success rate per customer, mostly between 0.4 and 0.9</span>
+    <span class="n">skill</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">people</span><span class="p">)</span>
+    <span class="n">sessions</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">negative_binomial</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="n">people</span><span class="p">)</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">skill</span><span class="p">)</span> <span class="o">/</span> <span class="mi">20</span>                   <span class="c1"># success rate in the month before the experiment</span>
+    <span class="c1"># a coin for each customer: True means the new version</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">people</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span>
+    <span class="n">good</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">skill</span> <span class="o">+</span> <span class="n">effect</span> <span class="o">*</span> <span class="n">new</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span>                      <span class="c1"># four arrays with 2,000 entries each</span>
+
+<span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">busiest_tenth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">sessions</span><span class="p">)[</span><span class="o">-</span><span class="mi">200</span><span class="p">:]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">sessions</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sessions</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> sessions; the busiest tenth of the customers made </span><span class="si">{</span><span class="n">busiest_tenth</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">sessions</span><span class="p">)</span>                               <span class="c1"># numbers of the customers, the busiest first</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">order</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="o">*</span><span class="n">order</span><span class="p">[</span><span class="mi">1000</span><span class="p">:</span><span class="mi">1003</span><span class="p">]]:</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="sa">f</span><span class="s2">"u-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">04</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"new"</span> <span class="k">if</span> <span class="n">new</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"old"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sessions</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">good</span><span class="p">[</span><span class="n">i</span><span class="p">])])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"customer"</span><span class="p">,</span> <span class="s2">"version"</span><span class="p">,</span> <span class="s2">"sessions"</span><span class="p">,</span> <span class="s2">"successful"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"look"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">""</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span></pre></div><div class=out><pre>15,830 sessions; the busiest tenth of the customers made 38%</pre><table><thead><tr><th></th><th>customer</th><th>version</th><th>sessions</th><th>successful</th></tr></thead><tbody><tr><td><span class="dot look"></span></td><td>u-0357</td><td>old</td><td>72</td><td>42</td></tr><tr><td><span class="dot look"></span></td><td>u-1735</td><td>new</td><td>72</td><td>28</td></tr><tr><td><span class="dot look"></span></td><td>u-1687</td><td>old</td><td>69</td><td>37</td></tr><tr><td></td><td>u-0876</td><td>new</td><td>4</td><td>4</td></tr><tr><td></td><td>u-0580</td><td>old</td><td>4</td><td>2</td></tr><tr><td></td><td>u-0910</td><td>new</td><td>4</td><td>3</td></tr></tbody></table></div></div><p>Note the yellow customers. A few people come fifty times or more, most come a few times.</p>
+<h2>Step 2 · The most common mistake</h2>
+<p>In the log, each <em>session</em> is one line. So it is natural to count lines: “15,830 observations!” But fifty sessions of the same person are not fifty independent opinions. Here both ways of calculating, on an experiment in which <strong>nothing was changed</strong>:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">by_session</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Wrong: treats every session as if it came from somebody else."""</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">good</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                      <span class="c1"># success rate with the new version</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">good</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                    <span class="c1"># ~new: those with the old version</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">error</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rate</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Success rate of a group, and how far it would move with other customers of the same kind."""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">good</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="c1"># how far each customer is above or below the average</span>
+    <span class="n">surplus</span> <span class="o">=</span> <span class="n">good</span> <span class="o">-</span> <span class="n">r</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="k">return</span> <span class="n">r</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">surplus</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">by_customer</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Right: the coin was tossed for customers, so customers are counted."""</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">error_a</span> <span class="o">=</span> <span class="n">rate</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">],</span> <span class="n">good</span><span class="p">[</span><span class="n">new</span><span class="p">])</span>
+    <span class="n">b</span><span class="p">,</span> <span class="n">error_b</span> <span class="o">=</span> <span class="n">rate</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">],</span> <span class="n">good</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">error_a</span><span class="p">,</span> <span class="n">error_b</span><span class="p">)</span>
+
+<span class="n">methods</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"counting sessions"</span><span class="p">:</span> <span class="n">by_session</span><span class="p">,</span> <span class="s2">"counting customers"</span><span class="p">:</span> <span class="n">by_customer</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">method</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">difference</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">difference</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, 95% range [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>counting sessions: +0.000, 95% range [-0.015, +0.015]
+counting customers: +0.000, 95% range [-0.025, +0.025]</pre></div></div><p>The difference is the same. The <em>range</em> is not: the first is much too narrow, so chance looks like an effect. How often? Repeat the experiment without any change 1,000 times, and count how often each method shouts “found something!”:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">alarms</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">methods</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
+    <span class="c1"># effect=0: the new version is exactly as good as the old one</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">method</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">)</span>
+        <span class="c1"># the range does not contain zero: “we found something!”</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">alarms</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">alarms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: false alarms </span><span class="si">{</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span></pre></div><div class=out><pre>counting sessions: false alarms 23.9%
+counting customers: false alarms 5.8%</pre></div></div><p>A 95% method may be wrong in 5% of cases. Counting customers keeps that promise. Counting sessions breaks it: <strong>one in four worthless changes would be celebrated.</strong> The rule: <em>what you toss the coin for, you count.</em></p>
+<h2>Step 3 · Look at the split before you look at the result</h2>
+<p>Half and half was planned. This is what came out, for two experiments:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">splits</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"experiment A"</span><span class="p">:</span> <span class="p">(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">),</span> <span class="s2">"experiment B"</span><span class="p">:</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">)}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="n">splits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>                       <span class="c1"># how many standard steps away from half and half</span>
+    <span class="n">chance</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">   chance of such a split or worse: </span><span class="si">{</span><span class="n">chance</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>experiment A: 10,083 / 9,917   chance of such a split or worse: 0.24048
+experiment B: 9,512 / 10,071   chance of such a split or worse: 0.00006</pre></div></div><p>B is a <span class="word" role="button" tabindex="0" data-w="srm">sample ratio mismatch</span>. A fair coin does that about once in 15,000 experiments. In this story the new version crashed for some customers <em>before it could write its log</em>. They are missing from the data, and those who remain look wonderful. No number from such an experiment may be used, however good it is.</p>
+<h2>Step 4 · Use what you knew before</h2>
+<p>Some customers always succeed, some seldom. That spread has nothing to do with the new version, but it blurs the comparison. We knew it before the experiment, so it can be taken out. This is <span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span>:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Difference of two averages, and its uncertainty."""</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">value</span><span class="p">[</span><span class="n">new</span><span class="p">],</span> <span class="n">value</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">b</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">with_past</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">400</span><span class="p">):</span>
+    <span class="c1"># this time the new version really is 2 points better</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="n">good</span> <span class="o">/</span> <span class="n">sessions</span>
+    <span class="n">slope</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">now</span><span class="p">,</span> <span class="n">before</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">before</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># how much of today's result the past predicts</span>
+    <span class="n">adjusted</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">slope</span> <span class="o">*</span> <span class="p">(</span><span class="n">before</span> <span class="o">-</span> <span class="n">before</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>       <span class="c1"># take out what the past explains</span>
+
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+    <span class="n">plain</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>                  <span class="c1"># found: the whole range lies above zero</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">adjusted</span><span class="p">)</span>
+    <span class="n">with_past</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a real gain of 2 points is found in: </span><span class="si">{</span><span class="n">plain</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% plainly, </span><span class="si">{</span><span class="n">with_past</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% with the past taken out"</span><span class="p">)</span></pre></div><div class=out><pre>a real gain of 2 points is found in: 30% plainly, 35% with the past taken out</pre></div></div><p>A little better, for free. But notice the size of both numbers: with 2,000 customers a real gain of two points is <em>missed</em> in two of three experiments. “We saw no effect” often means “we asked too few people”.</p>
+<h2>Step 5 · Not everybody at once</h2>
+<p>What if the new version is dangerous? Then you do not begin with half of the customers. First it runs in the <span class="word" role="button" tabindex="0" data-w="shadow">shadow</span>: it sees real messages, nobody sees its answers. Then 5% of the customers, then 50%. And there is a rule written down <em>beforehand</em>: stop when wrong orders are surely more than
+half a point more frequent than before.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">stages</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">old_rate</span><span class="o">=</span><span class="mf">0.010</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mf">0.005</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Let more and more customers in, and stop when the new version is clearly worse than allowed."""</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"shadow"</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"5%"</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"50%"</span><span class="p">,</span> <span class="mi">30_000</span><span class="p">)):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># share of bad answers, new version</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">old_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"STOP"</span>
+        <span class="k">elif</span> <span class="n">high</span> <span class="o">&lt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"safe: give it to everybody"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"cannot tell yet: go on, keep watching"</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   </span><span class="si">{</span><span class="n">stage</span><span class="si">:</span><span class="s2">7</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">   [</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">low</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">high</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">] points   </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="k">break</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">stages</span><span class="p">(</span><span class="s2">"version A, in truth exactly as good as the old one"</span><span class="p">,</span> <span class="mf">0.010</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">stages</span><span class="p">(</span><span class="s2">"version B, in truth 1.5 points worse"</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span></pre></div><div class=out><pre>version A, in truth exactly as good as the old one
+   shadow  1.35% / 1.00%   [-0.32, +1.02] points   cannot tell yet: go on, keep watching
+   5%      1.37% / 0.77%   [+0.08, +1.12] points   cannot tell yet: go on, keep watching
+   50%     1.06% / 0.98%   [-0.08, +0.24] points   safe: give it to everybody
+version B, in truth 1.5 points worse
+   shadow  3.05% / 0.80%   [+1.40, +3.10] points   STOP</pre></div></div><p>Version B is caught in the shadow, before a single customer meets it. Now look at version A at 5%: the range lies entirely above zero, so it <em>seems</em> to be worse, by chance. Whoever stops at “significantly worse” throws away good versions, especially when looking every day. The rule asks instead: is it worse <strong>by an amount that matters</strong>?</p>
+<h2>Step 6 · One customer blocks the line</h2>
+<p>Not all trouble comes from the model. Four requests can be answered at a time. The firm <code>northbrook</code> sends one every two seconds. In second 60 the firm <code>harbor</code> drops 100 at once.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Four requests can be worked on at a time. Returns how long each request had to wait, for both firms."""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[]</span>                                               <span class="c1"># (arrives in second, firm, seconds of work)</span>
+    <span class="k">for</span> <span class="n">arrival</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">150</span><span class="p">)):</span>
+        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">arrival</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mf">60.0</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">jobs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>                       <span class="c1"># by time of arrival</span>
+
+    <span class="c1"># line: waiting. running: when each of the (at most four) will be done</span>
+    <span class="n">now</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">running</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">used</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"northbrook"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">}</span>               <span class="c1"># seconds of work each firm has received so far</span>
+    <span class="n">waited</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"northbrook"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"harbor"</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="k">while</span> <span class="n">jobs</span> <span class="ow">or</span> <span class="n">line</span> <span class="ow">or</span> <span class="n">running</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="n">jobs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">now</span><span class="p">:</span>                   <span class="c1"># who has arrived joins the line</span>
+            <span class="n">job</span> <span class="o">=</span> <span class="n">jobs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">others</span> <span class="o">=</span> <span class="p">{</span><span class="n">firm</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">firm</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">line</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="n">firm</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">running</span><span class="p">}</span>
+            <span class="k">if</span> <span class="n">others</span> <span class="ow">and</span> <span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">others</span><span class="p">:</span>             <span class="c1"># back after a break: being idle earns no credit</span>
+                <span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="nb">min</span><span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">others</span><span class="p">))</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">line</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">running</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>                    <span class="c1"># a place is free: who is next?</span>
+            <span class="k">if</span> <span class="n">fair</span><span class="p">:</span>
+                <span class="c1"># the firm that has received the least so far</span>
+                <span class="n">job</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">job</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                               <span class="c1"># simply the first in line</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
+            <span class="n">arrival</span><span class="p">,</span> <span class="n">firm</span><span class="p">,</span> <span class="n">seconds</span> <span class="o">=</span> <span class="n">job</span>
+            <span class="n">used</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span> <span class="o">+=</span> <span class="n">seconds</span>
+            <span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">arrival</span><span class="p">)</span>
+            <span class="n">running</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">now</span> <span class="o">+</span> <span class="n">seconds</span><span class="p">,</span> <span class="n">firm</span><span class="p">))</span>
+
+        <span class="n">coming</span> <span class="o">=</span> <span class="p">[</span><span class="n">end</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">running</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">[:</span><span class="mi">1</span><span class="p">]]</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">coming</span><span class="p">)</span> <span class="k">if</span> <span class="n">coming</span> <span class="k">else</span> <span class="n">now</span>                <span class="c1"># jump to the next thing that happens</span>
+        <span class="n">running</span> <span class="o">=</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="n">firm</span><span class="p">)</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">running</span> <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">now</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">waited</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fair</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"first come, first served"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="s2">"the firms take turns"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)):</span>
+    <span class="n">waited</span> <span class="o">=</span> <span class="n">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">],</span><span class="w"> </span><span class="mi">95</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">)])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"95 of 100 wait less than (seconds)"</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>95 of 100 wait less than (seconds)</th><th>northbrook</th><th>harbor</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>first come, first served</td><td>60.9</td><td>65.4</td></tr><tr><td><span class="dot good"></span></td><td>the firms take turns</td><td>2.2</td><td>96.1</td></tr></tbody></table></div></div><p>“First come, first served” sounds fair, and lets one customer push everybody else's wait from two seconds to a minute. With a <span class="word" role="button" tabindex="0" data-w="fair-queue">fair queue</span> the small customers hardly notice, and harbor's big batch, which nobody is sitting in front of, takes half a minute longer.</p>
+<h2>In a real company</h2>
+<table>
+<thead>
+<tr>
+  <th>Here</th>
+  <th>In production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>the truth is known</td>
+  <td>it is not. Try your method on data where nothing was changed (an “A/A test”) before you trust it</td>
+</tr>
+<tr>
+  <td>one number is compared</td>
+  <td>one main number, chosen beforehand, and a few safety numbers. With twenty numbers one will look “significant” by chance</td>
+</tr>
+<tr>
+  <td>two weeks in one second</td>
+  <td>patience. Whoever looks daily and stops at the first good day finds effects that are not there</td>
+</tr>
+</tbody>
+</table>
+<h2>Change one thing</h2>
+<p>How many customers would be needed to find the two points reliably? Set <code>people</code> to 4,000 and 8,000.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">people</span> <span class="o">=</span> <span class="mi">4000</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">hits</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">people</span><span class="o">=</span><span class="n">people</span><span class="p">)</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">good</span> <span class="o">/</span> <span class="n">sessions</span><span class="p">)</span>
+    <span class="n">hits</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">people</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> customers: found in </span><span class="si">{</span><span class="n">hits</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">200</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>4,000 customers: found in 55%</pre></div></div><h2>Check yourself</h2>
+<ol>
+<li>An experiment gives each <em>customer</em> a version at random. Why must you not count sessions?</li>
+<li>The split is off, but the new version looks much better. Your boss wants to launch. What do you say?</li>
+<li>What can the shadow never tell you?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>Sessions of one person resemble each other. Counting them as independent makes the range too narrow, and chance looks like an effect. Here that gave 24% false alarms instead of 5%.</li>
+<li>The missing customers may be exactly those for whom the new version crashed. The rest looks good for that reason. Repair it and begin again.</li>
+<li>How people react: whether they correct it, give up, or ask differently. Nobody sees the answers.</li>
+</ol>
+</details>
+
+<h2>Write it yourself</h2>
+<p>Make the check of step 3 into a function that a dashboard could run every hour. <code>split_is_fair(a, b)</code>: is a division into <code>a</code> and <code>b</code> customers believable when the coin was fair? Use the rule of thumb: more than three standard steps away from half and half is not. The number of steps is <code>abs(a - b) / math.sqrt(a + b)</code>.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="c1"># your lines go here</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="n">cases</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">):</span> <span class="kc">True</span><span class="p">,</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">):</span> <span class="kc">False</span><span class="p">,</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">40</span><span class="p">):</span> <span class="kc">True</span><span class="p">,</span> <span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="mi">400</span><span class="p">):</span> <span class="kc">False</span><span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">right</span> <span class="ow">in</span> <span class="n">cases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"✓"</span> <span class="k">if</span> <span class="n">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="n">right</span> <span class="k">else</span> <span class="s2">"✗"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span></pre></div><div class=out><pre>✗ 10083 / 9917 None
+✗ 9512 / 10071 None
+✗ 60 / 40 None
+✗ 600 / 400 None</pre></div></div><details><summary>One solution</summary>
+
+<div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="c1"># 60 / 40 is fine, 600 / 400 is not: with more people, chance has less room</span>
+    <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span></pre></div></details>
+
+<h2>What you say in tomorrow's stand-up</h2>
+<blockquote>
+<p>I give each customer a version at random, and then I count customers, not sessions. In a simulation where nothing had changed, counting sessions raised a false alarm in 24% of experiments instead of 5%. Before I read a result I check whether the split is right, because a version that crashes loses exactly the customers who would complain. I start in the shadow, then 5%, then half, with a stopping rule written down beforehand: stop if it is worse by
+an amount that matters.</p>
+</blockquote>
+<h2>Know by heart</h2>
+<p>Cover the answer, say it aloud, then open it. All cards of all days are in <a href="../cards.html">cards.html</a>.</p>
+<details><summary><b>What do you count in an A/B test?</b></summary>
+
+<p>What the coin was tossed for. If customers were assigned, count customers, not conversations. Counting conversations gave false alarms in 24% of experiments without any effect.</p>
+</details>
+
+<details><summary><b>What is a sample ratio mismatch?</b></summary>
+
+<p>Planned half and half, came out 9,512 to 10,071. Chance does that once in 15,000 times, so data is missing somewhere. Do not read the result.</p>
+</details>
+
+<details><summary><b>The interval contains zero. What do you say?</b></summary>
+
+<p>“We could not show a difference.” Not “there is none”: with 2,000 customers, a real gain of two points is missed in two of three experiments.</p>
+</details>
+
+<details><summary><b>Shadow and canary?</b></summary>
+
+<p><strong>Shadow</strong>: the new version sees real traffic, nobody sees its answers. <strong>Canary</strong>: 5% of the customers, then more. The rule for stopping is written down beforehand.</p>
+</details>
+
+<details><summary><b>What is CUPED for?</b></summary>
+
+<p>It takes out what each customer's past already explains. The comparison becomes sharper without a single customer more.</p>
+</details>
+
+<h2>Where today's data came from</h2>
+<p>Everything is simulated when you run the cells, with fixed seeds, so you get the numbers printed here.</p>
+<p>← <a href="../13_the_score_went_up/index.html">Day 13 · The score went up, and nothing had improved</a>  |  <a href="../15_a_smaller_cheaper_model/index.html">Day 15 · Cheaper, without getting worse</a> →</p>
+</article><article lang="zh-CN"><h1>第 14 天 · 新版真的更好吗？在真实客户身上做实验</h1>
+<p><strong>做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。</strong></p>
+<table>
+<thead>
+<tr>
+  <th>第 3 周</th>
+  <th>时间</th>
+  <th>需要什么</th>
+  <th>哪些是真的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>它到底行不行</td>
+  <td>约 55 分钟</td>
+  <td>一台电脑；不用显卡，不用注册账号</td>
+  <td>客户是模拟的，这是故意的：只有这样才知道真正的答案，才能检查方法对不对</td>
+</tr>
+</tbody>
+</table>
+<h2>早上收到的消息</h2>
+<blockquote>
+<p><strong>Sofia · 产品经理</strong>   9:00</p>
+<p>实验跑满两周了：<strong>15,830 次对话</strong>！够多了吧。新版到底有没有更好？</p>
+</blockquote>
+<blockquote>
+<p><strong>Mei · 组长</strong>   9:06</p>
+<p>那是多少位<strong>客户</strong>？另外，请先查一下硬币公不公平。</p>
+</blockquote>
+<h2>先认识这几个词</h2>
+<table>
+<thead>
+<tr>
+  <th>词</th>
+  <th>意思</th>
+  <th>在这个项目里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="ab-test">A/B 实验</span></td>
+  <td>把客户随机分成两半，同一段时间里，一半用新版，一半用旧版。</td>
+  <td>2,000 个用户，约 15,800 次会话。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="standard-error">标准误</span></td>
+  <td>如果把数据重新收集一遍，平均值大概会晃多少。</td>
+  <td>平均值上下各加减约两个标准误，就是 95% 区间。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="confidence-interval">95% 区间</span></td>
+  <td>真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。</td>
+  <td>+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="false-alarm">误报</span></td>
+  <td>明明什么都没变，检验却说“变了”。</td>
+  <td>95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="srm">分组比例不对（SRM）</span></td>
+  <td>实验的两半人数和该有的不一样。说明哪里坏了，什么结果都先别看。</td>
+  <td>9,512 对 10,071：新版还没来得及写日志就崩了。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span></td>
+  <td>用实验开始前就知道的情况，去掉一部分噪声。</td>
+  <td>这里方差少了 16%：白送的，但不神奇。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="shadow">影子模式</span></td>
+  <td>新版跟在旧版旁边，处理同样的真实请求，但它的回答不给任何人看。</td>
+  <td>能发现崩溃和错单，看不出客户会有什么反应。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="canary">逐步放量（canary）</span></td>
+  <td>先给 5% 的客户用新版，再慢慢加；有一个安全指标变差就停。</td>
+  <td>错单比旧版多出半个百分点以上，而且有把握，就停。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="percentile">p50 和 p95</span></td>
+  <td>一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。</td>
+  <td>p50 是 4 秒，p95 是 26 秒。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="fair-queue">公平排队</span></td>
+  <td>各家轮流来的排队方式，不会被一个大客户占满。</td>
+  <td>一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。</td>
+</tr>
+</tbody>
+</table>
+<h2>场景</h2>
+<p>新版本在实验室里什么考试都过了。可真实的客户不一样，所以拿到他们身上试：随机挑一半人用新版，另一半照旧。这叫 <span class="word" role="button" tabindex="0" data-w="ab-test">A/B 实验</span>。两周以后来比。</p>
+<p>听着简单。麻烦在于，实验<strong>永远</strong>会显示出差别，因为碰巧也会有差别。今天用的是编出来的流量，真相已知，所以可以问一个现实里没法问的问题：<strong>根本没有效果的时候，我们的方法有多少次会“看到”效果？</strong></p>
+<h2>第 1 步 · 数据</h2>
+<p>2,000 位客户，两个星期。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">table</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">people</span><span class="o">=</span><span class="mi">2000</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""一次编出来的实验。每位客户有自己的成功率；多数人来几次，少数人来得很勤。"""</span>
+    <span class="n">skill</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">beta</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">people</span><span class="p">)</span>                          <span class="c1"># 每人一个成功率，多数在 0.4 到 0.9 之间</span>
+    <span class="n">sessions</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">negative_binomial</span><span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">,</span> <span class="n">people</span><span class="p">)</span>
+    <span class="n">before</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">skill</span><span class="p">)</span> <span class="o">/</span> <span class="mi">20</span>                   <span class="c1"># 实验前一个月的成功率</span>
+    <span class="n">new</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="n">people</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.5</span>                          <span class="c1"># 每位客户抛一次硬币：True 就用新版</span>
+    <span class="n">good</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">sessions</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">skill</span> <span class="o">+</span> <span class="n">effect</span> <span class="o">*</span> <span class="n">new</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span>                      <span class="c1"># 四个数组，每个 2,000 项</span>
+
+<span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">busiest_tenth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">sessions</span><span class="p">)[</span><span class="o">-</span><span class="mi">200</span><span class="p">:]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">sessions</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">sessions</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> 次会话；最活跃的一成客户占了 </span><span class="si">{</span><span class="n">busiest_tenth</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">sessions</span><span class="p">)</span>                               <span class="c1"># 客户的编号，来得最勤的在前</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">order</span><span class="p">[:</span><span class="mi">3</span><span class="p">],</span> <span class="o">*</span><span class="n">order</span><span class="p">[</span><span class="mi">1000</span><span class="p">:</span><span class="mi">1003</span><span class="p">]]:</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="sa">f</span><span class="s2">"u-</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">04</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"新版"</span> <span class="k">if</span> <span class="n">new</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"旧版"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">sessions</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">good</span><span class="p">[</span><span class="n">i</span><span class="p">])])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"客户"</span><span class="p">,</span> <span class="s2">"版本"</span><span class="p">,</span> <span class="s2">"会话"</span><span class="p">,</span> <span class="s2">"成功"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"look"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">""</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span></pre></div><div class=out><pre>15,830 次会话；最活跃的一成客户占了 38%</pre><table><thead><tr><th></th><th>客户</th><th>版本</th><th>会话</th><th>成功</th></tr></thead><tbody><tr><td><span class="dot look"></span></td><td>u-0357</td><td>旧版</td><td>72</td><td>42</td></tr><tr><td><span class="dot look"></span></td><td>u-1735</td><td>新版</td><td>72</td><td>28</td></tr><tr><td><span class="dot look"></span></td><td>u-1687</td><td>旧版</td><td>69</td><td>37</td></tr><tr><td></td><td>u-0876</td><td>新版</td><td>4</td><td>4</td></tr><tr><td></td><td>u-0580</td><td>旧版</td><td>4</td><td>2</td></tr><tr><td></td><td>u-0910</td><td>新版</td><td>4</td><td>3</td></tr></tbody></table></div></div><p>注意黄色的几位。有少数人来了五十次以上，多数人只来几次。</p>
+<h2>第 2 步 · 最常犯的错</h2>
+<p>日志里，一行是一次<strong>会话</strong>。很自然就会去数行数：“我们有 15,830 个样本！”可同一个人的五十次会话，不是五十个独立的意见。下面两种算法都算一遍，用的是一个<strong>什么都没改</strong>的实验：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">by_session</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""错的：把每次会话都当成来自不同的人。"""</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">good</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                      <span class="c1"># 新版的成功率</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">good</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>                    <span class="c1"># ~new：用旧版的那些</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">error</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rate</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""一组人的成功率，以及换一批同样的客户，它会晃多远。"""</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">good</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">n</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">surplus</span> <span class="o">=</span> <span class="n">good</span> <span class="o">-</span> <span class="n">r</span> <span class="o">*</span> <span class="n">n</span>                                  <span class="c1"># 每位客户比平均多成功了几次</span>
+    <span class="k">return</span> <span class="n">r</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">surplus</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">/</span> <span class="n">n</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">by_customer</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">good</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""对的：硬币是按客户抛的，所以按客户来数。"""</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">error_a</span> <span class="o">=</span> <span class="n">rate</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">new</span><span class="p">],</span> <span class="n">good</span><span class="p">[</span><span class="n">new</span><span class="p">])</span>
+    <span class="n">b</span><span class="p">,</span> <span class="n">error_b</span> <span class="o">=</span> <span class="n">rate</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">],</span> <span class="n">good</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">error_a</span><span class="p">,</span> <span class="n">error_b</span><span class="p">)</span>
+
+<span class="n">methods</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"按会话算"</span><span class="p">:</span> <span class="n">by_session</span><span class="p">,</span> <span class="s2">"按客户算"</span><span class="p">:</span> <span class="n">by_customer</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">method</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">difference</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">difference</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, 95% 区间 [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>按会话算: +0.000, 95% 区间 [-0.015, +0.015]
+按客户算: +0.000, 95% 区间 [-0.025, +0.025]</pre></div></div><p>算出来的差一样，<strong>区间</strong>不一样：第一种窄得多，碰巧就被看成了效果。会有多少次？把这个“什么都没改”的实验重复 1,000 遍，数一数两种算法各有多少次喊“有发现！”：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">alarms</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">methods</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">)</span>            <span class="c1"># effect=0：新版和旧版一模一样好</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">method</span> <span class="ow">in</span> <span class="n">methods</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">method</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">difference</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">:</span>                  <span class="c1"># 区间里没有零：“有发现！”</span>
+            <span class="n">alarms</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">alarms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: 误报 </span><span class="si">{</span><span class="n">count</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">10</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%"</span><span class="p">)</span></pre></div><div class=out><pre>按会话算: 误报 23.9%
+按客户算: 误报 5.8%</pre></div></div><p>95% 的方法，允许 5% 的时候出错。按客户算守住了这个承诺，按会话算没守住：<strong>每四个毫无用处的改动，就有一个会被拿去庆祝。</strong> 规矩是：<strong>抛硬币抛的是什么，就数什么。</strong></p>
+<h2>第 3 步 · 看结果之前，先看人数</h2>
+<p>本来计划一半一半。下面是两个实验真正分出来的：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">splits</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"实验 A"</span><span class="p">:</span> <span class="p">(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">),</span> <span class="s2">"实验 B"</span><span class="p">:</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">)}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="n">splits</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>                       <span class="c1"># 离一半一半有几个标准差远</span>
+    <span class="n">chance</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">erfc</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">   碰巧分成这样或更偏的机会: </span><span class="si">{</span><span class="n">chance</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>实验 A: 10,083 / 9,917   碰巧分成这样或更偏的机会: 0.24048
+实验 B: 9,512 / 10,071   碰巧分成这样或更偏的机会: 0.00006</pre></div></div><p>B 就是<span class="word" role="button" tabindex="0" data-w="srm">分组比例不对</span>。公平的硬币，大约 15,000 次实验才会碰上一次这么偏。在这个故事里，新版在一些客户那里<strong>还没来得及写日志就崩了</strong>。这些人没进数据，剩下的看起来棒极了。这种实验，再漂亮的数也不能用。</p>
+<h2>第 4 步 · 把早就知道的用上</h2>
+<p>有的客户总是成功，有的很少成功。这种差异和新版没关系，却把比较弄模糊了。实验之前我们就知道，所以可以把它去掉。这叫 <span class="word" role="button" tabindex="0" data-w="cuped">CUPED</span>：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""两个平均数的差，和它的误差。"""</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">value</span><span class="p">[</span><span class="n">new</span><span class="p">],</span> <span class="n">value</span><span class="p">[</span><span class="o">~</span><span class="n">new</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">a</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">b</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">b</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">with_past</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">400</span><span class="p">):</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.02</span><span class="p">)</span>                <span class="c1"># 这次新版真的好 2 个点</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="n">good</span> <span class="o">/</span> <span class="n">sessions</span>
+    <span class="n">slope</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">now</span><span class="p">,</span> <span class="n">before</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">before</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 过去能预测今天多少</span>
+    <span class="n">adjusted</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">slope</span> <span class="o">*</span> <span class="p">(</span><span class="n">before</span> <span class="o">-</span> <span class="n">before</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>       <span class="c1"># 减掉用过去就能解释的部分</span>
+
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span>
+    <span class="n">plain</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>                  <span class="c1"># 发现了：整个区间都在零以上</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">adjusted</span><span class="p">)</span>
+    <span class="n">with_past</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"真的好 2 个点，能发现的机会: </span><span class="si">{</span><span class="n">plain</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% 直接比, </span><span class="si">{</span><span class="n">with_past</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">4</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">% 去掉过去的影响以后"</span><span class="p">)</span></pre></div><div class=out><pre>真的好 2 个点，能发现的机会: 30% 直接比, 35% 去掉过去的影响以后</pre></div></div><p>好了一点，而且白送。可是看看这两个数有多小：只有 2,000 位客户的话，真的好 2 个点，三次实验里有两次<strong>看不出来</strong>。“没看到效果”，常常只是“问的人太少”。</p>
+<h2>第 5 步 · 别一下子给所有人</h2>
+<p>万一新版有危险呢？那就不能一上来给一半客户。先在<span class="word" role="button" tabindex="0" data-w="shadow">影子</span>里跑：它看得到真实的消息，但没人看得到它的回答。然后给 5% 的客户，再到 50%。还要<strong>事先</strong>写好一条规则：错单比原来多出半个百分点以上，而且有把握，就停。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">stages</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">,</span> <span class="n">rng</span><span class="p">,</span> <span class="n">old_rate</span><span class="o">=</span><span class="mf">0.010</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mf">0.005</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""一步步放更多客户进来；一旦确定比允许的更差，就停。"""</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"影子"</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"5%"</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"50%"</span><span class="p">,</span> <span class="mi">30_000</span><span class="p">)):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># 坏回答的比例，新版</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">old_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"停"</span>
+        <span class="k">elif</span> <span class="n">high</span> <span class="o">&lt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"安全：给所有人"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">verdict</span> <span class="o">=</span> <span class="s2">"还说不准：继续，盯着"</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   </span><span class="si">{</span><span class="n">stage</span><span class="si">:</span><span class="s2">7</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">   [</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">low</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">high</span><span class="si">:</span><span class="s2">+.2f</span><span class="si">}</span><span class="s2">] 个点   </span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&gt;</span> <span class="n">limit</span><span class="p">:</span>
+            <span class="k">break</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">stages</span><span class="p">(</span><span class="s2">"A 版，其实和旧版一样好"</span><span class="p">,</span> <span class="mf">0.010</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span>
+<span class="n">stages</span><span class="p">(</span><span class="s2">"B 版，其实差 1.5 个点"</span><span class="p">,</span> <span class="mf">0.025</span><span class="p">,</span> <span class="n">rng</span><span class="p">)</span></pre></div><div class=out><pre>A 版，其实和旧版一样好
+   影子      1.35% / 1.00%   [-0.32, +1.02] 个点   还说不准：继续，盯着
+   5%      1.37% / 0.77%   [+0.08, +1.12] 个点   还说不准：继续，盯着
+   50%     1.06% / 0.98%   [-0.08, +0.24] 个点   安全：给所有人
+B 版，其实差 1.5 个点
+   影子      3.05% / 0.80%   [+1.40, +3.10] 个点   停</pre></div></div><p>B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，<strong>看上去</strong>变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的<strong>程度要不要紧</strong>？</p>
+<h2>第 6 步 · 一位客户把队伍堵死了</h2>
+<p>麻烦不全来自模型。同时只能回答四个请求。<code>northbrook</code> 这家每两秒来一个。第 60 秒，<code>harbor</code> 一口气塞进来 100 个。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""同时能处理四个请求。返回两家公司每个请求各等了多久。"""</span>
+    <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="p">[]</span>                                               <span class="c1"># （第几秒到，哪家公司，要做几秒）</span>
+    <span class="k">for</span> <span class="n">arrival</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">150</span><span class="p">)):</span>
+        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">arrival</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+        <span class="n">jobs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mf">60.0</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">,</span> <span class="n">rng</span><span class="o">.</span><span class="n">exponential</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="n">jobs</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>                       <span class="c1"># 按到达的时间排</span>
+
+    <span class="c1"># line：在排队的。running：正在做的（最多四个）各在什么时候做完</span>
+    <span class="n">now</span><span class="p">,</span> <span class="n">line</span><span class="p">,</span> <span class="n">running</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="n">used</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"northbrook"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">}</span>               <span class="c1"># 每家到目前为止用掉的秒数</span>
+    <span class="n">waited</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"northbrook"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"harbor"</span><span class="p">:</span> <span class="p">[]}</span>
+    <span class="k">while</span> <span class="n">jobs</span> <span class="ow">or</span> <span class="n">line</span> <span class="ow">or</span> <span class="n">running</span><span class="p">:</span>
+        <span class="k">while</span> <span class="n">jobs</span> <span class="ow">and</span> <span class="n">jobs</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">now</span><span class="p">:</span>                   <span class="c1"># 到了的，排进队里</span>
+            <span class="n">job</span> <span class="o">=</span> <span class="n">jobs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+            <span class="n">others</span> <span class="o">=</span> <span class="p">{</span><span class="n">firm</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">firm</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">line</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="n">firm</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">running</span><span class="p">}</span>
+            <span class="k">if</span> <span class="n">others</span> <span class="ow">and</span> <span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">others</span><span class="p">:</span>             <span class="c1"># 歇了一阵才回来：闲着不攒优先级</span>
+                <span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="nb">min</span><span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">others</span><span class="p">))</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">line</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">running</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">4</span><span class="p">:</span>                    <span class="c1"># 有空位了：下一个是谁？</span>
+            <span class="k">if</span> <span class="n">fair</span><span class="p">:</span>
+                <span class="n">job</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">job</span><span class="p">:</span> <span class="p">(</span><span class="n">used</span><span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>      <span class="c1"># 到目前为止用得最少的那家</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">job</span> <span class="o">=</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                               <span class="c1"># 就是队里的第一个</span>
+            <span class="n">line</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
+            <span class="n">arrival</span><span class="p">,</span> <span class="n">firm</span><span class="p">,</span> <span class="n">seconds</span> <span class="o">=</span> <span class="n">job</span>
+            <span class="n">used</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span> <span class="o">+=</span> <span class="n">seconds</span>
+            <span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">now</span> <span class="o">-</span> <span class="n">arrival</span><span class="p">)</span>
+            <span class="n">running</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">now</span> <span class="o">+</span> <span class="n">seconds</span><span class="p">,</span> <span class="n">firm</span><span class="p">))</span>
+
+        <span class="n">coming</span> <span class="o">=</span> <span class="p">[</span><span class="n">end</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">running</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">job</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">[:</span><span class="mi">1</span><span class="p">]]</span>
+        <span class="n">now</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">coming</span><span class="p">)</span> <span class="k">if</span> <span class="n">coming</span> <span class="k">else</span> <span class="n">now</span>                <span class="c1"># 跳到下一件会发生的事</span>
+        <span class="n">running</span> <span class="o">=</span> <span class="p">[(</span><span class="n">end</span><span class="p">,</span> <span class="n">firm</span><span class="p">)</span> <span class="k">for</span> <span class="n">end</span><span class="p">,</span> <span class="n">firm</span> <span class="ow">in</span> <span class="n">running</span> <span class="k">if</span> <span class="n">end</span> <span class="o">&gt;</span> <span class="n">now</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">waited</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fair</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"先来先服务"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="s2">"各家轮流"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)):</span>
+    <span class="n">waited</span> <span class="o">=</span> <span class="n">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">waited</span><span class="p">[</span><span class="n">firm</span><span class="p">],</span><span class="w"> </span><span class="mi">95</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">firm</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">)])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"100 个里有 95 个，等不到这么多秒"</span><span class="p">,</span> <span class="s2">"northbrook"</span><span class="p">,</span> <span class="s2">"harbor"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>100 个里有 95 个，等不到这么多秒</th><th>northbrook</th><th>harbor</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>先来先服务</td><td>60.9</td><td>65.4</td></tr><tr><td><span class="dot good"></span></td><td>各家轮流</td><td>2.2</td><td>96.1</td></tr></tbody></table></div></div><p>“先来先服务”听着公平，却让一位客户把所有人的等待从两秒拖到一分钟。换成<span class="word" role="button" tabindex="0" data-w="fair-queue">公平排队</span>，小客户几乎没感觉；harbor 那一大批本来就没人坐在屏幕前等，多花半分钟。</p>
+<h2>真公司里是什么样</h2>
+<table>
+<thead>
+<tr>
+  <th>这里</th>
+  <th>生产环境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>真相已知</td>
+  <td>不知道。先拿“什么都没改”的数据试一遍你的方法（叫 A/A 实验），再去信它</td>
+</tr>
+<tr>
+  <td>只比一个数</td>
+  <td>事先定好一个主要的数，再加几个安全的数。要是看二十个数，总有一个会碰巧“显著”</td>
+</tr>
+<tr>
+  <td>两周的事一秒跑完</td>
+  <td>要有耐心。天天看、哪天好看就停，一定会“发现”不存在的效果</td>
+</tr>
+</tbody>
+</table>
+<h2>你来改一处</h2>
+<p>要多少客户，才能稳稳地发现那 2 个点？把 <code>people</code> 改成 4,000 和 8,000。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">people</span> <span class="o">=</span> <span class="mi">4000</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">hits</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">new</span><span class="p">,</span> <span class="n">sessions</span><span class="p">,</span> <span class="n">good</span><span class="p">,</span> <span class="n">before</span> <span class="o">=</span> <span class="n">two_weeks</span><span class="p">(</span><span class="n">rng</span><span class="p">,</span> <span class="n">effect</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">people</span><span class="o">=</span><span class="n">people</span><span class="p">)</span>
+    <span class="n">difference</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="n">compare</span><span class="p">(</span><span class="n">new</span><span class="p">,</span> <span class="n">good</span> <span class="o">/</span> <span class="n">sessions</span><span class="p">)</span>
+    <span class="n">hits</span> <span class="o">+=</span> <span class="n">difference</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span> <span class="o">&gt;</span> <span class="mi">0</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">people</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> 位客户：能发现的机会 </span><span class="si">{</span><span class="n">hits</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">200</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>4,000 位客户：能发现的机会 55%</pre></div></div><h2>自测</h2>
+<ol>
+<li>实验是给每位<strong>客户</strong>随机分一个版本。为什么不能按会话来数？</li>
+<li>分组人数不对，可新版看上去好得多。老板想上线。你怎么说？</li>
+<li>影子模式永远告诉不了你什么？</li>
+</ol>
+<details><summary>答案</summary>
+
+<ol>
+<li>同一个人的会话彼此很像。当成独立的来数，区间就太窄，碰巧就会被看成效果。在这里误报是 24%，不是 5%。</li>
+<li>少掉的那些客户，可能正是新版崩掉的那些人。剩下的好看，就是因为这个。修好了重新开始。</li>
+<li>人会怎么反应：会不会改、会不会放弃、会不会换个问法。没有人看到那些回答。</li>
+</ol>
+</details>
+
+<h2>自己写一段</h2>
+<p>把第 3 步的检查写成一个函数，看板每小时都能跑。<code>split_is_fair(a, b)</code>：硬币是公平的话，分成 <code>a</code> 人和 <code>b</code> 人说得过去吗？用一条经验规则：离一半一半超过三个标准差，就说不过去。几个标准差，这么算：<code>abs(a - b) / math.sqrt(a + b)</code>。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="c1"># 你的代码写在这里</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="n">cases</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">10_083</span><span class="p">,</span> <span class="mi">9_917</span><span class="p">):</span> <span class="kc">True</span><span class="p">,</span> <span class="p">(</span><span class="mi">9_512</span><span class="p">,</span> <span class="mi">10_071</span><span class="p">):</span> <span class="kc">False</span><span class="p">,</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">40</span><span class="p">):</span> <span class="kc">True</span><span class="p">,</span> <span class="p">(</span><span class="mi">600</span><span class="p">,</span> <span class="mi">400</span><span class="p">):</span> <span class="kc">False</span><span class="p">}</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">right</span> <span class="ow">in</span> <span class="n">cases</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"✓"</span> <span class="k">if</span> <span class="n">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">==</span> <span class="n">right</span> <span class="k">else</span> <span class="s2">"✗"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">))</span></pre></div><div class=out><pre>✗ 10083 / 9917 None
+✗ 9512 / 10071 None
+✗ 60 / 40 None
+✗ 600 / 400 None</pre></div></div><details><summary>一种写法</summary>
+
+<div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split_is_fair</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">abs</span><span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">3</span>      <span class="c1"># 60 / 40 没问题，600 / 400 就不行：人越多，碰巧的余地越小</span></pre></div></details>
+
+<h2>明天站会上怎么说</h2>
+<blockquote>
+<p>我给每位客户随机分一个版本，然后按客户来数，不按会话。在一个什么都没改的模拟里，按会话数，24% 的实验会误报，本来应该是 5%。看结果之前，我先看分组人数对不对，因为会崩的版本，丢掉的正是会抱怨的那些客户。上线先进影子，再给 5%，再给一半，停不停的规则事先写好：差到要紧的程度，就停。</p>
+</blockquote>
+<h2>必背</h2>
+<p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
+<details><summary><b>A/B 实验里，数什么？</b></summary>
+
+<p>抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数，24% 毫无效果的实验都会误报。</p>
+</details>
+
+<details><summary><b>什么是分组比例不对（SRM）？</b></summary>
+
+<p>本来一半一半，出来却是 9,512 对 10,071。碰巧这样的机会是一万五千分之一，说明有数据丢了。结果先别看。</p>
+</details>
+
+<details><summary><b>区间里有零，该怎么说？</b></summary>
+
+<p>“没能证明有差别。”不能说“没有差别”：只有 2,000 位客户的话，真的好 2 个点，三次实验里有两次看不出来。</p>
+</details>
+
+<details><summary><b>影子和金丝雀是什么？</b></summary>
+
+<p><strong>影子</strong>：新版看得到真实流量，没人看得到它的回答。<strong>金丝雀</strong>：先给 5% 的客户，再慢慢加。什么情况下停，事先写好。</p>
+</details>
+
+<details><summary><b>CUPED 是干什么的？</b></summary>
+
+<p>把每位客户的过去就能解释的那部分去掉。不用多找一个客户，比较就更灵敏。</p>
+</details>
+
+<h2>今天的数据是怎么来的</h2>
+<p>全部是你运行时当场模拟的，随机种子固定，所以你得到的数和这里印的一样。</p>
+<p>← <a href="../13_the_score_went_up/index.html">第 13 天 · 分数涨了，可什么都没变好</a>  |  <a href="../15_a_smaller_cheaper_model/index.html">第 15 天 · 更便宜，又不变差</a> →</p>
+</article><p lang="en">Run it yourself: <a href="day14.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/14_is_the_new_version_better/day14.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day14.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/14_is_the_new_version_better/day14.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="is_the_new_version_better"><span lang="en" data-no="Mark day 14 as done" data-yes="✓ Day 14 is done"></span><span lang="zh-CN" data-no="标记第 14 天已完成" data-yes="✓ 第 14 天已完成"></span></button><a class="big" href="../15_a_smaller_cheaper_model/index.html"><span lang="en">Go on to day 15</span><span lang="zh-CN">继续第 15 天</span></a></div><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
+const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
+f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
+</script>
+</main>
+<script>const WORDS={"ab-test": {"en": ["A/B test", "Customers are split at random; one half gets the new version, the other the old one, at the same time.", "2,000 users, about 15,800 sessions."], "zh": ["A/B 实验", "把客户随机分成两半，同一段时间里，一半用新版，一半用旧版。", "2,000 个用户，约 15,800 次会话。"]}, "canary": {"en": ["gradual rollout (canary)", "Give the new version to 5% of customers, then to more, and stop when a safety number gets worse.", "Stop when wrong drafts are surely more than half a point worse."], "zh": ["逐步放量（canary）", "先给 5% 的客户用新版，再慢慢加；有一个安全指标变差就停。", "错单比旧版多出半个百分点以上，而且有把握，就停。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "cuped": {"en": ["CUPED", "Using what you knew about each customer before the experiment to take out part of the noise.", "It cut the variance by 16% here: free, but no miracle."], "zh": ["CUPED", "用实验开始前就知道的情况，去掉一部分噪声。", "这里方差少了 16%：白送的，但不神奇。"]}, "fair-queue": {"en": ["fair queue", "A waiting line that takes turns between customers, so one big customer cannot fill it.", "A burst of 100 requests: others wait 2.2 seconds instead of 61."], "zh": ["公平排队", "各家轮流来的排队方式，不会被一个大客户占满。", "一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。"]}, "false-alarm": {"en": ["false alarm", "A test says “something changed” when nothing did.", "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time."], "zh": ["误报", "明明什么都没变，检验却说“变了”。", "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。"]}, "percentile": {"en": ["p50 and p95", "Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.", "p50 4 seconds, p95 26 seconds."], "zh": ["p50 和 p95", "一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。", "p50 是 4 秒，p95 是 26 秒。"]}, "shadow": {"en": ["shadow mode", "The new version runs next to the old one on real traffic, but nobody sees its answers.", "Finds crashes and wrong drafts. Cannot show how customers would react."], "zh": ["影子模式", "新版跟在旧版旁边，处理同样的真实请求，但它的回答不给任何人看。", "能发现崩溃和错单，看不出客户会有什么反应。"]}, "srm": {"en": ["sample ratio mismatch", "The two halves of an experiment are not the size they should be. Something is broken; read no result.", "9,512 against 10,071: the new version crashed before it could write its log."], "zh": ["分组比例不对（SRM）", "实验的两半人数和该有的不一样。说明哪里坏了，什么结果都先别看。", "9,512 对 10,071：新版还没来得及写日志就崩了。"]}, "standard-error": {"en": ["standard error", "How far an average would typically move if you collected the data again.", "The 95% interval is the average plus or minus about two of them."], "zh": ["标准误", "如果把数据重新收集一遍，平均值大概会晃多少。", "平均值上下各加减约两个标准误，就是 95% 区间。"]}};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

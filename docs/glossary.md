@@ -2,7 +2,7 @@
 
 English · [中文](glossary.zh-CN.md)
 
-Every technical word used in the lessons: 121 terms in plain language, each with an example from this project. The same list as a page you can search: `lessons/glossary.html`.
+Every technical word used in the tutorial: 121 terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.
 
 [The product](#product) · [Models and how they run](#models) · [Finding documents](#finding) · [Checking answers](#checking) · [Safety and privacy](#safety) · [Measuring and comparing](#measuring) · [Training a model](#training) · [Running a service](#running) · [Finance and filings](#finance)
 
@@ -24,7 +24,7 @@ Every technical word used in the lessons: 121 terms in plain language, each with
 | <a id="tenant"></a>**tenant** | One company among several that share the same running system. Each must see only its own customers and documents. | `northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented. |
 | <a id="grant"></a>**grant** | A record that says which user may open which account. The server checks it before the model is involved. | `u-carol` holds a grant on ACCT-2001 and ACCT-2002; `u-bob` opening ACCT-1001 gets “no access”. |
 | <a id="session"></a>**session** | One conversation of one customer, from the first message to the end. | Session `s21-0008`: “Get me 22 AAPL.”, a question back, a draft, and a rejection. |
-| <a id="hand-off"></a>**hand-off** | The assistant passes the customer to a person. The word is also used when one agent passes work to another. | In lesson 15 the hand-off rate rises from 7.8% to 11.7% in a week. |
+| <a id="hand-off"></a>**hand-off** | The assistant passes the customer to a person. The word is also used when one agent passes work to another. | In [day 18](../days/18_more_customers_want_a_person/day18.ipynb) the hand-off rate rises from 7.8% to 11.7% in a week. |
 | <a id="rag"></a>**RAG** | Retrieval-augmented generation: first search your own documents, then let the model answer from what was found. | “What was 3M's 2018 capital spending?” → search 3M's annual report → show the page to the model → answer. |
 | <a id="memory"></a>**long-term memory** | Facts about a customer that are stored after a conversation and shown to the model in later ones. | “Avoids TSLA (the user said so on 2026-09-05).” |
 | <a id="mcp"></a>**MCP** | Model Context Protocol, a common way to offer tools to a model across programs or companies. | A tool goes through MCP only when another team or company runs it; the tools here run in the same program. |
@@ -44,8 +44,8 @@ Every technical word used in the lessons: 121 terms in plain language, each with
 | <a id="vllm"></a>**vLLM** | An open-source server program that runs a language model and answers requests from many users at once. | Every model answer stored in these lessons came from a vLLM server. |
 | <a id="open-weight"></a>**open-weight model** | A model whose files anyone may download and run, instead of only calling it over the internet. | Qwen3.5-4B, Gemma 4 and Muse Glimmer 1.5 are used here. |
 | <a id="temperature"></a>**temperature** | How much chance goes into the model's choice of words. At 0 it always takes the most likely one. | All measurements here use 0. Even so, about 2% of answers change when the same model is asked twice. |
-| <a id="scripted-model"></a>**scripted model** | A stand-in for the real model that says a fixed list of replies. Everything around it is the real code. | It lets lesson 1 run on a laptop in a second. |
-| <a id="parser-tool-call"></a>**tool-call parser** | The part of the model server that turns the model's text into a proper tool call. Each model family writes its own format. | With the wrong one, customers see `<tool_call>…` as text and nothing is drafted (lesson 16). |
+| <a id="scripted-model"></a>**scripted model** | A stand-in for the real model that says a fixed list of replies. Everything around it is the real code. | It lets [day 1](../days/01_one_conversation/day01.ipynb) run on a laptop in a second. |
+| <a id="parser-tool-call"></a>**tool-call parser** | The part of the model server that turns the model's text into a proper tool call. Each model family writes its own format. | With the wrong one, customers see `<tool_call>…` as text and nothing is drafted ([day 19](../days/19_a_bad_day_at_the_provider/day19.ipynb)). |
 | <a id="prefix-cache"></a>**prompt cache** | The server keeps the work it did on the beginning of a prompt. If the next prompt begins the same way, that part is nearly free. | Hosted models usually charge a cached token about a tenth of a new one. |
 | <a id="teacher-student"></a>**teacher and student** | A large model whose good answers are used to train a small one. The small one is cheaper to run. | Teacher: Muse Glimmer 1.5, 30B. Student: Qwen3.5-4B. |
 
@@ -80,8 +80,8 @@ Every technical word used in the lessons: 121 terms in plain language, each with
 |---|---|---|
 | <a id="hallucination"></a>**hallucination** | Something the model states that no source supports. It looks just like a correct sentence. | “The bond was issued at 105.00%.” No tool ever returned that price. |
 | <a id="grounding"></a>**grounding** | Tying each statement in an answer to the text it came from. | For every number in an answer, look for it in what the tools returned. |
-| <a id="llm-judge"></a>**LLM judge** | A second model that reads a question, a reference answer and a given answer, and says right or wrong. | It is cheap and tireless, and it makes mistakes of its own. Lessons 10 and 11 check it. |
-| <a id="reference-answer"></a>**reference answer** | The answer the test set says is right. | Some reference answers are wrong too; you will meet that in lesson 10. |
+| <a id="llm-judge"></a>**LLM judge** | A second model that reads a question, a reference answer and a given answer, and says right or wrong. | It is cheap and tireless, and it makes mistakes of its own. [Day 12](../days/12_be_the_judge/day12.ipynb) and [day 13](../days/13_the_score_went_up/day13.ipynb) check it. |
+| <a id="reference-answer"></a>**reference answer** | The answer the test set says is right. | Some reference answers are wrong too; you will meet that in [day 12](../days/12_be_the_judge/day12.ipynb). |
 | <a id="answer-key"></a>**answer key** | The final values that must appear in a right answer, listed so that code can check them. | `[15.34%]`. Before the key existed, code demanded every bold number of the reference and failed right answers. |
 | <a id="label"></a>**label** | A judgement written down by a person: this answer is right, this one is wrong. | Fifty labels are enough to find out which way a judge leans. |
 | <a id="judge-drift"></a>**judge drift** | The grades change although the answers did not, because the judge or its instructions were changed. | A “cleaned up” prompt turned 14 wrong verdicts into right ones and 4 the other way. |
@@ -158,18 +158,18 @@ Every technical word used in the lessons: 121 terms in plain language, each with
 |---|---|---|
 | <a id="trace"></a>**trace** | The full record of what the system did for one message: every model call and tool call, in order, with times. | “Buy 10 NVDA”: 1 model call, 1 tool call, a stop, then `execute`. |
 | <a id="span"></a>**span** | One entry in a trace: a single step with a start and an end. | `draft_order [TOOL]`, 3 ms. |
-| <a id="mlflow"></a>**MLflow** | An open-source program that stores traces and experiment results and shows them in the browser. | Lesson 1 writes its traces there. |
+| <a id="mlflow"></a>**MLflow** | An open-source program that stores traces and experiment results and shows them in the browser. | [Day 1](../days/01_one_conversation/day01.ipynb) writes its traces there. |
 | <a id="idempotency-key"></a>**idempotency key** | A number sent with a request so that sending it twice has the effect of sending it once. | `chat-7:D-0001`: the broker has seen it and returns the first result again. |
 | <a id="retry"></a>**retry** | Sending a failed request again. Right for a short hiccup, harmful when the other side is already overloaded. | With half the capacity missing, two retries each still lost 186 of 360 sessions. |
 | <a id="race-condition"></a>**race condition** | Two things happen at the same moment and both act on information that is about to be wrong. | Five sessions see 25,000 in cash and each spends 13,000. |
-| <a id="rate-limit"></a>**rate limit (429)** | The provider accepts only so many requests a minute and refuses the rest with status 429. | 60% of requests refused on the bad day of lesson 16. |
+| <a id="rate-limit"></a>**rate limit (429)** | The provider accepts only so many requests a minute and refuses the rest with status 429. | 60% of requests refused on the bad day of [day 19](../days/19_a_bad_day_at_the_provider/day19.ipynb). |
 | <a id="failover"></a>**failover** | Sending the request somewhere else when the first place refuses it. | On the same bad day, a second endpoint kept all 360 sessions as good as normal. |
 | <a id="cascade"></a>**cascade** | The cheap model answers first; only doubtful cases go to the expensive one. | 45 of 177 questions passed on: 73% right, with under half the big model's tokens. |
 | <a id="shadow"></a>**shadow mode** | The new version runs next to the old one on real traffic, but nobody sees its answers. | Finds crashes and wrong drafts. Cannot show how customers would react. |
 | <a id="canary"></a>**gradual rollout (canary)** | Give the new version to 5% of customers, then to more, and stop when a safety number gets worse. | Stop when wrong drafts are surely more than half a point worse. |
 | <a id="release-check"></a>**release check** | The rule, written before the test, that a new version must pass to go live. | Not more than 5 points worse, at the bad end of the interval. |
 | <a id="rollback"></a>**rollback** | Going back to the previous version. | It repairs what the new version broke, and nothing else. |
-| <a id="incident"></a>**incident** | Something is wrong for real customers, and someone has to find out what. | Lessons 8, 11 and 15 are three of them. |
+| <a id="incident"></a>**incident** | Something is wrong for real customers, and someone has to find out what. | [Day 10](../days/10_a_memory_nobody_asked_for/day10.ipynb), [day 13](../days/13_the_score_went_up/day13.ipynb) and [day 18](../days/18_more_customers_want_a_person/day18.ipynb) are three of them. |
 | <a id="durable"></a>**durable execution** | A long run that can lose its machine and carry on without repeating or losing work. | Killed at step 6 of 8: with a save after every step, nothing is paid for twice. |
 | <a id="router"></a>**router** | A small model or rule that decides which path a message takes. | Order, lookup, research or chitchat. |
 | <a id="fair-queue"></a>**fair queue** | A waiting line that takes turns between customers, so one big customer cannot fill it. | A burst of 100 requests: others wait 2.2 seconds instead of 61. |

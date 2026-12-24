@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 15 · Cheaper, without getting worse</title><style>
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:var(--blue);text-decoration:none} header .space{flex:1}
+header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
+main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
+th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+.bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
+.word{border-bottom:1px dotted var(--blue);cursor:pointer}
+#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
+.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
+.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+.paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
+dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
+@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+</style></head>
+<body data-en="Day 15 · Cheaper, without getting worse" data-zh="第 15 天 · 更便宜，又不变差">
+<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../14_is_the_new_version_better/index.html">← 14</a><a href="../16_instructions_in_a_filing/index.html">16 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<main>
+<style>
+article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
+article li{margin:5px 0} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
+.code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
+.finish button.yes{background:var(--blue);color:#fff}
+</style><article lang="en"><h1>Day 15 · Cheaper, without getting worse</h1>
+<p><strong>Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive.</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Week 3</th>
+  <th>Time</th>
+  <th>You need</th>
+  <th>Real or invented?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Is it any good?</td>
+  <td>about 55 minutes</td>
+  <td>a laptop; no GPU, no account</td>
+  <td>Everything was measured on rented graphics cards</td>
+</tr>
+</tbody>
+</table>
+<h2>Your inbox this morning</h2>
+<blockquote>
+<p><strong>Jonas · servers</strong>   9:00</p>
+<p>The graphics card costs money every hour, day and night. I have read that a model can be shrunk to 4 bits. Shall we?</p>
+</blockquote>
+<blockquote>
+<p><strong>Mei · team lead</strong>   9:11</p>
+<p>Three ideas are on the table: 4 bits, sorting the training data by length, and cutting old text out of long conversations. One of them is a trap. Find out which.</p>
+</blockquote>
+<h2>Words you will meet</h2>
+<table>
+<thead>
+<tr>
+  <th>Word</th>
+  <th>What it means</th>
+  <th>In this project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="parameter">parameter</span></td>
+  <td>One of the numbers a model consists of. “4B” means about four billion.</td>
+  <td>4.67 billion numbers of 2 bytes each: 8.7 GiB before anything happens.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="gpu">GPU</span></td>
+  <td>The chip that large models run on. Its memory limits which models fit.</td>
+  <td>The lessons need none. The notebooks in <code>notebooks/</code> were run on rented ones (an L4 with 24 GB, an A100 with 40 GB).</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="fine-tuning">fine-tuning</span></td>
+  <td>Training a finished model a little further on examples of your own task.</td>
+  <td>1,111 good research conversations, two passes, 80 minutes on one GPU.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="lora">LoRA</span></td>
+  <td>Leave the big model as it is and train two thin tables next to each of its large ones.</td>
+  <td>1.3% of the numbers are trained; the rest are only read.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="adapter">adapter</span></td>
+  <td>The small file that LoRA training produces. It is laid over the base model when it is needed.</td>
+  <td>Research requests use it, trading requests do not. One server serves both.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="padding">padding</span></td>
+  <td>Filling short examples with empty tokens so that a batch has one length. The GPU works on the filling too.</td>
+  <td>Eight conversations at random: a third of the work is filling.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="quantization">quantization</span></td>
+  <td>Storing the model's numbers with fewer digits so that it needs less memory and runs faster.</td>
+  <td>16 bits: 7.9 GiB. 4 bits: 3.0 GiB, and no loss that could be seen on 640 questions.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="qlora">QLoRA</span></td>
+  <td>LoRA training while the big model is stored in 4 bits.</td>
+  <td>It cut peak memory from 17.1 to 11.7 GiB.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="noise">noise</span></td>
+  <td>Change that comes from nothing you did. Measure it by running the same thing twice.</td>
+  <td>The same model on the same 640 questions, twice: 11 answers flipped.</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="prefix-cache">prompt cache</span></td>
+  <td>The server keeps the work it did on the beginning of a prompt. If the next prompt begins the same way, that part is nearly free.</td>
+  <td>Hosted models usually charge a cached token about a tenth of a new one.</td>
+</tr>
+</tbody>
+</table>
+<h2>The situation</h2>
+<p>After <a href="../11_read_the_failures_first/index.html">day 11</a> the tools work, and the small model was <span class="word" role="button" tabindex="0" data-w="fine-tuning">trained</span> on good examples. It now runs on your own <span class="word" role="button" tabindex="0" data-w="gpu">graphics card</span>, day and night. Somebody asks the question that always comes: “Can we make it cheaper?”</p>
+<p>Every saving has two sides: what it saves, and what it breaks. Suppliers tell you the first. You have to measure the second.</p>
+<h2>Step 1 · Where does the memory go?</h2>
+<p>A model is a very long list of numbers, its <span class="word" role="button" tabindex="0" data-w="parameter">parameters</span>. This one has 4.67 billion. Training needs far more memory than just holding them, because for each number <em>that is being trained</em> the computer keeps a gradient (which way to change it) and two running averages:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">GIB</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span>                                                 <span class="c1"># one GiB in bytes</span>
+<span class="n">numbers</span> <span class="o">=</span> <span class="mf">4.67e9</span>                                            <span class="c1"># 4.67 billion numbers; 1e9 is a 1 with nine zeros</span>
+
+<span class="n">holding</span> <span class="o">=</span> <span class="n">numbers</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">GIB</span>                                 <span class="c1"># 2 bytes each, “16 bits”</span>
+<span class="n">training_all</span> <span class="o">=</span> <span class="n">numbers</span> <span class="o">*</span> <span class="p">(</span><span class="mi">4</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span> <span class="o">/</span> <span class="n">GIB</span>                  <span class="c1"># the number itself, its gradient, two averages</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"just holding the model:      </span><span class="si">{</span><span class="n">holding</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> GiB"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"training every number:       </span><span class="si">{</span><span class="n">training_all</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> GiB  (a good card has 40)"</span><span class="p">)</span></pre></div><div class=out><pre>just holding the model:        8.7 GiB
+training every number:        69.6 GiB  (a good card has 40)</pre></div></div><p>Impossible on one card. The way out is <span class="word" role="button" tabindex="0" data-w="lora">LoRA</span>: leave the big tables alone and put two thin ones beside each. Take one table of this model, 8,192 rows and 2,560 columns:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="mi">8192</span><span class="p">,</span> <span class="mi">2560</span><span class="p">,</span> <span class="mi">32</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">columns</span>
+<span class="n">thin</span> <span class="o">=</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">width</span> <span class="o">+</span> <span class="n">width</span> <span class="o">*</span> <span class="n">columns</span>                       <span class="c1"># two tables: 8192 × 32 and 32 × 2560</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the big table:   </span><span class="si">{</span><span class="n">big</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> numbers"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"two thin ones: </span><span class="si">{</span><span class="n">thin</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> numbers = </span><span class="si">{</span><span class="n">thin</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">big</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">lora</span> <span class="o">=</span> <span class="mf">60.9e6</span>                                               <span class="c1"># all thin tables of the model together</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"training only the thin tables: </span><span class="si">{</span><span class="n">lora</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">GIB</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB on top of the model"</span><span class="p">)</span></pre></div><div class=out><pre>the big table:     20,971,520 numbers
+two thin ones:      344,064 numbers = 1.6%
+training only the thin tables: 0.9 GiB on top of the model</pre></div></div><p>From 70 GiB to less than one. The result is a small file, the <span class="word" role="button" tabindex="0" data-w="adapter">adapter</span>, that is laid over the unchanged model.</p>
+<p>Can the model that only sits there be stored more coarsely, in 4 bits instead of 16? That is <span class="word" role="button" tabindex="0" data-w="qlora">QLoRA</span>. Measured during training, in GiB:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
+
+<span class="n">measured</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"16 bits"</span><span class="p">:</span> <span class="p">(</span><span class="mf">8.69</span><span class="p">,</span> <span class="mf">17.14</span><span class="p">),</span> <span class="s2">"4 bits"</span><span class="p">:</span> <span class="p">(</span><span class="mf">3.31</span><span class="p">,</span> <span class="mf">11.69</span><span class="p">)}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">peak</span><span class="p">)</span> <span class="ow">in</span> <span class="n">measured</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">peak</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">peak</span> <span class="o">-</span> <span class="n">model</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"the model is stored in"</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">,</span> <span class="s2">"highest use"</span><span class="p">,</span> <span class="s2">"everything else"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>the model is stored in</th><th>model</th><th>highest use</th><th>everything else</th></tr></thead><tbody><tr><td>16 bits</td><td>8.69</td><td>17.14</td><td>8.45</td></tr><tr><td>4 bits</td><td>3.31</td><td>11.69</td><td>8.38</td></tr></tbody></table></div></div><p>The model shrank by 60%, the peak only by a third. Look at the last column: it did not move. “Everything else” is the half-finished arithmetic of one long conversation, and it does not care how the model is stored. <strong>Before you save, find out what the largest part is.</strong> Here, shorter conversations would save more.</p>
+<h2>Step 2 · Work that nobody needs</h2>
+<p>The graphics card likes to work on several conversations at once, but they must have the same length. Short ones are filled up with nothing, called <span class="word" role="button" tabindex="0" data-w="padding">padding</span>. The card calculates the nothing too. Our 1,111 conversations (nine that are too long are left out):</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"smaller_model.json.gz"</span><span class="p">)</span>
+<span class="n">lengths</span> <span class="o">=</span> <span class="p">[]</span>                                                <span class="c1"># of the training conversations, in tokens</span>
+<span class="k">for</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">learned</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"conversation lengths"</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">tokens</span> <span class="o">&lt;=</span> <span class="mi">16384</span><span class="p">:</span>                                     <span class="c1"># longer ones do not fit and were left out</span>
+        <span class="n">lengths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<span class="n">middle</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">)[</span><span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"shortest </span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, middle </span><span class="si">{</span><span class="n">middle</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, longest </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tokens"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wasted</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">at_once</span><span class="o">=</span><span class="mi">8</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The share of the work that is padding, when conversations are taken `at_once` in this order."""</span>
+    <span class="n">worked</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">),</span> <span class="n">at_once</span><span class="p">):</span>                 <span class="c1"># i is 0, 8, 16, ...</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="n">order</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">at_once</span><span class="p">]</span>
+        <span class="n">worked</span> <span class="o">+=</span> <span class="nb">max</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>                   <span class="c1"># all are filled up to the length of the longest</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">(</span><span class="n">order</span><span class="p">)</span> <span class="o">/</span> <span class="n">worked</span>
+
+<span class="n">mixed</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">lengths</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"eight at a time, in random order: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> wasted"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"eight at a time, sorted by length: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> wasted"</span><span class="p">)</span></pre></div><div class=out><pre>shortest 1,988, middle 7,097, longest 16,312 tokens
+eight at a time, in random order: 31.9% wasted
+eight at a time, sorted by length: 0.6% wasted</pre></div></div><p>A third of the bill, removed by the word <code>sorted</code>. This is the best kind of saving: it cannot make the model worse.</p>
+<h2>Step 3 · Serve it in 4 bits</h2>
+<p>Now the finished model, answering customers. Stored in 4 bits it needs less memory and answers faster. Does it get worse? 640 questions, the same for every version.</p>
+<p><strong>Read the second line first.</strong> There nothing was changed: the same model, asked again.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
+
+<span class="n">runs</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"runs"</span><span class="p">]</span>
+<span class="c1"># {"16 bits": {0: 1, 1: 0, ...}, ...}: which questions each version got right</span>
+<span class="n">right</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">bit</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bit</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"right"</span><span class="p">])}</span>
+
+<span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"16 bits"</span><span class="p">:</span> <span class="s2">"16 bits"</span><span class="p">,</span> <span class="s2">"16 bits, asked again"</span><span class="p">:</span> <span class="s2">"16 bits, asked again"</span><span class="p">,</span> <span class="s2">"8 bits"</span><span class="p">:</span> <span class="s2">"8 bits"</span><span class="p">,</span> <span class="s2">"4 bits"</span><span class="p">:</span> <span class="s2">"4 bits"</span><span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">seconds</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"seconds"</span><span class="p">])</span>
+    <span class="c1"># seconds[320]: the middle one of 640</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span><span class="p">,</span> <span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"gib"</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seconds</span><span class="p">[</span><span class="mi">320</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())]</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"16 bits"</span><span class="p">:</span>
+        <span class="n">row</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>                                     <span class="c1"># nothing to compare with</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">paired</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">right</span><span class="p">[</span><span class="s2">"16 bits"</span><span class="p">])</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wins'</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'losses'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'mean_diff'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_low'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_high'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+
+<span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"memory, GiB"</span><span class="p">,</span> <span class="s2">"typical seconds"</span><span class="p">,</span> <span class="s2">"right, of 640"</span><span class="p">,</span> <span class="s2">"better / worse"</span><span class="p">,</span> <span class="s2">"difference in points"</span><span class="p">]</span>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"look"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>memory, GiB</th><th>typical seconds</th><th>right, of 640</th><th>better / worse</th><th>difference in points</th></tr></thead><tbody><tr><td></td><td>16 bits</td><td>7.92</td><td>41</td><td>557</td><td></td><td></td></tr><tr><td><span class="dot look"></span></td><td>16 bits, asked again</td><td>7.92</td><td>41</td><td>558</td><td>6 / 5</td><td>+0.2 [-0.9, +1.1]</td></tr><tr><td></td><td>8 bits</td><td>4.66</td><td>30</td><td>552</td><td>8 / 13</td><td>-0.8 [-2.2, +0.6]</td></tr><tr><td><span class="dot good"></span></td><td>4 bits</td><td>3.03</td><td>26</td><td>560</td><td>14 / 11</td><td>+0.5 [-1.1, +2.0]</td></tr></tbody></table></div></div><p>Eleven answers flipped although nothing had changed. That is the <span class="word" role="button" tabindex="0" data-w="noise">noise</span>, and it is the ruler for everything below it. The 4-bit version flipped 25, evenly in both directions. It uses 60% less memory, is almost 40% faster, and no loss can be seen.</p>
+<p>Be careful with the wording. “No loss can be seen” means that it is <em>at most about one point worse</em> (see the range), not that it is exactly equal.</p>
+<h2>Step 4 · A saving that is none</h2>
+<p>A long run carries every old tool result along, in every step. The idea suggests itself: throw the old ones away. Fewer tokens, less money. Four variants, 200 questions each:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">kept</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"everything"</span><span class="p">:</span> <span class="s2">"everything"</span><span class="p">,</span>
+    <span class="s2">"last 3 results"</span><span class="p">:</span> <span class="s2">"the last 3 results"</span><span class="p">,</span>
+    <span class="s2">"last 3 results + 300 characters of the others"</span><span class="p">:</span> <span class="s2">"last 3, plus the first 300 characters of older ones"</span><span class="p">,</span>
+    <span class="s2">"last 2 results + 300 characters of the others"</span><span class="p">:</span> <span class="s2">"last 2, plus the first 300 characters of older ones"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"trimming"</span><span class="p">]:</span>
+    <span class="n">from_cache</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"tokens sent"</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="s2">"from the cache"</span><span class="p">]</span>
+    <span class="n">fresh</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"tokens sent"</span><span class="p">]</span> <span class="o">-</span> <span class="n">from_cache</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">fresh</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">from_cache</span>                        <span class="c1"># a cached token costs a tenth</span>
+    <span class="n">sent</span><span class="p">,</span> <span class="n">cached</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'tokens sent'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'from the cache'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">kept</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="s2">"kept"</span><span class="p">]],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"right"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"repeated calls"</span><span class="p">],</span> <span class="n">sent</span><span class="p">,</span> <span class="n">cached</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">price</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+
+<span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"kept in the conversation"</span><span class="p">,</span> <span class="s2">"right, of 200"</span><span class="p">,</span> <span class="s2">"repeated calls"</span><span class="p">,</span> <span class="s2">"tokens sent per question"</span><span class="p">,</span> <span class="s2">"from the cache"</span><span class="p">,</span> <span class="s2">"price per question"</span><span class="p">]</span>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>kept in the conversation</th><th>right, of 200</th><th>repeated calls</th><th>tokens sent per question</th><th>from the cache</th><th>price per question</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>everything</td><td>156</td><td>71</td><td>29,212</td><td>74%</td><td>9,652</td></tr><tr><td><span class="dot bad"></span></td><td>the last 3 results</td><td>140</td><td>274</td><td>31,868</td><td>40%</td><td>20,510</td></tr><tr><td></td><td>last 3, plus the first 300 characters of older ones</td><td>149</td><td>93</td><td>26,769</td><td>51%</td><td>14,434</td></tr><tr><td></td><td>last 2, plus the first 300 characters of older ones</td><td>152</td><td>212</td><td>27,929</td><td>52%</td><td>14,934</td></tr></tbody></table></div></div><p>Every variant with trimming is <strong>more expensive</strong> and answers fewer questions right. Two reasons:</p>
+<ol>
+<li><strong>The <span class="word" role="button" tabindex="0" data-w="prefix-cache">prompt cache</span>.</strong> The server remembers its work on the <em>beginning</em> of a prompt. Whoever changes something in the middle at every step makes it calculate everything after that again. Look at the column “from the cache”.</li>
+<li><strong>The model goes back for what was taken away.</strong> In the second line the repeated calls rise from 71 to 274.</li>
+</ol>
+<p>There are cases where trimming is needed: when a conversation no longer fits. Then cut rarely, and a lot at once.</p>
+<h2>Step 5 · Training needs questions of the right difficulty</h2>
+<p>One more way to a better small model: let it practise, and reward right answers (<span class="word" role="button" tabindex="0" data-w="rl">reinforcement learning (GRPO)</span>). Its fuel is the <em>difference</em> between tries. The model attempted 696 questions four times each:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">tries</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">attempts</span><span class="p">)</span> <span class="k">for</span> <span class="n">attempts</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"four attempts each"</span><span class="p">])</span>    <span class="c1"># [1, 0, 1, 1] counts as 3</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">tries</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">times_right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">tries</span><span class="p">[</span><span class="n">times_right</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"right in </span><span class="si">{</span><span class="n">times_right</span><span class="si">}</span><span class="s2"> of 4 tries: </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">4</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'█'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">round</span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">useful</span> <span class="o">=</span> <span class="n">tries</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">tries</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">tries</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"questions that can teach something: </span><span class="si">{</span><span class="n">useful</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">useful</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>right in 0 of 4 tries:   18  ██
+right in 1 of 4 tries:   15  █
+right in 2 of 4 tries:   29  ██
+right in 3 of 4 tries:   65  ██████
+right in 4 of 4 tries:  569  █████████████████████████████████████████████████
+questions that can teach something: 109 / 696 = 16%</pre></div></div><p>Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training raised right answers from 130 to 135 of 177, which could be chance, and used 44% more tokens. It was not shipped. <strong>A negative result, measured properly, is a result.</strong></p>
+<h2>In a real company</h2>
+<table>
+<thead>
+<tr>
+  <th>Here</th>
+  <th>In production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>640 questions of one kind</td>
+  <td>also the product's other tasks. In <a href="../19_a_bad_day_at_the_provider/index.html">day 19</a> a model passes its own exam and fails at the counter next door</td>
+</tr>
+<tr>
+  <td>one adapter</td>
+  <td>often several, one per task, over the same model</td>
+</tr>
+<tr>
+  <td>memory and seconds</td>
+  <td>the bill at the end of the month: price of the card per hour ÷ finished tasks per hour</td>
+</tr>
+</tbody>
+</table>
+<h2>Change one thing</h2>
+<p>How many conversations at once waste the most? Try 2, 8 and 32, in random order.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">for</span> <span class="n">at_once</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">at_once</span><span class="si">:</span><span class="s2">2</span><span class="si">}</span><span class="s2"> at once: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">,</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   sorted: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">),</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre> 2 at once: 13%   sorted: 0.1%
+ 8 at once: 32%   sorted: 0.6%
+32 at once: 43%   sorted: 2.2%</pre></div></div><h2>Check yourself</h2>
+<ol>
+<li>A colleague: “The 8-bit version lost five questions. Quantization damages the model.” What do you answer?</li>
+<li>Your provider charges cached tokens at a tenth. Where in the prompt do you put today's date: at the beginning or at the end?</li>
+<li>Storing the model in 4 bits during training saved a third of the peak. How would you save the rest?</li>
+</ol>
+<details><summary>Answers</summary>
+
+<ol>
+<li>The unchanged model flipped 11 answers by itself. 8 better and 13 worse is not far from that; the range includes zero. All we can say is “at most two points worse”.</li>
+<li>At the end. At the beginning it changes the first lines every day, and nothing behind it can come from the cache.</li>
+<li>The rest is the arithmetic of long conversations: use shorter ones, or cut long tool results before training.</li>
+</ol>
+</details>
+
+<h2>Write it yourself</h2>
+<p>What does one question cost? Providers charge per million tokens, at three prices: for what you send, for the part of it that comes from their cache, and for what the model writes. Write the function.</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">PRICE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">:</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"written"</span><span class="p">:</span> <span class="mf">1.60</span><span class="p">}</span>     <span class="c1"># dollars per million tokens (invented)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="n">from_cache</span><span class="p">,</span> <span class="n">written</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""from_cache is a share: 0.74 means that 74% of `sent` came from the cache."""</span>
+    <span class="c1"># your lines go here</span>
+    <span class="k">return</span> <span class="mf">0.0</span>
+
+
+<span class="n">with_cache</span><span class="p">,</span> <span class="n">without</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="mi">29_212</span><span class="p">,</span> <span class="mf">0.744</span><span class="p">,</span> <span class="mi">700</span><span class="p">),</span> <span class="n">cost</span><span class="p">(</span><span class="mi">29_212</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">700</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✓ right"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">with_cache</span> <span class="o">-</span> <span class="mf">0.00498</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.00002</span> <span class="k">else</span> <span class="s2">"not yet"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">with_cache</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">with_cache</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"for one dollar: </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">with_cache</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> questions with the cache; </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">without</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> without"</span><span class="p">)</span></pre></div><div class=out><pre>not yet 0.00000</pre></div></div><details><summary>One solution</summary>
+
+<div class="code"><button data-t="copy">copy</button><pre><span class="n">PRICE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">:</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"written"</span><span class="p">:</span> <span class="mf">1.60</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="n">from_cache</span><span class="p">,</span> <span class="n">written</span><span class="p">):</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">sent</span> <span class="o">*</span> <span class="n">from_cache</span>
+    <span class="n">fresh</span> <span class="o">=</span> <span class="n">sent</span> <span class="o">-</span> <span class="n">cached</span>
+    <span class="n">dollars</span> <span class="o">=</span> <span class="n">fresh</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"sent"</span><span class="p">]</span> <span class="o">+</span> <span class="n">cached</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"cached"</span><span class="p">]</span> <span class="o">+</span> <span class="n">written</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"written"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">dollars</span> <span class="o">/</span> <span class="mi">1_000_000</span></pre></div></details>
+
+<h2>What you say in tomorrow's stand-up</h2>
+<blockquote>
+<p>I looked at where the money goes before saving it. For training, a method that adjusts one percent of the model brought the memory for it from 70 GiB to less than one. Sorting conversations by length removed a third of the work. For serving, I first asked the same model twice: 11 of 640 answers changed by themselves. The 4-bit version changed 25, evenly both ways, with 60% less memory. And one idea backfired: throwing old results away made each question
+about twice as expensive in the worst case, because it breaks the prompt cache.</p>
+</blockquote>
+<h2>Know by heart</h2>
+<p>Cover the answer, say it aloud, then open it. All cards of all days are in <a href="../cards.html">cards.html</a>.</p>
+<details><summary><b>How much memory does a model need?</b></summary>
+
+<p>Number of parameters × bytes for each. 4.67 billion × 2 bytes (16 bits) = 8.7 GiB. In 4 bits a little over a third of that in practice.</p>
+</details>
+
+<details><summary><b>What is LoRA?</b></summary>
+
+<p>The model stays frozen. Beside each large table two thin ones are trained, about 1% of the numbers. The result is a small file, the adapter.</p>
+</details>
+
+<details><summary><b>How does a prompt cache save money, and how do you break it?</b></summary>
+
+<p>The server reuses its work on an identical <em>beginning</em>. So: fixed things first, changing things last. Whoever changes something in the middle pays for everything behind it.</p>
+</details>
+
+<details><summary><b>Is a difference of three questions in 640 real?</b></summary>
+
+<p>Ask the same model twice: 11 answers changed by themselves. Anything smaller than that is noise.</p>
+</details>
+
+<details><summary><b>Which questions teach a model something in reinforcement learning?</b></summary>
+
+<p>Those it sometimes gets right. Always right or always wrong gives every attempt the same reward. Here only 16% of the questions were useful.</p>
+</details>
+
+<h2>Where today's data came from</h2>
+<p>Qwen3.5-4B, trained and served on an A100 and an L4 between 2026-12-22 and 12-23. <code>smaller_model.json.gz</code> holds one line per question: right or wrong, and seconds.</p>
+<p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/10_student_sft.ipynb">10_student_sft</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/13_student_grpo.ipynb">13_student_grpo</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/15_student_quantized.ipynb">15_student_quantized</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/18_trimmed_context.ipynb">18_trimmed_context</a>. They need a GPU.</p>
+<p>← <a href="../14_is_the_new_version_better/index.html">Day 14 · Is the new version really better? Testing on live customers</a>  |  <a href="../16_instructions_in_a_filing/index.html">Day 16 · Somebody hid instructions in a document</a> →</p>
+</article><article lang="zh-CN"><h1>第 15 天 · 更便宜，又不变差</h1>
+<p><strong>弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。</strong></p>
+<table>
+<thead>
+<tr>
+  <th>第 3 周</th>
+  <th>时间</th>
+  <th>需要什么</th>
+  <th>哪些是真的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>它到底行不行</td>
+  <td>约 55 分钟</td>
+  <td>一台电脑；不用显卡，不用注册账号</td>
+  <td>全是在租来的显卡上量出来的</td>
+</tr>
+</tbody>
+</table>
+<h2>早上收到的消息</h2>
+<blockquote>
+<p><strong>Jonas · 运维</strong>   9:00</p>
+<p>那块显卡每个小时都在花钱，白天黑夜不停。我看到说模型可以压成 4 位。要不要试试？</p>
+</blockquote>
+<blockquote>
+<p><strong>Mei · 组长</strong>   9:11</p>
+<p>桌上有三个主意：压成 4 位、训练数据按长短排好、长对话里砍掉旧内容。其中有一个是坑。找出是哪个。</p>
+</blockquote>
+<h2>先认识这几个词</h2>
+<table>
+<thead>
+<tr>
+  <th>词</th>
+  <th>意思</th>
+  <th>在这个项目里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="parameter">参数</span></td>
+  <td>模型就是由一大堆数字组成的，每个数字叫一个参数。“4B”就是约四十亿个。</td>
+  <td>46.7 亿个数，每个 2 字节：什么都不干就要 8.7 GiB。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="gpu">显卡（GPU）</span></td>
+  <td>跑大模型用的芯片。能装下多大的模型，看它的显存。</td>
+  <td>课程不需要。<code>notebooks/</code> 里的那些是租来的显卡跑的（24 GB 的 L4，40 GB 的 A100）。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="fine-tuning">微调（fine-tuning）</span></td>
+  <td>拿自己任务的例子，把一个现成的模型再训练一点。</td>
+  <td>1,111 段答对的研究对话，过两遍，一块显卡 80 分钟。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="lora">LoRA</span></td>
+  <td>大模型本身不动，在它的每张大表旁边加两张瘦长的小表，只训练小表。</td>
+  <td>只训练 1.3% 的数字，其余的只读不改。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="adapter">适配器（adapter）</span></td>
+  <td>LoRA 训练出来的那个小文件。要用的时候，盖在原来的模型上面。</td>
+  <td>研究的请求用它，下单的请求不用。一台服务器同时管两种。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="padding">补齐（padding）</span></td>
+  <td>一批里有长有短，短的用空 token 补到一样长。补的部分显卡也要算，白花力气。</td>
+  <td>随便凑 8 段对话，三分之一的活是在算补上去的空白。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="quantization">量化（quantization）</span></td>
+  <td>把模型里的数字存得粗一点，占的显存就少，跑得也快。</td>
+  <td>16 位要 7.9 GiB，4 位只要 3.0 GiB，640 道题上看不出变差。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="qlora">QLoRA</span></td>
+  <td>做 LoRA 训练的时候，把不动的大模型存成 4 位。</td>
+  <td>显存峰值从 17.1 降到 11.7 GiB。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="noise">噪声</span></td>
+  <td>你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。</td>
+  <td>同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。</td>
+</tr>
+<tr>
+  <td><span class="word" role="button" tabindex="0" data-w="prefix-cache">提示词缓存</span></td>
+  <td>服务器会留着提示词开头那段算过的结果。下一次开头一样，这一段就几乎不要钱。</td>
+  <td>托管的模型一般按新 token 的十分之一收费。</td>
+</tr>
+</tbody>
+</table>
+<h2>场景</h2>
+<p><a href="../11_read_the_failures_first/index.html">第 11 天</a>以后，工具好用了，小模型也拿好的例子<span class="word" role="button" tabindex="0" data-w="fine-tuning">微调</span>过了。它现在跑在你自己的<span class="word" role="button" tabindex="0" data-w="gpu">显卡</span>上，白天黑夜不停。于是有人问了那个总会来的问题：“能不能便宜点？”</p>
+<p>每种省钱的办法都有两面：省了什么，弄坏了什么。卖家只告诉你前一半，后一半得自己量。</p>
+<h2>第 1 步 · 显存花在哪？</h2>
+<p>模型就是一长串数字，叫<span class="word" role="button" tabindex="0" data-w="parameter">参数</span>，这个模型有 46.7 亿个。光放着就占地方，训练要的多得多：每个<strong>正在训练的</strong>数字，电脑还要存一个梯度（该往哪边改）和两个滑动平均：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">GIB</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span>                                                 <span class="c1"># 1 GiB 等于多少字节</span>
+<span class="n">numbers</span> <span class="o">=</span> <span class="mf">4.67e9</span>                                            <span class="c1"># 46.7 亿个数；1e9 就是 1 后面九个 0</span>
+
+<span class="n">holding</span> <span class="o">=</span> <span class="n">numbers</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">GIB</span>                                 <span class="c1"># 每个 2 字节，也就是“16 位”</span>
+<span class="n">training_all</span> <span class="o">=</span> <span class="n">numbers</span> <span class="o">*</span> <span class="p">(</span><span class="mi">4</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span> <span class="o">/</span> <span class="n">GIB</span>                  <span class="c1"># 数字本身、梯度、两个平均值</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"只是放着:      </span><span class="si">{</span><span class="n">holding</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> GiB"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"每个数都训练:       </span><span class="si">{</span><span class="n">training_all</span><span class="si">:</span><span class="s2">5.1f</span><span class="si">}</span><span class="s2"> GiB  (一块好显卡有 40)"</span><span class="p">)</span></pre></div><div class=out><pre>只是放着:        8.7 GiB
+每个数都训练:        69.6 GiB  (一块好显卡有 40)</pre></div></div><p>一块显卡装不下。出路是 <span class="word" role="button" tabindex="0" data-w="lora">LoRA</span>：大表都不动，每张旁边放两张瘦长的小表，只训练小表。拿这个模型里的一张表来算，8,192 行、2,560 列：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="mi">8192</span><span class="p">,</span> <span class="mi">2560</span><span class="p">,</span> <span class="mi">32</span>
+<span class="n">big</span> <span class="o">=</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">columns</span>
+<span class="n">thin</span> <span class="o">=</span> <span class="n">rows</span> <span class="o">*</span> <span class="n">width</span> <span class="o">+</span> <span class="n">width</span> <span class="o">*</span> <span class="n">columns</span>                       <span class="c1"># 两张小表：8192 × 32 和 32 × 2560</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"大表:   </span><span class="si">{</span><span class="n">big</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> 个数"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"两张小表: </span><span class="si">{</span><span class="n">thin</span><span class="si">:</span><span class="s2">&gt;12,</span><span class="si">}</span><span class="s2"> 个数 = </span><span class="si">{</span><span class="n">thin</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">big</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">lora</span> <span class="o">=</span> <span class="mf">60.9e6</span>                                               <span class="c1"># 整个模型的小表加起来</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"只训练小表: </span><span class="si">{</span><span class="n">lora</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">GIB</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> GiB ，加上模型本身"</span><span class="p">)</span></pre></div><div class=out><pre>大表:     20,971,520 个数
+两张小表:      344,064 个数 = 1.6%
+只训练小表: 0.9 GiB ，加上模型本身</pre></div></div><p>从 70 GiB 变成不到 1 GiB。训练出来的是一个小文件，叫<span class="word" role="button" tabindex="0" data-w="adapter">适配器</span>，盖在没动过的模型上面用。</p>
+<p>那个只是放着不动的大模型，能不能存得粗一点，每个数用 4 位，不用 16 位？这就是 <span class="word" role="button" tabindex="0" data-w="qlora">QLoRA</span>。训练时量到的，单位 GiB：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
+
+<span class="n">measured</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"16 位"</span><span class="p">:</span> <span class="p">(</span><span class="mf">8.69</span><span class="p">,</span> <span class="mf">17.14</span><span class="p">),</span> <span class="s2">"4 位"</span><span class="p">:</span> <span class="p">(</span><span class="mf">3.31</span><span class="p">,</span> <span class="mf">11.69</span><span class="p">)}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">peak</span><span class="p">)</span> <span class="ow">in</span> <span class="n">measured</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">peak</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">peak</span> <span class="o">-</span> <span class="n">model</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span>
+<span class="n">table</span><span class="p">([</span><span class="s2">"模型存成"</span><span class="p">,</span> <span class="s2">"模型"</span><span class="p">,</span> <span class="s2">"峰值"</span><span class="p">,</span> <span class="s2">"其余的"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>模型存成</th><th>模型</th><th>峰值</th><th>其余的</th></tr></thead><tbody><tr><td>16 位</td><td>8.69</td><td>17.14</td><td>8.45</td></tr><tr><td>4 位</td><td>3.31</td><td>11.69</td><td>8.38</td></tr></tbody></table></div></div><p>模型小了六成，峰值只小了三分之一。看最后一列：它没变。“其余的”是一段长对话算到一半的中间结果，和模型怎么存没关系。<strong>省之前，先看最大的那块是什么。</strong> 在这里，把对话变短，省得更多。</p>
+<h2>第 2 步 · 谁也不需要的活</h2>
+<p>显卡喜欢一次处理好几段对话，可它们得一样长。短的要用空白补到一样长，叫<span class="word" role="button" tabindex="0" data-w="padding">补齐</span>。空白的部分，显卡照样要算。我们有 1,111 段对话（太长的 9 段不算）：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"smaller_model.json.gz"</span><span class="p">)</span>
+<span class="n">lengths</span> <span class="o">=</span> <span class="p">[]</span>                                                <span class="c1"># 训练对话的长度，单位是 token</span>
+<span class="k">for</span> <span class="n">tokens</span><span class="p">,</span> <span class="n">learned</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"conversation lengths"</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">tokens</span> <span class="o">&lt;=</span> <span class="mi">16384</span><span class="p">:</span>                                     <span class="c1"># 更长的装不下，没用</span>
+        <span class="n">lengths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<span class="n">middle</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">)[</span><span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"最短 </span><span class="si">{</span><span class="nb">min</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, 中间 </span><span class="si">{</span><span class="n">middle</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, 最长 </span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> tokens"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">wasted</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">at_once</span><span class="o">=</span><span class="mi">8</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""按这个顺序、每次取 at_once 段，补空位占了多少工作量。"""</span>
+    <span class="n">worked</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">),</span> <span class="n">at_once</span><span class="p">):</span>                 <span class="c1"># i 是 0、8、16……</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="n">order</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="n">at_once</span><span class="p">]</span>
+        <span class="n">worked</span> <span class="o">+=</span> <span class="nb">max</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>                   <span class="c1"># 都补到和最长的一样长</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">(</span><span class="n">order</span><span class="p">)</span> <span class="o">/</span> <span class="n">worked</span>
+
+<span class="n">mixed</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">lengths</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"8 段一批，随便排: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> 白算"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"8 段一批，先按长短排好: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> 白算"</span><span class="p">)</span></pre></div><div class=out><pre>最短 1,988, 中间 7,097, 最长 16,312 tokens
+8 段一批，随便排: 31.9% 白算
+8 段一批，先按长短排好: 0.6% 白算</pre></div></div><p>账单的三分之一，被 <code>sorted</code> 这一个词省掉了。这是最好的一种省法：它不可能让模型变差。</p>
+<h2>第 3 步 · 用 4 位来跑</h2>
+<p>现在说训练好、每天回答客户的模型。存成 4 位，占的显存少，回答也快。会变差吗？640 道题，每个版本答的都一样。</p>
+<p><strong>先看第二行。</strong> 那一行什么都没改：同一个模型，又问了一遍。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
+
+<span class="n">runs</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"runs"</span><span class="p">]</span>
+<span class="c1"># {"16 bits": {0: 1, 1: 0, ……}, ……}：每个版本哪些题答对了</span>
+<span class="n">right</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">bit</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">bit</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"right"</span><span class="p">])}</span>
+
+<span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"16 bits"</span><span class="p">:</span> <span class="s2">"16 位"</span><span class="p">,</span> <span class="s2">"16 bits, asked again"</span><span class="p">:</span> <span class="s2">"16 位，再问一遍"</span><span class="p">,</span> <span class="s2">"8 bits"</span><span class="p">:</span> <span class="s2">"8 位"</span><span class="p">,</span> <span class="s2">"4 bits"</span><span class="p">:</span> <span class="s2">"4 位"</span><span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">seconds</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"seconds"</span><span class="p">])</span>
+    <span class="c1"># seconds[320]：640 个里正中间的那个</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="p">[</span><span class="n">label</span><span class="p">,</span> <span class="n">runs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"gib"</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seconds</span><span class="p">[</span><span class="mi">320</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())]</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"16 bits"</span><span class="p">:</span>
+        <span class="n">row</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>                                     <span class="c1"># 没有可比的</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">paired</span><span class="p">(</span><span class="n">right</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">right</span><span class="p">[</span><span class="s2">"16 bits"</span><span class="p">])</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'wins'</span><span class="p">]</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s1">'losses'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'mean_diff'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_low'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s1">'ci_high'</span><span class="p">]</span><span class="si">:</span><span class="s2">+.1f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+
+<span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"显存 GiB"</span><span class="p">,</span> <span class="s2">"一般几秒"</span><span class="p">,</span> <span class="s2">"640 题答对"</span><span class="p">,</span> <span class="s2">"变好 / 变差"</span><span class="p">,</span> <span class="s2">"差几个点"</span><span class="p">]</span>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"look"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>显存 GiB</th><th>一般几秒</th><th>640 题答对</th><th>变好 / 变差</th><th>差几个点</th></tr></thead><tbody><tr><td></td><td>16 位</td><td>7.92</td><td>41</td><td>557</td><td></td><td></td></tr><tr><td><span class="dot look"></span></td><td>16 位，再问一遍</td><td>7.92</td><td>41</td><td>558</td><td>6 / 5</td><td>+0.2 [-0.9, +1.1]</td></tr><tr><td></td><td>8 位</td><td>4.66</td><td>30</td><td>552</td><td>8 / 13</td><td>-0.8 [-2.2, +0.6]</td></tr><tr><td><span class="dot good"></span></td><td>4 位</td><td>3.03</td><td>26</td><td>560</td><td>14 / 11</td><td>+0.5 [-1.1, +2.0]</td></tr></tbody></table></div></div><p>什么都没改，也有 11 道题的对错变了。这就是<span class="word" role="button" tabindex="0" data-w="noise">噪声</span>，下面的数都要拿它当尺子。4 位的版本变了 25 道，变好变差差不多一半一半。显存少了六成，快了将近四成，看不出变差。</p>
+<p>说法要小心。“看不出变差”的意思是<strong>最多差一个点左右</strong>（看区间），不是“一模一样”。</p>
+<h2>第 4 步 · 有一种省法，其实没省</h2>
+<p>跑得久的任务，每走一步都要带着以前所有的工具结果。很自然会想到：旧的扔掉吧，token 少了，钱就少了。四种做法，各 200 道题：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">kept</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"everything"</span><span class="p">:</span> <span class="s2">"全留"</span><span class="p">,</span>
+    <span class="s2">"last 3 results"</span><span class="p">:</span> <span class="s2">"只留最近 3 个结果"</span><span class="p">,</span>
+    <span class="s2">"last 3 results + 300 characters of the others"</span><span class="p">:</span> <span class="s2">"最近 3 个，更早的留前 300 字符"</span><span class="p">,</span>
+    <span class="s2">"last 2 results + 300 characters of the others"</span><span class="p">:</span> <span class="s2">"最近 2 个，更早的留前 300 字符"</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"trimming"</span><span class="p">]:</span>
+    <span class="n">from_cache</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"tokens sent"</span><span class="p">]</span> <span class="o">*</span> <span class="n">t</span><span class="p">[</span><span class="s2">"from the cache"</span><span class="p">]</span>
+    <span class="n">fresh</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"tokens sent"</span><span class="p">]</span> <span class="o">-</span> <span class="n">from_cache</span>
+    <span class="n">price</span> <span class="o">=</span> <span class="n">fresh</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">from_cache</span>                        <span class="c1"># 缓存里的 token 只收十分之一</span>
+    <span class="n">sent</span><span class="p">,</span> <span class="n">cached</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'tokens sent'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'from the cache'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">kept</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="s2">"kept"</span><span class="p">]],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"right"</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="s2">"repeated calls"</span><span class="p">],</span> <span class="n">sent</span><span class="p">,</span> <span class="n">cached</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">price</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
+
+<span class="n">head</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"对话里留着"</span><span class="p">,</span> <span class="s2">"200 题答对"</span><span class="p">,</span> <span class="s2">"重复的调用"</span><span class="p">,</span> <span class="s2">"每题送的 token"</span><span class="p">,</span> <span class="s2">"缓存里的"</span><span class="p">,</span> <span class="s2">"每题的价钱"</span><span class="p">]</span>
+<span class="n">table</span><span class="p">(</span><span class="n">head</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"good"</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>对话里留着</th><th>200 题答对</th><th>重复的调用</th><th>每题送的 token</th><th>缓存里的</th><th>每题的价钱</th></tr></thead><tbody><tr><td><span class="dot good"></span></td><td>全留</td><td>156</td><td>71</td><td>29,212</td><td>74%</td><td>9,652</td></tr><tr><td><span class="dot bad"></span></td><td>只留最近 3 个结果</td><td>140</td><td>274</td><td>31,868</td><td>40%</td><td>20,510</td></tr><tr><td></td><td>最近 3 个，更早的留前 300 字符</td><td>149</td><td>93</td><td>26,769</td><td>51%</td><td>14,434</td></tr><tr><td></td><td>最近 2 个，更早的留前 300 字符</td><td>152</td><td>212</td><td>27,929</td><td>52%</td><td>14,934</td></tr></tbody></table></div></div><p>凡是裁剪的，都<strong>更贵</strong>，答对的还更少。两个原因：</p>
+<ol>
+<li><strong><span class="word" role="button" tabindex="0" data-w="prefix-cache">提示词缓存</span>。</strong> 服务器记得提示词<strong>开头</strong>那段算过的结果。每一步都去改中间，后面的就全部要重算。看“缓存里的”那一列。</li>
+<li><strong>模型会回头去找被拿走的东西。</strong> 第二行里，重复的调用从 71 次变成 274 次。</li>
+</ol>
+<p>裁剪也有非做不可的时候：对话长到装不下了。那就少裁几次，一次多裁一点。</p>
+<h2>第 5 步 · 练习要难度合适的题</h2>
+<p>让小模型变好还有一条路：让它自己练，做对了给奖励（<span class="word" role="button" tabindex="0" data-w="rl">强化学习</span>）。它靠的是几次尝试之间的<strong>差别</strong>。模型把 696 道题各做了四遍：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">tries</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">attempts</span><span class="p">)</span> <span class="k">for</span> <span class="n">attempts</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"four attempts each"</span><span class="p">])</span>    <span class="c1"># [1, 0, 1, 1] 算 3</span>
+<span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">tries</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">times_right</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">tries</span><span class="p">[</span><span class="n">times_right</span><span class="p">]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"四次里对 </span><span class="si">{</span><span class="n">times_right</span><span class="si">}</span><span class="s2"> 次: </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">4</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="s1">'█'</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">round</span><span class="p">(</span><span class="mi">60</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">useful</span> <span class="o">=</span> <span class="n">tries</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">tries</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">tries</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"能教会它点什么的题: </span><span class="si">{</span><span class="n">useful</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="n">useful</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>四次里对 0 次:   18  ██
+四次里对 1 次:   15  █
+四次里对 2 次:   29  ██
+四次里对 3 次:   65  ██████
+四次里对 4 次:  569  █████████████████████████████████████████████████
+能教会它点什么的题: 109 / 696 = 16%</pre></div></div><p>四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后，177 道题从对 130 道变成 135 道，这可能只是碰巧，token 还多用了 44%，所以没有上线。<strong>老老实实量出来的“没用”，也是一个结果。</strong></p>
+<h2>真公司里是什么样</h2>
+<table>
+<thead>
+<tr>
+  <th>这里</th>
+  <th>生产环境</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>640 道同一类的题</td>
+  <td>产品的其他任务也要考。<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>里，有个模型自己的考试过了，到隔壁柜台却不行</td>
+</tr>
+<tr>
+  <td>一个适配器</td>
+  <td>常常有好几个，一个任务一个，盖在同一个模型上</td>
+</tr>
+<tr>
+  <td>显存和秒数</td>
+  <td>月底的账单：显卡每小时的价钱 ÷ 每小时办成多少件事</td>
+</tr>
+</tbody>
+</table>
+<h2>你来改一处</h2>
+<p>一批放几段，白算得最多？随便排，试试 2、8 和 32。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">for</span> <span class="n">at_once</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">at_once</span><span class="si">:</span><span class="s2">2</span><span class="si">}</span><span class="s2"> 段一批: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">,</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   排好序: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">),</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre> 2 段一批: 13%   排好序: 0.1%
+ 8 段一批: 32%   排好序: 0.6%
+32 段一批: 43%   排好序: 2.2%</pre></div></div><h2>自测</h2>
+<ol>
+<li>同事说：“8 位的版本少对了 5 道，量化伤模型。”你怎么回答？</li>
+<li>厂商对缓存里的 token 只收十分之一。今天的日期应该放在提示词的开头还是末尾？</li>
+<li>训练时把模型存成 4 位，峰值省了三分之一。剩下的怎么省？</li>
+</ol>
+<details><summary>答案</summary>
+
+<ol>
+<li>什么都不改，自己就会变 11 道。8 道变好、13 道变差，和它差不多，区间里有零。能说的只是“最多差两个点”。</li>
+<li>末尾。放在开头，每天第一行就变了，它后面的一点都用不上缓存。</li>
+<li>剩下的是长对话的中间结果：用短一点的对话，或者训练前先把很长的工具结果截短。</li>
+</ol>
+</details>
+
+<h2>自己写一段</h2>
+<p>一道题到底花多少钱？厂商按每百万 token 收费，有三种价：你送进去的、其中命中缓存的那部分、模型写出来的。把这个函数写出来。</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">PRICE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">:</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"written"</span><span class="p">:</span> <span class="mf">1.60</span><span class="p">}</span>     <span class="c1"># 美元，每百万 token（编的价格）</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="n">from_cache</span><span class="p">,</span> <span class="n">written</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""from_cache 是比例：0.74 的意思是，送进去的有 74% 命中缓存。"""</span>
+    <span class="c1"># 你的代码写在这里</span>
+    <span class="k">return</span> <span class="mf">0.0</span>
+
+
+<span class="n">with_cache</span><span class="p">,</span> <span class="n">without</span> <span class="o">=</span> <span class="n">cost</span><span class="p">(</span><span class="mi">29_212</span><span class="p">,</span> <span class="mf">0.744</span><span class="p">,</span> <span class="mi">700</span><span class="p">),</span> <span class="n">cost</span><span class="p">(</span><span class="mi">29_212</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">700</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"✓ 对了"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">with_cache</span> <span class="o">-</span> <span class="mf">0.00498</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">0.00002</span> <span class="k">else</span> <span class="s2">"还不对"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">with_cache</span><span class="si">:</span><span class="s2">.5f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">with_cache</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"一美元能答: </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">with_cache</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> 道题，有缓存; </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">without</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> 道，没有缓存"</span><span class="p">)</span></pre></div><div class=out><pre>还不对 0.00000</pre></div></div><details><summary>一种写法</summary>
+
+<div class="code"><button data-t="copy">copy</button><pre><span class="n">PRICE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sent"</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span> <span class="s2">"cached"</span><span class="p">:</span> <span class="mf">0.04</span><span class="p">,</span> <span class="s2">"written"</span><span class="p">:</span> <span class="mf">1.60</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cost</span><span class="p">(</span><span class="n">sent</span><span class="p">,</span> <span class="n">from_cache</span><span class="p">,</span> <span class="n">written</span><span class="p">):</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">sent</span> <span class="o">*</span> <span class="n">from_cache</span>
+    <span class="n">fresh</span> <span class="o">=</span> <span class="n">sent</span> <span class="o">-</span> <span class="n">cached</span>
+    <span class="n">dollars</span> <span class="o">=</span> <span class="n">fresh</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"sent"</span><span class="p">]</span> <span class="o">+</span> <span class="n">cached</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"cached"</span><span class="p">]</span> <span class="o">+</span> <span class="n">written</span> <span class="o">*</span> <span class="n">PRICE</span><span class="p">[</span><span class="s2">"written"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">dollars</span> <span class="o">/</span> <span class="mi">1_000_000</span></pre></div></details>
+
+<h2>明天站会上怎么说</h2>
+<blockquote>
+<p>省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，显存从 70 GiB 降到不到 1 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。
+还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍，因为提示词缓存用不上了。</p>
+</blockquote>
+<h2>必背</h2>
+<p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
+<details><summary><b>一个模型要多少内存？</b></summary>
+
+<p>参数个数 × 每个几字节。46.7 亿 × 2 字节（16 位）= 8.7 GiB。压到 4 位，实际大约是三分之一多一点。</p>
+</details>
+
+<details><summary><b>什么是 LoRA？</b></summary>
+
+<p>模型本身不动，在每张大表旁边训练两张细长的小表，大约是 1% 的数。训练出来的是一个小文件，叫适配器。</p>
+</details>
+
+<details><summary><b>提示词缓存怎么省钱？怎么会失效？</b></summary>
+
+<p>服务器会复用<strong>开头</strong>完全一样的部分。所以不变的放前面，会变的放最后。中间改一处，后面的全部重新收费。</p>
+</details>
+
+<details><summary><b>640 道题里差 3 道，算数吗？</b></summary>
+
+<p>把同一个模型问两遍：自己就有 11 道不一样。比这更小的差别，都是噪声。</p>
+</details>
+
+<details><summary><b>强化学习里，哪些题能教会模型东西？</b></summary>
+
+<p>它有时对、有时错的。次次对或者次次错，每次尝试的奖励都一样，学不到东西。这里只有 16% 的题有用。</p>
+</details>
+
+<h2>今天的数据是怎么来的</h2>
+<p>Qwen3.5-4B，2026-12-22 到 12-23 在 A100 和 L4 上训练、部署。<code>smaller_model.json.gz</code> 里每道题一条：对错和用时。</p>
+<p>用这些 notebook 做出来的：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/10_student_sft.ipynb">10_student_sft</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/13_student_grpo.ipynb">13_student_grpo</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/15_student_quantized.ipynb">15_student_quantized</a>, <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/18_trimmed_context.ipynb">18_trimmed_context</a>。它们需要显卡。</p>
+<p>← <a href="../14_is_the_new_version_better/index.html">第 14 天 · 新版真的更好吗？在真实客户身上做实验</a>  |  <a href="../16_instructions_in_a_filing/index.html">第 16 天 · 有人在文件里藏了指令</a> →</p>
+</article><p lang="en">Run it yourself: <a href="day15.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/15_a_smaller_cheaper_model/day15.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day15.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="a_smaller_cheaper_model"><span lang="en" data-no="Mark day 15 as done" data-yes="✓ Day 15 is done"></span><span lang="zh-CN" data-no="标记第 15 天已完成" data-yes="✓ 第 15 天已完成"></span></button><a class="big" href="../16_instructions_in_a_filing/index.html"><span lang="en">Go on to day 16</span><span lang="zh-CN">继续第 16 天</span></a></div><script>
+document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
+const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
+f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
+</script>
+</main>
+<script>const WORDS={"adapter": {"en": ["adapter", "The small file that LoRA training produces. It is laid over the base model when it is needed.", "Research requests use it, trading requests do not. One server serves both."], "zh": ["适配器（adapter）", "LoRA 训练出来的那个小文件。要用的时候，盖在原来的模型上面。", "研究的请求用它，下单的请求不用。一台服务器同时管两种。"]}, "fine-tuning": {"en": ["fine-tuning", "Training a finished model a little further on examples of your own task.", "1,111 good research conversations, two passes, 80 minutes on one GPU."], "zh": ["微调（fine-tuning）", "拿自己任务的例子，把一个现成的模型再训练一点。", "1,111 段答对的研究对话，过两遍，一块显卡 80 分钟。"]}, "gpu": {"en": ["GPU", "The chip that large models run on. Its memory limits which models fit.", "The lessons need none. The notebooks in `notebooks/` were run on rented ones (an L4 with 24 GB, an A100 with 40 GB)."], "zh": ["显卡（GPU）", "跑大模型用的芯片。能装下多大的模型，看它的显存。", "课程不需要。`notebooks/` 里的那些是租来的显卡跑的（24 GB 的 L4，40 GB 的 A100）。"]}, "lora": {"en": ["LoRA", "Leave the big model as it is and train two thin tables next to each of its large ones.", "1.3% of the numbers are trained; the rest are only read."], "zh": ["LoRA", "大模型本身不动，在它的每张大表旁边加两张瘦长的小表，只训练小表。", "只训练 1.3% 的数字，其余的只读不改。"]}, "noise": {"en": ["noise", "Change that comes from nothing you did. Measure it by running the same thing twice.", "The same model on the same 640 questions, twice: 11 answers flipped."], "zh": ["噪声", "你什么都没改，结果自己就会变的那一部分。同样的东西跑两遍，就能量出来。", "同一个模型、同样 640 道题，跑两遍：11 道题的对错变了。"]}, "padding": {"en": ["padding", "Filling short examples with empty tokens so that a batch has one length. The GPU works on the filling too.", "Eight conversations at random: a third of the work is filling."], "zh": ["补齐（padding）", "一批里有长有短，短的用空 token 补到一样长。补的部分显卡也要算，白花力气。", "随便凑 8 段对话，三分之一的活是在算补上去的空白。"]}, "parameter": {"en": ["parameter", "One of the numbers a model consists of. “4B” means about four billion.", "4.67 billion numbers of 2 bytes each: 8.7 GiB before anything happens."], "zh": ["参数", "模型就是由一大堆数字组成的，每个数字叫一个参数。“4B”就是约四十亿个。", "46.7 亿个数，每个 2 字节：什么都不干就要 8.7 GiB。"]}, "prefix-cache": {"en": ["prompt cache", "The server keeps the work it did on the beginning of a prompt. If the next prompt begins the same way, that part is nearly free.", "Hosted models usually charge a cached token about a tenth of a new one."], "zh": ["提示词缓存", "服务器会留着提示词开头那段算过的结果。下一次开头一样，这一段就几乎不要钱。", "托管的模型一般按新 token 的十分之一收费。"]}, "qlora": {"en": ["QLoRA", "LoRA training while the big model is stored in 4 bits.", "It cut peak memory from 17.1 to 11.7 GiB."], "zh": ["QLoRA", "做 LoRA 训练的时候，把不动的大模型存成 4 位。", "显存峰值从 17.1 降到 11.7 GiB。"]}, "quantization": {"en": ["quantization", "Storing the model's numbers with fewer digits so that it needs less memory and runs faster.", "16 bits: 7.9 GiB. 4 bits: 3.0 GiB, and no loss that could be seen on 640 questions."], "zh": ["量化（quantization）", "把模型里的数字存得粗一点，占的显存就少，跑得也快。", "16 位要 7.9 GiB，4 位只要 3.0 GiB，640 道题上看不出变差。"]}, "rl": {"en": ["reinforcement learning (GRPO)", "The model tries the same task several times, each try gets a score, and it learns to do more of what scored better.", "Only tasks that sometimes work and sometimes fail teach anything: 16% of them here."], "zh": ["强化学习（GRPO）", "同一道题让模型做几遍，每遍打个分，让它以后多做得分高的那种做法。", "只有“有时对、有时错”的题才教得了东西，这里只占 16%。"]}};
+const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
+document.title=document.body.dataset[l]||document.title};
+let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
+set(l||(navigator.language.startsWith('zh')?'zh':'en'));
+document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+let card=null;function close(){if(card){card.remove();card=null}}
+document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
+if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];
+card=document.createElement('div');card.id='card';card.dataset.w=b.dataset.w+b.offsetTop;card.setAttribute('role','note');
+[['b',t[0]],['span',t[1]],['i',t[2]]].forEach(([k,v])=>{const n=document.createElement(k);n.textContent=v;card.append(n)});document.body.append(card);
+const r=b.getBoundingClientRect();card.style.top=(r.bottom+scrollY+8)+'px';card.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-card.offsetWidth-16))+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.matches&&e.target.matches('.word'))e.target.click()});
+</script></body></html>

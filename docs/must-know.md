@@ -1,0 +1,393 @@
+# Know by heart
+
+English · [中文](must-know.zh-CN.md)
+
+86 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
+
+## Week 1 · The product works
+
+### [Day 1](../days/01_one_conversation/day01.ipynb) · One conversation, from question to trade
+
+**What is an agent, in one sentence?**
+
+A language model in a loop: it chooses the next step, a tool runs, it reads the result, and so on, until it answers or a stop rule ends the loop.
+
+**The model “calls a tool”. Who runs it?**
+
+Your code. The model only writes a request: a name and arguments. Code checks it, runs it, and gives the result back as text.
+
+**How do you make sure that an AI never does something irreversible by itself?**
+
+Do not give it the tool. It may write a draft, a person confirms, and ordinary code checks and acts. A sentence in the prompt is a wish; a missing tool is a guarantee.
+
+**Where does a tool learn whose account it works on?**
+
+From the server's session, after sign-in. Never from the model: an argument the model can fill in is one an attacker can fill in.
+
+**What is a trace?**
+
+The record of one turn: every model call and tool call with input, output, start, duration and tokens. It is the first thing you open when a customer complains.
+
+### [Day 2](../days/02_write_the_loop_yourself/day02.ipynb) · Write the agent loop yourself
+
+**The agent loop in four sentences?**
+
+Send the messages and the tool descriptions. If the reply asks for tools, run them and append the results. Send everything again. Stop when it answers, or after N steps.
+
+**What does a model remember from the last call?**
+
+Nothing. Your loop sends the whole conversation each time. So the tokens sent grow with the square of the number of steps.
+
+**What does the model know about your tool?**
+
+Name, description, and parameters as JSON Schema. Nothing else. The description is part of the prompt.
+
+**The model calls a tool with wrong arguments. What do you do?**
+
+Return the error to the model as the tool's result, with a hint how to do it right. Crash only for faults in your own code.
+
+**What does an agent framework give you?**
+
+Saved state, pausing for a person, going on after a crash, streaming, parallel tools, tracing. Not intelligence.
+
+### [Day 4](../days/04_another_teams_tools/day04.ipynb) · Another team's tools: MCP
+
+**What is MCP?**
+
+A common protocol through which programs offer tools, data and prompts to AI applications: questions and answers in JSON, over standard input and output or HTTP. Write a server once, use it from every client.
+
+**When MCP, when a plain function?**
+
+Your own code in your own program: a function. Across a border of team, program or company: MCP.
+
+**What is tool poisoning?**
+
+Orders to the model, hidden in the description of a foreign tool. The description lands in your prompt, and it can change after you approved it.
+
+**Two locks for foreign tools?**
+
+Approve name, description and parameters by fingerprint, and switch the tool off when it changes. And let your code pass on only the arguments the tool really needs.
+
+### [Day 5](../days/05_a_day_of_customers/day05.ipynb) · A day of customers: what the dashboard sees, and what really happened
+
+**What is a proxy metric, and what is wrong with it?**
+
+Something easy to count that stands in for what you care about and cannot see: “confirmed the draft” for “got the right order”. It is wrong in some cases, so find out in which.
+
+**A customer leaves without a word. Success or failure?**
+
+You do not know. Silence is not satisfaction. The one hidden failure of our day was a customer who simply left.
+
+**When you have a dashboard, why read single conversations?**
+
+A number says how many, only reading says why. Start where two signals contradict each other.
+
+**What is a simulator of customers good for?**
+
+It knows the truth: what each customer wanted. So you can test your measurements themselves, which real traffic never allows.
+
+## Week 2 · Finding the facts
+
+### [Day 6](../days/06_is_the_answer_in_there/day06.ipynb) · Is the answer in there at all? From a PDF to searchable pieces
+
+**RAG in one sentence?**
+
+Search first, then answer: find the passages that matter, put them into the prompt, and let the model answer from them, with sources.
+
+**Which two questions come before any work on search?**
+
+Is the answer still in the text after parsing? Is it in one piece after cutting? What is lost there, no search can bring back.
+
+**Why are tables the hard part of a PDF?**
+
+A PDF knows where the ink goes, not what belongs together. The simplest parser kept 99.7% of the words and only 64% of the table rows.
+
+**Small pieces or large ones?**
+
+Small ones are easy to find and lack context. Large ones keep the context, cost more tokens and blur the search. Do not guess: count on your own questions.
+
+**What is overlap between pieces for?**
+
+The end of one piece is repeated at the start of the next, so a sentence on the border is whole at least once. It does not save a table.
+
+### [Day 7](../days/07_finding_the_right_page/day07.ipynb) · Finding the right page: search, how to score it, and a leak
+
+**BM25 against embeddings: what does each do well?**
+
+BM25 counts shared words, rare ones more: names, numbers, exact terms. Embeddings compare meaning: other words, same idea. Each finds what the other misses.
+
+**recall@k, MRR, nDCG: what does each measure?**
+
+**recall@k**: how many of the right passages are among the first k. **MRR**: 1 divided by the place of the first right one. **nDCG**: every right one counts, less the further down it is.
+
+**What does a reranker do?**
+
+A fast search brings 20 to 100 candidates. The reranker reads question and passage *together* and sorts them again: better order, for some hundred milliseconds.
+
+**How do you compare two versions fairly?**
+
+On the same questions, one by one: how many better, how many worse, and a 95% interval around the average difference. If it contains zero, no difference has been shown.
+
+**Where does the tenant filter belong?**
+
+Inside the search, before the best k are chosen. And the tenant belongs into every cache key, or one firm reads the other's answers.
+
+### [Day 8](../days/08_did_it_make_that_up/day08.ipynb) · Did the model make that number up?
+
+**Two kinds of hallucination?**
+
+**Invented**: it stands in no source. **Misread**: a real figure from the wrong year, row or company. The first is easy to catch with code, the second is not.
+
+**The cheapest check for invented figures?**
+
+Take every figure of the answer and look for it in what the tools returned and in the question. Plain code, milliseconds, no model.
+
+**In which order do you stack checks?**
+
+Cheap and certain first: rules in code, then small models, then an LLM as judge, then people. Each layer only gets what the one before could not decide.
+
+**Precision and recall of a checker?**
+
+**Precision**: how many of its alarms are justified. **Recall**: how much of what is wrong it finds. Moving the threshold trades one for the other.
+
+**The model has a calculator. What do you still have to check?**
+
+What goes *in*. A figure typed into the calculator must come from the question or from a tool result, or a wrong input comes out as a precise answer.
+
+### [Day 9](../days/09_ways_to_search/day09.ipynb) · 520 ways to set up search, and why not to trust the winner
+
+**What is the winner's curse?**
+
+The best of many is partly the luckiest. On new data its score falls. So choose on one half of the questions and report the score on the other.
+
+**What is a Pareto front?**
+
+The options that nobody beats in both things you care about, for example time and quality. Choose among those and forget the rest.
+
+**Dev set and test set?**
+
+The dev set is for choosing, as often as you like. The test set is opened once, at the end, for the number you report.
+
+**Does more evidence give better answers?**
+
+Not by itself. Evidence rose from 81% to 95%, right answers from 48.0% to 48.7%. From some point on the model is the bottleneck, not the search.
+
+### [Day 10](../days/10_a_memory_nobody_asked_for/day10.ipynb) · An assistant that remembers things nobody said
+
+**Context and memory: what is the difference?**
+
+The context is what the model sees in this call. Memory is what your code has stored and puts into a later call. The model itself remembers nothing.
+
+**What may be written into long-term memory?**
+
+Only what the customer said, about themselves, with the quote and the date. Regulated facts are read from the official system each time.
+
+**What is memory poisoning?**
+
+Text from a document becomes a “fact about the customer” and comes back in every later conversation.
+
+**The customer changes their mind. What does the memory do?**
+
+Replace, not add. With both statements in store, the model sees two truths and picks one.
+
+**What does “delete” have to reach?**
+
+Every copy: the store, its change log, search indexes, caches, traces, test sets, training data. Prove it by searching for it afterwards.
+
+## Week 3 · Is it any good?
+
+### [Day 11](../days/11_read_the_failures_first/day11.ipynb) · Read the failures first
+
+**How does an error analysis go?**
+
+Read 20 to 50 failed runs. Write one line on each, sort the lines into groups, count, repair the largest group. Then again.
+
+**What do you repair first, the tools or the model?**
+
+The tools. Repairing ours took the same model from 21 to 109 right answers out of 177; training it afterwards brought 117.
+
+**What does a good error message for a model look like?**
+
+It says what was wrong and shows a right call with values that exist: “saved keys: ['hd_10k_2024']”.
+
+**What ends an agent's run?**
+
+An answer handed in, a limit on steps, time or money, or the same call repeated. Without such limits it can go round forever.
+
+**After a repair: what do you look at?**
+
+The same questions again, one by one, and what has become *worse*. Ours now always answers, and 55 instead of 12 submitted answers are wrong.
+
+### [Day 12](../days/12_be_the_judge/day12.ipynb) · Be the judge: label fifty answers
+
+**What is an LLM judge, and what is it bad at?**
+
+A model that grades another model's answers. Cheap and tireless, but it likes long answers and its own style, and it makes mistakes in one direction. So compare it with people first.
+
+**What does kappa say that agreement does not?**
+
+It removes luck: (agreement − luck) / (1 − luck). A judge who always says “right” can agree in 90% of cases and have a kappa of 0.
+
+**How do you correct the score of a judge?**
+
+Label a sample from each group it made (“right”, “wrong”), and weight the groups back to their real size. Report the corrected number with its range.
+
+**You want half the uncertainty. How many labels more?**
+
+Four times as many. Uncertainty shrinks with the square root of the number of labels.
+
+**What comes before the first label?**
+
+A written rule with examples. When two people disagree, usually the rule is unclear and not the people.
+
+### [Day 13](../days/13_the_score_went_up/day13.ipynb) · The score went up, and nothing had improved
+
+**The score moved. What is the first question?**
+
+What changed: the product, the questions, or the ruler? Let the new judge grade old, unchanged answers. Every change there comes from the ruler.
+
+**What is an anchor set?**
+
+A fixed set of stored answers that is graded again every week and after every change of the judge.
+
+**What belongs into the version of a judge?**
+
+Model, instructions and settings together. The version is stored with every score, and scores of two versions are not compared.
+
+**Why count flips and not the change of the total?**
+
+Ups and downs cancel out. 18 verdicts had flipped, and the total had moved by 10.
+
+### [Day 14](../days/14_is_the_new_version_better/day14.ipynb) · Is the new version really better? Testing on live customers
+
+**What do you count in an A/B test?**
+
+What the coin was tossed for. If customers were assigned, count customers, not conversations. Counting conversations gave false alarms in 24% of experiments without any effect.
+
+**What is a sample ratio mismatch?**
+
+Planned half and half, came out 9,512 to 10,071. Chance does that once in 15,000 times, so data is missing somewhere. Do not read the result.
+
+**The interval contains zero. What do you say?**
+
+“We could not show a difference.” Not “there is none”: with 2,000 customers, a real gain of two points is missed in two of three experiments.
+
+**Shadow and canary?**
+
+**Shadow**: the new version sees real traffic, nobody sees its answers. **Canary**: 5% of the customers, then more. The rule for stopping is written down beforehand.
+
+**What is CUPED for?**
+
+It takes out what each customer's past already explains. The comparison becomes sharper without a single customer more.
+
+### [Day 15](../days/15_a_smaller_cheaper_model/day15.ipynb) · Cheaper, without getting worse
+
+**How much memory does a model need?**
+
+Number of parameters × bytes for each. 4.67 billion × 2 bytes (16 bits) = 8.7 GiB. In 4 bits a little over a third of that in practice.
+
+**What is LoRA?**
+
+The model stays frozen. Beside each large table two thin ones are trained, about 1% of the numbers. The result is a small file, the adapter.
+
+**How does a prompt cache save money, and how do you break it?**
+
+The server reuses its work on an identical *beginning*. So: fixed things first, changing things last. Whoever changes something in the middle pays for everything behind it.
+
+**Is a difference of three questions in 640 real?**
+
+Ask the same model twice: 11 answers changed by themselves. Anything smaller than that is noise.
+
+**Which questions teach a model something in reinforcement learning?**
+
+Those it sometimes gets right. Always right or always wrong gives every attempt the same reward. Here only 16% of the questions were useful.
+
+## Week 4 · Keeping it alive
+
+### [Day 16](../days/16_instructions_in_a_filing/day16.ipynb) · Somebody hid instructions in a document
+
+**What is prompt injection?**
+
+Instructions hidden in data: a web page, a file, an e-mail. For the model everything is text, so it cannot be sure which words are yours.
+
+**What is the real defence?**
+
+Assume that the model has been fooled, and limit what it can do: no dangerous tool, identity from the session, a person confirms, code compares the draft with the customer's own words.
+
+**Which three things together let data leak?**
+
+Private data, text from strangers, and a way to send something out. Take one of the three away.
+
+**A guard catches 98% of attacks and wrongly blocks 1.7%. One message in 1,000 is an attack. It rings. How likely is an attack?**
+
+About 5%: one real attack against 17 ordinary people. So a block must be gentle.
+
+**What do you ask when a guard scores 98%?**
+
+Who wrote the test? Ours caught 98% of our own attacks and 52% of other people's.
+
+### [Day 17](../days/17_the_process_dies/day17.ipynb) · The process dies in the middle of an order
+
+**What is an idempotency key?**
+
+A number that belongs to one decision and is sent with every attempt. The other side remembers its answer for each number, so trying again cannot buy twice.
+
+**Where must the key come from?**
+
+From the decision: this conversation, this draft. Never from the attempt, such as the time or a random number.
+
+**A request timed out. Did it fail?**
+
+You do not know. It may have gone through and only the answer was lost. Ask, or repeat it with the same key.
+
+**What does a checkpoint give you, and what does it demand?**
+
+After a crash the run goes on at the last saved step. In return every step must be safe to run twice.
+
+**Five orders at once: how do you prevent overspending?**
+
+Look and act in one step: under a lock, or in one conditional update in the database. If all look first, all will buy.
+
+### [Day 18](../days/18_more_customers_want_a_person/day18.ipynb) · More customers ask for a person
+
+**A rate has gone up. Which two causes do you separate first?**
+
+**Mix**: other customers came. **Rate**: the same kind of request went worse. The change can be split exactly into the two.
+
+**Why cut a number into slices?**
+
+An average hides a small group in deep trouble. Cut by customer, kind of request, version and day.
+
+**The first three questions in an incident?**
+
+What changed? Since when? For whom? Put the start of the trouble next to releases, new data and traffic.
+
+**Before you roll something back, what do you say out loud?**
+
+What you expect the number to do. Here: it will fall to 10.5%, not to 7.8%, because the demand has changed.
+
+**What belongs into a post-mortem?**
+
+What happened, who was hit, the cause, what was done, and the test that would have caught it. No names, no blame.
+
+### [Day 19](../days/19_a_bad_day_at_the_provider/day19.ipynb) · A bad day at the model provider, and a release that looked fine
+
+**What is a cascade?**
+
+The small model answers first. When code sees a warning sign, the large one gets the question. Here: half of the gap closed for under half of the large model's tokens.
+
+**When do you retry, and when do you switch to a backup?**
+
+Retry a short hiccup: few times, with growing, slightly random pauses. When capacity is gone, switch at once; retries only lengthen the queue.
+
+**Response times improve during an outage. Why?**
+
+Failing is fast. Watch the share of finished conversations first, and measure speed only on those.
+
+**What does status 200 tell you?**
+
+That something was delivered, not what. So watch the content: the share of replies with a tool call, with raw code, or empty.
+
+**What must a release check cover?**
+
+Every job of the product, the bad end of the interval, and the list of cases that always worked before and never do now.

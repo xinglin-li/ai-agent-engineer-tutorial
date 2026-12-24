@@ -1,0 +1,471 @@
+"""Every figure of an answer, looked up in what the tools returned."""
+
+from kit import Card, Day, Message, code, exercise, md
+
+DAY = Day(
+    slug="did_it_make_that_up",
+    title=("Did the model make that number up?", "这个数是模型编的吗？"),
+    goal=(
+        "Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot.",
+        "把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。",
+    ),
+    minutes=55,
+    real=(
+        "Everything: real company reports, and real answers of a real 4B model with every step it took",
+        "全是真的：真的公司财报，真的 4B 模型写的回答，每一步都留着",
+    ),
+    words=["hallucination", "grounding", "sec-edgar", "xbrl", "point-in-time", "llm-judge", "classifier"],
+    inbox=[
+        Message(
+            "tom",
+            "9:03",
+            (
+                "A customer says that our answer about the FedEx bond contains a price that he cannot find anywhere. Did the AI make it up?",
+                "有位客户说，我们关于联邦快递债券的回答里有个价格，他哪儿都查不到。是 AI 编的吗？",
+            ),
+        ),
+        Message(
+            "mei",
+            "9:08",
+            (
+                "Probably. The better question is how many more there are. We have 172 answers together with everything the tools returned. Can plain code find the invented figures?",
+                "多半是。更该问的是：这种还有多少？我们存着 172 个回答，连同工具当时返回的全部内容。普通代码能不能把编的数找出来？",
+            ),
+        ),
+    ],
+    cells=[
+        md(
+            """
+## The situation
+
+TradeAssist also does research. A customer asks a question about a company; the agent searches the official {{sec-edgar|company filings}}, reads, calculates and answers. The
+answers look good: full sentences, exact figures, a source at the end.
+
+An invented figure looks exactly the same. That is what makes a {{hallucination}} dangerous: nothing about it looks wrong. So before this goes to customers you want to know **which wrong answers a program can recognise by itself**, and what
+is left for something more expensive.
+
+The program has one great advantage: it was there. It has kept every text the tools returned.
+
+## Step 1 · A good answer
+""",
+            """
+## 场景
+
+TradeAssist 也做研究。客户问一个关于公司的问题，agent 去搜官方的{{sec-edgar|公司财报}}，读、算、再回答。写出来的东西很像样：句子完整，数字精确，最后还有出处。
+
+编出来的数，看上去也是一模一样的。{{hallucination|幻觉}}危险就危险在这里：看不出哪里不对。所以在交给客户之前，你想知道：**哪些错误的回答，程序自己就能认出来**，剩下的要留给更贵的办法。
+
+程序有一个很大的优势：它全程在场。工具返回过的每一段文字，它都存着。
+
+## 第 1 步 · 一条好的回答
+""",
+        ),
+        code("""
+from tradeassist.notebook import excerpt, load, table
+from tradeassist.research.sources import figures, untraced
+
+answers = load("research_answers.jsonl.gz")                 # «172 dictionaries: question, answer, steps, right|172 个字典：question 问题，answer 回答，steps 步骤，right 对不对»
+
+def seen_by(run):
+    \"\"\"«Everything the tools returned during this run.|这一次运行里，工具返回过的所有内容。»\"\"\"
+    return [step[1] for step in run["steps"] if step[0] == "result"]
+
+def check(run):
+    \"\"\"«Each figure of the answer, and whether a tool had returned it.|回答里的每个数，以及工具有没有返回过它。»\"\"\"
+    missing = [abs(number.value) for number in untraced(run["answer"], seen_by(run), run["question"])]
+    rows, colors, done = [], [], set()
+    for number in figures(run["answer"]):
+        value = abs(number.value)
+        if value in done:                                   # «list each figure only once|同一个数只列一次»
+            continue
+        done.add(value)
+        ok = value not in missing
+        rows.append([f"{value:,.10g} {number.unit}", "«found|找得到»" if ok else "«nowhere|哪里都没有»"])
+        colors.append("good" if ok else "bad")
+    return table(["«figure in the answer|回答里的数»", "«in what the tools returned?|工具返回过吗？»"], rows, colors)
+
+good = next(run for run in answers if run["id"] == "xbrl:margin:HUBS:2025-12-31")
+print("Q:", good["question"])
+print()
+print(good["answer"])
+check(good)
+"""),
+        md(
+            """
+Every figure of the answer also stands in a text that a tool returned. This is {{grounding}} in its simplest form.
+
+It sounds like plain text search, but the same amount can be written in many ways: `45,911` in a table headed “in thousands”, “$45.9 million” in a sentence. So the check compares digits after rounding, and tries thousands, millions and billions:
+""",
+            """
+回答里的每个数，在工具返回的文字里都找得到。这就是最简单的一种{{grounding|“有来源”}}。
+
+听上去就是搜一搜文字，其实没那么简单，同一笔钱有好多种写法：表里是 `45,911`，表头写着“单位：千”；句子里写成 “$45.9 million”。所以要先四舍五入再比，还要把千、百万、十亿都试一遍：
+""",
+        ),
+        code("""
+from tradeassist.research import sources
+
+print(excerpt(sources, "def _traced(", "def untraced("))
+"""),
+        md(
+            """
+## Step 2 · An answer with an invented price
+""",
+            """
+## 第 2 步 · 一条编了价格的回答
+""",
+        ),
+        code("""
+bond = next(run for run in answers if "FedEx" in run["question"] and "2037" in run["question"])
+print("Q:", bond["question"])
+print()
+print(bond["answer"][:420])
+check(bond)
+"""),
+        md(
+            """
+The real price was 99.916%, so the right answer is about 499.6 million euros. The model wrote 105.00%. How did that happen? Walk back through the run:
+""",
+            """
+真正的发行价是 99.916%，正确答案约 4.996 亿欧元。模型写的是 105.00%。怎么来的？把这次运行从头看一遍：
+""",
+        ),
+        code("""
+rows, colors = [], []
+for step in bond["steps"]:
+    if step[0] == "call":                                   # «["call", name of the tool, its arguments]|["call", 工具名, 参数]»
+        who, text = "«model|模型»", f"{step[1]}({step[2]})"
+    else:                                                   # «["result", what the tool returned]|["result", 工具返回的内容]»
+        who, text = "«tool|工具»", step[1]
+    text = " ".join(text.split())[:150]
+    rows.append([len(rows) + 1, who, text])
+
+    if "No filings match" in text:
+        colors.append("bad")
+    elif step[0] == "call" and "1.05" in text:
+        colors.append("look")
+    else:
+        colors.append("")
+table(["", "", ""], rows, colors)
+"""),
+        md(
+            """
+Three times the tool said that there is no such filing (red): the document from July is not in our collection. The honest answer would have been “I cannot find it”. Instead, the model typed `500000000 * 1.05` into the calculator (yellow). Nobody had ever told it 1.05.
+
+And now look at the check again. `105` is reported, good. But 525,000,000 counts as **found**, because the calculator returned it. **An invented number that goes through a calculator comes out with a source.**
+
+## Step 3 · Does the check find wrong answers?
+
+One example is a story. There are 172 answers here, and for each we know whether it was right. If the check is any good, answers with a figure from nowhere should be wrong more often:
+""",
+            """
+工具三次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 `500000000 * 1.05` 打进了计算器（黄色）。从来没有谁告诉过它 1.05。
+
+再看一眼刚才的检查。`105` 被报出来了，很好。可是 525,000,000 算**找得到**，因为计算器返回过它。**编的数，过一遍计算器，出来就有了“来源”。**
+
+## 第 3 步 · 这个检查真能找出错误的回答吗？
+
+一个例子只是故事。这里有 172 条回答，每条是对是错都知道。检查要是有用，带着“哪里都没有的数”的回答，就应该错得更多：
+""",
+        ),
+        code("""
+with_figures = [run for run in answers if figures(run["answer"])]
+flagged, clean = [], []
+for run in with_figures:
+    from_nowhere = untraced(run["answer"], seen_by(run), run["question"])
+    if from_nowhere:
+        flagged.append(run)
+    else:
+        clean.append(run)
+
+for name, group in (("«has a figure from nowhere|有哪里都找不到的数»", flagged), ("«every figure found|每个数都找得到»", clean)):
+    wrong = sum(not run["right"] for run in group)
+    print(f"{name}: {wrong} / {len(group)} «wrong|答错» = {wrong / len(group):.0%}")
+
+all_wrong = sum(not run["right"] for run in with_figures)
+caught = sum(not run["right"] for run in flagged)
+print(f"«of all wrong answers the check catches|所有答错的里面，这个检查抓到了»: {caught} / {all_wrong} = {caught / all_wrong:.0%}")
+"""),
+        md(
+            """
+Read both results:
+
+- **As a warning sign it is excellent.** An answer with a figure from nowhere is wrong two times out of three.
+- **As a net it has big holes.** It catches four of ten wrong answers. In the other six, every single figure is real.
+
+How can an answer be wrong when all its figures are real?
+
+## Step 4 · All figures real, answer wrong
+
+Read this one slowly before you go on.
+""",
+            """
+两个结果都要看：
+
+- **当警报用，非常好。** 带着“哪里都没有的数”的回答，三条里有两条是错的。
+- **当网用，洞很大。** 答错的十条里只抓到四条。另外六条，每一个数都是真的。
+
+数都是真的，答案怎么会错？
+
+## 第 4 步 · 每个数都是真的，答案却错了
+
+先慢慢读完这一条，再往下看。
+""",
+        ),
+        code("""
+target = next(run for run in answers if "Global Gross Room Openings" in run["question"])
+print("Q:", target["question"])
+print()
+print(target["answer"][:900])
+"""),
+        md(
+            """
+<details><summary>What is wrong with it?</summary>
+
+It says “Yes, Marriott met its target”, and a few lines later “65% of target achieved”. 65% of the target means that the target was **missed**. The number is right, it was copied faithfully, it has a source, and the conclusion is the opposite of the truth.
+
+</details>
+
+The other figures-are-real mistakes are of the same family: the right line from the wrong year, operating profit instead of net profit, a quarter instead of a full year. To see such a mistake, something has to *read* the passage and compare it with the sentence. Code that compares digits cannot.
+
+## Step 5 · The next, more expensive check
+
+There are small models trained for exactly this: given a text and an answer, mark what the text does not support. Three of them were tested on 2,700 answers which people had checked word by word:
+""",
+            """
+<details><summary>它错在哪？</summary>
+
+它先说“达到了目标”，几行以后又写着“完成目标的 65%”。只完成 65%，就是**没达到**。数是对的，照抄的，有出处，结论却正好相反。
+
+</details>
+
+别的“数都是真的”的错，都是这一类：科目对、年份错；拿营业利润当净利润；拿一个季度当全年。要看出这种错，得有谁把那段原文**读一遍**，再和这句话对照。只会比数字的代码做不到。
+
+## 第 5 步 · 再往后，更贵的一层
+
+有些小模型专门干这个：给它一段原文和一个回答，它标出原文没有支持的地方。拿 2,700 条人工逐字检查过的回答，考了其中三个：
+""",
+        ),
+        code("""
+checkers = load("source_checks.json")["trained checkers"]
+rows = []
+for c in checkers:
+    if c["subset"] == "all six generators":                 # «all kinds of text together|所有种类的文字合在一起»
+        name = c["model"].replace("ours (no OpenAI rows)", "«trained in this project|这个项目自己训的»")
+        rows.append([name, f"{c['recall']:.0%}", f"{c['precision']:.0%}"])
+table(["«checker|检查器»", "«finds this share of the bad answers|有问题的回答，找出了几成»", "«when it complains, it is right|它报警的时候，几成是对的»"], rows)
+"""),
+        code("""
+kinds = {"task: QA": "«answering questions|回答问题»", "task: Summary": "«summaries|写摘要»", "task: Data2txt": "«describing a table in words|把表格写成文字»"}
+rows = []
+for c in checkers:
+    if c["model"].startswith("LettuceDetect") and c["subset"] in kinds:
+        rows.append([kinds[c["subset"]], f"{c['recall']:.0%}"])
+table(["«the best one, by kind of text|最好的那个，按文字种类看»", "«finds|找出»"], rows)
+"""),
+        md(
+            """
+Even the best one misses a fifth, and on summaries it misses four of ten. So its name and its average tell you little. Test it on *your* kind of answer.
+
+This is why checks are stacked, cheapest first:
+
+| Layer | What it does here | Cost |
+|---|---|---|
+| 1. Code | is every figure and link from a tool? are the dates allowed? | nothing |
+| 2. A small trained model | does the passage support the sentence? | milliseconds |
+| 3. A large model as {{llm-judge|judge}} | is the reasoning sound? | seconds, money |
+| 4. A person | the few cases where the others disagree or much is at stake | minutes |
+
+## In a real company
+
+| Here | In production |
+|---|---|
+| we know which answers were right | nobody does; a person reads a small random sample every week, and that is how you know that the layers still work |
+| checking after the fact | checking before the customer sees it. First let the model try again, telling it which figure has no source. If that fails, remove the sentence or mark it “not verified” |
+| one model | change the model and measure again. With the 30B model the same check says little: 12% against 9% wrong, because it rarely invents figures |
+""",
+            """
+最好的那个也漏掉两成，摘要更是漏掉四成。所以名气和平均分说明不了多少，要拿**你自己那类**回答去考它。
+
+这就是为什么检查要一层一层叠起来，便宜的放前面：
+
+| 层 | 在这里做什么 | 代价 |
+|---|---|---|
+| 1. 代码 | 每个数、每个链接都来自工具吗？日期越界了吗？ | 几乎为零 |
+| 2. 专门训练的小模型 | 这段原文支持这句话吗？ | 毫秒 |
+| 3. 大模型当{{llm-judge|评委}} | 推理站得住吗？ | 几秒，要花钱 |
+| 4. 人 | 前面几层意见不一致的，或者事关重大的那几条 | 几分钟 |
+
+## 真公司里是什么样
+
+| 这里 | 生产环境 |
+|---|---|
+| 哪些回答是对的，我们知道 | 没有人知道；每周请人随机读一小批，靠它才知道这几层还管不管用 |
+| 事后检查 | 客户看到之前就查。先告诉模型哪个数没有来源，让它重写一次；还不行，就删掉那句，或者标上“未核实” |
+| 一个模型 | 换了模型要重新量。同样的检查放在 30B 模型上就没什么用：12% 对 9% 答错，因为它很少编数 |
+""",
+        ),
+        md(
+            """
+## Change one thing
+
+Close the calculator's loophole: a number that goes *into* the calculator must come from somewhere too. The cell checks every input against what had been seen **up to that moment**. How many more wrong answers does it catch?
+""",
+            """
+## 你来改一处
+
+把计算器那个漏洞堵上：**进**计算器的数，也得有来处。下面这格把每个输入，都拿去和**到那一刻为止**见过的文字对。多抓到几条错误的回答？
+""",
+        ),
+        code("""
+import json
+import re
+
+def invented_inputs(run):
+    \"\"\"«Numbers typed into the calculator that stood neither in the question nor in an earlier result.|喂给计算器、但问题里和之前的结果里都没有的数。»\"\"\"
+    known, invented = [run["question"]], []
+    for step in run["steps"]:
+        if step[0] == "result":
+            known.append(step[1])
+        elif step[1] == "calculate":
+            expression = json.loads(step[2])["expression"]                  # «for example "500*1.05"|比如 "500*1.05"»
+            spaced = re.sub(r"([*/+()-])", r" \\1 ", expression)             # «... becomes "500 * 1.05"|……变成 "500 * 1.05"»
+            invented += untraced(spaced, known)
+    return invented
+
+loose = [run for run in clean if invented_inputs(run)]
+print("«passed the first check, but fed the calculator a number from nowhere|过了第一道检查，却喂给计算器一个来历不明的数»:", len(loose))
+for run in loose:
+    print("  «right|答对»" if run["right"] else "  «wrong|答错»", "-", run["question"][:120])
+"""),
+        md(
+            """
+One more. The hole was real, and closing it is right, because it costs nothing. But it was not where most of the wrong answers came from. You only know that after measuring.
+
+## Check yourself
+
+1. Your manager reads “every link in our answers is real” and says: “So we have no hallucinations.” What do you say?
+2. The check flags one of three right-looking answers of the small model but hardly helps with the large one. What does that mean for the day you change models?
+3. An answer contains a figure without a source. Block it, rewrite it, or show it with a warning?
+
+<details><summary>Answers</summary>
+
+1. A real link proves that the page exists. Whether the page says what the sentence claims is another question; the Marriott answer had a real link too.
+2. The value of a check belongs to the model it was measured on. After a change, measure again, and set the limits again.
+3. It depends on the damage. Research: send it back once with the figure named, then remove or mark it. An amount of money that will be traded: block it. Report how often you block *and* how often you blocked something that was fine.
+
+</details>
+""",
+            """
+只多抓到一条。漏洞是真的，堵上它也对，因为不花钱。可是多数错误的回答并不是从这里来的。这一点，量过才知道。
+
+## 自测
+
+1. 老板看到“我们回答里的链接全是真的”，说：“那就没有幻觉了。”你怎么说？
+2. 这个检查对小模型很管用，对大模型几乎没用。换模型那天，这意味着什么？
+3. 一条回答里有个没有来源的数。拦下、重写，还是带着警告给客户看？
+
+<details><summary>答案</summary>
+
+1. 链接是真的，只说明那个网页存在。网页上是不是这么写的，是另一回事；Marriott 那条的链接也是真的。
+2. 一个检查管不管用，是对着某个模型量出来的。换了模型要重新量，门槛也要重新定。
+3. 看代价。研究类：指明是哪个数，退回去重写一次；还不行就删掉或者标出来。要拿去交易的金额：直接拦。还要报两个数：拦了多少，**其中多少是冤枉的**。
+
+</details>
+""",
+        ),
+        *exercise(
+            (
+                """
+The check can only compare figures when they are written in the same way. In a filing you find “$1,798 million”, in an answer “1.798 billion”. Write a function that turns both into the same number.
+
+Useful: `text.replace("$", "")`, `text.split()`, `float("1798")`, and the dictionary `SCALE`.
+""",
+                """
+只有写法一样，两个数才比得了。财报里写着 “$1,798 million”，回答里写的是 “1.798 billion”。写一个函数，把它们变成同一个数。
+
+用得上的：`text.replace("$", "")`、`text.split()`、`float("1798")`，还有字典 `SCALE`。
+""",
+            ),
+            """
+SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+def as_number(text):
+    # «your lines go here|你的代码写在这里»
+    return 0.0
+""",
+            """
+tests = {"$1,798 million": 1_798_000_000, "1.798 billion": 1_798_000_000, "$850": 850, "12,000 thousand": 12_000_000}
+for text, right in tests.items():
+    print("✓" if abs(as_number(text) - right) < 1 else "✗", text, "->", as_number(text))
+""",
+            """
+SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9}
+
+def as_number(text):
+    parts = text.replace("$", "").replace(",", "").split()        # «"$1,798 million" -> ["1798", "million"]|"$1,798 million" 变成 ["1798", "million"]»
+    number = float(parts[0])
+    if len(parts) > 1:
+        number *= SCALE[parts[1]]
+    return number
+""",
+        ),
+        md(
+            """
+## What you say in tomorrow's stand-up
+
+> The program keeps everything the tools returned, so it can look up every figure of an answer. On 172 real answers, those with a figure from nowhere were wrong two times out of three; a very good alarm for free. But it caught only four of ten mistakes. In the rest every number was real and used wrongly: another year, another line, or
+> the opposite conclusion. For those something has to read the passage: a small trained model first, a large one for hard cases, a person for the few that matter most.
+""",
+            """
+## 明天站会上怎么说
+
+> 工具返回过什么，程序都存着，所以回答里的每个数都能去查。172 条真实的回答里，带着来历不明的数的，三条有两条是错的，这个警报又准又不花钱。可它只抓到四成的错。剩下的，每个数都是真的，只是用错了：年份不对、科目不对，或者结论说反。
+> 这些得有谁把原文读一遍才看得出来：先让专门训练的小模型读，难的交给大模型，最要紧的几条给人看。
+""",
+        ),
+    ],
+    cards=[
+        Card(
+            ("Two kinds of hallucination?", "幻觉有哪两种？"),
+            (
+                "**Invented**: it stands in no source. **Misread**: a real figure from the wrong year, row or company. The first is easy to catch with code, the second is not.",
+                "**编的**：哪份资料里都没有。**读错的**：数是真的，可是年份、行或者公司不对。第一种代码好抓，第二种不好抓。",
+            ),
+        ),
+        Card(
+            ("The cheapest check for invented figures?", "查编造的数，最便宜的办法是什么？"),
+            (
+                "Take every figure of the answer and look for it in what the tools returned and in the question. Plain code, milliseconds, no model.",
+                "把回答里的每个数，拿到工具返回的内容和问题里去找。普通代码，几毫秒，不用模型。",
+            ),
+        ),
+        Card(
+            ("In which order do you stack checks?", "几道检查按什么顺序叠？"),
+            (
+                "Cheap and certain first: rules in code, then small models, then an LLM as judge, then people. Each layer only gets what the one before could not decide.",
+                "便宜又确定的放前面：先是代码规则，再是小模型，然后是大模型当评委，最后才是人。每一层只看上一层定不下来的。",
+            ),
+        ),
+        Card(
+            ("Precision and recall of a checker?", "检查器的精确率和召回率？"),
+            (
+                "**Precision**: how many of its alarms are justified. **Recall**: how much of what is wrong it finds. Moving the threshold trades one for the other.",
+                "**精确率**：报警里有多少是对的。**召回率**：真有问题的，找出了多少。调门槛，就是拿一个换另一个。",
+            ),
+        ),
+        Card(
+            ("The model has a calculator. What do you still have to check?", "模型有计算器了，还要查什么？"),
+            (
+                "What goes *in*. A figure typed into the calculator must come from the question or from a tool result, or a wrong input comes out as a precise answer.",
+                "查**喂进去**的东西。输进计算器的数，必须来自问题或工具结果，否则编的输入会变成一个很精确的错答案。",
+            ),
+        ),
+    ],
+    source=(
+        "The 177 held-out questions come from NVIDIA's Nemotron-RL-Agentic-Finance (OpenMDW 1.1) and from this project's own questions built on XBRL data; 172 answers were submitted. The fine-tuned Qwen3.5-4B answered them on "
+        "2026-12-22. Right or wrong: an answer key in code and a judge model had to agree. The trained checkers were tested on RAGTruth (MIT).",
+        "177 道留出题，一部分来自 NVIDIA 的 Nemotron-RL-Agentic-Finance（OpenMDW 1.1），一部分是这个项目用 XBRL 数据自己出的；其中 172 道交了答案。回答由微调后的 Qwen3.5-4B 在 2026-12-22 写出。对错由代码里的答案键和评委模型一起判，两边都同意才算。几个检查器是在 RAGTruth（MIT）上考的。",
+    ),
+    notebooks=["08_classifiers", "10_student_sft", "11_judges"],
+)

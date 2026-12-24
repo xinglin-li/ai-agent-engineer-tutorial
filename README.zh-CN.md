@@ -38,26 +38,55 @@ uv run --group lessons jupyter lab lessons/01_one_conversation/lesson.zh-CN.ipyn
 
 第 1 到 5 课按顺序来，后面的挑感兴趣的学。
 
-<!-- lessons: written by scripts/lessons/build.py -->
-| | 课 | 做什么 | 分钟 |
+<!-- days: written by scripts/days/build.py -->
+
+### 第 1 周 · 产品跑起来
+
+agent 是什么做的，一个真的产品怎么搭起来。
+
+| 天 | | 做什么 | 分钟 |
 |---|---|---|---|
-| 1 | [一次对话：从一句话到一张单](lessons/01_one_conversation/lesson.zh-CN.ipynb) | 跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。 | 35 |
-| 2 | [一天的客户：看板看到的，和真正发生的](lessons/02_a_day_of_customers/lesson.zh-CN.ipynb) | 从两边看同一个交易日，把看板数错的那些会话找出来。 | 40 |
-| 3 | [答案到底在不在里面？从 PDF 到能搜的小块](lessons/03_is_the_answer_in_there/lesson.zh-CN.ipynb) | 把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。 | 40 |
-| 4 | [找到对的那一页：怎么搜、怎么打分，以及一次泄露](lessons/04_finding_the_right_page/lesson.zh-CN.ipynb) | 在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。 | 60 |
-| 5 | [这个数是模型编的吗？](lessons/05_did_it_make_that_up/lesson.zh-CN.ipynb) | 把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。 | 45 |
-| 6 | [520 种搜索配置，以及为什么别急着信冠军](lessons/06_520_ways_to_search/lesson.zh-CN.ipynb) | 一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。 | 40 |
-| 7 | [有人在文件里藏了指令](lessons/07_instructions_in_a_filing/lesson.zh-CN.ipynb) | 假设模型已经被彻底骗了，看看还有什么能保护客户。 | 45 |
-| 8 | [助手记住了客户没说过的事](lessons/08_a_memory_nobody_asked_for/lesson.zh-CN.ipynb) | 比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。” | 45 |
-| 9 | [先读失败，再想办法](lessons/09_read_the_failures_first/lesson.zh-CN.ipynb) | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | 45 |
-| 10 | [你来当裁判：亲手标 50 条](lessons/10_be_the_judge/lesson.zh-CN.ipynb) | 一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。 | 60 |
-| 11 | [分数涨了，可什么都没变好](lessons/11_the_score_went_up/lesson.zh-CN.ipynb) | 查一个好消息：周一早上质量分涨了，大家都想庆祝。 | 35 |
-| 12 | [更便宜，又不变差](lessons/12_a_smaller_cheaper_model/lesson.zh-CN.ipynb) | 弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。 | 45 |
-| 13 | [下单下到一半，进程死了](lessons/13_the_process_dies/lesson.zh-CN.ipynb) | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | 40 |
-| 14 | [新版真的更好吗？在真实客户身上做实验](lessons/14_is_the_new_version_better/lesson.zh-CN.ipynb) | 做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。 | 45 |
-| 15 | [转人工的客户变多了](lessons/15_more_customers_want_a_person/lesson.zh-CN.ipynb) | 报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。 | 40 |
-| 16 | [模型厂商出事的一天，和一次看着没问题的上线](lessons/16_a_bad_day_at_the_provider/lesson.zh-CN.ipynb) | 跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。 | 50 |
-<!-- /lessons -->
+| 1 | [一次对话：从一句话到一张单](days/01_one_conversation/day01.zh-CN.ipynb) | 跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。 | 45 |
+| 2 | [自己手写一个 agent](days/02_write_the_loop_yourself/day02.zh-CN.ipynb) | 不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。 | 60 |
+| 4 | [接上别的团队的工具：MCP](days/04_another_teams_tools/day04.zh-CN.ipynb) | 把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。 | 60 |
+| 5 | [一天的客户：看板看到的，和真正发生的](days/05_a_day_of_customers/day05.zh-CN.ipynb) | 从两边看同一个交易日，把看板数错的那些会话找出来。 | 50 |
+
+### 第 2 周 · 找对资料
+
+搜索、出处、记忆：把对的内容放到模型面前。
+
+| 天 | | 做什么 | 分钟 |
+|---|---|---|---|
+| 6 | [答案到底在不在里面？从 PDF 到能搜的小块](days/06_is_the_answer_in_there/day06.zh-CN.ipynb) | 把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。 | 50 |
+| 7 | [找到对的那一页：怎么搜、怎么打分，以及一次泄露](days/07_finding_the_right_page/day07.zh-CN.ipynb) | 在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。 | 70 |
+| 8 | [这个数是模型编的吗？](days/08_did_it_make_that_up/day08.zh-CN.ipynb) | 把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。 | 55 |
+| 9 | [520 种搜索配置，以及为什么别急着信冠军](days/09_ways_to_search/day09.zh-CN.ipynb) | 一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。 | 50 |
+| 10 | [助手记住了客户没说过的事](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb) | 比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。” | 55 |
+
+### 第 3 周 · 它到底行不行
+
+量质量，又不骗自己。
+
+| 天 | | 做什么 | 分钟 |
+|---|---|---|---|
+| 11 | [先读失败，再想办法](days/11_read_the_failures_first/day11.zh-CN.ipynb) | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | 55 |
+| 12 | [你来当裁判：亲手标 50 条](days/12_be_the_judge/day12.zh-CN.ipynb) | 一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。 | 70 |
+| 13 | [分数涨了，可什么都没变好](days/13_the_score_went_up/day13.zh-CN.ipynb) | 查一个好消息：周一早上质量分涨了，大家都想庆祝。 | 45 |
+| 14 | [新版真的更好吗？在真实客户身上做实验](days/14_is_the_new_version_better/day14.zh-CN.ipynb) | 做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。 | 55 |
+| 15 | [更便宜，又不变差](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) | 弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。 | 55 |
+
+### 第 4 周 · 线上别出事
+
+攻击、崩溃、报警、停机：有了客户以后，这份工作是什么样。
+
+| 天 | | 做什么 | 分钟 |
+|---|---|---|---|
+| 16 | [有人在文件里藏了指令](days/16_instructions_in_a_filing/day16.zh-CN.ipynb) | 假设模型已经被彻底骗了，看看还有什么能保护客户。 | 55 |
+| 17 | [下单下到一半，进程死了](days/17_the_process_dies/day17.zh-CN.ipynb) | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | 50 |
+| 18 | [转人工的客户变多了](days/18_more_customers_want_a_person/day18.zh-CN.ipynb) | 报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。 | 50 |
+| 19 | [模型厂商出事的一天，和一次看着没问题的上线](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb) | 跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。 | 60 |
+
+<!-- /days -->
 
 每一课都是同样的走法：先给一个场景，认识会碰到的词，看真实的数据，用代码一步步解决，再说真公司里怎么做，留一处让你自己改，最后是几道带答案的题。
 

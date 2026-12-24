@@ -1,0 +1,412 @@
+"""The parts a day is made of, and the notebook built from them, in English and in Chinese, run and saved with its results.
+
+Each day is one file in content/. Its cells hold both languages:
+
+- `md(en, zh)` is a text cell; `code(source)` a code cell shared by both, in which `«English|中文»` picks one;
+- `*exercise(...)` is a small task: what to do, a function to fill in with a check, and a solution to unfold;
+- `{{bm25}}` or `{{bm25|keyword search}}` links a word to the glossary, `{{!key}}` shows {{key}};
+- `{{#be_the_judge}}` becomes “day 12”, `{{^be_the_judge}}` “Day 12”: days are named, never numbered, so they can be moved.
+
+Both languages come from one source, so the code and the figures cannot drift apart.
+"""
+
+from __future__ import annotations
+
+import html
+import io
+import json
+import re
+import tokenize
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import nbformat
+from nbclient import NotebookClient
+
+from glossary import GROUPS, TERMS
+from python_notes import NOTES, Note
+
+Pair = tuple[str, str]
+
+ROOT = Path(__file__).resolve().parents[2]
+DAYS = ROOT / "days"
+REPO = "ai-agent-engineer-tutorial"
+LANGS = ("en", "zh")
+LOCAL_PATH = re.compile(r"[A-Za-z]:\\\\?(?:Users|AI Agent)|/(?:home|Users)/\w+|AppData")
+
+WEEKS: list[tuple[Pair, Pair, list[str]]] = [
+    (
+        ("The product works", "产品跑起来"),
+        ("What an agent is made of, and how a real one is put together.", "agent 是什么做的，一个真的产品怎么搭起来。"),
+        ["one_conversation", "write_the_loop_yourself", "a_real_model", "another_teams_tools", "a_day_of_customers"],
+    ),
+    (
+        ("Finding the facts", "找对资料"),
+        ("Search, sources and memory: getting the right text in front of the model.", "搜索、出处、记忆：把对的内容放到模型面前。"),
+        ["is_the_answer_in_there", "finding_the_right_page", "did_it_make_that_up", "ways_to_search", "a_memory_nobody_asked_for"],
+    ),
+    (
+        ("Is it any good?", "它到底行不行"),
+        ("Measuring quality without fooling yourself.", "量质量，又不骗自己。"),
+        ["read_the_failures_first", "be_the_judge", "the_score_went_up", "is_the_new_version_better", "a_smaller_cheaper_model"],
+    ),
+    (
+        ("Keeping it alive", "线上别出事"),
+        ("Attacks, crashes, alarms, outages: what the job is like once customers are there.", "攻击、崩溃、报警、停机：有了客户以后，这份工作是什么样。"),
+        ["instructions_in_a_filing", "the_process_dies", "more_customers_want_a_person", "a_bad_day_at_the_provider", "one_agent_or_several"],
+    ),
+]
+ORDER = [slug for _, _, slugs in WEEKS for slug in slugs]
+
+COLLEAGUES: dict[str, Pair] = {
+    "mei": ("Mei · team lead", "Mei · 组长"),
+    "tom": ("Tom · customer support", "Tom · 客服主管"),
+    "priya": ("Priya · compliance", "Priya · 合规"),
+    "jonas": ("Jonas · servers", "Jonas · 运维"),
+    "sofia": ("Sofia · product", "Sofia · 产品经理"),
+    "alarm": ("Alarm", "报警系统"),
+}
+
+
+def number(slug: str) -> int:
+    return ORDER.index(slug) + 1
+
+
+def folder_name(slug: str) -> str:
+    return f"{number(slug):02}_{slug}"
+
+
+def file_name(slug: str, lang: str) -> str:
+    return f"day{number(slug):02}{'' if lang == 'en' else '.zh-CN'}.ipynb"
+
+
+@dataclass(frozen=True)
+class Cell:
+    kind: str  # "markdown" or "code"
+    text: Pair
+    check: str = ""  # only in the cell of an exercise: the lines that check the answer ...
+    solution: str = ""  # ... and code that passes the check
+
+
+@dataclass(frozen=True)
+class Message:
+    sender: str  # a key of COLLEAGUES
+    time: str
+    text: Pair
+
+
+@dataclass(frozen=True)
+class Card:
+    """One thing to know by heart: a question and a short answer."""
+
+    question: Pair
+    answer: Pair
+
+
+@dataclass(frozen=True)
+class Day:
+    slug: str
+    title: Pair
+    goal: Pair  # one sentence: what you will do and find out
+    minutes: int
+    real: Pair  # what is real today and what is invented
+    words: list[str]  # glossary keys explained at the top
+    cells: list[Cell]
+    source: Pair  # where the data came from and how to make it again
+    inbox: list[Message] = field(default_factory=list)
+    cards: list[Card] = field(default_factory=list)
+    notebooks: list[str] = field(default_factory=list)  # GPU notebooks that produced the data
+    recorded: bool = False  # the results were recorded on another machine and are kept in recorded/<slug>.json
+    needs: Pair = ("a laptop; no GPU, no account", "一台电脑；不用显卡，不用注册账号")
+
+    @property
+    def number(self) -> int:
+        return number(self.slug)
+
+    @property
+    def folder(self) -> Path:
+        return DAYS / folder_name(self.slug)
+
+    @property
+    def week(self) -> int:
+        return next(i for i, (_, _, slugs) in enumerate(WEEKS, 1) if self.slug in slugs)
+
+
+def md(en: str, zh: str) -> Cell:
+    return Cell("markdown", (en.strip("\n"), zh.strip("\n")))
+
+
+def pick(source: str, lang: str) -> str:
+    """The code in one language: `«English|中文»` becomes one of the two, a named day becomes its number."""
+    i = LANGS.index(lang)
+    return refs(re.sub(r"«(.*?)\|(.*?)»", lambda m: m[i + 1], source.strip("\n")), lang, None)
+
+
+def width(text: str) -> int:
+    return sum(1 + (ord(c) > 0x2E7F) for c in text)  # a Chinese character is as wide as two letters
+
+
+def roomy(source: str, most: int = 112) -> str:
+    """A comment that does not fit behind its line moves to a line of its own, above it."""
+    try:
+        comments = {t.start[0]: t.start[1] for t in tokenize.generate_tokens(io.StringIO(source).readline) if t.type == tokenize.COMMENT}
+    except (tokenize.TokenError, SyntaxError):  # notebook commands such as %cd
+        return source
+    out = []
+    for n, line in enumerate(source.splitlines(), 1):
+        at = comments.get(n)
+        if at and line[:at].strip() and width(line) > most:
+            indent = re.match(r" *", line)
+            out += [(indent[0] if indent else "") + line[at:], line[:at].rstrip()]
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def code(source: str) -> Cell:
+    return Cell("code", (roomy(pick(source, "en")), roomy(pick(source, "zh"))))
+
+
+def exercise(task: Pair, start: str, check: str, solution: str) -> list[Cell]:
+    """Three cells: the task, an empty function followed by its check, and a solution that can be unfolded."""
+    head = ("## Write it yourself\n\n", "## 自己写一段\n\n")
+    runnable = code(start.strip("\n") + "\n\n\n" + check.strip("\n"))
+    shown = code(solution)
+    fold = [f"<details><summary>{title}</summary>\n\n```python\n{text}\n```\n\n</details>" for title, text in zip(("One solution", "一种写法"), shown.text, strict=True)]
+    return [md(head[0] + task[0].strip("\n"), head[1] + task[1].strip("\n")), Cell("code", runnable.text, check=check, solution=solution), Cell("markdown", (fold[0], fold[1]))]
+
+
+# ---- Links -----------------------------------------------------------------------------------------------------------
+
+
+def refs(text: str, lang: str, base: str | None) -> str:
+    """{{#slug}} and {{^slug}}: the day's number, as a link when `base` says where the days folder is."""
+
+    def one(m: re.Match[str]) -> str:
+        slug = m[2]
+        name = f"第 {number(slug)} 天" if lang == "zh" else f"{'Day' if m[1] == '^' else 'day'} {number(slug)}"
+        return name if base is None else f"[{name}]({base}{folder_name(slug)}/{file_name(slug, lang)})"
+
+    return re.sub(r"\{\{([#^])(\w+)\}\}", one, text)
+
+
+def link_terms(text: str, lang: str, glossary: str = "../../docs/", days: str = "../") -> str:
+    """Glossary words and named days become links."""
+    page = glossary + ("glossary.md" if lang == "en" else "glossary.zh-CN.md")
+
+    def one(m: re.Match[str]) -> str:
+        term = TERMS[m[1]]
+        return f"[{m[2] or (term.en if lang == 'en' else term.zh)}]({page}#{term.key})"
+
+    linked = re.sub(r"\{\{([\w-]+)(?:\|([^}]*))?\}\}", one, refs(text, lang, days))
+    return re.sub(r"\{\{!([^}]*)\}\}", r"{{\1}}", linked)  # {{!key}} is shown as {{key}}
+
+
+# ---- Python that is new today ----------------------------------------------------------------------------------------
+
+
+def new_patterns(day: Day, all_days: list[Day]) -> list[Note]:
+    """The Python patterns in today's code that no earlier day has used."""
+
+    def used(d: Day) -> set[str]:
+        source = "\n".join(c.text[0] + "\n" + c.solution for c in d.cells if c.kind == "code")
+        return {n.key for n in NOTES.values() if re.search(n.looks_like, source, flags=re.M)}
+
+    earlier: set[str] = set()
+    for d in all_days:
+        if d.number < day.number:
+            earlier |= used(d)
+    return [NOTES[k] for k in NOTES if k in used(day) - earlier]
+
+
+def _example(note: Note) -> str:
+    lines = [html.escape(x, quote=False).replace(" ", "&nbsp;").replace("|", "&#124;") for x in note.example.splitlines()]
+    return "<code>" + "<br>".join(lines) + "</code>"
+
+
+def python_rows(notes: list[Note], lang: str) -> list[str]:
+    i = LANGS.index(lang)
+    return [f"| **{(n.name_en, n.name_zh)[i]}** | {(n.means_en, n.means_zh)[i]} | {_example(n)} | `{n.result}` |" for n in notes]
+
+
+def python_table(notes: list[Note], lang: str) -> str:
+    i = LANGS.index(lang)
+    head = ("## Python you will meet\n\n| | What it does | Example | Gives |", "## 会用到的 Python 写法\n\n| | 做什么 | 例子 | 得到 |")[i]
+    more = ("Everything explained on earlier days: [Python notes](../../docs/python.md).", "前几天讲过的写法：[Python 小抄](../../docs/python.zh-CN.md)。")[i]
+    return "\n".join([head, "|---|---|---|---|", *python_rows(notes, lang)]) + f"\n\n{more}"
+
+
+# ---- A notebook ------------------------------------------------------------------------------------------------------
+
+SETUP = f"""
+# «Only for Google Colab: this fetches the project (about a minute). On your own computer the cell does nothing.|只给 Google Colab 用：把项目下载过来（大约一分钟）。在自己电脑上，这一格什么也不做。»
+import sys
+
+if "google.colab" in sys.modules:
+    !git clone -q https://github.com/xinglin-li/{REPO}
+    %cd {REPO}/days/FOLDER
+    %pip install -q ../..
+"""
+
+
+def inbox(day: Day, lang: str) -> str:
+    i = LANGS.index(lang)
+    out = [("## Your inbox this morning", "## 早上收到的消息")[i]]
+    out += [f"> **{COLLEAGUES[m.sender][i]}** &nbsp; {m.time}\n>\n> " + m.text[i].strip().replace("\n", "\n> ") for m in day.inbox]
+    return "\n\n".join(out)
+
+
+def cards(day: Day, lang: str) -> str:
+    i = LANGS.index(lang)
+    head = (
+        "## Know by heart\n\nCover the answer, say it aloud, then open it. All cards of all days are in [cards.html](../cards.html).",
+        "## 必背\n\n先别点开，自己说一遍，再看答案。二十天的卡片都在 [cards.html](../cards.html)。",
+    )[i]
+    return "\n\n".join([head, *[f"<details><summary><b>{c.question[i]}</b></summary>\n\n{c.answer[i].strip()}\n\n</details>" for c in day.cards]])
+
+
+def words_table(keys: list[str], lang: str) -> str:
+    i = LANGS.index(lang)
+    page = ("../../docs/glossary.md", "../../docs/glossary.zh-CN.md")[i]
+    head = ("## Words you will meet\n\n| Word | What it means | In this project |", "## 先认识这几个词\n\n| 词 | 意思 | 在这个项目里 |")[i]
+    rows = [f"| [{(t.en, t.zh)[i]}]({page}#{k}) | {(t.means_en, t.means_zh)[i]} | {(t.example_en, t.example_zh)[i]} |" for k in keys for t in [TERMS[k]]]
+    return "\n".join([head, "|---|---|---|", *rows])
+
+
+def _top(day: Day, lang: str) -> str:
+    i, other = LANGS.index(lang), ("zh", "en")[LANGS.index(lang)]
+    badge = f"[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/xinglin-li/{REPO}/blob/main/days/{folder_name(day.slug)}/{file_name(day.slug, lang)})"
+    week = WEEKS[day.week - 1][0][i]
+    if lang == "en":
+        links = f"[中文版]({file_name(day.slug, other)}) · [as a web page](index.html) · [the data up close](data.html) · [glossary](../../docs/glossary.md) &nbsp; {badge}"
+        facts = f"| Week {day.week} | Time | You need | Real or invented? |\n|---|---|---|---|\n| {week} | about {day.minutes} minutes | {day.needs[0]} | {day.real[0]} |"
+        return f"# Day {day.number} · {day.title[0]}\n\n{links}\n\n**{day.goal[0]}**\n\n{facts}"
+    links = f"[English]({file_name(day.slug, other)}) · [网页版](index.html) · [用网页看数据](data.html) · [名词表](../../docs/glossary.zh-CN.md) &nbsp; {badge}"
+    facts = f"| 第 {day.week} 周 | 时间 | 需要什么 | 哪些是真的 |\n|---|---|---|---|\n| {week} | 约 {day.minutes} 分钟 | {day.needs[1]} | {day.real[1]} |"
+    return f"# 第 {day.number} 天 · {day.title[1]}\n\n{links}\n\n**{day.goal[1]}**\n\n{facts}"
+
+
+def _bottom(day: Day, before: Day | None, after: Day | None, lang: str) -> str:
+    i = LANGS.index(lang)
+    parts = [("## Where today's data came from", "## 今天的数据是怎么来的")[i], day.source[i]]
+    if day.notebooks:
+        names = ", ".join(f"[{n}](../../notebooks/{n}.ipynb)" for n in day.notebooks)
+        parts.append(("Made with: ", "用这些 notebook 做出来的：")[i] + names + (". They need a GPU.", "。它们需要显卡。")[i])
+    way = []
+    if before:
+        way.append(f"← [{('Day', '第')[i]} {before.number}{('', ' 天')[i]} · {before.title[i]}](../{before.folder.name}/{file_name(before.slug, lang)})")
+    if after:
+        way.append(f"[{('Day', '第')[i]} {after.number}{('', ' 天')[i]} · {after.title[i]}](../{after.folder.name}/{file_name(after.slug, lang)}) →")
+    return "\n\n".join([*parts, " &nbsp;|&nbsp; ".join(way)])
+
+
+def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
+    i = LANGS.index(lang)
+    at = all_days.index(day)
+    before, after = all_days[at - 1] if at else None, all_days[at + 1] if at + 1 < len(all_days) else None
+    text, new_code = (lambda s: nbformat.v4.new_markdown_cell(link_terms(s, lang))), nbformat.v4.new_code_cell
+    cells: list[Any] = [text(_top(day, lang))]
+    if day.inbox:
+        cells.append(text(inbox(day, lang)))
+    cells.append(text(words_table(day.words, lang)))
+    if notes := new_patterns(day, all_days):
+        cells.append(text(python_table(notes, lang)))
+    setup_done = False
+    for c in day.cells:
+        if c.kind == "code" and not setup_done:
+            cells.append(new_code(pick(SETUP, lang).replace("FOLDER", folder_name(day.slug)), metadata={"tags": ["setup"]}))
+            setup_done = True
+        cells.append(text(c.text[i]) if c.kind == "markdown" else new_code(c.text[i]))
+    if day.cards:
+        cells.append(text(cards(day, lang)))
+    cells.append(text(_bottom(day, before, after, lang)))
+    nb = nbformat.v4.new_notebook(cells=cells)
+    nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    nb.metadata["language_info"] = {"name": "python"}
+    for n, cell in enumerate(nb.cells):
+        cell["id"] = f"c{n:02}"
+    return nb
+
+
+def run(nb: nbformat.NotebookNode, folder: Path) -> None:
+    """Runs every code cell in the day's own folder, as a reader would."""
+    NotebookClient(nb, timeout=180, kernel_name="python3", coalesce_streams=True, resources={"metadata": {"path": str(folder)}}).execute()
+    for cell in nb.cells:
+        cell.metadata.pop("execution", None)
+    nb.metadata["language_info"] = {"name": "python"}
+
+
+def play_back(nb: nbformat.NotebookNode, day: Day, lang: str) -> None:
+    """Puts results in place that were recorded on another machine. Fails when the code has changed since."""
+    saved = json.loads((Path(__file__).parent / "recorded" / f"{day.slug}.{lang}.json").read_text(encoding="utf-8"))
+    codes = [c for c in nb.cells if c.cell_type == "code" and "setup" not in c.metadata.get("tags", [])]
+    if [c.source for c in codes] != [s["source"] for s in saved]:
+        raise ValueError(f"{day.slug} ({lang}): the code is not the code that was recorded; run it again on a machine with the model")
+    for n, (cell, s) in enumerate(zip(codes, saved, strict=True), 1):
+        cell["outputs"], cell["execution_count"] = [nbformat.from_dict(o) for o in s["outputs"]], n
+
+
+def save(nb: nbformat.NotebookNode, path: Path) -> None:
+    text = nbformat.writes(nb, indent=1) + "\n"
+    found = LOCAL_PATH.search(text)
+    if found:
+        raise ValueError(f"{path.name}: a local path is in the notebook: ...{text[max(0, found.start() - 80) : found.end() + 80]}")
+    path.write_bytes(text.encode("utf-8"))
+
+
+# ---- Pages in docs/ --------------------------------------------------------------------------------------------------
+
+
+def glossary_markdown(lang: str) -> str:
+    """docs/glossary.md and docs/glossary.zh-CN.md: every term with an anchor, so that notebooks can link to it."""
+    i = LANGS.index(lang)
+    out = [
+        ("# Glossary", "# 名词表")[i],
+        ("English · [中文](glossary.zh-CN.md)", "[English](glossary.md) · 中文")[i],
+        (
+            f"Every technical word used in the tutorial: {len(TERMS)} terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.",
+            f"教程里用到的每个技术词，一共 {len(TERMS)} 个，用大白话解释，各配一个这个项目里的例子。能搜索的网页版：`days/glossary.html`。",
+        )[i],
+        " · ".join(f"[{name[i]}](#{key})" for key, name in GROUPS.items()),
+    ]
+    for key, name in GROUPS.items():
+        out.append(f'<a id="{key}"></a>\n\n## {name[i]}')
+        head = ("| Word | What it means | In this project |", "| 词 | 意思 | 在这个项目里 |")[i]
+        rows = [f'| <a id="{t.key}"></a>**{(t.en, t.zh)[i]}** | {(t.means_en, t.means_zh)[i]} | {(t.example_en, t.example_zh)[i]} |' for t in TERMS.values() if t.group == key]
+        out.append("\n".join([head, "|---|---|---|", *rows]))
+    return refs("\n\n".join(out), lang, "../days/") + "\n"
+
+
+def python_markdown(lang: str) -> str:
+    """docs/python.md and docs/python.zh-CN.md: all patterns."""
+    i = LANGS.index(lang)
+    title = ("# Python notes\n\nEnglish · [中文](python.zh-CN.md)\n\n", "# Python 小抄\n\n[English](python.md) · 中文\n\n")[i]
+    intro = (
+        "What the tutorial uses beyond loops, functions, lists and dictionaries, each with a small example. Every day lists the patterns that are new in it.",
+        "教程里除了循环、函数、列表、字典以外，还用到这些写法，每个配一个小例子。每一天的开头会列出当天新出现的几个。",
+    )[i]
+    head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
+    return f"{title}{intro}\n\n" + "\n".join([head, "|---|---|---|---|", *python_rows(list(NOTES.values()), lang)]) + "\n"
+
+
+def cards_markdown(all_days: list[Day], lang: str) -> str:
+    """docs/must-know.md and docs/must-know.zh-CN.md: every card, week by week."""
+    i = LANGS.index(lang)
+    total = sum(len(d.cards) for d in all_days)
+    out = [
+        ("# Know by heart", "# 必背")[i],
+        ("English · [中文](must-know.zh-CN.md)", "[English](must-know.md) · 中文")[i],
+        (
+            f"{total} things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.",
+            f"AI agent 工程师张口就该说得出来的 {total} 件事。每一条都来自你亲眼见过它发生的那一天。能翻面的卡片：`days/cards.html`。",
+        )[i],
+    ]
+    for week, (name, _, slugs) in enumerate(WEEKS, 1):
+        out.append((f"## Week {week} · {name[0]}", f"## 第 {week} 周 · {name[1]}")[i])
+        for d in all_days:
+            if d.slug in slugs and d.cards:
+                label = (f"Day {d.number}", f"第 {d.number} 天")[i]
+                out.append(f"### [{label}](../days/{folder_name(d.slug)}/{file_name(d.slug, lang)}) · {d.title[i]}")
+                out.append("\n\n".join(f"**{c.question[i]}**\n\n{c.answer[i].strip()}" for c in d.cards))
+    return link_terms("\n\n".join(out), lang, "", "../days/") + "\n"
