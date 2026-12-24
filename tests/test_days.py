@@ -207,6 +207,15 @@ def test_every_link_leads_somewhere() -> None:
     assert broken == []
 
 
+def test_a_shared_link_shows_what_it_leads_to() -> None:
+    """Chat programs and social networks read these lines and show a title, a sentence and a picture."""
+    for path in (ROOT / "days").rglob("*.html"):
+        head = path.read_text(encoding="utf-8").split("</head>")[0]
+        for needed in ('name="description" content="', 'property="og:title" content="', 'property="og:image" content="https://', '<link rel="icon"'):
+            assert needed in head, (path.relative_to(ROOT), needed)
+    assert (ROOT / "docs/images/social.png").exists()
+
+
 def test_every_link_of_the_web_pages_leads_somewhere() -> None:
     broken = []
     for path in (ROOT / "days").rglob("*.html"):

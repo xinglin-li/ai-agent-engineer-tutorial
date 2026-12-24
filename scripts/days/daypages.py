@@ -18,8 +18,8 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
-from kit import COLLEAGUES, DAYS, LANGS, REPO, WEEKS, Day, file_name, folder_name, refs
-from pagekit import bi, esc, shell
+from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, WEEKS, Day, file_name, folder_name, refs
+from pagekit import ABOUT, bi, esc, shared, shell
 
 SOURCE = f"https://github.com/xinglin-li/{REPO}/blob/main/"
 DOTS = {"🟢": "good", "🔴": "bad", "🟡": "look", "🔵": "other"}
@@ -166,7 +166,7 @@ def day_page(day: Day, before: Day | None, after: Day | None) -> None:
     go_on = f'<a class="big" href="../{after.folder.name}/index.html">{bi(f"Go on to day {after.number}", f"继续第 {after.number} 天")}</a>' if after else ""
     body = f'{STYLE}{_article(day, "en")}{_article(day, "zh")}{ways}<div class="finish"><button id="finish" data-slug="{day.slug}">{finish}</button>{go_on}</div>{COPY}'
     title = (f"Day {day.number} · {day.title[0]}", f"第 {day.number} 天 · {day.title[1]}")
-    shell(day.folder / "index.html", title, body, day_links(day, before, after, "day"))
+    shell(day.folder / "index.html", title, body, day_links(day, before, after, "day"), day.goal[0])
 
 
 HOME = """<style>
@@ -230,6 +230,13 @@ def home_page(days: Sequence[Day]) -> None:
         title,
         f'{STYLE}{HOME}<div class="top">{hero}<div class="chat">{chat}</div></div><ul class="steps">{steps}</ul>{weeks}<section class="week"><h2>{bi("To look things up", "随时查")}</h2>{more}</section>{script}',
         f'<a href="index.html"><b>TradeAssist</b></a><a href="cards.html">{bi("Know by heart", "必背卡片")}</a><a href="glossary.html">{bi("Glossary", "名词表")}</a>',
+    )
+    (ROOT / "index.html").write_text(
+        f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>{title[0]}</title>{shared(DAYS / "index.html", title[0], ABOUT)}'
+        '<meta http-equiv="refresh" content="0; url=days/index.html"></head>\n'
+        f'<body><p><a href="days/index.html">{title[0]} · {title[1]}</a></p></body></html>\n',
+        encoding="utf-8",
+        newline="\n",
     )
 
 

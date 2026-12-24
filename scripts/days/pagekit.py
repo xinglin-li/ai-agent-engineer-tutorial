@@ -294,7 +294,22 @@ def readable(text: str, box: bool = True) -> Html:
 Section = tuple[Pair, Pair, Html]
 
 
-def shell(path: Path, title: Pair, body: str, links: str) -> None:
+SITE = "https://xinglin-li.github.io/ai-agent-engineer-tutorial"
+ABOUT = "A tutorial that simulates the job of an AI agent engineer: 20 workdays with real data, real code and real models. No graphics card, no API key."
+ICON = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E"
+    "%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+)
+
+
+def shared(path: Path, title: str, about: str) -> str:
+    """What a chat program or a social network shows when somebody shares the link."""
+    lines = {"og:type": "website", "og:title": title, "og:description": about, "og:url": f"{SITE}/days/{path.relative_to(DAYS).as_posix()}", "og:image": f"{SITE}/docs/images/social.png"}
+    tags = "".join(f'<meta property="{name}" content="{html.escape(text)}">' for name, text in lines.items())
+    return f'<meta name="description" content="{html.escape(about)}">{tags}<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="{ICON}">'
+
+
+def shell(path: Path, title: Pair, body: str, links: str, about: str = ABOUT) -> None:
     """The frame of every page: top line, language button, glossary cards. Only the words a page uses travel with it."""
     if path.parent == DAYS:  # links to days are written for the pages one folder down
         body = body.replace('href="../', 'href="')
@@ -302,7 +317,7 @@ def shell(path: Path, title: Pair, body: str, links: str) -> None:
     words = {k: {lang: [refs(x, lang, None) for x in texts] for lang, texts in (("en", (t.en, t.means_en, t.example_en)), ("zh", (t.zh, t.means_zh, t.example_zh)))} for k in used for t in [TERMS[k]]}
     text = (
         f'<!doctype html>\n<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>{html.escape(title[0])}</title><style>{CSS}</style></head>\n"
+        f"<title>{html.escape(title[0])}</title>{shared(path, title[0], about)}<style>{CSS}</style></head>\n"
         f'<body data-en="{html.escape(title[0])}" data-zh="{html.escape(title[1])}">\n<header><div>{links}<span class="space"></span>'
         f'<button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>\n<main>\n{body}\n</main>\n'
         f"<script>const WORDS={json.dumps(words, ensure_ascii=False)};{JS}</script></body></html>\n"
@@ -317,7 +332,7 @@ def data_page(day: Day, links: str, intro: Pair, sections: Sequence[Section]) ->
     )
     body = "".join(f"<h2>{n}. {bi(*title)}</h2><p>{bi(*text)}</p>{content}" for n, (title, text, content) in enumerate(sections, 1))
     path = day.folder / "data.html"
-    shell(path, (f"Day {day.number}: the data · {day.title[0]}", f"第 {day.number} 天：数据 · {day.title[1]}"), head + body, links)
+    shell(path, (f"Day {day.number}: the data · {day.title[0]}", f"第 {day.number} 天：数据 · {day.title[1]}"), head + body, links, day.goal[0])
     return path
 
 

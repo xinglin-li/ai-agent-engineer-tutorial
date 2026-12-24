@@ -1,6 +1,7 @@
-"""The two pictures in the READMEs, made from the finished pages: the start page, and one day in half a minute.
+"""The pictures around the tutorial, made from the finished pages: the start page, one day in half a minute, and the card that is
+shown when somebody shares a link.
 
-    uv run --with playwright --with pillow python scripts/days/pictures.py [home] [day] [--browser chrome]
+    uv run --with playwright --with pillow python scripts/days/pictures.py [home] [day] [social] [--browser chrome]
 
 It needs Edge, Chrome or another Chromium that is installed already (`--browser`). Run it again when the pages it shows have changed:
 the start page, day 17, its data page, and the cards.
@@ -148,6 +149,30 @@ def day(browser: Browser, site: str, lang: str) -> None:
     small[0].save(name("day", lang, "gif"), save_all=True, append_images=small[1:], duration=times, loop=0, optimize=True, disposal=1)
 
 
+SOCIAL = """<style>*{box-sizing:border-box}body{margin:0;width:1280px;height:640px;background:#fff;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:#1d2430;display:grid;grid-template-columns:660px 1fr;gap:44px;padding:78px 64px 56px}
+h1{font-size:58px;line-height:1.12;margin:0 0 18px;letter-spacing:-.5px}h2{font-size:30px;font-weight:600;margin:0 0 26px;color:#5b6675}p{font-size:25px;line-height:1.45;margin:0 0 30px}
+.row{display:flex;gap:34px;font-size:21px;color:#5b6675}.row b{display:block;font-size:34px;color:#0b5cad}
+.m{border:1.5px solid #dbe2ea;border-radius:5px 18px 18px 18px;padding:16px 20px;margin:0 0 18px;font-size:21px;line-height:1.42}.m small{display:block;color:#5b6675;font-size:17px;margin-bottom:4px}.m:nth-child(2){margin-left:28px}</style>
+<div><h1>Your first month as an AI&nbsp;agent engineer</h1><h2>当 AI Agent 工程师的第一个月</h2><p>A tutorial that simulates the job: real data, real code, real models. No graphics card, no API key.</p>
+<div class="row"><span><b>20</b>workdays</span><span><b>CARDS</b>cards to know by heart</span><span><b>EXPERIMENTS</b>experiments</span></div></div>
+<div><div class="m"><small>Tom · customer support</small>A customer bought 10 shares last night. This morning there are <b>20</b> in the account.</div>
+<div class="m"><small>Sofia · product</small>Our agent gets <b>21 of 177</b> questions right. The supplier says: buy the bigger model.</div>
+<div class="m"><small>Mei · team lead</small>Nobody touches anything until we know what it is. You have the log.</div></div>"""
+
+
+def social(browser: Browser, site: str, lang: str) -> None:
+    """The card for shared links; one for both languages."""
+    if lang != "en":
+        return
+    page = browser.new_page(viewport={"width": 1280, "height": 640})
+    page.goto(f"{site}/cards.html")
+    cards = page.evaluate("DECK.length")
+    experiments = len(list((ROOT / "notebooks").glob("*.ipynb")))
+    page.set_content(SOCIAL.replace("CARDS", str(cards)).replace("EXPERIMENTS", str(experiments)))
+    page.wait_for_timeout(300)
+    screenshot(page).quantize(128, dither=Image.Dither.NONE).save(OUT / "social.png", optimize=True)
+
+
 def few_colors(pictures: list[Image.Image], n: int = 120) -> Image.Image:
     """A palette for all pictures together, in which white, black and the colors with a meaning are exact."""
     together = Image.new("RGB", (pictures[0].width, pictures[0].height * len(pictures)))
@@ -171,13 +196,13 @@ def few_colors(pictures: list[Image.Image], n: int = 120) -> Image.Image:
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument("which", nargs="*", help="home, day; without a name both")
+    args.add_argument("which", nargs="*", help="home, day, social; without a name all of them")
     args.add_argument("--browser", default="msedge", help="msedge, chrome, or chromium after `playwright install chromium`")
     options = args.parse_args()
     with served(ROOT / "days") as site, sync_playwright() as p:
         channel = None if options.browser == "chromium" else options.browser
         browser = p.chromium.launch(channel=channel, args=["--disable-gpu"])
-        for make in (home, day):
+        for make in (home, day, social):
             if not options.which or make.__name__ in options.which:
                 for lang in LANGS:
                     make(browser, site, lang)
