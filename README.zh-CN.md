@@ -10,7 +10,9 @@
 
 **20 个工作日 · 90 多张必背卡片 · 120 个名词的大白话解释 · 23 个大实验，结果全在**
 
-[![教程的首页](docs/images/home.zh-CN.png)](days/index.html)
+[![第 17 天：客户的单子成交了两次。你找到错在哪，改好它，故意把程序杀掉，看留下的数据，讲给团队听，把要点留在卡片上。](docs/images/day.zh-CN.gif)](days/17_the_process_dies/day17.zh-CN.ipynb)
+
+*半分钟看完[第 17 天](days/17_the_process_dies/day17.zh-CN.ipynb)。画面里的内容全部来自当天的页面。*
 
 ## 先尝一口
 
@@ -21,13 +23,15 @@
 | 旧版 | 360 位里 351 位 | “The current price of SPY is $600.00.”（报了价格） |
 | 新版 | 360 位里 350 位 | 一张买 1 股 SPY 的单子 |
 
-平均分几乎没动，新版眼看就要上线。可对这位客户来说，它次次都错。怎样才能抢在他找上门之前，先把他找出来？这是[第 19 天](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)的事。
+平均分几乎没动，新版眼看就要上线。可对这位客户来说，它次次都错。怎样才能抢在客户找上门之前，自己先发现？这是[第 19 天](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)的事。
 
 ## 开始
 
 **只想读。** 就在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
 
 **读得更舒服。** 把文件拿到自己电脑上（`git clone`，或者点绿色的 *Code* 按钮 → *Download ZIP*），双击 `days/index.html`。内容一样，另外还能：点一下带虚线的词就有解释，放大看每一天的数据，翻必背卡片，给学完的日子打勾。什么都不用装。
+
+![首页：三条同事的消息、一天怎么过、第一周的日程](docs/images/home.zh-CN.png)
 
 **自己跑，自己改。** 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
 
@@ -97,10 +101,6 @@ agent 是什么做的，一个真的产品怎么搭起来。
 
 ### 每一天是这样过的
 
-| 来了一条消息 | 先看真实的数据 | 把要紧的记住 |
-|---|---|---|
-| [![同事发来的消息](docs/images/inbox.zh-CN.png)](days/17_the_process_dies/day17.zh-CN.ipynb) | [![一段对话里被记下来的每一步](docs/images/data.zh-CN.png)](days/01_one_conversation/data.html) | [![一张必背卡片](docs/images/card.zh-CN.png)](docs/must-know.zh-CN.md) |
-
 1. **收件箱。** 同事想要什么，用他们自己的话说。
 2. **今天会遇到的词**，用大白话解释；还有你没见过的 Python 写法。
 3. **真实的数据。** 一段对话、一份日志、一份年报、一个错误的答案。先看，再算。
@@ -131,7 +131,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 | 更新、更大的模型，就更好吗？ | 对我们来说不是。同一家公司出的，更新更大的那个，我们 12 道考题只对 4 道，旧的对 11 道。把说明写得“更清楚”，旧的反而掉到 9 道。 | [3](days/03_a_real_model/day03.zh-CN.ipynb) |
 | 用哪个程序读 PDF，有区别吗？ | 有。最简单的那个，只有 64% 的表格行保持完整；好一点的，99%。 | [6](days/06_is_the_answer_in_there/day06.zh-CN.ipynb) |
 | 证据给得越多，答案就越好吗？ | 几乎没有。找到证据的题从 81% 升到 95%，时间要将近六倍，答对的只从 48% 升到 49%。 | [9](days/09_ways_to_search/day09.zh-CN.ipynb) |
-| 文档里的一句话，会不会溜进助手的记忆？ | 会。一个流行的现成记忆库，对 40 位客户里的 30 位，把那句话当成了客户自己的愿望。会核对“这话是谁说的”的那一个，一次都没上当。 | [10](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb) |
+| 文档里的一句话，会不会溜进助手的记忆？ | 会。一个流行的现成记忆库，回答 40 位客户里的 28 位时，把那句话说成了客户自己的愿望。会核对“这话是谁说的”的那一个，一次都没上当。 | [10](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb) |
 | 质量分涨了，产品变好了吗？ | 也许只是评委变了。给评委的说明缩短以后，435 个**一字未改**的答案里，有 14 个从不过关变成了过关。 | [13](days/13_the_score_went_up/day13.zh-CN.ipynb) |
 | 模型的数字从 16 位存成 4 位，会变笨吗？ | 量不出来：640 道题，对 560 道和 557 道。同一个模型问两遍，本来就有 11 道不一样。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |
 | 把长对话的旧内容删掉，省钱吗？ | 不省。答对的变少，花费是 1.5 到 2.1 倍。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |

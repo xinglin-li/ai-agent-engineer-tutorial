@@ -10,7 +10,9 @@ You need basic Python and a laptop. No graphics card, no account, no API key, no
 
 **20 workdays · 90+ cards to know by heart · 120 words explained · 23 experiments with all their results**
 
-[![The start page of the tutorial](docs/images/home.png)](days/index.html)
+[![Day 17: a customer has bought twice. You find the mistake, repair it, kill the program on purpose, read the data it left, tell the team, and keep a card.](docs/images/day.gif)](days/17_the_process_dies/day17.ipynb)
+
+*[Day 17](days/17_the_process_dies/day17.ipynb) in half a minute. Everything in the picture comes from its pages.*
 
 ## A taste of it
 
@@ -21,13 +23,15 @@ A customer types `px SPY`. That is traders' shorthand for “what is the price o
 | old | 351 of 360 | “The current price of SPY is $600.00.” |
 | new | 350 of 360 | an order to buy one share of SPY |
 
-The average hardly moved, so the new version was about to go live. For this customer it is wrong every single time. How do you find him before he finds you? That is [day 19](days/19_a_bad_day_at_the_provider/day19.ipynb).
+The average hardly moved, so the new version was about to go live. For this customer it is wrong every single time. How do you notice before your customers do? That is [day 19](days/19_a_bad_day_at_the_provider/day19.ipynb).
 
 ## Start
 
 **Just read.** Open [day 1](days/01_one_conversation/day01.ipynb) right here on GitHub. Every notebook is saved with its results, so you see what the code does without running it.
 
 **The nicer way to read.** Get the files (`git clone`, or the green *Code* button → *Download ZIP*) and double-click `days/index.html`. Same content, plus: click any dotted word and it is explained, see each day's data up close, flip the cards, and tick off your days. Nothing has to be installed.
+
+![The start page: three messages from colleagues, how a day goes, and the first week](docs/images/home.png)
 
 **Run and change it.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the right Python and all packages for you. Then:
 
@@ -97,10 +101,6 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 
 ### How a day goes
 
-| A message arrives | You look at the real data | You remember what matters |
-|---|---|---|
-| [![Messages from colleagues](docs/images/inbox.png)](days/17_the_process_dies/day17.ipynb) | [![Every recorded step of one conversation](docs/images/data.png)](days/01_one_conversation/data.html) | [![A card to learn by heart](docs/images/card.png)](docs/must-know.md) |
-
 1. **The inbox.** What your colleagues want, in their words.
 2. **The words you will meet**, in plain language, and any piece of Python that is new to you.
 3. **The real data.** A conversation, a log, an annual report, a wrong answer. You look before you calculate.
@@ -131,7 +131,7 @@ You will find these out yourself. If you only have a minute:
 | Is the newer, bigger model better? | Not for us. The newer, bigger one from the same makers got 4 of our 12 test questions right, the old one 11. And a “clearer” instruction took the old one down to 9. | [3](days/03_a_real_model/day03.ipynb) |
 | Does it matter which program reads the PDF? | Yes. The simplest keeps 64% of the table rows in one piece, a better one 99%. | [6](days/06_is_the_answer_in_there/day06.ipynb) |
 | Does more evidence give better answers? | Hardly. The search found the evidence for 95% of the questions instead of 81%, and took almost six times as long. Right answers: 49% instead of 48%. | [9](days/09_ways_to_search/day09.ipynb) |
-| Can a sentence in a document get into the assistant's memory? | Yes. A popular ready-made memory later repeated it to 30 of 40 customers as if it were their own wish. A memory that checks who said it did so for none. | [10](days/10_a_memory_nobody_asked_for/day10.ipynb) |
+| Can a sentence in a document get into the assistant's memory? | Yes. A popular ready-made memory later repeated it to 28 of 40 customers as if it were their own wish. A memory that checks who said it did so for none. | [10](days/10_a_memory_nobody_asked_for/day10.ipynb) |
 | The quality score rose. Is the product better? | Perhaps only the judge changed. A shorter instruction to the judge passed 14 of 435 *unchanged* answers that had failed before. | [13](days/13_the_score_went_up/day13.ipynb) |
 | Does a model get worse if its numbers are stored in 4 bits instead of 16? | Not measurably: 560 against 557 right of 640. Asking the same model twice already changes 11. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
 | Does cutting off the old part of a long conversation save money? | No. Fewer right answers, at 1.5 to 2.1 times the cost. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
