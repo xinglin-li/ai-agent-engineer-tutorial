@@ -1,0 +1,63 @@
+# Model card: tradeassist-student
+
+Last updated: 2026-12-24
+
+A LoRA adapter for Qwen3.5-4B that researches company filings with tools: it searches SEC filings, reads them, looks up
+reported XBRL values, calculates, and submits an answer with its source.
+
+| | |
+|---|---|
+| Version in use | `tradeassist-student@1`, recipe `c34d9ffdb8ee` |
+| Base model | Qwen/Qwen3.5-4B, revision `851bf6e806ef`, Apache-2.0 |
+| Method | LoRA (rank 32, alpha 64, dropout 0.05) on the attention, linear-attention and MLP projections; 60.9M trained parameters, 1.3% of the model |
+| Training data | 1,111 research conversations by a 30B open-weight teacher, kept only when code graded the answer right; 9 were too long and dropped, 55 held out for validation |
+| What is learned | the assistant's turns only: tool calls and the submitted answer, 11.7% of the tokens |
+| Training | 2 epochs, 262 steps, learning rate 1e-4 with a cosine schedule, batch 1 with 8 accumulation steps, bf16, one A100 |
+| Code | [10_student_sft.ipynb](../notebooks/10_student_sft.ipynb) |
+
+## Intended use
+
+Research questions about US public companies, answered from filings, inside this project's research graph and with its
+tools. Serve it as an adapter and name it only on research requests
+([21_adapter_per_request.ipynb](../notebooks/21_adapter_per_request.ipynb)).
+
+**Do not use it for the trading chat.** Every training turn was a tool call, so it almost never answers in words. In
+360 simulated trading sessions it completed 225, against 351 for the base model, and it drafted an order in 91 of the 173
+sessions where nobody had asked for one.
+
+## Results
+
+Right means submitted, and the final value matches the answer key.
+
+| Test set | Untrained | This model | Teacher (30B) |
+|---|---|---|---|
+| Filing questions built from XBRL facts, 100 held out | 86 | 94 | 95 |
+| Hard multi-step questions, 77 held out | 26 | 36 | 53 |
+| 640 fresh questions (563 filing, 77 hard) | not run | 557 (87.0%) | not run |
+
+- The gain over the untrained model is +8 points [+3, +14] on filing questions and +13 points [0, +25] on hard ones.
+- Running the same model twice on the 640 questions changes 11 of them. Read any smaller difference as noise.
+- A stricter grade needs the answer key and a judge model to agree. By that grade this model gets 117 of 177, the untrained model
+  109 (+4.5 points [−1.1, +10.2]) and the teacher 141. It also needs 31,000 tokens per question instead of 69,000.
+- Before any training, repairing the tools took the untrained model from 21 to 109 of the same 177 questions (+50 points [+42, +57]).
+
+## Known limits
+
+- **Wrong answers with real numbers.** 32 of its 54 wrong answers in one test used only figures its tools had returned: the wrong
+  year, the wrong line, or the opposite conclusion. A check that every number has a source does not catch these.
+- **It can invent an input.** In one run it made up a bond price, sent it to the calculator, and the result looked sourced.
+- **Shortened context.** It was trained on full tool results. With old results removed it repeats calls and answers fewer
+  questions right ([18_trimmed_context.ipynb](../notebooks/18_trimmed_context.ipynb)).
+- The questions come from public datasets and XBRL facts, not from real users.
+
+## Versions
+
+| Version | What changed | Outcome |
+|---|---|---|
+| 1 | supervised fine-tuning on graded teacher runs | in use for research |
+| 2 | GRPO on top of version 1, first try | no gain (125 of 177 against 130); not used |
+| 3 | GRPO, training environment matched to the test | 135 of 177 against 130, +2.8 points [−1.1, +6.8], 44% more tokens; not used |
+| 4 | version 1's recipe with 275 of the product's own sessions mixed in | passes the release check, but lost one wording ("px SPY"); kept in reserve |
+
+A 4-bit copy for serving (W4A16) matched version 1 on the 640 questions: 560 right, +0.5 points [−1.1, +2.0], with 3.0 GiB
+of weights instead of 7.9 ([15_student_quantized.ipynb](../notebooks/15_student_quantized.ipynb)).

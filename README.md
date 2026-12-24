@@ -68,6 +68,24 @@ Run it with a real model on Google Colab: put a copy of this repository in `MyDr
 | 21 | One server, two jobs: research requests carry the LoRA adapter, trading requests use the base model; the adapter checked against the merged weights, and trading speed while research runs | [21_adapter_per_request.ipynb](notebooks/21_adapter_per_request.ipynb) |
 | 22 | The student trained again with the product's own successful sessions mixed in, and a release check that covers research and the product | [22_student_mixed_data.ipynb](notebooks/22_student_mixed_data.ipynb) |
 
+## What the experiments found
+
+Every row is a paired comparison on the same questions or sessions, with a 95% interval in brackets. The notebooks hold the rest.
+
+| Question | Result | Notebook |
+|---|---|---|
+| Fix the tools or fine-tune first? | Repairing the tools: 21 → 109 of 177 research tasks right. Fine-tuning after that: 109 → 117, with 56% fewer tokens | 06, 10 |
+| Which parser keeps a table's rows whole? | pypdf 64%, pdfplumber 96%, Docling 99% of rows on 168 filing pages | 12 |
+| Does fusing BM25 with embeddings help? | On this data equal-weight rank fusion lost 11 points of nDCG@10 [8, 14] against embeddings alone | 04, 09 |
+| Does more evidence mean better answers? | Evidence found 81% → 95%, right answers 48.0% → 48.7%, six times slower | 16 |
+| Does 4-bit serving cost accuracy? | 560 against 557 of 640; asking the same model twice already changes 11 | 15 |
+| Can the research model also take orders? | 225 against 351 of 360 sessions; one server with an adapter per request keeps both | 20, 21 |
+| Does trimming old tool results save money? | No: up to 8 points fewer right, and 1.5 to 2.1 times the cost once the prompt cache is counted | 18 |
+| What does a changed judge prompt do? | 18 of 435 unchanged answers flipped, 14 of them upward; the judge alone flips 1 | 19 |
+| Can planted text get into long-term memory? | Into Mem0 for 39 of 40 customers, into a store with write rules for none | 17 |
+
+Model card: [docs/model-card-student.md](docs/model-card-student.md).
+
 ## Model versions and traces
 
 Every trained model keeps its recipe and gets a version, as a production team would keep it:
