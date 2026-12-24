@@ -24,3 +24,12 @@ def test_importing_the_package_keeps_jax_on_the_cpu() -> None:
 
 def test_an_explicit_jax_platform_is_kept() -> None:
     assert _run({**os.environ, "JAX_PLATFORMS": "cuda"}) == "cuda"
+
+
+def test_mlflow_does_not_greet_a_reader_with_a_note_for_coding_tools() -> None:
+    # MLflow 3.18 logs a hint for coding assistants when it is first used. In a notebook it looks like an error message.
+    env = {k: v for k, v in os.environ.items() if k != "MLFLOW_DISABLE_AGENT_HINT"}
+    env |= {"PYTHONPATH": SRC, "PYTHONDONTWRITEBYTECODE": "1"}
+    probe = "import tradeassist.graph, tradeassist.tracing, mlflow; mlflow.set_tracking_uri('sqlite://')"
+    out = subprocess.run([sys.executable, "-B", "-c", probe], env=env, capture_output=True, text=True, check=True)
+    assert "agent.hint" not in out.stderr

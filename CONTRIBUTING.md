@@ -2,7 +2,7 @@
 
 **A sentence you had to read twice is a bug.** So is a word nobody explained, a number that does not match, a cell that does not run. Please [open an issue](https://github.com/xinglin-li/ai-agent-engineer-tutorial/issues) and say which day and which sentence. You do not need to know how to fix it. Chinese and English are both fine.
 
-**读了两遍才懂的句子，就是 bug。**没人解释的词、对不上的数字、跑不起来的格子，也都是。请[提一个 issue](https://github.com/xinglin-li/ai-agent-engineer-tutorial/issues)，说明是哪一天、哪一句。不知道怎么改也没关系，中文英文都行。
+**读了两遍才懂的句子，就是 bug。** 没人解释的词、对不上的数字、跑不起来的格子，也都是。请[提一个 issue](https://github.com/xinglin-li/ai-agent-engineer-tutorial/issues)，说明是哪一天、哪一句。不知道怎么改也没关系，中文英文都行。
 
 ## Changing a day
 

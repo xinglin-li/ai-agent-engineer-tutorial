@@ -17,6 +17,8 @@ import io
 import json
 import re
 import tokenize
+import unicodedata
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -177,6 +179,41 @@ def exercise(task: Pair, start: str, check: str, solution: str) -> list[Cell]:
     return [md(head[0] + task[0].strip("\n"), head[1] + task[1].strip("\n")), Cell("code", runnable.text, check=check, solution=solution), Cell("markdown", (fold[0], fold[1]))]
 
 
+# ---- Bold text -------------------------------------------------------------------------------------------------------
+
+# GitHub follows the rules of CommonMark: stars next to a punctuation mark only count when there is a space or another mark on their
+# other side. Chinese is written without spaces, so `**好。**接着` shows its stars. A space after (or before) the stars repairs it.
+_CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+_BOLD = re.compile(r"(?<![*\\])(\*{1,2})(?![\s*])([^\n]*?)(?<![\s*\\])\1(?!\*)")
+
+
+def _alone(inner: str, outer: str) -> bool:
+    """A punctuation mark inside the stars and a letter outside: the stars would be shown."""
+    return unicodedata.category(inner)[0] in "PS" and outer != "" and not outer.isspace() and unicodedata.category(outer)[0] not in "PS"
+
+
+def _stars(text: str) -> Iterator[tuple[re.Match[str], bool, bool]]:
+    hidden = _CODE.sub(lambda m: "`" + re.sub(r"[^\n]", "x", m[0][1:-1]) + "`", text)  # code keeps its length and loses its stars
+    for m in _BOLD.finditer(hidden):
+        opens, closes = _alone(m[2][0], hidden[max(0, m.start() - 1) : m.start()]), _alone(m[2][-1], hidden[m.end() : m.end() + 1])
+        if opens or closes:
+            yield m, opens, closes
+
+
+def unmarked(text: str) -> list[re.Match[str]]:
+    """Places where GitHub would show the stars instead of bold or slanted text."""
+    return [m for m, _, _ in _stars(text)]
+
+
+def mark(text: str) -> str:
+    """The same text with a space where GitHub needs one."""
+    out, at = "", 0
+    for m, opens, closes in _stars(text):
+        out += text[at : m.start()] + " " * opens + text[m.start() : m.end()] + " " * closes
+        at = m.end()
+    return out + text[at:]
+
+
 # ---- Links -----------------------------------------------------------------------------------------------------------
 
 
@@ -305,7 +342,7 @@ def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
     i = LANGS.index(lang)
     at = all_days.index(day)
     before, after = all_days[at - 1] if at else None, all_days[at + 1] if at + 1 < len(all_days) else None
-    text, new_code = (lambda s: nbformat.v4.new_markdown_cell(link_terms(s, lang))), nbformat.v4.new_code_cell
+    text, new_code = (lambda s: nbformat.v4.new_markdown_cell(mark(link_terms(s, lang)))), nbformat.v4.new_code_cell
     cells: list[Any] = [text(_top(day, lang))]
     if day.inbox:
         cells.append(text(inbox(day, lang)))
@@ -375,7 +412,7 @@ def glossary_markdown(lang: str) -> str:
         head = ("| Word | What it means | In this project |", "| 词 | 意思 | 在这个项目里 |")[i]
         rows = [f'| <a id="{t.key}"></a>**{(t.en, t.zh)[i]}** | {(t.means_en, t.means_zh)[i]} | {(t.example_en, t.example_zh)[i]} |' for t in TERMS.values() if t.group == key]
         out.append("\n".join([head, "|---|---|---|", *rows]))
-    return refs("\n\n".join(out), lang, "../days/") + "\n"
+    return mark(refs("\n\n".join(out), lang, "../days/")) + "\n"
 
 
 def python_markdown(lang: str) -> str:
@@ -387,7 +424,7 @@ def python_markdown(lang: str) -> str:
         "教程里除了循环、函数、列表、字典以外，还用到这些写法，每个配一个小例子。每一天的开头会列出当天新出现的几个。",
     )[i]
     head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
-    return f"{title}{intro}\n\n" + "\n".join([head, "|---|---|---|---|", *python_rows(list(NOTES.values()), lang)]) + "\n"
+    return mark(f"{title}{intro}\n\n" + "\n".join([head, "|---|---|---|---|", *python_rows(list(NOTES.values()), lang)])) + "\n"
 
 
 def cards_markdown(all_days: list[Day], lang: str) -> str:
@@ -409,4 +446,4 @@ def cards_markdown(all_days: list[Day], lang: str) -> str:
                 label = (f"Day {d.number}", f"第 {d.number} 天")[i]
                 out.append(f"### [{label}](../days/{folder_name(d.slug)}/{file_name(d.slug, lang)}) · {d.title[i]}")
                 out.append("\n\n".join(f"**{c.question[i]}**\n\n{c.answer[i].strip()}" for c in d.cards))
-    return link_terms("\n\n".join(out), lang, "", "../days/") + "\n"
+    return mark(link_terms("\n\n".join(out), lang, "", "../days/")) + "\n"

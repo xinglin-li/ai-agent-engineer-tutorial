@@ -748,7 +748,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
       "symbol"
     ]
   }
-}</pre></div></div><p>名字、说明、参数：关于你的工具，模型知道的就这些了。**所以，说明就是提示词的一部分。**写得不清楚，工具就会被用错。</p>
+}</pre></div></div><p>名字、说明、参数：关于你的工具，模型知道的就这些了。<strong>所以，说明就是提示词的一部分。</strong> 写得不清楚，工具就会被用错。</p>
 <h2>第 3 步 · 模型的替身</h2>
 <p>真模型明天才来。今天用一个<span class="word" role="button" tabindex="0" data-w="scripted-model">替身</span>，照着剧本念。它有一点和真模型一样：除了你给它的消息，它什么都不知道。它数一数自己已经说过几句，然后念下一句。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">**</span><span class="n">arguments</span><span class="p">):</span>
@@ -818,7 +818,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>根本没有的工具: KeyError: 'buy_now'
 参数名写错: TypeError: get_quote() got an unexpected keyword argument 'ticker'
 我们没有的股票: KeyError: 'NVIDIA'
-写坏了的 JSON: JSONDecodeError: Expecting ',' delimiter: line 1 column 18 (char 17)</pre></div></div><p>随便哪一个，都会让程序当场崩掉，而客户正聊到一半。修法是这一周里最有用的一招：**别崩，告诉模型。**错是它写的，它又看得懂字。所以把报错当成普通的工具结果交回去，并且说清楚怎样才对。</p>
+写坏了的 JSON: JSONDecodeError: Expecting ',' delimiter: line 1 column 18 (char 17)</pre></div></div><p>随便哪一个，都会让程序当场崩掉，而客户正聊到一半。修法是这一周里最有用的一招：<strong>别崩，告诉模型。</strong> 错是它写的，它又看得懂字。所以把报错当成普通的工具结果交回去，并且说清楚怎样才对。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">run_tool</span><span class="p">(</span><span class="n">wish</span><span class="p">):</span>
     <span class="n">tool</span> <span class="o">=</span> <span class="n">TOOLS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">wish</span><span class="p">[</span><span class="s2">"name"</span><span class="p">])</span>
     <span class="k">if</span> <span class="n">tool</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

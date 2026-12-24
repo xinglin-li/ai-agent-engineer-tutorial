@@ -9,7 +9,7 @@ import nbformat
 
 import daypages
 from experiments import EXPERIMENTS, GROUPS, Experiment
-from kit import DAYS, LANGS, REPO, ROOT, Day, file_name
+from kit import DAYS, LANGS, REPO, ROOT, Day, file_name, mark
 from pagekit import bi, shell
 
 INTRO = (
@@ -96,7 +96,7 @@ Open a notebook in Google Colab (the link is at its top) and choose a graphics c
 """,
         )[i]
     )
-    return "\n".join(out)
+    return mark("\n".join(out))
 
 
 STYLE = """<style>

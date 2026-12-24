@@ -134,6 +134,19 @@ def _markdown_files() -> list[tuple[Path, str]]:
     return files
 
 
+def test_bold_text_is_bold_on_github() -> None:
+    """`**…。**` followed at once by a Chinese character is not bold on GitHub: the stars are shown. A space repairs it."""
+    broken = [f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}" for path, text in _markdown_files() for m in kit.unmarked(text)]
+    assert broken == []
+
+
+def test_the_repair_of_bold_text_touches_nothing_else() -> None:
+    assert kit.mark("**只想读。**就在这里") == "**只想读。** 就在这里"
+    assert kit.mark("也就是**“对”**的意思") == "也就是 **“对”** 的意思"
+    same = "**好的** 写法，**这样**也行。`a**b。**c` 2 ** 3\n```\n**x。**y\n```\n* 一项。\n* 又一项"
+    assert kit.mark(same) == same
+
+
 def _anchors(text: str) -> set[str]:
     heads = [re.sub(r"[^\w\- ]", "", re.sub(r"[`*]", "", h).strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text, flags=re.M)]
     return {*heads, *re.findall(r'(?:id|name)="([^"]+)"', text)}

@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-**一门模拟上班的教程。**你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分一夜之间掉了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，然后告诉团队你发现了什么。
+**一门模拟上班的教程。** 你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分一夜之间掉了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，然后告诉团队你发现了什么。
 
 会基础的 Python，有台笔记本就行。不需要显卡，不用注册账号，不用 API key，也不用懂机器学习。
 
@@ -23,11 +23,11 @@
 
 ## 开始
 
-**只想读。**就在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
+**只想读。** 就在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
 
-**读得更舒服。**把文件拿到自己电脑上（`git clone`，或者点绿色的 *Code* 按钮 → *Download ZIP*），双击 `days/index.html`。内容一样，另外还能：点一下带虚线的词就有解释，放大看每一天的数据，翻必背卡片，给学完的日子打勾。什么都不用装。
+**读得更舒服。** 把文件拿到自己电脑上（`git clone`，或者点绿色的 *Code* 按钮 → *Download ZIP*），双击 `days/index.html`。内容一样，另外还能：点一下带虚线的词就有解释，放大看每一天的数据，翻必背卡片，给学完的日子打勾。什么都不用装。
 
-**自己跑，自己改。**装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
+**自己跑，自己改。** 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
 
 ```
 git clone https://github.com/xinglin-li/ai-agent-engineer-tutorial
@@ -99,14 +99,14 @@ agent 是什么做的，一个真的产品怎么搭起来。
 |---|---|---|
 | [![同事发来的消息](docs/images/inbox.zh-CN.png)](days/17_the_process_dies/day17.zh-CN.ipynb) | [![一段对话里被记下来的每一步](docs/images/data.zh-CN.png)](days/01_one_conversation/data.html) | [![一张必背卡片](docs/images/card.zh-CN.png)](docs/must-know.zh-CN.md) |
 
-1. **收件箱。**同事想要什么，用他们自己的话说。
+1. **收件箱。** 同事想要什么，用他们自己的话说。
 2. **今天会遇到的词**，用大白话解释；还有你没见过的 Python 写法。
-3. **真实的数据。**一段对话、一份日志、一份年报、一个错误的答案。先看，再算。
+3. **真实的数据。** 一段对话、一份日志、一份年报、一个错误的答案。先看，再算。
 4. **代码**，一小步一小步来，每一步下面就是结果。
-5. **真公司里是什么样。**不是教程的时候，有哪些不同。
-6. **轮到你了。**先改一处，再自己写一段。有个小检查会告诉你写对没有，参考答案折叠在下面。
-7. **明天站会上怎么说。**几句话说不清楚，就是还没弄懂。
-8. **必背。**每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
+5. **真公司里是什么样。** 不是教程的时候，有哪些不同。
+6. **轮到你了。** 先改一处，再自己写一段。有个小检查会告诉你写对没有，参考答案折叠在下面。
+7. **明天站会上怎么说。** 几句话说不清楚，就是还没弄懂。
+8. **必背。** 每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
 
 ## 哪些是真的，哪些是编的
 
@@ -137,17 +137,17 @@ agent 是什么做的，一个真的产品怎么搭起来。
 
 ## 你可能想问
 
-**我的 Python 够用吗？**看得懂循环、函数、列表、字典，就够了。超出这些的写法，第一次出现的那天会讲，也都收在 [Python 小抄](docs/python.zh-CN.md)里。
+**我的 Python 够用吗？** 看得懂循环、函数、列表、字典，就够了。超出这些的写法，第一次出现的那天会讲，也都收在 [Python 小抄](docs/python.zh-CN.md)里。
 
-**要多久？**一天一小时左右，20 天。没人催你。
+**要多久？** 一天一小时左右，20 天。没人催你。
 
-**要显卡吗？**这 20 天不用。只有那些[大实验](notebooks/README.zh-CN.md)要，而实验是可以只读不跑的。
+**要显卡吗？** 这 20 天不用。只有那些[大实验](notebooks/README.zh-CN.md)要，而实验是可以只读不跑的。
 
-**要 OpenAI 或 Anthropic 的 key 吗？**不要。多数日子用的是真模型留下的回答，或者一个小替身。第 3 天，会有一个真模型在你自己的处理器上跑起来。
+**要 OpenAI 或 Anthropic 的 key 吗？** 不要。多数日子用的是真模型留下的回答，或者一个小替身。第 3 天，会有一个真模型在你自己的处理器上跑起来。
 
-**教的是哪个框架？**先不用框架，手写一个 agent。产品本身用的是 [LangGraph](https://github.com/langchain-ai/langgraph)，到时候你说得出为什么。
+**教的是哪个框架？** 先不用框架，手写一个 agent。产品本身用的是 [LangGraph](https://github.com/langchain-ai/langgraph)，到时候你说得出为什么。
 
-**学完能找到工作吗？**这个谁也不敢保证。但你会有二十个讲得清楚的案例：什么坏了，你怎么发现的，改了什么，又怎么知道真的变好了。
+**学完能找到工作吗？** 这个谁也不敢保证。但你会有二十个讲得清楚的案例：什么坏了，你怎么发现的，改了什么，又怎么知道真的变好了。
 
 ## 什么在哪里
 

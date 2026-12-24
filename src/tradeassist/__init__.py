@@ -6,5 +6,7 @@ import os
 # in this process and the vLLM server started next cannot get memory. The product never needs JAX on a GPU;
 # set JAX_PLATFORMS yourself before importing to override.
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
+# MLflow logs a hint for coding assistants on first use. Readers of the tutorial would take it for an error.
+os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 
 __version__ = "0.0.1"
