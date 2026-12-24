@@ -185,6 +185,13 @@ def exercise(task: Pair, start: str, check: str, solution: str) -> list[Cell]:
 # other side. Chinese is written without spaces, so `**好。**接着` shows its stars. A space after (or before) the stars repairs it.
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 _BOLD = re.compile(r"(?<![*\\])(\*{1,2})(?![\s*])([^\n]*?)(?<![\s*\\])\1(?!\*)")
+# A line break inside a Chinese sentence is shown as a gap.
+_GAP = re.compile(r"(?<=[一-鿿，。；：！？、）”》])\n(?:> )?(?=[一-鿿（“《])")
+
+
+def _without_code(text: str) -> str:
+    """The same text at the same length, with an x for every character of code."""
+    return _CODE.sub(lambda m: "`" + re.sub(r"[^\n]", "x", m[0][1:-1]) + "`", text)
 
 
 def _alone(inner: str, outer: str) -> bool:
@@ -193,7 +200,7 @@ def _alone(inner: str, outer: str) -> bool:
 
 
 def _stars(text: str) -> Iterator[tuple[re.Match[str], bool, bool]]:
-    hidden = _CODE.sub(lambda m: "`" + re.sub(r"[^\n]", "x", m[0][1:-1]) + "`", text)  # code keeps its length and loses its stars
+    hidden = _without_code(text)
     for m in _BOLD.finditer(hidden):
         opens, closes = _alone(m[2][0], hidden[max(0, m.start() - 1) : m.start()]), _alone(m[2][-1], hidden[m.end() : m.end() + 1])
         if opens or closes:
@@ -206,7 +213,11 @@ def unmarked(text: str) -> list[re.Match[str]]:
 
 
 def mark(text: str) -> str:
-    """The same text with a space where GitHub needs one."""
+    """The same text with a space where GitHub needs one, and Chinese sentences on one line."""
+    whole, at = "", 0
+    for m in _GAP.finditer(_without_code(text)):
+        whole, at = whole + text[at : m.start()], m.end()
+    text = whole + text[at:]
     out, at = "", 0
     for m, opens, closes in _stars(text):
         out += text[at : m.start()] + " " * opens + text[m.start() : m.end()] + " " * closes

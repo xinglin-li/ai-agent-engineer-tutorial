@@ -256,6 +256,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
         <span class="s2">"description"</span><span class="p">:</span> <span class="n">tool</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
         <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+            <span class="c1"># A shortcut: we call every value a text. A framework reads the real type from the code.</span>
             <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">},</span>
             <span class="s2">"required"</span><span class="p">:</span> <span class="n">names</span><span class="p">,</span>
         <span class="p">},</span>
@@ -465,7 +466,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 
 <ol>
 <li>Everything: the instructions, the first question, the tool calls, the results, the first answer, and the new message. The model remembers nothing.</li>
-<li>Each of them sends the 40,000 characters again. Shorten results before they enter the list, or store them and hand over a key.</li>
+<li>Each of them sends the 40,000 characters again. Shorten results before they enter the list, or store them elsewhere and give the model only a number by which it can ask for them.</li>
 <li>The sentence is a request to a program that sometimes ignores requests. A tool that is not there cannot be called.</li>
 </ol>
 </details>
@@ -739,6 +740,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
         <span class="s2">"description"</span><span class="p">:</span> <span class="n">tool</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span>
         <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+            <span class="c1"># 偷个懒：每个值都说成文字。框架会从代码里读出真正的类型。</span>
             <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">},</span>
             <span class="s2">"required"</span><span class="p">:</span> <span class="n">names</span><span class="p">,</span>
         <span class="p">},</span>
@@ -947,7 +949,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 
 <ol>
 <li>全部：说明、第一个问题、工具调用、结果、第一次的回答，再加上新的这句。模型什么都不记得。</li>
-<li>每一次都要把这 40,000 个字符重新送一遍。所以结果进列表之前先缩短，或者存在别处，只给模型一把钥匙。</li>
+<li>每一次都要把这 40,000 个字符重新送一遍。所以结果进列表之前先缩短，或者存在别处，只给模型一个编号，要看再来取。</li>
 <li>那句话是在请求一个偶尔不听话的程序。没有的工具，才是真的调用不了。</li>
 </ol>
 </details>

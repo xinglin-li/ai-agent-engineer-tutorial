@@ -321,6 +321,12 @@ print(excerpt(Broker.execute, "def execute", "elif reasons"))
 
 Use `sync` in `worker.py`, but let the process die in step 1 instead of 6: open the file in this folder and change `number == 6`. What is in the file after the crash? Predict it, then run the cell of step 3 again.
 
+<details><summary>What you will see</summary>
+
+All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. *When* you save begins to matter only once there is progress to lose. Try 8 as well: “save when the whole job is done” then pays for seven steps twice.
+
+</details>
+
 ## Check yourself
 
 1. Why is the time of day a bad source for the number?
@@ -347,6 +353,12 @@ Use `sync` in `worker.py`, but let the process die in step 1 instead of 6: open 
 ## 你来改一处
 
 在 `worker.py` 里，用 `sync`，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 `number == 6` 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。
+
+<details><summary>会看到什么</summary>
+
+三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。**什么时候存档**，要到手里有进度可丢时才要紧。再试试 8：“整个做完才存”那种，有七步要付两遍钱。
+
+</details>
 
 ## 自测
 

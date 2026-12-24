@@ -1,4 +1,4 @@
-"""The helpers the lesson notebooks use, and the lessons themselves."""
+"""The helpers the notebooks of the days use."""
 
 import gzip
 import json

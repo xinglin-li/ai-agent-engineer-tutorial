@@ -339,6 +339,8 @@ print(f"{len(chosen)} «passed on|道转走»; {mean(ok):.1%} «right|答对»; 
 """),
         md(
             """
+One right answer: 129 instead of 130. The three other signs had sent eleven more questions to the large model. It got four of them right, the small one three. And those eleven were two fifths of the bill, because the large model spent a long time on questions that it could not answer either.
+
 ## Check yourself
 
 1. The gauge shows that conversations are faster than ever. Name two explanations.
@@ -354,6 +356,8 @@ print(f"{len(chosen)} «passed on|道转走»; {mean(ok):.1%} «right|答对»; 
 </details>
 """,
             """
+只少对一道：从 130 道变成 129 道。另外三个信号多转了 11 道题给大模型，它对了 4 道，小模型自己也能对 3 道。这 11 道却占了账单的五分之二，因为大模型在自己也答不出的题上，磨了很久。
+
 ## 自测
 
 1. 仪表显示对话比任何时候都快。说出两种可能的原因。

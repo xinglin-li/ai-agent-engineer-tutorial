@@ -226,7 +226,7 @@ It says “Yes, Marriott met its target”, and a few lines later “65% of targ
 
 </details>
 
-The other figures-are-real mistakes are of the same family: the right line from the wrong year, operating profit instead of net profit, a quarter instead of a full year. To see such a mistake, something has to *read* the passage and compare it with the sentence. Code that compares digits cannot.
+The other mistakes in which every figure is real belong to the same family: the right line from the wrong year, operating profit instead of net profit, a quarter instead of a full year. To see such a mistake, something has to *read* the passage and compare it with the sentence. Code that compares digits cannot.
 
 ## Step 5 · The next, more expensive check
 

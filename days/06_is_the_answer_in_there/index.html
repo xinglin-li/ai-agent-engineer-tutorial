@@ -357,7 +357,8 @@ return chunks</pre></div></div><div class="scroll"><table>
     <span class="n">chunks</span> <span class="o">=</span> <span class="p">[</span><span class="n">flat</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunk_fixed</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">overlap</span><span class="p">)]</span>
     <span class="n">whole</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="n">sentence</span> <span class="ow">in</span> <span class="n">chunk</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">)</span> <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"overlap </span><span class="si">{</span><span class="n">overlap</span><span class="si">:</span><span class="s2">3</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s2"> chunks, </span><span class="si">{</span><span class="n">whole</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="si">}</span><span class="s2"> sentences are whole somewhere"</span><span class="p">)</span></pre></div><div class=out><pre>overlap 200: 317 chunks, 358 / 358 sentences are whole somewhere
-overlap   0: 275 chunks, 327 / 358 sentences are whole somewhere</pre></div></div><h2>Check yourself</h2>
+overlap   0: 275 chunks, 327 / 358 sentences are whole somewhere</pre></div></div><p>Without the overlap, about one sentence in twelve is cut in two. Saving them costs 42 more chunks. But look back at the balance sheet: it was cut <em>in spite of</em> the overlap. Two hundred characters save a sentence, not a table.</p>
+<h2>Check yourself</h2>
 <ol>
 <li>Both simple parsers score 99.7% on “words still there”. Why did that number not warn us about the first one?</li>
 <li>Someone tells you: “Our search finds the right document 95% of the time, but the answers are poor.” What do you look at first?</li>
@@ -738,7 +739,8 @@ return chunks</pre></div></div><div class="scroll"><table>
     <span class="n">chunks</span> <span class="o">=</span> <span class="p">[</span><span class="n">flat</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="p">)</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunk_fixed</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">overlap</span><span class="p">)]</span>
     <span class="n">whole</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">any</span><span class="p">(</span><span class="n">sentence</span> <span class="ow">in</span> <span class="n">chunk</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">)</span> <span class="k">for</span> <span class="n">sentence</span> <span class="ow">in</span> <span class="n">sentences</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"重叠 </span><span class="si">{</span><span class="n">overlap</span><span class="si">:</span><span class="s2">3</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chunks</span><span class="p">)</span><span class="si">}</span><span class="s2"> 块, </span><span class="si">{</span><span class="n">whole</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sentences</span><span class="p">)</span><span class="si">}</span><span class="s2"> 句话在某一块里是完整的"</span><span class="p">)</span></pre></div><div class=out><pre>重叠 200: 317 块, 358 / 358 句话在某一块里是完整的
-重叠   0: 275 块, 327 / 358 句话在某一块里是完整的</pre></div></div><h2>自测</h2>
+重叠   0: 275 块, 327 / 358 句话在某一块里是完整的</pre></div></div><p>去掉重叠，大约每十二句话就有一句被切断。为了保住它们，要多存 42 块。不过回头看看那张资产负债表：<strong>有</strong>重叠，它照样被切开了。两百个字符救得了一句话，救不了一张表。</p>
+<h2>自测</h2>
 <ol>
 <li>两个简单的解析器，“字还在”都是 99.7%。为什么这个数没有提醒我们第一个有问题？</li>
 <li>有人说：“我们的搜索 95% 能找到对的文件，可是答案很差。”你先看哪里？</li>
@@ -776,8 +778,7 @@ return chunks</pre></div></div><div class="scroll"><table>
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>改进搜索之前，我先查答案到底在不在知识库里。有两个地方出了问题。一个解析器的字几乎一个没丢，却把表格的项目名推到了离数字一行远的地方，只有 64% 的行还完整；只看“字在不在”，完全看不出毛病。
-另一个是每 1,500 个字符切一刀，把三分之一的答案切成了两半。换一个看得懂版面的解析器，再改成一页一块，两个问题都没了，搜索一个字都没动。</p>
+<p>改进搜索之前，我先查答案到底在不在知识库里。有两个地方出了问题。一个解析器的字几乎一个没丢，却把表格的项目名推到了离数字一行远的地方，只有 64% 的行还完整；只看“字在不在”，完全看不出毛病。另一个是每 1,500 个字符切一刀，把三分之一的答案切成了两半。换一个看得懂版面的解析器，再改成一页一块，两个问题都没了，搜索一个字都没动。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

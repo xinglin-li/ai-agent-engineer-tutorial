@@ -119,4 +119,4 @@ bfloat16 reached 0.394 on FiQA (in float16 it scored zero); EmbeddingGemma-2 (20
 needs sentence-transformers 6 and ran on 2026-12-22: level with Harrier on FinanceBench (0.660, 20 questions won and
 21 lost) and far behind on FiQA (0.315, −0.159 [−0.181, −0.138]), so Harrier stays; Mistral-Multimodal-Embed-1B scored 0.069 on FiQA. That was a selection error, not a calling error: its
 card describes a CLIP-style image and video encoder and lists documents as out of scope, so it is dropped from text
-retrieval (it fits a later lesson that searches page images).
+retrieval (it would fit an experiment that searches pictures of pages).

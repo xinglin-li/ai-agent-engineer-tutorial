@@ -379,7 +379,8 @@ reference: Yes, CVS paid a $ 0.55 dividend per share every quarter in FY2022</pr
 <span class="n">choice</span> <span class="o">=</span> <span class="n">allowed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">({</span><span class="n">knob</span><span class="p">:</span> <span class="n">choice</span><span class="p">[</span><span class="n">knob</span><span class="p">]</span> <span class="k">for</span> <span class="n">knob</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"chunks"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"reranker"</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">)})</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">choice</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s, found on companies it never saw </span><span class="si">{</span><span class="n">on_others</span><span class="p">(</span><span class="n">choice</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'chunks': 'plumber-page', 'w': 0.0, 'reranker': 'none', 'k': 5}
-0.96 s, found on companies it never saw 72%</pre></div></div><h2>Check yourself</h2>
+0.96 s, found on companies it never saw 72%</pre></div></div><p>With 2.5 seconds you get 91%, with twelve whole pages and no reranker at all. A bargain? Think of step 4 first: finding more evidence did not bring more right <em>answers</em>. Before you spend that second and a half, let the model answer the questions with it.</p>
+<h2>Check yourself</h2>
 <ol>
 <li>The winner finds 95% of the evidence, and only half of the answers are right. What do you work on next?</li>
 <li>A blog post says: “We tried 200 prompts on 20 examples, and the best reached 95%.” What do you think?</li>
@@ -772,7 +773,8 @@ were right equally often. I also measured the luck: with 150 questions the winne
 <span class="n">choice</span> <span class="o">=</span> <span class="n">allowed</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                                        <span class="c1"># 前沿是排好序的，最后一个找得最多</span>
 <span class="nb">print</span><span class="p">({</span><span class="n">knob</span><span class="p">:</span> <span class="n">choice</span><span class="p">[</span><span class="n">knob</span><span class="p">]</span> <span class="k">for</span> <span class="n">knob</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"chunks"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"reranker"</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">)})</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">choice</span><span class="p">[</span><span class="s1">'seconds'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> s, 在没见过的公司上找到 </span><span class="si">{</span><span class="n">on_others</span><span class="p">(</span><span class="n">choice</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'chunks': 'plumber-page', 'w': 0.0, 'reranker': 'none', 'k': 5}
-0.96 s, 在没见过的公司上找到 72%</pre></div></div><h2>自测</h2>
+0.96 s, 在没见过的公司上找到 72%</pre></div></div><p>给 2.5 秒，能找到 91%：给模型 12 整页，连重排器都不用。划算吗？先想想第 4 步：证据找得更多，<strong>答对的</strong>并没有更多。所以多花这一秒半之前，先让模型拿着它真去答一遍题。</p>
+<h2>自测</h2>
 <ol>
 <li>冠军能找到 95% 的证据，答对的却只有一半。接下来改哪里？</li>
 <li>有篇博客说：“我们拿 20 个例子试了 200 种提示词，最好的到了 95%。”你怎么看？</li>
@@ -805,8 +807,7 @@ were right equally often. I also measured the luck: with 150 questions the winne
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
-我还量了运气的成分：150 道题，冠军的分数虚高 1.4 个点；要是只有 15 道题，就是 7 个点。</p>
+<p>我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。我还量了运气的成分：150 道题，冠军的分数虚高 1.4 个点；要是只有 15 道题，就是 7 个点。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

@@ -1,4 +1,4 @@
-"""Helpers for the lesson notebooks: open a sample data file, show records as a table, show a piece of the source code."""
+"""Helpers for the notebooks of the days: open a sample data file, show records as a table, show a piece of the source code."""
 
 from __future__ import annotations
 

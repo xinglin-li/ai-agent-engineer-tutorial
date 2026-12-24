@@ -354,6 +354,8 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
 """),
         md(
             """
+With 2.5 seconds you get 91%, with twelve whole pages and no reranker at all. A bargain? Think of step 4 first: finding more evidence did not bring more right *answers*. Before you spend that second and a half, let the model answer the questions with it.
+
 ## Check yourself
 
 1. The winner finds 95% of the evidence, and only half of the answers are right. What do you work on next?
@@ -369,6 +371,8 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
 </details>
 """,
             """
+给 2.5 秒，能找到 91%：给模型 12 整页，连重排器都不用。划算吗？先想想第 4 步：证据找得更多，**答对的**并没有更多。所以多花这一秒半之前，先让模型拿着它真去答一遍题。
+
 ## 自测
 
 1. 冠军能找到 95% 的证据，答对的却只有一半。接下来改哪里？

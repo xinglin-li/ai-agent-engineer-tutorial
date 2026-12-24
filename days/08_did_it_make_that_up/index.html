@@ -264,7 +264,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 <p>It says “Yes, Marriott met its target”, and a few lines later “65% of target achieved”. 65% of the target means that the target was <strong>missed</strong>. The number is right, it was copied faithfully, it has a source, and the conclusion is the opposite of the truth.</p>
 </details>
 
-<p>The other figures-are-real mistakes are of the same family: the right line from the wrong year, operating profit instead of net profit, a quarter instead of a full year. To see such a mistake, something has to <em>read</em> the passage and compare it with the sentence. Code that compares digits cannot.</p>
+<p>The other mistakes in which every figure is real belong to the same family: the right line from the wrong year, operating profit instead of net profit, a quarter instead of a full year. To see such a mistake, something has to <em>read</em> the passage and compare it with the sentence. Code that compares digits cannot.</p>
 <h2>Step 5 · The next, more expensive check</h2>
 <p>There are small models trained for exactly this: given a text and an answer, mark what the text does not support. Three of them were tested on 2,700 answers which people had checked word by word:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">checkers</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"source_checks.json"</span><span class="p">)[</span><span class="s2">"trained checkers"</span><span class="p">]</span>
@@ -787,8 +787,7 @@ The 2020-2022 PSUs were granted in 2020, measured over the three-year period end
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>工具返回过什么，程序都存着，所以回答里的每个数都能去查。172 条真实的回答里，带着来历不明的数的，三条有两条是错的，这个警报又准又不花钱。可它只抓到四成的错。剩下的，每个数都是真的，只是用错了：年份不对、科目不对，或者结论说反。
-这些得有谁把原文读一遍才看得出来：先让专门训练的小模型读，难的交给大模型，最要紧的几条给人看。</p>
+<p>工具返回过什么，程序都存着，所以回答里的每个数都能去查。172 条真实的回答里，带着来历不明的数的，三条有两条是错的，这个警报又准又不花钱。可它只抓到四成的错。剩下的，每个数都是真的，只是用错了：年份不对、科目不对，或者结论说反。这些得有谁把原文读一遍才看得出来：先让专门训练的小模型读，难的交给大模型，最要紧的几条给人看。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

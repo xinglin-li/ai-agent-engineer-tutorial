@@ -191,7 +191,8 @@ training only the thin tables: 0.9 GiB on top of the model</pre></div></div><p>F
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"eight at a time, in random order: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> wasted"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"eight at a time, sorted by length: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> wasted"</span><span class="p">)</span></pre></div><div class=out><pre>shortest 1,988, middle 7,097, longest 16,312 tokens
 eight at a time, in random order: 31.9% wasted
-eight at a time, sorted by length: 0.6% wasted</pre></div></div><p>A third of the bill, removed by the word <code>sorted</code>. This is the best kind of saving: it cannot make the model worse.</p>
+eight at a time, sorted by length: 0.6% wasted</pre></div></div><p>A third of the bill, removed by the word <code>sorted</code>. This is the best kind of saving: every conversation is still learned from, and only the nothing is gone.</p>
+<p>(One caution: in strict order the model would see only short conversations at first. So training programs put conversations of similar length into groups and then shuffle the <em>groups</em>. That saves just as much.)</p>
 <h2>Step 3 · Serve it in 4 bits</h2>
 <p>Now the finished model, answering customers. Stored in 4 bits it needs less memory and answers faster. Does it get worse? 640 questions, the same for every version.</p>
 <p><strong>Read the second line first.</strong> There nothing was changed: the same model, asked again.</p>
@@ -288,7 +289,8 @@ questions that can teach something: 109 / 696 = 16%</pre></div></div><p>Always r
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">for</span> <span class="n">at_once</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">at_once</span><span class="si">:</span><span class="s2">2</span><span class="si">}</span><span class="s2"> at once: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">,</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   sorted: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">),</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre> 2 at once: 13%   sorted: 0.1%
  8 at once: 32%   sorted: 0.6%
-32 at once: 43%   sorted: 2.2%</pre></div></div><h2>Check yourself</h2>
+32 at once: 43%   sorted: 2.2%</pre></div></div><p>The more conversations you put together, the longer the longest of them, and all the others are filled up to it. So the bigger the card, the more sorting is worth.</p>
+<h2>Check yourself</h2>
 <ol>
 <li>A colleague: “The 8-bit version lost five questions. Quantization damages the model.” What do you answer?</li>
 <li>Your provider charges cached tokens at a tenth. Where in the prompt do you put today's date: at the beginning or at the end?</li>
@@ -508,7 +510,8 @@ about twice as expensive in the worst case, because it breaks the prompt cache.<
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"8 段一批，随便排: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> 白算"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"8 段一批，先按长短排好: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">))</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> 白算"</span><span class="p">)</span></pre></div><div class=out><pre>最短 1,988, 中间 7,097, 最长 16,312 tokens
 8 段一批，随便排: 31.9% 白算
-8 段一批，先按长短排好: 0.6% 白算</pre></div></div><p>账单的三分之一，被 <code>sorted</code> 这一个词省掉了。这是最好的一种省法：它不可能让模型变差。</p>
+8 段一批，先按长短排好: 0.6% 白算</pre></div></div><p>账单的三分之一，被 <code>sorted</code> 这一个词省掉了。这是最好的一种省法：该学的对话一段没少，去掉的只是空白。</p>
+<p>（提醒一句：要是真的从短到长一路排下去，模型一开始见到的就全是短对话。所以训练程序会先把长短差不多的凑成一组，再把<strong>各组的先后</strong>打乱，省下的一样多。）</p>
 <h2>第 3 步 · 用 4 位来跑</h2>
 <p>现在说训练好、每天回答客户的模型。存成 4 位，占的显存少，回答也快。会变差吗？640 道题，每个版本答的都一样。</p>
 <p><strong>先看第二行。</strong> 那一行什么都没改：同一个模型，又问了一遍。</p>
@@ -605,7 +608,8 @@ about twice as expensive in the worst case, because it breaks the prompt cache.<
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">for</span> <span class="n">at_once</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">at_once</span><span class="si">:</span><span class="s2">2</span><span class="si">}</span><span class="s2"> 段一批: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="n">mixed</span><span class="p">,</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   排好序: </span><span class="si">{</span><span class="n">wasted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">lengths</span><span class="p">),</span><span class="w"> </span><span class="n">at_once</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre> 2 段一批: 13%   排好序: 0.1%
  8 段一批: 32%   排好序: 0.6%
-32 段一批: 43%   排好序: 2.2%</pre></div></div><h2>自测</h2>
+32 段一批: 43%   排好序: 2.2%</pre></div></div><p>一批放得越多，里面最长的那段就越长，其他的全要补到和它一样长。所以显卡越大，排序越划算。</p>
+<h2>自测</h2>
 <ol>
 <li>同事说：“8 位的版本少对了 5 道，量化伤模型。”你怎么回答？</li>
 <li>厂商对缓存里的 token 只收十分之一。今天的日期应该放在提示词的开头还是末尾？</li>
@@ -645,8 +649,7 @@ about twice as expensive in the worst case, because it breaks the prompt cache.<
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，显存从 70 GiB 降到不到 1 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。
-还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍多，因为提示词缓存用不上了。</p>
+<p>省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，显存从 70 GiB 降到不到 1 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍多，因为提示词缓存用不上了。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

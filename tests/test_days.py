@@ -139,7 +139,7 @@ def _markdown_files() -> list[tuple[Path, str]]:
     for p in [*(ROOT / "days").rglob("*.ipynb"), *(ROOT / "notebooks").glob("*.ipynb")]:
         if ".ipynb_checkpoints" not in p.parts:
             cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
-            files.append((p, "\n".join(_text(c) for c in cells if c["cell_type"] == "markdown")))
+            files.append((p, "\n\n".join(_text(c) for c in cells if c["cell_type"] == "markdown")))
     return files
 
 
@@ -159,6 +159,20 @@ def test_the_repair_of_bold_text_touches_nothing_else() -> None:
 def _anchors(text: str) -> set[str]:
     heads = [re.sub(r"[^\w\- ]", "", re.sub(r"[`*]", "", h).strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text, flags=re.M)]
     return {*heads, *re.findall(r'(?:id|name)="([^"]+)"', text)}
+
+
+def test_no_chinese_sentence_is_broken_over_two_lines() -> None:
+    # Browsers show a line break between two Chinese characters as a gap in the sentence.
+    gap = re.compile(r"[一-鿿，。；：！？、）”》]\n(?:> )?(?=[一-鿿（“《])")
+    broken = [f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}" for path, text in _markdown_files() for m in gap.finditer(text)]
+    assert broken == []
+
+
+def test_joining_chinese_lines_leaves_lists_headings_and_code_alone() -> None:
+    assert kit.mark("第一行，\n接着说。") == "第一行，接着说。"
+    assert kit.mark("> 第一行，\n> 接着说。\n>\n> 新的一段") == "> 第一行，接着说。\n>\n> 新的一段"
+    same = "## 标题\n\n第一段\n\n- 一\n- 二\n\n| 甲 | 乙 |\n|---|---|\n| 丙 | 丁 |\n\n```python\n# 注释\n变量 = 1\n```\n\nIt ends here\nand goes on"
+    assert kit.mark(same) == same
 
 
 def test_every_link_leads_somewhere() -> None:

@@ -318,7 +318,7 @@ merged       0.375</pre></div></div><p>The merged list is <strong>worse</strong>
 <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>                    <span class="c1"># 95% of the 2,000 averages lie between these two</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"average difference: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% interval: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>better: 26   worse: 6   unchanged: 118
 average difference: +0.133   95% interval: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The <span class="word" role="button" tabindex="0" data-w="confidence-interval">interval</span>
-stays above zero, so the gain is real.</p>
+stays above zero: it is very unlikely that this gain was luck.</p>
 <p>The project has this as a function, <code>paired</code>. Here are all the improvements, each against the best version so far:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
 
@@ -432,7 +432,7 @@ the same requests sent straight to the search: 0</pre></div></div><p>Half of all
 <li>Someone searches for “ASC 842”, the number of an accounting rule. Which search is better here, by words or by meaning?</li>
 <li>Filtering to the right report made no question worse. What new way of failing does it bring anyway?</li>
 <li>The large reranker adds half a second. For which product would you take it, and for which not?</li>
-<li>Why is “firm A's interval overlaps firm B's interval” a bad way to compare two methods on the same questions?</li>
+<li>“I calculated an interval for each method. They overlap, so there is no difference.” Both methods answered the same questions. What is wrong with that?</li>
 </ol>
 <details><summary>Answers</summary>
 
@@ -771,7 +771,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 <span class="n">averages</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
 <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>                    <span class="c1"># 2,000 个平均数里，有 95% 落在这两个数之间</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"平均差: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% 区间: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>变好: 26   变差: 6   没变: 118
-平均差: +0.133   95% 区间: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。<span class="word" role="button" tabindex="0" data-w="confidence-interval">区间</span>整个在零以上，说明是真的变好了。</p>
+平均差: +0.133   95% 区间: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。<span class="word" role="button" tabindex="0" data-w="confidence-interval">区间</span>整个在零以上：这次变好，几乎不可能是碰巧。</p>
 <p>项目里把它写成了一个函数 <code>paired</code>。下面是几种改进，每一种都和当时最好的那一版比：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.rag.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">paired</span>
 
@@ -918,8 +918,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>我拿 150 道人写的、关于真实财报的题，每种改动都一题一题地比。最大的一笔是白来的：只在对的公司、对的年份那份财报里搜，涨了 21 个点，没有一题变差。训练向量模型又涨 6 个点，大重排器再涨 13 个点，代价是半秒。
-有两样我没用。把两份搜索结果合并，反而更差，因为其中一份差得多。自己训的小重排器，在模型出的题上赢过了老师，在人写的题上等于没用。</p>
+<p>我拿 150 道人写的、关于真实财报的题，每种改动都一题一题地比。最大的一笔是白来的：只在对的公司、对的年份那份财报里搜，涨了 21 个点，没有一题变差。训练向量模型又涨 6 个点，大重排器再涨 13 个点，代价是半秒。有两样我没用。把两份搜索结果合并，反而更差，因为其中一份差得多。自己训的小重排器，在模型出的题上赢过了老师，在人写的题上等于没用。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

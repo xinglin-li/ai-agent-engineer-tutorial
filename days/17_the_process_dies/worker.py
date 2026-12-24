@@ -1,4 +1,4 @@
-"""A job of eight paid steps that saves its progress in a file. Lesson 13 kills it in the middle and starts it again.
+"""A job of eight paid steps that saves its progress in a file. Day 17 kills it in the middle and starts it again.
 
     python worker.py MODE FOLDER [die]
 

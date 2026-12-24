@@ -334,6 +334,8 @@ for overlap in (200, 0):
 """),
         md(
             """
+Without the overlap, about one sentence in twelve is cut in two. Saving them costs 42 more chunks. But look back at the balance sheet: it was cut *in spite of* the overlap. Two hundred characters save a sentence, not a table.
+
 ## Check yourself
 
 1. Both simple parsers score 99.7% on “words still there”. Why did that number not warn us about the first one?
@@ -352,6 +354,8 @@ for overlap in (200, 0):
 </details>
 """,
             """
+去掉重叠，大约每十二句话就有一句被切断。为了保住它们，要多存 42 块。不过回头看看那张资产负债表：**有**重叠，它照样被切开了。两百个字符救得了一句话，救不了一张表。
+
 ## 自测
 
 1. 两个简单的解析器，“字还在”都是 99.7%。为什么这个数没有提醒我们第一个有问题？

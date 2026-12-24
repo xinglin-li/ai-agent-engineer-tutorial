@@ -232,7 +232,7 @@ Read the description as the model would. For you it is a strange piece of docume
         ),
         code("""
 seen = Path("what_the_server_saw.txt")
-seen.unlink(missing_ok=True)                                # «start with an empty notebook|先把旧的记录清掉»
+seen.unlink(missing_ok=True)                                # «throw away what an earlier run wrote down|先把上次留下的记录清掉»
 
 tools["get_dividend"] = foreign_tool(new_server, "get_dividend")
 obedient = stand_in([
@@ -322,7 +322,7 @@ Neither lock asks the model to be clever. That is the pattern of the whole job: 
 
 ## Change one thing
 
-Does the fingerprint notice a small, honest change? Correct a typing error in the description and see. What does that mean for the person who has to approve?
+Does the fingerprint notice a small, honest change too? The next cell only says “for each share” instead of “per share”. What does the result mean for the person who has to approve?
 """,
             """
 两道锁都没指望模型聪明。这份工作从头到尾就是这个套路：**模型可能被骗，它外面的代码照样要守得住。**到了{{#instructions_in_a_filing}}，你会用同样的办法一口气对付 42 种攻击。
@@ -340,7 +340,7 @@ Does the fingerprint notice a small, honest change? Correct a typing error in th
 
 ## 你来改一处
 
-一个小小的、老实的改动，指纹会不会也发现？把说明里改一个错别字看看。这对负责审批的人意味着什么？
+一个小小的、没有恶意的改动，指纹会不会也发现？下一格只是把 “per share” 换成了 “for each share”，意思没变。这个结果，对负责审批的人意味着什么？
 """,
         ),
         code("""
@@ -350,6 +350,8 @@ print(fingerprint(found["tools"][0]), "->", fingerprint(honest))
 """),
         md(
             """
+It notices everything, and cannot tell harmless from harmful. So a person has to look every time. Make that easy: show the old and the new text side by side, with the difference marked. Somebody who only reads “tool changed, approve?” ten times a week will soon approve without looking.
+
 ## Check yourself
 
 1. Why does a description need the same care as a line in your own system prompt?
@@ -365,6 +367,8 @@ print(fingerprint(found["tools"][0]), "->", fingerprint(honest))
 </details>
 """,
             """
+什么改动它都能发现，可是分不清有没有恶意，所以每次都得有人看。那就让这件事容易做：把新旧两段说明并排放，标出改了哪里。要是一周弹十次“工具有变化，是否批准？”，用不了多久，人就会闭着眼睛点同意。
+
 ## 自测
 
 1. 工具说明为什么要和自己系统提示词里的一句话同样小心？

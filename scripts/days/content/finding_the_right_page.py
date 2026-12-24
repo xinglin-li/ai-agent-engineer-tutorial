@@ -293,12 +293,12 @@ print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% inter
         md(
             """
 `rng.choices(..., k=150)` draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The {{confidence-interval|interval}}
-stays above zero, so the gain is real.
+stays above zero: it is very unlikely that this gain was luck.
 
 The project has this as a function, `paired`. Here are all the improvements, each against the best version so far:
 """,
             """
-`rng.choices(..., k=150)` 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。{{confidence-interval|区间}}整个在零以上，说明是真的变好了。
+`rng.choices(..., k=150)` 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。{{confidence-interval|区间}}整个在零以上：这次变好，几乎不可能是碰巧。
 
 项目里把它写成了一个函数 `paired`。下面是几种改进，每一种都和当时最好的那一版比：
 """,
@@ -472,7 +472,7 @@ except AssertionError as error:
 1. Someone searches for “ASC 842”, the number of an accounting rule. Which search is better here, by words or by meaning?
 2. Filtering to the right report made no question worse. What new way of failing does it bring anyway?
 3. The large reranker adds half a second. For which product would you take it, and for which not?
-4. Why is “firm A's interval overlaps firm B's interval” a bad way to compare two methods on the same questions?
+4. “I calculated an interval for each method. They overlap, so there is no difference.” Both methods answered the same questions. What is wrong with that?
 
 <details><summary>Answers</summary>
 

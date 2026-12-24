@@ -266,6 +266,8 @@ for name, found in ways.items():
 """),
         md(
             """
+When a judge changes, the cases that were hard to decide are the first to flip. A small set that prefers them notices more. Keep some random ones too, because the next change may show up somewhere else. And never report the share of right answers in such a hand-picked set as the quality of the product: it is a smoke alarm, not a thermometer.
+
 ## Check yourself
 
 1. The score rises by 1.7 points. Why is that worth ten minutes?
@@ -281,6 +283,8 @@ for name, found in ways.items():
 </details>
 """,
             """
+评委一变，最先翻过来的，就是那些本来就难判的。所以优先留它们，同样 50 条更容易发现变化。随机的也要留一些，因为下一次变化可能出在别处。还有一点：这样挑出来的一批，对了多少，**不能**当成产品的质量分去报。它是烟雾报警器，不是温度计。
+
 ## 自测
 
 1. 分数只涨了 1.7 个点，为什么值得花十分钟？

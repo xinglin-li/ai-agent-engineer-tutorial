@@ -141,6 +141,7 @@ def describe(tool):
         "description": tool.__doc__,
         "parameters": {
             "type": "object",
+            # «A shortcut: we call every value a text. A framework reads the real type from the code.|偷个懒：每个值都说成文字。框架会从代码里读出真正的类型。»
             "properties": {name: {"type": "string"} for name in names},
             "required": names,
         },
@@ -439,7 +440,7 @@ for limit in (1, 2, 3):                                     # «try other number
 <details><summary>Answers</summary>
 
 1. Everything: the instructions, the first question, the tool calls, the results, the first answer, and the new message. The model remembers nothing.
-2. Each of them sends the 40,000 characters again. Shorten results before they enter the list, or store them and hand over a key.
+2. Each of them sends the 40,000 characters again. Shorten results before they enter the list, or store them elsewhere and give the model only a number by which it can ask for them.
 3. The sentence is a request to a program that sometimes ignores requests. A tool that is not there cannot be called.
 
 </details>
@@ -454,7 +455,7 @@ for limit in (1, 2, 3):                                     # «try other number
 <details><summary>答案</summary>
 
 1. 全部：说明、第一个问题、工具调用、结果、第一次的回答，再加上新的这句。模型什么都不记得。
-2. 每一次都要把这 40,000 个字符重新送一遍。所以结果进列表之前先缩短，或者存在别处，只给模型一把钥匙。
+2. 每一次都要把这 40,000 个字符重新送一遍。所以结果进列表之前先缩短，或者存在别处，只给模型一个编号，要看再来取。
 3. 那句话是在请求一个偶尔不听话的程序。没有的工具，才是真的调用不了。
 
 </details>

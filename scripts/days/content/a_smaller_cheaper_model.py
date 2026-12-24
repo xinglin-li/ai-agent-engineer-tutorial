@@ -144,7 +144,9 @@ print(f"«eight at a time, sorted by length|8 段一批，先按长短排好»: 
 """),
         md(
             """
-A third of the bill, removed by the word `sorted`. This is the best kind of saving: it cannot make the model worse.
+A third of the bill, removed by the word `sorted`. This is the best kind of saving: every conversation is still learned from, and only the nothing is gone.
+
+(One caution: in strict order the model would see only short conversations at first. So training programs put conversations of similar length into groups and then shuffle the *groups*. That saves just as much.)
 
 ## Step 3 · Serve it in 4 bits
 
@@ -153,7 +155,9 @@ Now the finished model, answering customers. Stored in 4 bits it needs less memo
 **Read the second line first.** There nothing was changed: the same model, asked again.
 """,
             """
-账单的三分之一，被 `sorted` 这一个词省掉了。这是最好的一种省法：它不可能让模型变差。
+账单的三分之一，被 `sorted` 这一个词省掉了。这是最好的一种省法：该学的对话一段没少，去掉的只是空白。
+
+（提醒一句：要是真的从短到长一路排下去，模型一开始见到的就全是短对话。所以训练程序会先把长短差不多的凑成一组，再把**各组的先后**打乱，省下的一样多。）
 
 ## 第 3 步 · 用 4 位来跑
 
@@ -300,6 +304,8 @@ for at_once in (2, 8, 32):
 """),
         md(
             """
+The more conversations you put together, the longer the longest of them, and all the others are filled up to it. So the bigger the card, the more sorting is worth.
+
 ## Check yourself
 
 1. A colleague: “The 8-bit version lost five questions. Quantization damages the model.” What do you answer?
@@ -315,6 +321,8 @@ for at_once in (2, 8, 32):
 </details>
 """,
             """
+一批放得越多，里面最长的那段就越长，其他的全要补到和它一样长。所以显卡越大，排序越划算。
+
 ## 自测
 
 1. 同事说：“8 位的版本少对了 5 道，量化伤模型。”你怎么回答？

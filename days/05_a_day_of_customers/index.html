@@ -549,10 +549,8 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>助手上线了。有人问了一个最简单的问题：<strong>它到底好不好？</strong></p>
-<p>在真公司里，这个问题没法直接回答。没有人告诉你每位客户本来想要什么，你只看得到他们做了什么：确认了草稿、又问了一遍、点了踩、走了。
-团队拿这些<span class="word" role="button" tabindex="0" data-w="signal">信号</span>凑出一个数字，放上看板，然后希望它就是自己以为的那个意思。</p>
-<p>所以这个项目自己造客户。模拟器先定好每个客户真正想要什么，再替他们写消息、替他们做反应，所以它知道<span class="word" role="button" tabindex="0" data-w="ground-truth">真相</span>。
-产品只看得到消息和点击。两边都在手里，就能反过来检查看板准不准。</p>
+<p>在真公司里，这个问题没法直接回答。没有人告诉你每位客户本来想要什么，你只看得到他们做了什么：确认了草稿、又问了一遍、点了踩、走了。团队拿这些<span class="word" role="button" tabindex="0" data-w="signal">信号</span>凑出一个数字，放上看板，然后希望它就是自己以为的那个意思。</p>
+<p>所以这个项目自己造客户。模拟器先定好每个客户真正想要什么，再替他们写消息、替他们做反应，所以它知道<span class="word" role="button" tabindex="0" data-w="ground-truth">真相</span>。产品只看得到消息和点击。两边都在手里，就能反过来检查看板准不准。</p>
 <h2>第 1 步 · 认识一下客户</h2>
 <p>一共两百人，每个人都有自己的习惯，产品看不见这些。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
@@ -687,8 +685,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">unfair</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"intent"</span><span class="p">][</span><span class="s2">"kind"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">unfair</span><span class="p">))</span></pre></div><div class=out><pre>Counter({'cancel': 7, 'quote': 1, 'buy': 1})</pre></div></div><p>九段里有七段是客户自己改了主意。这不是助手的错，是“成功”这个定义的错。</p>
 <h2>第 6 步 · 把助手弄坏，看谁会发现</h2>
-<p>这一天很顺，真正的失败只有 3 次。要是真有问题呢，看板有反应吗？下面是一个按规则办事的简单 agent，每五张草稿就有一张数量写成十倍。
-它不用显卡，你可以自己跑完一整天。</p>
+<p>这一天很顺，真正的失败只有 3 次。要是真有问题呢，看板有反应吗？下面是一个按规则办事的简单 agent，每五张草稿就有一张数量写成十倍。它不用显卡，你可以自己跑完一整天。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuleAgentModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion</span><span class="p">,</span> <span class="n">run_day</span>
@@ -754,8 +751,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
     <span class="n">judged</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span> <span class="k">if</span> <span class="n">better</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
     <span class="n">new_wrong</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">better</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="o">!=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">judged</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: 旧规则判错 </span><span class="si">{</span><span class="n">old_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">; 新规则判错 </span><span class="si">{</span><span class="n">new_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">judged</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>真模型那天: 旧规则判错 10 / 120; 新规则判错 6 / 116
-弄坏的 agent: 旧规则判错 11 / 120; 新规则判错 2 / 110</pre></div></div><p>好多了，可是里面有个坑。标着“小心”的那一行用了 <code>should_refuse</code>，这件事只有模拟器知道。这样的规则测试时漂亮得很，上线根本没法用。
-把那一行换成 <code>return False</code>，再跑一遍，看看代价是多少。</p>
+弄坏的 agent: 旧规则判错 11 / 120; 新规则判错 2 / 110</pre></div></div><p>好多了，可是里面有个坑。标着“小心”的那一行用了 <code>should_refuse</code>，这件事只有模拟器知道。这样的规则测试时漂亮得很，上线根本没法用。把那一行换成 <code>return False</code>，再跑一遍，看看代价是多少。</p>
 <h2>自测</h2>
 <ol>
 <li>看板的两种错，哪种更糟：把失败算成成功，还是反过来？为什么？</li>
@@ -794,8 +790,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>看板显示的是客户做了什么，不是客户想要什么。我造了一批模拟客户，他们真正想要什么我都知道，拿他们来检查看板。顺利的那天，看板说成功率 91%，真相是 97.5%，
-主要是因为改主意的客户被算成了失败。更糟的是反过来：有个客户被误解了，悄悄走掉，看板却算成功。所以想提高一个数字之前，我会先读一批样本，看它到底在数什么。</p>
+<p>看板显示的是客户做了什么，不是客户想要什么。我造了一批模拟客户，他们真正想要什么我都知道，拿他们来检查看板。顺利的那天，看板说成功率 91%，真相是 97.5%，主要是因为改主意的客户被算成了失败。更糟的是反过来：有个客户被误解了，悄悄走掉，看板却算成功。所以想提高一个数字之前，我会先读一批样本，看它到底在数什么。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>

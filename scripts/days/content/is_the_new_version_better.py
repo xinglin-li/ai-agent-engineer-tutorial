@@ -338,6 +338,8 @@ print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits 
 """),
         md(
             """
+Found in 55% of the experiments with 4,000 customers, in 78% with 8,000, and with 16,000 practically always. A rule of thumb: to see an effect half as large you need four times as many customers. So calculate how many you need *before* the experiment starts.
+
 ## Check yourself
 
 1. An experiment gives each *customer* a version at random. Why must you not count sessions?
@@ -353,6 +355,8 @@ print(f"{people:,} «customers: found in|位客户：能发现的机会» {hits 
 </details>
 """,
             """
+4,000 位客户，55% 的实验能发现；8,000 位，78%；到 16,000 位，几乎每次都能发现。有条经验：想看出只有一半大的效果，人数要四倍。所以需要多少人，要在实验开始**之前**算好。
+
 ## 自测
 
 1. 实验是给每位**客户**随机分一个版本。为什么不能按会话来数？

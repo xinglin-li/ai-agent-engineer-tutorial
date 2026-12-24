@@ -352,6 +352,11 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
 </table></div>
 <h2>Change one thing</h2>
 <p>Use <code>sync</code> in <code>worker.py</code>, but let the process die in step 1 instead of 6: open the file in this folder and change <code>number == 6</code>. What is in the file after the crash? Predict it, then run the cell of step 3 again.</p>
+<details><summary>What you will see</summary>
+
+<p>All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. <em>When</em> you save begins to matter only once there is progress to lose. Try 8 as well: “save when the whole job is done” then pays for seven steps twice.</p>
+</details>
+
 <h2>Check yourself</h2>
 <ol>
 <li>Why is the time of day a bad source for the number?</li>
@@ -742,6 +747,11 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 </table></div>
 <h2>你来改一处</h2>
 <p>在 <code>worker.py</code> 里，用 <code>sync</code>，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 <code>number == 6</code> 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。</p>
+<details><summary>会看到什么</summary>
+
+<p>三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。<strong>什么时候存档</strong>，要到手里有进度可丢时才要紧。再试试 8：“整个做完才存”那种，有七步要付两遍钱。</p>
+</details>
+
 <h2>自测</h2>
 <ol>
 <li>为什么不能拿当前时间当编号？</li>
@@ -793,8 +803,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>崩溃最糟的时刻，是券商已经买了、我们还没记下来的那一瞬间。重启以后这一步会再跑一遍。所以每张单都带一个编号，由对话和草稿拼成；券商见过的编号，就把第一次的回答再给一遍。我专门在那个点把程序弄死来试：这一步跑了两次，客户只买了一次，看到的话也对。
-要是每次换个新编号，钱也没错，可是会告诉她“没买成”，她就会再买一遍。</p>
+<p>崩溃最糟的时刻，是券商已经买了、我们还没记下来的那一瞬间。重启以后这一步会再跑一遍。所以每张单都带一个编号，由对话和草稿拼成；券商见过的编号，就把第一次的回答再给一遍。我专门在那个点把程序弄死来试：这一步跑了两次，客户只买了一次，看到的话也对。要是每次换个新编号，钱也没错，可是会告诉她“没买成”，她就会再买一遍。</p>
 </blockquote>
 <h2>必背</h2>
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
