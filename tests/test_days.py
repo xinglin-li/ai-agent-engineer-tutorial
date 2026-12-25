@@ -263,6 +263,20 @@ def test_every_link_leads_somewhere() -> None:
     assert broken == []
 
 
+def test_a_formula_is_shown_and_not_its_source() -> None:
+    daypages = importlib.import_module("daypages")
+    shown = daypages.formulas("Together:\n\n$$\\sum_{\\text{all of them}} \\frac{31}{95} \\times p_e = 48\\%$$\n\nIt costs $5.")
+    small = daypages.formulas("$$(1 - x)$$")
+    assert '<mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo>' in small
+    assert "<munder><mo>∑</mo><mrow><mtext>all of them</mtext></mrow></munder>" in shown
+    assert "<mfrac><mrow><mn>31</mn></mrow><mrow><mn>95</mn></mrow></mfrac><mo>×</mo><msub><mi>p</mi><mrow><mi>e</mi></mrow></msub><mo>=</mo><mn>48</mn><mo>%</mo>" in shown
+    assert shown.endswith("It costs $5.")
+    for page in kit.DAYS.rglob("*.html"):
+        text = re.sub(r"<pre>.*?</pre>|<script>.*?</script>", "", page.read_text(encoding="utf-8"), flags=re.S)
+        assert "$$" not in text, page.name
+        assert not re.search(r"\\(?:frac|text|sum|times)\b", text), page.name
+
+
 def test_a_shared_link_shows_what_it_leads_to() -> None:
     """Chat programs and social networks read these lines and show a title, a sentence and a picture."""
     for path in (ROOT / "days").rglob("*.html"):

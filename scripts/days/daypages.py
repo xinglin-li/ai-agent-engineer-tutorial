@@ -89,6 +89,54 @@ def renderer(target: Callable[[str], str]) -> Callable[[str], str]:
 
 
 _markdown = renderer(_target)
+SYMBOLS = {"sum": "∑", "times": "×", "kappa": "κ", "%": "%"}  # the only ones the notebooks use
+
+
+def _mathml(tex: str) -> str:
+    """The little LaTeX that the notebooks use, as MathML: browsers show that by themselves, also without the internet."""
+    out: list[str] = []
+    at = 0
+
+    def group(start: int) -> tuple[str, int]:
+        """What stands between the bracket at `start` and its partner, and the position behind it. Without a bracket: one sign."""
+        if tex[start] != "{":
+            return tex[start], start + 1
+        depth = 0
+        for end in range(start, len(tex)):
+            depth += (tex[end] == "{") - (tex[end] == "}")
+            if depth == 0:
+                return tex[start + 1 : end], end + 1
+        raise ValueError(f"a bracket is open: {tex}")
+
+    while at < len(tex):
+        if tex[at].isspace():
+            at += 1
+        elif tex.startswith(r"\frac", at):
+            above, at = group(at + 5)
+            below, at = group(at)
+            out.append(f"<mfrac><mrow>{_mathml(above)}</mrow><mrow>{_mathml(below)}</mrow></mfrac>")
+        elif tex.startswith(r"\text", at):
+            words, at = group(at + 5)
+            out.append(f"<mtext>{html.escape(words)}</mtext>")
+        elif tex[at] == "_":
+            low, at = group(at + 1)
+            base = out.pop()
+            tag = "munder" if "∑" in base else "msub"
+            out.append(f"<{tag}>{base}<mrow>{_mathml(low)}</mrow></{tag}>")
+        else:
+            m = re.compile(r"\\([a-z]+|.)|([\d.]+)|([a-zA-Z])|(.)").match(tex, at)
+            assert m
+            at = m.end()
+            sign = SYMBOLS[m[1]] if m[1] else m[0].replace("-", "−")
+            tag = "mn" if m[2] else "mi" if m[3] or m[1] == "kappa" else "mo"
+            flat = ' stretchy="false"' if sign in "()" else ""  # brackets as high as the text
+            out.append(f"<{tag}{flat}>{html.escape(sign)}</{tag}>")
+    return "".join(out)
+
+
+def formulas(text: str) -> str:
+    """$$...$$ on a line of its own becomes a formula."""
+    return re.sub(r"\$\$(.+?)\$\$", lambda m: f'<div class="scroll"><math display="block">{_mathml(m[1])}</math></div>', text, flags=re.S)
 
 
 def _code(source: str) -> str:
@@ -131,7 +179,7 @@ def _article(day: Day, lang: str) -> str:
             source = cell.source
             if n == 0:  # the links under the title are in the page's own head
                 source = re.sub(r"\n\n\[[^\n]*colab[^\n]*\n", "\n", source, count=1)
-            out.append(_markdown(source))
+            out.append(_markdown(formulas(source)))
         else:
             out.append(code_cell(cell))
     return f'<article lang="{"en" if lang == "en" else "zh-CN"}">' + "".join(out) + "</article>"
@@ -210,7 +258,7 @@ def home_page(days: Sequence[Day]) -> None:
     steps = "".join(
         f"<li><b>{bi(*head)}</b>{bi(*text)}</li>"
         for head, text in (
-            (("A message arrives", "来了一条消息"), ("A customer bought twice. The score fell. A supplier has an offer.", "客户的单子成交了两次；分数掉了；供应商来推销。")),
+            (("A message arrives", "来了一条消息"), ("A customer has bought twice. The score jumped. A supplier has an offer.", "客户的单子成交了两次；分数突然涨了；供应商来推销。")),
             (("You look at the real data", "先看真实的数据"), ("Conversations, logs, prices, wrong answers, company reports.", "对话、日志、价格、答错的题、公司财报。")),
             (("You write and run the code", "写代码，跑起来"), ("Short, explained line by line, with the result under it.", "很短，逐行讲清楚，结果就在下面。")),
             (("You say what you found", "说出你的结论"), ("In three sentences, to people who have to decide.", "三句话，讲给要拍板的人听。")),

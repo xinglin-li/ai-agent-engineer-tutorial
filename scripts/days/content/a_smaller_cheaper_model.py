@@ -416,7 +416,10 @@ def cost(sent, from_cache, written):
         ),
         Card(
             ("Is a difference of three questions in 640 real?", "640 道题里差 3 道，算数吗？"),
-            ("No. Ask the same model twice, and 11 answers change by themselves, some for the better, some for the worse. With that much noise, three more or three fewer say nothing.", "不算。把同一个模型问两遍，自己就有 11 道变了，有的变好，有的变差。噪声这么大，多 3 道、少 3 道都说明不了什么。"),
+            (
+                "No. Ask the same model twice, and 11 answers change by themselves, some for the better, some for the worse. With that much noise, three more or three fewer say nothing.",
+                "不算。把同一个模型问两遍，自己就有 11 道变了，有的变好，有的变差。噪声这么大，多 3 道、少 3 道都说明不了什么。",
+            ),
         ),
         Card(
             ("Which questions teach a model something in reinforcement learning?", "强化学习里，哪些题能教会模型东西？"),

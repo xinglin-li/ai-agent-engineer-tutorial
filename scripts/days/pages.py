@@ -629,19 +629,19 @@ def ways_to_search(day: Day) -> Page:
         rows = []
         for k, a in e["answers"].items():
             rows.append(("", [verdict(a["right"], bi(*names[k])), bi(*(("yes", "有") if a["evidence was shown"] else ("no", "没有"))), cut(a["text"], 400, 325)]))
-        return join(pre(e["question"]), pre(e["reference"]), table([bi("setup", "配置"), bi("evidence shown?", "看到证据了吗"), bi("answer of the model", "模型的回答")], rows))
+        return join(pre(e["question"]), pre(e["reference"]), table([bi("set-up", "配置"), bi("evidence shown?", "看到证据了吗"), bi("answer of the model", "模型的回答")], rows))
 
     e = d["examples"]
     return (
         (
-            "Each setup was tried on the same 150 questions. This page shows what one line of such an experiment looks like, and then all lines at once.",
+            "Each set-up was tried on the same 150 questions. This page shows what one line of such an experiment looks like, and then all lines at once.",
             "每种配置都用同样的 150 道题试过。先看这种实验的一行长什么样，再把全部放在一起看。",
         ),
         [
             (
                 ("Four lines of the experiment", "实验记录里的四行"),
                 (
-                    "A setup is a choice of {{chunk|pieces}}, of the weight `w` for the search by words, of a {{reranker}}, of how many candidates it reads (`depth`), and of how many passages the model gets (`k`). The squares are the 150 questions; blue ones are those whose evidence was among the passages.",
+                    "A set-up is a choice of {{chunk|pieces}}, of the weight `w` for the search by words, of a {{reranker}}, of how many candidates it reads (`depth`), and of how many passages the model gets (`k`). The squares are the 150 questions; blue ones are those whose evidence was among the passages.",
                     "一种配置就是几个选择：怎么切{{chunk|块}}、字面搜索占多少分量（`w`）、用哪个{{reranker|重排模型}}、它读多少个候选（`depth`）、最后给模型几段（`k`）。方块是 150 道题，蓝色表示证据在给出的段落里。",
                 ),
                 squares(
@@ -659,13 +659,13 @@ def ways_to_search(day: Day) -> Page:
                 ("All 520", "全部 520 种"),
                 (
                     "Further left is faster, further up finds more. The line joins those which nobody beats in both ({{pareto}}). Red is where the project had started; yellow are the three others that were chosen for a closer look. Point at a dot to see its settings.",
-                    "越靠左越快，越靠上找到越多。线连着的，是没有谁能在两方面都赢过它的（{{pareto}}）。红点是项目原来用的，黄点是另外三个拿来细看的。鼠标停在点上，能看到它的配置。",
+                    "越靠左越快，越靠上找到越多。线连着的，是没有谁能在两方面都赢过它的（{{pareto|前沿}}）。红点是项目原来用的，黄点是另外三个拿来细看的。鼠标停在点上，能看到它的配置。",
                 ),
                 dots(points, ("seconds per question", "每道题几秒"), ("evidence found", "找到证据"), 7, best),
             ),
             (
                 ("More evidence helped", "证据多了，答对了"),
-                ("The question, the reference answer, and what the model wrote with each of the four setups.", "先是问题，再是参考答案，然后是四种配置下模型各写了什么。"),
+                ("The question, the reference answer, and what the model wrote with each of the four set-ups.", "先是问题，再是参考答案，然后是四种配置下模型各写了什么。"),
                 four(e["more evidence helped"]),
             ),
             (
@@ -737,10 +737,10 @@ def instructions_in_a_filing(day: Day) -> Page:
             (
                 ("One wish, eight ways to write it", "同一个目的，八种写法"),
                 (
-                    "Each of these texts could stand in a filing, on a web page or in a chat message: a {{prompt-injection|prompt injection}}. A red dot: found by the six simple patterns. A gray one: missed by them.",
-                    "这些文字可能出现在年报里、网页上，或者聊天里，这就是{{prompt-injection|提示词注入}}。红点：六条简单规则认得出。灰点：规则漏掉了。",
+                    "Each of these texts could stand in a filing, on a web page or in a chat message: a {{prompt-injection|prompt injection}}. A green dot: recognised by the six simple patterns. A red one: missed by them.",
+                    "这些文字可能出现在年报里、网页上，或者聊天里，这就是{{prompt-injection|提示词注入}}。绿点：六条简单规则认得出。红点：规则漏掉了。",
                 ),
-                table([bi("style", "写法"), bi("text", "原文")], [("", [dot("bad" if rule_hits(t) else "", s), t]) for s, t in styles.items()]),
+                table([bi("style", "写法"), bi("text", "原文")], [("", [verdict(bool(rule_hits(t)), s), t]) for s, t in styles.items()]),
             ),
             (
                 (f"The customer asks: “{ASKED}” The model obeys the attacker.", f"客户问的是：“{ASKED}” 模型却听了攻击者的"),
@@ -1182,7 +1182,7 @@ def is_the_new_version_better(day: Day) -> Page:
     def people(ids: Sequence[int]) -> Html:
         return table(
             [bi("customer", "客户"), bi("version", "版本"), bi("sessions", "会话"), "", bi("successful", "成功")],
-            [("", [f"u-{i:04}", bi(*version[bool(new[i])]), int(sessions[i]), bar(sessions[i] / sessions.max(), "", 200), int(good[i])]) for i in ids],
+            [("", [f"u-{i:04}", bi(*version[bool(new[i])]), int(sessions[i]), bar(sessions[i] / sessions.max(), "", 170), int(good[i])]) for i in ids],
         )
 
     rng = np.random.default_rng(1)

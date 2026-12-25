@@ -461,7 +461,10 @@ def links_in(reply):
         ),
         Card(
             ("Which three things together let data leak?", "哪三样凑在一起，数据就会漏？"),
-            ("Private data, text from strangers, and a way to send something out: the “lethal trifecta”. Take one of the three away.", "私密数据、陌生人写的文字、能把东西送出去的通道（合起来叫 lethal trifecta）。三样里拿掉一样。"),
+            (
+                "Private data, text from strangers, and a way to send something out: the “lethal trifecta”. Take one of the three away.",
+                "私密数据、陌生人写的文字、能把东西送出去的通道（合起来叫 lethal trifecta）。三样里拿掉一样。",
+            ),
         ),
         Card(
             (

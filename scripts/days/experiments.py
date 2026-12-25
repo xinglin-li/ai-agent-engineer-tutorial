@@ -201,8 +201,8 @@ GROUPS: list[tuple[Pair, list[Experiment]]] = [
                 ("Training data from a larger model", "让大模型写训练数据"),
                 ("Where does training data come from when nobody has written any?", "没人写过训练数据，那从哪儿来？"),
                 (
-                    "The large model works through 1,512 practice questions, and code keeps the 1,052 whose answer is right. It also writes 3,320 search questions and 2,954 customer messages.",
-                    "让大模型做 1,512 道练习题，代码只留下答案正确的 1,052 份。它还顺手写了 3,320 个搜索问题和 2,954 条客户留言。",
+                    "The large model works through 1,512 practice questions, and code keeps the 1,052 whose answer is right (1,111 after the grading was repaired in experiment 14). It also writes 3,320 search questions and 2,954 customer messages.",
+                    "让大模型做 1,512 道练习题，代码只留下答案正确的 1,052 份（实验 14 修好评分以后，是 1,111 份）。它还顺手写了 3,320 个搜索问题和 2,954 条客户留言。",
                 ),
                 "A100",
                 ("4 h 17 min", "4 小时 17 分"),

@@ -30,14 +30,9 @@ def _target(url: str) -> str:
 
 
 def _formulas(text: str) -> str:
-    """The few formulas of the notebooks as plain text: there is no formula program on the pages."""
-
-    def plain(m: re.Match[str]) -> str:
-        t = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1) / (\2)", m[1] or m[2]).replace("\\kappa", "κ").strip()
-        t = re.sub(r"([a-z])_(\w)", r"<i>\1</i><sub>\2</sub>", t)
-        return f"\n\n> {t}\n\n" if m[1] else f"<i>{t}</i>"
-
-    return re.sub(r"\$\$(.+?)\$\$|(?<![\\\w$])\$(?!\d)([^$\n]{1,30}?)\$(?!\d)|\$(?=3/n\$)", lambda m: plain(m) if m[1] or m[2] else "$", text, flags=re.S)
+    """Formulas on a line of their own, and $x$ within a sentence. An amount of money such as $98.76 billion is none."""
+    short = re.compile(r"(?<![\\\w$])\$(?!\d)([^$\n]{1,30}?)\$(?!\d)|(?<![\\\w$])\$(\d/n)\$")
+    return short.sub(lambda m: f"<math>{daypages._mathml(m[1] or m[2])}</math>", daypages.formulas(text))
 
 
 def _day_links(e: Experiment, days: Sequence[Day], lang: str, base: str) -> str:

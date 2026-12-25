@@ -19,11 +19,11 @@ from typing import Any
 from glossary import GROUPS, TERMS
 from kit import DAYS, Day, Pair, folder_name, refs
 
-ACCENT = {"good": "#2e8b57", "bad": "#cf4437", "look": "#e2a01c", "other": "#2f7bd0", "": "#8fa3bb"}  # edges, dots, bars
-SMALL = {"good": "#c3dccb", "bad": "#d8685a", "look": "#e9b654", "other": "#6f9fd8", "": "#e3e7ed"}  # squares: the normal case is pale, so that the exceptions stand out
+ACCENT = {"good": "#2e8b57", "bad": "#cf4437", "look": "#dfae0a", "other": "#2f7bd0", "": "#8fa3bb"}  # edges, dots, bars
+SMALL = {"good": "#c3dccb", "bad": "#d8685a", "look": "#ecc24a", "other": "#6f9fd8", "": "#e3e7ed"}  # squares: the normal case is pale, so that the exceptions stand out
 
 CSS = """
-:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#e2a01c;--other:#2f7bd0}
+:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#dfae0a;--other:#2f7bd0}
 *{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
 body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
@@ -40,7 +40,7 @@ th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{
 tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
-.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key span{margin-right:18px}
+.key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key>span{display:inline-block;margin-right:26px}
 mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
 .bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
@@ -180,7 +180,7 @@ def squares(rows: Sequence[tuple[Any, Sequence[str], Any]], per_line: int = 50) 
         lines = -(-len(colors) // per_line)
         rects = "".join(f'<rect x="{13 * (i % per_line)}" y="{13 * (i // per_line)}" width="9" height="9" rx="2" fill="{SMALL[c]}"/>' for i, c in enumerate(colors))
         svg = f'<svg viewBox="0 0 {13 * per_line} {13 * lines}" role="img" style="width:100%;max-width:{13 * per_line}px;height:auto;display:block;margin-top:6px">{rects}</svg>'
-        out.append(f'<tr><td>{esc(label)}</td><td style="width:66%">{svg}</td><td>{esc(after)}</td></tr>')
+        out.append(f'<tr><td>{esc(label)}</td><td style="width:66%">{svg}</td><td class="n">{esc(after)}</td></tr>')
     return Html(f'<div class="scroll"><table>{"".join(out)}</table></div>')
 
 
