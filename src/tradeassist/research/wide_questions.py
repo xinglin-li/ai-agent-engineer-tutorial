@@ -28,6 +28,7 @@ ASK = {
     "margin": "net profit margin (net income divided by total revenue), in percent,",
     "ratio": "current ratio at the fiscal year end (current assets divided by current liabilities)",
 }
+AFTER_INTEREST = "RevenuesNetOfInterestExpense"  # the total revenue of a card company, as its income statement ends it
 HIGHEST = re.compile(r"Highest:[\s*]*([A-Z][A-Z.\-]*)")
 
 
@@ -62,6 +63,15 @@ def _current_ratio(store: CorpusStore, ticker: str, end: date, as_of: date) -> f
     return assets.value / liabilities.value if assets and liabilities and liabilities.value else None
 
 
+def _revenue_tags(store: CorpusStore, ticker: str, as_of: date) -> tuple[str, ...]:
+    """Where to look for the total revenue. A card company or a bank files it after interest; what it earns from
+    contracts with customers is only a part, and a figure worked out from that part would be wrong."""
+    total, other = (_annual(store, ticker, tags, as_of) for tags in ((AFTER_INTEREST,), REVENUE))
+    if total and (other is None or total[1][0].end >= other[1][0].end):
+        return (AFTER_INTEREST,)
+    return REVENUE
+
+
 def _readings(store: CorpusStore, ticker: str, tags: Sequence[str], end: date, as_of: date) -> list[list[Fact]]:
     """The annual values under every tag that has one for the fiscal year ending on `end`, newest first."""
     series = (store.series(ticker, tag, annual=True, as_of=as_of, first_reported=False, limit=4) for tag in tags)
@@ -76,14 +86,16 @@ def _agreed(values: Sequence[float | None]) -> float | None:
     return known[0]
 
 
-def measures(store: CorpusStore, ticker: str, as_of: date) -> dict[str, float]:
+def measures(store: CorpusStore, ticker: str, as_of: date, *, total: bool = True) -> dict[str, float]:
     """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks, or files in two
-    versions, is left out."""
-    revenue = _annual(store, ticker, REVENUE, as_of)
+    versions, is left out. `total=False` takes a card company's revenue from its contracts, which is only a part of it:
+    notebook 23 drew its questions that way before we noticed (see `with_truth`)."""
+    tags = _revenue_tags(store, ticker, as_of) if total else REVENUE
+    revenue = _annual(store, ticker, tags, as_of)
     if revenue is None:
         return {}
     end = revenue[1][0].end
-    revenues = [revenue[1], *(r for r in _readings(store, ticker, REVENUE, end, as_of) if r[0].end == end)]
+    revenues = [revenue[1], *(r for r in _readings(store, ticker, tags, end, as_of) if r[0].end == end)]
     profits = [next(f.value for f in r if f.end == end) for r in _readings(store, ticker, NET_INCOME, end, as_of)]
     found = {
         "growth": _agreed([_growth(r) for r in revenues]),
@@ -104,7 +116,7 @@ def _clear_order(values: Sequence[float]) -> bool:
 def figures_only(store: CorpusStore) -> CorpusStore:
     """An in-memory copy with just the figures these questions use. Drawing hundreds of questions from the full table
     reads two million rows for every company and measure; from this copy it takes seconds."""
-    tags = [*REVENUE, *NET_INCOME, "AssetsCurrent", "LiabilitiesCurrent"]
+    tags = [AFTER_INTEREST, *REVENUE, *NET_INCOME, "AssetsCurrent", "LiabilitiesCurrent"]
     rows = store.con.execute(f"SELECT * FROM facts WHERE concept IN ({', '.join('?' * len(tags))})", tags).df()
     small = CorpusStore()
     small.con.register("picked", rows)
@@ -156,17 +168,25 @@ def _wide(task_id: str, measure: str, values: dict[str, float], as_of: date) -> 
     return PartsTask(task, truth, max(values, key=lambda t: values[t]) if len(names) > 1 else None)
 
 
+def with_truth(item: PartsTask, figures: Mapping[str, Mapping[str, float]]) -> PartsTask:
+    """The same wide question with its truth taken from `figures`, the `measures` of every company as of its date."""
+    measure = item.task.task_id.split(":")[1]
+    values = {ticker: figures[ticker][measure] for ticker in item.task.tickers}
+    return _wide(item.task.task_id, measure, values, item.task.as_of)
+
+
 def generate_steps(store: CorpusStore, tickers: Sequence[str], as_of: date, n: int, seed: int = 0) -> list[PartsTask]:
     """Up to `n` questions about one company whose second step needs the answer to the first."""
     order = sorted(tickers)
     random.Random(f"{seed}:steps:{as_of.isoformat()}").shuffle(order)
     out: list[PartsTask] = []
     for ticker in order:
-        revenue = _annual(store, ticker, REVENUE, as_of)
+        tags = _revenue_tags(store, ticker, as_of)
+        revenue = _annual(store, ticker, tags, as_of)
         if revenue is None:
             continue
         values = revenue[1]
-        others = [r for r in _readings(store, ticker, REVENUE, values[0].end, as_of) if r[0].end == values[0].end]
+        others = [r for r in _readings(store, ticker, tags, values[0].end, as_of) if r[0].end == values[0].end]
         growth = [_agreed([_growth(r[k : k + 2]) for r in (values, *others)]) for k in range(3)]
         rates = [g for g in growth if g is not None]
         if len(rates) < 3 or sorted(rates)[-1] - sorted(rates)[-2] < 1:

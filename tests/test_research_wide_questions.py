@@ -12,6 +12,7 @@ from tradeassist.research.wide_questions import (
     generate_wide,
     grade_parts,
     measures,
+    with_truth,
 )
 
 AS_OF = date(2025, 6, 30)
@@ -165,3 +166,37 @@ def test_a_store_with_only_the_needed_figures_gives_the_same_questions() -> None
     assert {t: measures(small, t, AS_OF) for t in TICKERS} == {t: measures(full, t, AS_OF) for t in TICKERS}
     steps = [t.truth for t in generate_steps(small, TICKERS, AS_OF, n=6, seed=0)]
     assert steps == [t.truth for t in generate_steps(full, TICKERS, AS_OF, n=6, seed=0)]
+
+
+def test_the_revenue_of_a_card_company_is_its_total_after_interest_and_not_the_part_from_contracts() -> None:
+    """American Express files 37 billion from contracts with customers for 2023. Its total is 61 billion."""
+    total = [_year(2021 + k, v) for k, v in enumerate([200e6, 220e6, 240e6, 300e6])]
+    store = _store({"AAA": {"RevenuesNetOfInterestExpense": total}})
+    for facts in (store, figures_only(store)):
+        found = measures(facts, "AAA", AS_OF)
+        assert found["growth"] == pytest.approx(25.0)
+        assert found["margin"] == pytest.approx(143e6 * 1.06 / 50 / 300e6 * 100)
+    steps = {t.task.tickers[0]: t.truth for t in generate_steps(store, TICKERS, AS_OF, n=6, seed=1)}
+    assert steps["AAA"]["growth"] == "25.00%"
+    assert steps["BBB"]["growth"] == "30.00%"
+
+
+def test_a_total_after_interest_that_a_company_stopped_filing_does_not_count() -> None:
+    old = [_year(2021, 200e6), _year(2022, 220e6)]
+    assert measures(_store({"AAA": {"RevenuesNetOfInterestExpense": old}}), "AAA", AS_OF) == _known()["AAA"]
+
+
+def test_the_truth_can_be_worked_out_again_without_drawing_other_questions() -> None:
+    """Notebook 23 drew its questions while the revenue of a card company was still taken from its contracts."""
+    total = [_year(2021 + k, v) for k, v in enumerate([200e6, 220e6, 240e6, 300e6])]
+    store = _store({"AAA": {"RevenuesNetOfInterestExpense": total}})
+    before = {t: measures(store, t, AS_OF, total=False) for t in TICKERS}
+    assert before == _known()
+    drawn = generate_wide(before, AS_OF, width=3, n=12, seed=1)
+    now = {t: measures(store, t, AS_OF) for t in TICKERS}
+    again = [with_truth(item, now) for item in drawn]
+    assert [a.task.question for a in again] == [d.task.question for d in drawn]
+    growth = next(a for a in again if "revenue growth" in a.task.question and "AAA" in a.truth)
+    assert growth.truth["AAA"] == "25.00%" and growth.best == "AAA"
+    assert "AAA **25.00%**" in growth.task.expected
+    assert all(a == d for a, d in zip(again, drawn, strict=True) if "AAA" not in a.truth)
