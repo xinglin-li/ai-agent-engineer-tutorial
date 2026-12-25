@@ -95,6 +95,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </table></div>
 <p>Three questions. Is it really the same as the mixed model? Are the traders served as well as before? What does it cost to share one graphics card?</p>
 <h2>1. Code, data, packages</h2>
+<p>The adapter that notebook 10 trained has to lie in <code>/content/student-sft-v2-adapter</code>, or wherever <code>SFT_ADAPTER</code> points.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
@@ -125,7 +126,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 
 <span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
 <span class="c1"># installed copy of the package that predates the registry module.</span>
-<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"21_adapter_per_request.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"20c0249c5911fbba1cf8032045aece4fc3f1f780552829366dd308cd365fc6e1"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"21_adapter_per_request.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"ba45aab82bdcddc90a867e6c3d81d0b90f806f0c4d4245c1b03942da545b6a07"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
 <span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
 <span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>

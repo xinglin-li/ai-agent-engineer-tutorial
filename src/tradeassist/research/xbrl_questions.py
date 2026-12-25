@@ -88,7 +88,10 @@ def _revenue(store: CorpusStore, ticker: str, as_of: date) -> tuple[str, list[Fa
     names = (*REVENUE, *OTHER_TOTALS)
     series = [(n, store.series(ticker, n, annual=True, as_of=as_of, first_reported=False, limit=4)) for n in names]
     same_year = [(name, values) for name, values in series if values and values[0].end == end]
-    return max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))
+    name, values = max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))
+    if _growth(found[1]) is None:
+        values = values[:1]  # the saved runs never asked for this growth; so the questions drawn stay the same ones
+    return name, values
 
 
 def _company(store: CorpusStore, ticker: str, as_of: date, families: Sequence[str]) -> list[ResearchTask]:

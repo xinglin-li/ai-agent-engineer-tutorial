@@ -70,8 +70,10 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Before anybody improves a search, one question has to be answered: <strong>is the answer in there at all, and in one piece?</strong> A search cannot find text that was lost when the PDF was read, and it cannot return one piece that contains an answer which was cut in two.</p>
 <p>The data is FinanceBench's public sample: 150 questions over 84 real company reports, each with the page its answer comes from. We compare two programs that read PDFs (pypdf, pdfplumber) and three ways of cutting the text (whole pages; every 1,500 characters with an overlap of 200; paragraphs up to 1,200 characters), six knowledge bases in all.</p>
 <h2>1. Code and data</h2>
-<p><code>scripts/download_data.py</code> and <code>scripts/parse_filings.py</code> prepare the data; the second one takes a while, because 12,013 pages are read twice.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<p>If the data is not there yet, run these two after the next two cells. The second one takes a while, because 12,013 pages are read twice.</p>
+<pre>!python /content/tradeassist-sim/scripts/download_data.py --out /content/tradeassist-sim-data/raw
+!python /content/tradeassist-sim/scripts/parse_filings.py --raw /content/tradeassist-sim-data/raw --out /content/tradeassist-sim-data/processed
+</pre><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 

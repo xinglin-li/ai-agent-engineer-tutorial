@@ -1,18 +1,16 @@
 # Data for the experiments
 
-You do **not** need this folder for the 20 days: their small samples are in [`days/data/`](../days/data/README.md). It is for the [experiments](../notebooks/README.md), which work with whole data sets. Those are not in the repository. `scripts/download_data.py` fetches the public ones into `data/raw/`, `scripts/parse_filings.py` reads the PDFs, and `scripts/build_research_corpus.py` collects the company reports.
+You do **not** need this folder for the 20 days: their small samples are in [`days/data/`](../days/data/README.md). It is for the [experiments](../notebooks/README.md), which work with whole data sets. Those are not in the repository. `scripts/download_data.py` fetches FinanceBench and FiQA into `data/raw/`, and with `--research` the three question sets for the research agent as well. `scripts/parse_filings.py` reads the PDFs, and `scripts/build_research_corpus.py` collects the company reports. The commands are under [Run one yourself](../notebooks/README.md#run-one-yourself).
 
-走完那 20 天**用不到**这个文件夹，它们的小样本在 [`days/data/`](../days/data/README.md)。这里是给[大实验](../notebooks/README.zh-CN.md)用的完整数据集，不放在仓库里，由上面几个脚本去下载。
+走完那 20 天**用不到**这个文件夹，它们的小样本在 [`days/data/`](../days/data/README.md)。这里是给[大实验](../notebooks/README.zh-CN.md)用的完整数据集，不放在仓库里，由上面几个脚本去下载，命令写在[自己跑一个](../notebooks/README.zh-CN.md#自己跑一个)。
 
 | Dataset | Used for | License | Source |
 |---|---|---|---|
 | FinanceBench (open sample) | Knowledge base over real 10-K and 10-Q filings; questions with evidence pages | CC BY-NC 4.0 (non-commercial) | [Hugging Face](https://huggingface.co/datasets/PatronusAI/financebench), [GitHub](https://github.com/patronus-ai/financebench) |
 | FiQA (BEIR) | Retrieval evaluation with relevance labels | CC BY-SA 4.0 | [corpus](https://huggingface.co/datasets/BeIR/fiqa), [qrels](https://huggingface.co/datasets/BeIR/fiqa-qrels) |
 | RAGTruth | Hallucination detection against word-level human labels | MIT | [GitHub](https://github.com/ParticleMedia/RAGTruth) |
-| LongMemEval | Long-term memory across sessions | MIT | [Hugging Face](https://huggingface.co/datasets/xiaowu0162/longmemeval) |
 | SEC EDGAR filings and XBRL company facts | The research corpus: 10-K, 10-Q and proxy filings, reported financial values | U.S. government data; automated access under the SEC's fair-access policy (a contact in the User-Agent, under 10 requests per second) | [EDGAR](https://www.sec.gov/search-filings), built by `scripts/build_research_corpus.py` |
 | Nemotron RL Agentic Finance v1 | Research tasks with reference answers and an as-of date; graded by code. Reference answers are never used as fine-tuning targets (the generating models are not named) | OpenMDW 1.1 | [Hugging Face](https://huggingface.co/datasets/nvidia/Nemotron-RL-Agentic-Finance-v1) |
-| Nemotron SFT Agentic Finance v1 | Question and final-answer pairs written by open models (DeepSeek-V4-Pro, Qwen3.5-397B) | OpenMDW 1.1 | [Hugging Face](https://huggingface.co/datasets/nvidia/Nemotron-SFT-Agentic-Finance-v1) |
 | Vals Finance Agent v2.1 (public sample) | 27 analyst-style questions with rubrics; evaluation only | not stated by the publisher; used for evaluation, not redistributed | [Hugging Face](https://huggingface.co/datasets/vals-ai/finance_agent) |
 | Snorkel agent finance reasoning | Expert correctness labels on frontier-model answers; calibrates the judge. Evaluation only (some answers come from OpenAI models) | Apache 2.0 | [Hugging Face](https://huggingface.co/datasets/snorkelai/agent-finance-reasoning) |
 

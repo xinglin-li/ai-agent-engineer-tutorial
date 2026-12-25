@@ -392,7 +392,7 @@ The repair is one function. Of two figures for the same year, the larger one is 
         code("""
 from tradeassist.research import xbrl_questions
 
-print(excerpt(xbrl_questions, "def _revenue", "def _company"))
+print(excerpt(xbrl_questions, "def _revenue", "if _growth(found[1]) is None"))
 """),
         md(
             """

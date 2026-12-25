@@ -65,5 +65,5 @@ strict = true
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["bm25s", "bm25s.*", "pdfplumber", "pdfplumber.*", "sentence_transformers", "sentence_transformers.*", "pandas", "pandas.*", "faiss", "faiss.*", "usearch", "usearch.*", "docling", "docling.*", "paddleocr", "paddleocr.*", "huggingface_hub"]
+module = ["bm25s", "bm25s.*", "pdfplumber", "pdfplumber.*", "sentence_transformers", "sentence_transformers.*", "pandas", "pandas.*", "faiss", "faiss.*", "usearch", "usearch.*", "docling", "docling.*", "paddleocr", "paddleocr.*", "huggingface_hub", "torch"]
 ignore_missing_imports = true

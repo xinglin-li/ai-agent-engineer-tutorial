@@ -33,6 +33,24 @@ def test_each_known_run_gets_a_verdict(tmp_path: Path) -> None:
     ]
 
 
+def test_the_judged_answers_can_be_kept_together(tmp_path: Path) -> None:
+    """Notebook 19 shows the very same answers to other judges, so it needs them in one file."""
+    spec = importlib.util.spec_from_file_location("judge_runs", SCRIPT)
+    assert spec and spec.loader
+    judge_runs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(judge_runs)
+    tasks = {i: ResearchTask(i, "nemotron-rl", "Q", date(2025, 4, 7), "**4.6%**", "numeric") for i in ("a", "b")}
+    path = tmp_path / "runs.jsonl"
+    runs = [("a", "4.6%", True), ("xbrl:1", "1", True), ("b", "", False)]
+    path.write_text(
+        "".join(json.dumps({"task_id": i, "answer": a, "submitted": s, "steps": 3}) + "\n" for i, a, s in runs)
+    )
+    assert judge_runs.kept_answers("sft-h2", tasks, path) == [
+        {"run": "sft-h2", "task_id": "a", "submitted": True, "answer": "4.6%"},
+        {"run": "sft-h2", "task_id": "b", "submitted": False, "answer": ""},
+    ]
+
+
 def test_another_judge_can_take_over_with_its_own_settings() -> None:
     spec = importlib.util.spec_from_file_location("judge_runs", SCRIPT)
     assert spec and spec.loader

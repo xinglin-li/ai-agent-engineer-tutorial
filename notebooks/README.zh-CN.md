@@ -58,9 +58,17 @@
 
 在 Google Colab 里打开（链接在每本的开头），在“代码执行程序 → 更改运行时类型”里选一块显卡。L4、A100 是我们租的显卡型号，用同样的或更大的都行。前几格会下载代码、装好需要的包。
 
-- **01、02、03** 什么都不用另外准备。04 和 05 会自己下载公开数据。
-- **从 06 开始**，需要一套公司财报，由 `scripts/build_research_corpus.py` 从 SEC 网站收集，要几个小时。SEC 要求自动访问者留下联系方式：把 `TRADEASSIST_SEC_CONTACT` 设成你自己的。
-- 很多实验要**读前面实验的结果**，每本开头的表里写着是哪几本。这些文件不在仓库里，得先把前面的跑出来。
+- **01 和 02** 什么都不用另外准备。04 和 05 会自己下载公开数据。03 开头写着要先跑什么。
+- **从 06 开始**，要的数据多一些，下面三条命令各跑一次就齐了。`DATA` 是 `/content/tradeassist-sim-data`，或者你 Google Drive 上的一个文件夹。
+
+  ```
+  python scripts/download_data.py --out DATA/raw --research
+  python scripts/build_research_corpus.py --companies data/research_companies.txt --cache DATA/edgar-cache --db DATA/research/research.duckdb
+  python scripts/embed_corpus.py --db DATA/research/research.duckdb --out DATA/vectors/harrier-oss-v1-0.6b
+  ```
+
+  第一条下载考题。第二条从 SEC 网站收集 3,117 份公司财报，要几个小时，占 10 GB；SEC 要求自动访问者留下联系方式，把 `TRADEASSIST_SEC_CONTACT` 设成你自己的。第三条把财报变成向量，在 L4 上大约八小时。只有 09 离不开它，别的实验没有它只是慢一些。
+- 很多实验要**读前面实验的结果**，每本开头的表里写着是哪几本。这些文件不在仓库里，得先把前面的跑出来。自己训练出来的模型想连同配方一起留着：`python scripts/register_models.py --registry DATA/registry 模型文件夹`。
 - 结果写在 `/content/tradeassist-sim-data`，租来的机器一关就没了。想留下来，就挂上你的 Google Drive，把 `TRADEASSIST_DATA_HOME` 设成那里的一个文件夹。
 - 实验里的解说是英文的。[模型是怎么选的](../docs/model-selection.md)、[训练出来的模型能做什么、不能做什么](../docs/model-card-student.md)，见 `docs/`。
 

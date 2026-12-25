@@ -370,7 +370,7 @@ By what percentage did AWK's revenue change in the fiscal year ended December 31
 <p>The repair is one function. Of two figures for the same year, the larger one is the total:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research</span><span class="w"> </span><span class="kn">import</span> <span class="n">xbrl_questions</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">xbrl_questions</span><span class="p">,</span> <span class="s2">"def _revenue"</span><span class="p">,</span> <span class="s2">"def _company"</span><span class="p">))</span></pre></div><div class=out><pre>def _revenue(store: CorpusStore, ticker: str, as_of: date) -&gt; tuple[str, list[Fact]] | None:
+<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">xbrl_questions</span><span class="p">,</span> <span class="s2">"def _revenue"</span><span class="p">,</span> <span class="s2">"if _growth(found[1]) is None"</span><span class="p">))</span></pre></div><div class=out><pre>def _revenue(store: CorpusStore, ticker: str, as_of: date) -&gt; tuple[str, list[Fact]] | None:
     """Total revenue under its name, newest year first. Of two figures for the same year the larger is the total. One with
     no year before it loses to one that has it: where that happened, it was a slip in the filing."""
     found = _annual(store, ticker, REVENUE, as_of)
@@ -380,7 +380,7 @@ By what percentage did AWK's revenue change in the fiscal year ended December 31
     names = (*REVENUE, *OTHER_TOTALS)
     series = [(n, store.series(ticker, n, annual=True, as_of=as_of, first_reported=False, limit=4)) for n in names]
     same_year = [(name, values) for name, values in series if values and values[0].end == end]
-    return max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))</pre></div></div><p>Now mark every version again. No model has to run; the answers are on file.</p>
+    name, values = max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))</pre></div></div><p>Now mark every version again. No model has to run; the answers are on file.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="c1"># question: the figure that a right answer must contain</span>
 <span class="n">right_now</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"xbrl:lookup:BRK-B:2025-12-31"</span><span class="p">:</span> <span class="s2">"$371.44 billion"</span><span class="p">,</span>
@@ -856,7 +856,7 @@ By what percentage did AWK's revenue change in the fiscal year ended December 31
 <p>要改的只有一个函数。同一年报了两个数，大的那个才是总数：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.research</span><span class="w"> </span><span class="kn">import</span> <span class="n">xbrl_questions</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">xbrl_questions</span><span class="p">,</span> <span class="s2">"def _revenue"</span><span class="p">,</span> <span class="s2">"def _company"</span><span class="p">))</span></pre></div><div class=out><pre>def _revenue(store: CorpusStore, ticker: str, as_of: date) -&gt; tuple[str, list[Fact]] | None:
+<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">xbrl_questions</span><span class="p">,</span> <span class="s2">"def _revenue"</span><span class="p">,</span> <span class="s2">"if _growth(found[1]) is None"</span><span class="p">))</span></pre></div><div class=out><pre>def _revenue(store: CorpusStore, ticker: str, as_of: date) -&gt; tuple[str, list[Fact]] | None:
     """Total revenue under its name, newest year first. Of two figures for the same year the larger is the total. One with
     no year before it loses to one that has it: where that happened, it was a slip in the filing."""
     found = _annual(store, ticker, REVENUE, as_of)
@@ -866,7 +866,7 @@ By what percentage did AWK's revenue change in the fiscal year ended December 31
     names = (*REVENUE, *OTHER_TOTALS)
     series = [(n, store.series(ticker, n, annual=True, as_of=as_of, first_reported=False, limit=4)) for n in names]
     same_year = [(name, values) for name, values in series if values and values[0].end == end]
-    return max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))</pre></div></div><p>然后把每个版本重新判一遍。不用再跑模型，答案都存着。</p>
+    name, values = max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))</pre></div></div><p>然后把每个版本重新判一遍。不用再跑模型，答案都存着。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">right_now</span> <span class="o">=</span> <span class="p">{</span>                                               <span class="c1"># 题目：答对的话，里面一定有的那个数</span>
     <span class="s2">"xbrl:lookup:BRK-B:2025-12-31"</span><span class="p">:</span> <span class="s2">"$371.44 billion"</span><span class="p">,</span>
     <span class="s2">"xbrl:compare:C:WMT:2025-04-07"</span><span class="p">:</span> <span class="s2">"5.07%"</span><span class="p">,</span>

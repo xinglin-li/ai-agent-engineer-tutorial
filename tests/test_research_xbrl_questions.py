@@ -116,6 +116,14 @@ def test_a_figure_with_no_year_before_it_loses_to_one_that_has_it() -> None:
     assert "**$11.1 million**" in keys["xbrl-lookup"]  # IonQ, 2022: the other figure is a slip in the filing
 
 
+def test_the_repair_of_the_keys_draws_no_new_questions() -> None:
+    """Block, 2018: the name for contracts was new that year, so nobody was asked for the growth. That stays so."""
+    contracts = "RevenueFromContractWithCustomerExcludingAssessedTax"
+    keys = _two_figures({contracts: (None, 3206), "Revenues": (2214, 3298)})
+    assert "**$3.30 billion**" in keys["xbrl-lookup"]
+    assert "xbrl-yoy" not in keys
+
+
 def test_split_by_company_keeps_companies_apart() -> None:
     tasks = generate(_store(), ["AAA", "BBB", "CCC", "DDD"], AS_OF)
     train, test = split_by_company(tasks, test_share=0.5, seed=0)

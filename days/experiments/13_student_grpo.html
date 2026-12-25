@@ -100,6 +100,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </table></div>
 <p><strong>What would count as success</strong>, written down before the start: more right answers on the 200 exam questions, with an interval above zero. A rising reward <em>during</em> the training is no proof; it is measured on the practice questions.</p>
 <h2>1. Code, data, packages</h2>
+<p>In a new session, put the adapter that notebook 10 trained into <code>/content/student-sft-adapter</code>.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
@@ -224,7 +225,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 
 <span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
 <span class="c1"># installed copy of the package that predates the registry module.</span>
-<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"13_student_grpo.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"60bed56367839bfcd4c7b31fa6929aa99138d80357a72e6db09930f5f9163838"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"13_student_grpo.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"84df372030f05d56d3c828c33570c2454963b29eb8f74c1e18f1d761bc3da4be"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
 <span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
 <span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>

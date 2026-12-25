@@ -100,6 +100,11 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </table></div>
 <p>For 77 of the questions there is a checked answer key. It does not change its mind.</p>
 <h2>1. Code, data, packages</h2>
+<p>Two files have to be there: the answers of all six versions, and the verdicts of the large judge on them. One command writes both, on a card with 24 GB or more (<code>RUNS</code> is <code>/content/tradeassist-sim-data/runs</code>):</p>
+<pre>python scripts/judge_runs.py --data /content/tradeassist-sim-data --out RUNS/15-judge-heldout.jsonl --answers RUNS/19-answers.jsonl \
+    base-h1=RUNS/06-qwen3.5-4b.jsonl base-h2=RUNS/10-qwen3.5-4b-base.jsonl sft-h2=RUNS/10-qwen3.5-4b-sft.jsonl \
+    grpo2-h2=RUNS/13-qwen3.5-4b-grpo.jsonl teacher-h1=RUNS/06-muse-glimmer-1.5-fp8-low.jsonl
+</pre><p>The names mean: which model, and with the first (<code>h1</code>) or the repaired tools (<code>h2</code>). Our sixth version, <code>grpo1-h2</code>, is an earlier training of notebook 13.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
@@ -130,7 +135,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 
 <span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
 <span class="c1"># installed copy of the package that predates the registry module.</span>
-<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"19_judge_swap.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"a28eb994db0bbbab75345c8d5e10e2936f19d85fc20cf474b7bb0af5e42ed7b9"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"19_judge_swap.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"b2200da7c64b88d08e1e4fd0179211cc50417fa753ec44c292bdf466389096b5"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
 <span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
 <span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>

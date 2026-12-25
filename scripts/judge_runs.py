@@ -6,7 +6,8 @@ Usage (on a GPU with 24 GB or more free):
 Code grades the numbers and cannot see that a right number stands for the wrong thing. The judge covers that. Only the
 NVIDIA tasks are read, because the reference of an XBRL question holds nothing but its result. Same judge, prompt and
 settings as notebook 14, so the verdicts can sit in one table. Each line of FILE names the judge and its revision.
-`--judge` puts another model in the same seat, for example a smaller one on a smaller GPU.
+`--judge` puts another model in the same seat, for example a smaller one on a smaller GPU. `--answers` also writes the
+answers that were judged into one file; notebook 19 shows them to other judges.
 """
 
 from __future__ import annotations
@@ -29,12 +30,21 @@ JUDGE = "google/gemma-4-31B-it-qat-w4a16-ct"
 URL = "http://localhost:8000"
 
 
+def known_runs(tasks: Mapping[str, ResearchTask], path: Path) -> list[dict[str, Any]]:
+    """The runs on a known task, in the order of the file."""
+    with open(path, encoding="utf-8") as f:
+        return [r for r in map(json.loads, f) if r["task_id"] in tasks]
+
+
+def kept_answers(name: str, tasks: Mapping[str, ResearchTask], path: Path) -> list[dict[str, Any]]:
+    """What a judge is shown of each run, without the steps that led there."""
+    return [{"run": name, **{k: r[k] for k in ("task_id", "submitted", "answer")}} for r in known_runs(tasks, path)]
+
+
 def judge_file(
     judge: ChatCorrectnessJudge, tasks: Mapping[str, ResearchTask], path: Path, workers: int = 32
 ) -> list[dict[str, Any]]:
     """One row per run on a known task, in the order of the file."""
-    with open(path, encoding="utf-8") as f:
-        runs = [r for r in map(json.loads, f) if r["task_id"] in tasks]
 
     def read(run: dict[str, Any]) -> dict[str, Any]:
         task = tasks[run["task_id"]]
@@ -42,7 +52,7 @@ def judge_file(
         return {"task_id": run["task_id"], "submitted": run["submitted"], "judge": ok, "judge_reply": reply}
 
     with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(read, runs))
+        return list(ex.map(read, known_runs(tasks, path)))
 
 
 def serve_command(judge: str = JUDGE, memory: float = 0.90) -> list[str]:
@@ -71,6 +81,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--answers", type=Path, help="also write the judged answers into this file")
     parser.add_argument("--judge", default=JUDGE)
     parser.add_argument("--memory", type=float, default=0.90, help="share of the GPU the server may take")
     parser.add_argument("--workers", type=int, default=32)
@@ -81,6 +92,11 @@ def main() -> int:
         parser.error(f"no such file: {', '.join(missing)}")
     source = args.data / "raw" / "finance-agents" / "nemotron-rl-finance" / "train.jsonl"
     tasks = {t.task_id: t for t in load_nemotron_rl(source, difficulty="all")}
+    if args.answers:
+        with open(args.answers, "w", encoding="utf-8", newline="\n") as f:
+            f.writelines(
+                json.dumps(row) + "\n" for name, path in files.items() for row in kept_answers(name, tasks, path)
+            )
     server = serve(args.out.with_suffix(".vllm.log"), args.judge, args.memory)
     try:
         revision = Path(snapshot_download(args.judge, allow_patterns=["config.json"])).name

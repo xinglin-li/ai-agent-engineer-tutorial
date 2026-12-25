@@ -26,6 +26,24 @@ def test_financebench_pdfs_are_deduplicated() -> None:
 
 def test_every_dataset_has_a_license() -> None:
     dl = _load()
-    for item in dl.FIXED_FILES:
-        assert item.license in {"CC-BY-NC-4.0", "CC-BY-SA-4.0"}
+    for item in [*dl.FIXED_FILES, *dl.RESEARCH_FILES]:
+        assert item.license in {
+            "CC-BY-NC-4.0",
+            "CC-BY-SA-4.0",
+            "OpenMDW-1.1",
+            "Apache-2.0",
+            "not stated by the publisher",
+        }
         assert item.url.startswith("https://")
+
+
+def test_the_questions_of_the_research_agent_come_only_when_asked_for() -> None:
+    """164 MB that notebooks 04 and 05 do not need. The paths are the ones notebook 06 opens."""
+    dl = _load()
+    assert dl.wanted(research=False) == dl.FIXED_FILES
+    more = {f.path for f in dl.wanted(research=True)} - {f.path for f in dl.FIXED_FILES}
+    notebook = Path("notebooks/06_research_baseline.ipynb").read_text(encoding="utf-8")
+    assert len(more) == 3
+    for path in more:
+        folder, name = path.removeprefix("finance-agents/").split("/")
+        assert f'FA / \\"{folder}\\" / \\"{name}\\"' in notebook

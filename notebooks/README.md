@@ -58,9 +58,17 @@ The results you work with on the days were not made up. They come from these exp
 
 Open a notebook in Google Colab (the link is at its top) and choose a graphics card under *Runtime → Change runtime type*. L4 and A100 are the names of the cards we rented; a card like ours, or a larger one, works. The first cells download the code and install the packages.
 
-- **01, 02 and 03** need nothing else. 04 and 05 download their public data themselves.
-- **From 06 on** you need the collection of company reports, which `scripts/build_research_corpus.py` builds from the website of the SEC in a few hours. The SEC asks automated visitors for a contact address: set `TRADEASSIST_SEC_CONTACT` to yours.
-- Many notebooks **read the results of earlier ones**; the table at the top of each says which. The files are not in this repository, so you have to run those first.
+- **01 and 02** need nothing else. 04 and 05 download their public data themselves. 03 says at its top what to run first.
+- **From 06 on** you need more data, which these three commands get, once. `DATA` stands for `/content/tradeassist-sim-data`, or for a folder on your Google Drive.
+
+  ```
+  python scripts/download_data.py --out DATA/raw --research
+  python scripts/build_research_corpus.py --companies data/research_companies.txt --cache DATA/edgar-cache --db DATA/research/research.duckdb
+  python scripts/embed_corpus.py --db DATA/research/research.duckdb --out DATA/vectors/harrier-oss-v1-0.6b
+  ```
+
+  The first gets the questions. The second collects 3,117 company reports from the website of the SEC, which takes a few hours and 10 GB. The SEC asks automated visitors for a contact address: set `TRADEASSIST_SEC_CONTACT` to yours. The third turns the reports into vectors, about eight hours on an L4. Only 09 cannot do without it; the others are slower.
+- Many notebooks **read the results of earlier ones**; the table at the top of each says which. The files are not in this repository, so you have to run those first. To keep a model that you trained, together with its recipe: `python scripts/register_models.py --registry DATA/registry FOLDER`.
 - Results go to `/content/tradeassist-sim-data`, which disappears together with the rented machine. To keep them, mount your Google Drive and set `TRADEASSIST_DATA_HOME` to a folder there.
 - `scripts/` and `src/` are ordinary Python; `docs/` explains [how the models were chosen](../docs/model-selection.md) and [what the trained model can and cannot do](../docs/model-card-student.md).
 

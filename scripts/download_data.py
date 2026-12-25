@@ -1,10 +1,13 @@
 """Download the public datasets this project uses, with a manifest of sources, sizes, hashes and licenses.
 
-    python scripts/download_data.py --out data/raw          (or set TRADEASSIST_DATA)
+    python scripts/download_data.py --out data/raw [--research]          (or set TRADEASSIST_DATA)
 
 - FinanceBench (open sample, CC BY-NC 4.0): 150 questions with evidence pages, and the 84 SEC filings
   (PDF) they reference, from the dataset's GitHub repository. Non-commercial use only.
 - FiQA from BEIR (CC BY-SA 4.0): about 57,600 finance forum answers, 6,648 questions, relevance labels.
+- With --research, three question sets for the research agent (notebooks 06 and later, 166 MB): NVIDIA's Nemotron
+  RL Agentic Finance (OpenMDW 1.1), the public sample of the Vals finance agent benchmark (no license stated; we
+  only evaluate with it) and Snorkel's finance reasoning set (Apache 2.0).
 
 Files already present with the recorded size are skipped. Nothing here is committed to the repository.
 """
@@ -50,6 +53,29 @@ FIXED_FILES = [
     ),
 ]
 
+# The folders are the ones the notebooks open.
+RESEARCH_FILES = [
+    RemoteFile(
+        "finance-agents/nemotron-rl-finance/train.jsonl",
+        f"{HF}/nvidia/Nemotron-RL-Agentic-Finance-v1/resolve/main/data/train.jsonl",
+        "OpenMDW-1.1",
+    ),
+    RemoteFile(
+        "finance-agents/vals-fab-v2.1/questions.csv",
+        f"{HF}/vals-ai/finance_agent/resolve/main/questions.csv",
+        "not stated by the publisher",
+    ),
+    RemoteFile(
+        "finance-agents/snorkel-finance-reasoning/train.parquet",
+        f"{HF}/snorkelai/agent-finance-reasoning/resolve/main/train.parquet",
+        "Apache-2.0",
+    ),
+]
+
+
+def wanted(research: bool) -> list[RemoteFile]:
+    return [*FIXED_FILES, *RESEARCH_FILES] if research else FIXED_FILES
+
 
 def financebench_pdfs(rows: list[dict[str, Any]]) -> list[RemoteFile]:
     names = sorted({r["doc_name"] for r in rows})
@@ -77,11 +103,13 @@ def fetch(item: RemoteFile, out: Path, manifest: dict[str, Any]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", default=os.environ.get("TRADEASSIST_DATA", "data/raw"))
-    out = Path(parser.parse_args().out)
+    parser.add_argument("--research", action="store_true", help="also the questions for the research agent")
+    args = parser.parse_args()
+    out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "MANIFEST.json"
     manifest: dict[str, Any] = json.loads(manifest_path.read_text("utf-8")) if manifest_path.exists() else {}
-    for item in FIXED_FILES:
+    for item in wanted(args.research):
         fetch(item, out, manifest)
     rows = [json.loads(line) for line in (out / FIXED_FILES[0].path).read_text("utf-8").splitlines() if line]
     pdfs = financebench_pdfs(rows)
