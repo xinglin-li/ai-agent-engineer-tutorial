@@ -69,6 +69,24 @@ def test_zero_width_spaces_are_empty_cells() -> None:
     assert table.markdown.splitlines()[2] == "| Effective tax rate | 18.2% | 26.3 % |"
 
 
+def test_lines_in_a_table_cell_do_not_run_together() -> None:
+    """Heads of columns are often set in two lines: "September 30," over "2026"."""
+    html = """<p>Net sales:</p><table>
+    <tr><td></td><td><div>Three Months</div><div>Ended</div></td><td>September 30,<br/>2026</td><td>June 30,<br>2026</td></tr>
+    <tr><td>Americas</td><td><div>1,234</div></td><td>$<br/></td><td>900</td><td>850</td></tr></table>"""
+    lines = parse_filing_html(html, "10-Q").tables[0].markdown.splitlines()
+    assert lines[0] == "|  | Three Months Ended | September 30, 2026 | June 30, 2026 |"
+    assert lines[2] == "| Americas | 1,234 | $900 | 850 |"
+
+
+def test_a_tag_without_an_end_neither_ends_nor_opens_a_hidden_block() -> None:
+    for tag in ("<br/>", "<br>", "</br>", '<img src="x"/>', "<hr/>"):
+        html = f'<div style="display:none">hidden one{tag}hidden two</div><p>visible</p>'
+        assert parse_filing_html(html, "8-K").text == "visible", tag
+    html = '<p>before</p><img style="display:none" src="x"/><br style="display: none"><p>after</p>'
+    assert parse_filing_html(html, "8-K").text == "before\nafter"
+
+
 def test_10q_items_are_keyed_by_part() -> None:
     body = "Text of the section goes on for a while. " * 12
     html = f"""<p>PART I — FINANCIAL INFORMATION</p><p>Item 1. Financial Statements</p><p>{body}</p>

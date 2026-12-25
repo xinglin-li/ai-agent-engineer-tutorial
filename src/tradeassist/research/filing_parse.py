@@ -15,6 +15,7 @@ from html.parser import HTMLParser
 
 BLOCK_TAGS = {"p", "div", "br", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "section", "article", "hr"}
 SKIP_TAGS = {"script", "style", "head", "title", "ix:header"}
+VOID_TAGS = {"br", "hr", "img", "meta", "link", "input", "col", "wbr"}  # these have no end, however they are written
 ITEM = re.compile(r"^\s*item\s+(\d{1,2}[a-d]?)\s*[.:\-—]?\s*(.*)$", re.IGNORECASE)
 MIN_SECTION_CHARS = 300
 ZERO_WIDTH = re.compile("[\u200b\u200c\u200d\ufeff]")
@@ -69,11 +70,21 @@ class _Collector(HTMLParser):
             self.parts.append(text)
         self.line = []
 
+    def _new_line(self) -> None:
+        """A block begins or ends: outside a table that ends the line, inside a cell it keeps two words apart."""
+        if not self.table_depth:
+            self._flush_line()
+        elif self.cell is not None:
+            self.cell.append(" ")
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in VOID_TAGS:
+            if tag in BLOCK_TAGS and not self.skip_depth:
+                self._new_line()
+            return
         style = (dict(attrs).get("style") or "").replace(" ", "").lower()
         hidden = tag in SKIP_TAGS or "display:none" in style
-        if tag not in ("br", "hr", "img", "meta", "link", "input"):
-            self.stack.append((tag, hidden))
+        self.stack.append((tag, hidden))
         if hidden:
             self.skip_depth += 1
             return
@@ -90,12 +101,12 @@ class _Collector(HTMLParser):
                 self.row = []
             elif tag in ("td", "th"):
                 self.cell = []
-        if self.table_depth:
-            return
         if tag in BLOCK_TAGS:
-            self._flush_line()
+            self._new_line()
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in VOID_TAGS:
+            return
         while self.stack:
             open_tag, hidden = self.stack.pop()
             if hidden:
@@ -120,9 +131,11 @@ class _Collector(HTMLParser):
                 if any(self.row):
                     self.rows.append(self.row)
                 self.row = None
+            elif tag in BLOCK_TAGS:
+                self._new_line()
             return
         if tag in BLOCK_TAGS:
-            self._flush_line()
+            self._new_line()
 
     def handle_data(self, data: str) -> None:
         if self.skip_depth:

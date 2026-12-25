@@ -21,14 +21,13 @@ from datetime import date
 from tradeassist.research.datasets import ResearchTask
 from tradeassist.research.grade import extract_numbers, numeric_match
 from tradeassist.research.store import CorpusStore, Fact
-from tradeassist.research.xbrl_questions import NET_INCOME, REVENUE, _annual, _day, _growth, _instant
+from tradeassist.research.xbrl_questions import NET_INCOME, OTHER_TOTALS, REVENUE, _annual, _day, _growth, _instant
 
 ASK = {
     "growth": "revenue growth over the prior fiscal year, in percent,",
     "margin": "net profit margin (net income divided by total revenue), in percent,",
     "ratio": "current ratio at the fiscal year end (current assets divided by current liabilities)",
 }
-AFTER_INTEREST = "RevenuesNetOfInterestExpense"  # the total revenue of a card company, as its income statement ends it
 HIGHEST = re.compile(r"Highest:[\s*]*([A-Z][A-Z.\-]*)")
 
 
@@ -64,11 +63,13 @@ def _current_ratio(store: CorpusStore, ticker: str, end: date, as_of: date) -> f
 
 
 def _revenue_tags(store: CorpusStore, ticker: str, as_of: date) -> tuple[str, ...]:
-    """Where to look for the total revenue. A card company or a bank files it after interest; what it earns from
-    contracts with customers is only a part, and a figure worked out from that part would be wrong."""
-    total, other = (_annual(store, ticker, tags, as_of) for tags in ((AFTER_INTEREST,), REVENUE))
-    if total and (other is None or total[1][0].end >= other[1][0].end):
-        return (AFTER_INTEREST,)
+    """Where to look for the total revenue. Card companies, banks and utilities file it under names of their own; what they
+    earn from contracts with customers is only a part, and a figure worked out from that part would be wrong."""
+    other = _annual(store, ticker, REVENUE, as_of)
+    for name in OTHER_TOTALS:
+        total = _annual(store, ticker, (name,), as_of)
+        if total and (other is None or total[1][0].end >= other[1][0].end):
+            return (name,)
     return REVENUE
 
 
@@ -88,8 +89,8 @@ def _agreed(values: Sequence[float | None]) -> float | None:
 
 def measures(store: CorpusStore, ticker: str, as_of: date, *, total: bool = True) -> dict[str, float]:
     """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks, or files in two
-    versions, is left out. `total=False` takes a card company's revenue from its contracts, which is only a part of it:
-    notebook 23 drew its questions that way before we noticed (see `with_truth`)."""
+    versions, is left out. `total=False` takes the revenue of card companies and utilities from their contracts, which is
+    only a part of it: notebook 23 drew its questions that way before we noticed (see `with_truth`)."""
     tags = _revenue_tags(store, ticker, as_of) if total else REVENUE
     revenue = _annual(store, ticker, tags, as_of)
     if revenue is None:
@@ -116,7 +117,7 @@ def _clear_order(values: Sequence[float]) -> bool:
 def figures_only(store: CorpusStore) -> CorpusStore:
     """An in-memory copy with just the figures these questions use. Drawing hundreds of questions from the full table
     reads two million rows for every company and measure; from this copy it takes seconds."""
-    tags = [AFTER_INTEREST, *REVENUE, *NET_INCOME, "AssetsCurrent", "LiabilitiesCurrent"]
+    tags = [*OTHER_TOTALS, *REVENUE, *NET_INCOME, "AssetsCurrent", "LiabilitiesCurrent"]
     rows = store.con.execute(f"SELECT * FROM facts WHERE concept IN ({', '.join('?' * len(tags))})", tags).df()
     small = CorpusStore()
     small.con.register("picked", rows)

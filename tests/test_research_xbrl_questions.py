@@ -81,6 +81,41 @@ def test_growth_uses_the_latest_filing_comparative() -> None:
     assert "**19.05%**" in tasks["xbrl:yoy:AAA:2024-12-31"].expected  # 250 / 210 - 1, as the 2024 10-K shows
 
 
+def _two_figures(tags: dict[str, tuple[float | None, float]]) -> dict[str, str]:
+    """The keys for a company that files its sales under several names, each with (year before, year) in millions."""
+    store = CorpusStore()
+    y23, y24 = ("2023-01-01", "2023-12-31"), ("2024-01-01", "2024-12-31")
+    facts = {}
+    for tag, (before, now) in tags.items():
+        years = [_fy(*y24, now * 1e6, "2025-02-01", "T-25")]
+        if before is not None:
+            years.append(_fy(*y23, before * 1e6, "2025-02-01", "T-25"))
+        facts[tag] = {"label": tag, "units": {"USD": years}}
+    facts["NetIncomeLoss"] = {"label": "", "units": {"USD": [_fy(*y24, 281.6e6, "2025-02-01", "T-25")]}}
+    store.add_facts("8", "TWO", {"facts": {"us-gaap": facts}})
+    return {t.qtype: t.expected for t in generate(store, ["TWO"], AS_OF)}
+
+
+def test_total_revenue_is_the_whole_and_not_a_part_of_it() -> None:
+    """Many companies file two figures: total revenue, and the part that comes from contracts with customers."""
+    contracts, total = "RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues"
+    keys = _two_figures({contracts: (1384, 1404), total: (1397, 1408)})  # Wyndham, 2024
+    assert "**$1.41 billion**" in keys["xbrl-lookup"] and "XBRL Revenues" in keys["xbrl-lookup"]
+    assert "**0.79%**" in keys["xbrl-yoy"]
+    assert "**20.00%**" in keys["xbrl-margin"]
+    keys = _two_figures({contracts: (20094.2, 19857.2), total: (1957.4, 2037.8)})  # General Mills: the reverse
+    assert "**-1.18%**" in keys["xbrl-yoy"]
+    keys = _two_figures({contracts: (37218, 38825), "RevenuesNetOfInterestExpense": (60515, 65949)})  # American Express
+    assert "**8.98%**" in keys["xbrl-yoy"] and "**$65.95 billion**" in keys["xbrl-lookup"]
+    keys = _two_figures({contracts: (4220, 4656), "RegulatedAndUnregulatedOperatingRevenue": (4234, 4684)})  # a utility
+    assert "**10.63%**" in keys["xbrl-yoy"]
+
+
+def test_a_figure_with_no_year_before_it_loses_to_one_that_has_it() -> None:
+    keys = _two_figures({"RevenueFromContractWithCustomerExcludingAssessedTax": (2.1, 11.1), "Revenues": (None, 1235)})
+    assert "**$11.1 million**" in keys["xbrl-lookup"]  # IonQ, 2022: the other figure is a slip in the filing
+
+
 def test_split_by_company_keeps_companies_apart() -> None:
     tasks = generate(_store(), ["AAA", "BBB", "CCC", "DDD"], AS_OF)
     train, test = split_by_company(tasks, test_share=0.5, seed=0)

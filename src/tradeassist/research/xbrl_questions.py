@@ -7,8 +7,14 @@ the prior-year comparative printed in the latest annual report, restated if it c
 the number an analyst reading the filing would use. Key results are bolded, as in the public reference
 answers, so `grade.numeric_match` grades them.
 
-Revenue is reported under different tags across companies and years; per company the generator uses the
-one tag with the most recent annual value, and never mixes tags across periods.
+Revenue is filed under different names across companies and years, and some companies file two figures for
+one year: total revenue, and the part of it that comes from contracts with customers. The questions ask for
+the total (`_revenue`), and never mix names across periods.
+
+Until December 24, 2026 the generator took the first name it knew. That gave a wrong key to 4 of the 100
+questions of this kind in the exam of the experiments. It came to light because every strong version "failed"
+the same four with the same answers; day 11 of the tutorial tells how. The questions drawn are still the same
+ones. The saved runs were marked with the old keys.
 """
 
 from __future__ import annotations
@@ -26,6 +32,8 @@ REVENUE = (
     "SalesRevenueNet",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
 )
+# the total under the name that its own industry uses: card companies and banks, and utilities
+OTHER_TOTALS = ("RevenuesNetOfInterestExpense", "RegulatedAndUnregulatedOperatingRevenue")
 NET_INCOME = ("NetIncomeLoss", "ProfitLoss")
 FAMILIES = ("lookup", "yoy", "margin", "ratio", "compare")
 
@@ -70,8 +78,21 @@ def _growth(values: list[Fact]) -> float | None:
     return (values[0].value / values[1].value - 1) * 100
 
 
+def _revenue(store: CorpusStore, ticker: str, as_of: date) -> tuple[str, list[Fact]] | None:
+    """Total revenue under its name, newest year first. Of two figures for the same year the larger is the total. One with
+    no year before it loses to one that has it: where that happened, it was a slip in the filing."""
+    found = _annual(store, ticker, REVENUE, as_of)
+    if found is None:
+        return None
+    end = found[1][0].end
+    names = (*REVENUE, *OTHER_TOTALS)
+    series = [(n, store.series(ticker, n, annual=True, as_of=as_of, first_reported=False, limit=4)) for n in names]
+    same_year = [(name, values) for name, values in series if values and values[0].end == end]
+    return max(same_year, key=lambda x: (_growth(x[1]) is not None, x[1][0].value))
+
+
 def _company(store: CorpusStore, ticker: str, as_of: date, families: Sequence[str]) -> list[ResearchTask]:
-    revenue = _annual(store, ticker, REVENUE, as_of)
+    revenue = _revenue(store, ticker, as_of)
     if revenue is None:
         return []
     tag, values = revenue
@@ -148,7 +169,7 @@ def generate(
     if "compare" in families:
         growth: dict[str, float] = {}
         for ticker in tickers:
-            revenue = _annual(store, ticker, REVENUE, as_of)
+            revenue = _revenue(store, ticker, as_of)
             g = _growth(revenue[1]) if revenue else None
             if g is not None:
                 growth[ticker] = g

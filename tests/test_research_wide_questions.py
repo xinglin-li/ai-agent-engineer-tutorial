@@ -14,6 +14,7 @@ from tradeassist.research.wide_questions import (
     measures,
     with_truth,
 )
+from tradeassist.research.xbrl_questions import OTHER_TOTALS
 
 AS_OF = date(2025, 6, 30)
 TAG = "RevenueFromContractWithCustomerExcludingAssessedTax"
@@ -168,10 +169,12 @@ def test_a_store_with_only_the_needed_figures_gives_the_same_questions() -> None
     assert steps == [t.truth for t in generate_steps(full, TICKERS, AS_OF, n=6, seed=0)]
 
 
-def test_the_revenue_of_a_card_company_is_its_total_after_interest_and_not_the_part_from_contracts() -> None:
-    """American Express files 37 billion from contracts with customers for 2023. Its total is 61 billion."""
+@pytest.mark.parametrize("name", OTHER_TOTALS)
+def test_the_revenue_is_the_total_and_not_the_part_from_contracts(name: str) -> None:
+    """American Express files 37 billion from contracts with customers for 2023. Its total is 61 billion, under a name of its
+    own. So does American Water Works, a utility: 4,656 million for 2024, and 4,684 in all."""
     total = [_year(2021 + k, v) for k, v in enumerate([200e6, 220e6, 240e6, 300e6])]
-    store = _store({"AAA": {"RevenuesNetOfInterestExpense": total}})
+    store = _store({"AAA": {name: total}})
     for facts in (store, figures_only(store)):
         found = measures(facts, "AAA", AS_OF)
         assert found["growth"] == pytest.approx(25.0)
