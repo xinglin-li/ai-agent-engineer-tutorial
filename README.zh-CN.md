@@ -1,6 +1,6 @@
 # 当 AI Agent 工程师的第一个月
 
-[English](README.md) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [面试问题](docs/stories.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
+[English](README.md) &nbsp;·&nbsp; [**网页版**](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [面试问题](docs/stories.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
@@ -29,11 +29,11 @@
 
 ## 开始
 
-**只想读。** 就在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
+**看网页版：** [xinglin-li.github.io/ai-agent-engineer-tutorial](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)。什么都不用装，也不用注册。点一下带虚线的词就有解释，还能放大看每一天的数据，翻必背卡片，给学完的日子打勾。
 
-**读得更舒服。** 把文件拿到自己电脑上（`git clone`，或者点绿色的 *Code* 按钮 → *Download ZIP*），双击 `days/index.html`。内容一样，另外还能：点一下带虚线的词就有解释，放大看每一天的数据，翻必背卡片，给学完的日子打勾。什么都不用装。
+[![首页：三条同事的消息、一天怎么过、第一周的日程](docs/images/home.zh-CN.png)](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)
 
-![首页：三条同事的消息、一天怎么过、第一周的日程](docs/images/home.zh-CN.png)
+**也可以就在这里读。** 在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
 
 **自己跑，自己改。** 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
 
@@ -43,7 +43,7 @@ cd ai-agent-engineer-tutorial
 uv run --group days jupyter lab days/01_one_conversation/day01.zh-CN.ipynb
 ```
 
-第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。
+第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。网页版也在这些文件里：想离线看，双击 `days/index.html`。
 
 **在国内下载慢？** 先让 uv 走清华的镜像，再运行上面的命令：
 

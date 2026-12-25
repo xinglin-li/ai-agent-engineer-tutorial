@@ -2,7 +2,7 @@
 
 [English](must-know.md) · 中文
 
-AI agent 工程师张口就该说得出来的 93 件事。每一条都来自你亲眼见过它发生的那一天。能翻面的卡片：`days/cards.html`。
+AI agent 工程师张口就该说得出来的 93 件事。每一条都来自你亲眼见过它发生的那一天。[能翻面的卡片](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html?lang=zh)。
 
 ## 第 1 周 · 产品跑起来
 

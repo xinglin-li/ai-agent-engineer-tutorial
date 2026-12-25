@@ -1,6 +1,6 @@
 # The experiments
 
-[中文](README.zh-CN.md) · [The tutorial](../README.md)
+[中文](README.zh-CN.md) · [As web pages](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html) · [The tutorial](../README.md)
 
 The results you work with on the days were not made up. They come from these experiments: real models, real company reports, a rented graphics card. Each asks one question. All are saved with their results, so you can read them without running anything.
 

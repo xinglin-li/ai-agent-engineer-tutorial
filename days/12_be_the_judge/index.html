@@ -160,12 +160,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 [True, 1, 1, 2, False]</pre><table><thead><tr><th></th><th>warning sign</th><th>runs</th><th>wrong</th></tr></thead><tbody><tr><td></td><td>never submitted</td><td>288</td><td>100%</td></tr><tr><td></td><td>the same call three times</td><td>167</td><td>98%</td></tr><tr><td></td><td>three nearly empty results</td><td>130</td><td>88%</td></tr><tr><td></td><td>15 steps or more</td><td>329</td><td>95%</td></tr><tr><td><span class="dot look"></span></td><td>no warning at all</td><td>214</td><td>54%</td></tr></tbody></table></div></div><p>The signs work: nearly every run with one of them is wrong. If you want to collect failures, read those.</p>
 <p>But look at the last line. Among the quiet runs, which look perfectly normal, more than half are wrong too. <strong>Those are the ones a customer would believe.</strong> So split your time: one part for the suspicious, one part drawn at random from the quiet ones.</p>
 <h2>Step 2 · Label fifty answers</h2>
-<p>Open <strong><a href="label.html">label.html</a></strong> in your browser (double-click the file <code>days/12_be_the_judge/label.html</code>). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.</p>
+<p>Open <strong><a href="../12_be_the_judge/label.html">the page for labelling</a></strong>. It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.</p>
 <ul>
 <li>Keys: <strong>1</strong> right, <strong>2</strong> wrong, <strong>3</strong> cannot tell. Your progress is saved in the browser.</li>
 <li>One rule: <em>right</em> means that the final value <strong>and</strong> the conclusion are right. Rounding does not matter.</li>
 <li>Write a few words when you choose “wrong”. You will need them.</li>
-<li>At the end press “save labels.json” and put the file into the same folder. (The notebook also looks in your Downloads.)</li>
+<li>At the end press “save labels.json”. The file goes to your Downloads, and the notebook finds it there. If your browser saves elsewhere, put it into the folder <code>days/12_be_the_judge</code>. In Google Colab, click the folder icon on the left and drop the file there.</li>
 </ul>
 <p>Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.</p>
 <p>Step 1 was about finding mistakes. This time we want to check the judge, so the fifty were drawn in another way. They are a <span class="word" role="button" tabindex="0" data-w="stratified">stratified sample</span>: about the same number from each of four groups, so that no group is missed.</p>
@@ -188,7 +188,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="n">mine</span> <span class="o">=</span> <span class="kc">None</span>                                                 <span class="c1"># your own labels, if there are any</span>
-<span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"labels.json"</span><span class="p">),</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Downloads"</span> <span class="o">/</span> <span class="s2">"labels.json"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"labels.json"</span><span class="p">),</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Downloads"</span> <span class="o">/</span> <span class="s2">"labels.json"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/content/labels.json"</span><span class="p">)):</span>
     <span class="k">if</span> <span class="n">place</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">mine</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">place</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
         <span class="k">break</span>
@@ -419,7 +419,7 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 </blockquote>
 <p>In an interview, these words answer: <strong>“Can you trust a model that grades another model?”</strong> (<a href="../stories.html">all questions</a>)</p>
 <h2>Know by heart</h2>
-<p>Cover the answer, say it aloud, then open it. All cards of all days are in <a href="../cards.html">cards.html</a>.</p>
+<p>Cover the answer, say it aloud, then open it. <a href="../cards.html">All cards of all days</a>, to turn over one by one.</p>
 <details><summary><b>What is an LLM judge, and what is it bad at?</b></summary>
 
 <p>A model that grades another model's answers. Cheap and tireless, but it likes long answers and its own style, and it makes mistakes in one direction. So compare it with people first.</p>
@@ -565,12 +565,12 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 [True, 1, 1, 2, False]</pre><table><thead><tr><th></th><th>警报</th><th>次数</th><th>其中答错</th></tr></thead><tbody><tr><td></td><td>没交答案</td><td>288</td><td>100%</td></tr><tr><td></td><td>同一个调用发了三次</td><td>167</td><td>98%</td></tr><tr><td></td><td>三次几乎是空的结果</td><td>130</td><td>88%</td></tr><tr><td></td><td>走了 15 步以上</td><td>329</td><td>95%</td></tr><tr><td><span class="dot look"></span></td><td>什么警报都没有</td><td>214</td><td>54%</td></tr></tbody></table></div></div><p>警报很管用：带着警报的，几乎都是错的。想收集失败的例子，就读它们。</p>
 <p>可是看最后一行。那些看上去一切正常的，也有一半以上是错的。<strong>客户会相信的，正是这些。</strong> 所以时间要分两份：一份给可疑的，一份从安静的里面随机抽。</p>
 <h2>第 2 步 · 标 50 条</h2>
-<p>用浏览器打开 <strong><a href="label.html">label.html</a></strong>（文件在 <code>days/12_be_the_judge/label.html</code>，双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。</p>
+<p>打开 <strong><a href="../12_be_the_judge/label.html">标注页面</a></strong>，上面有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。</p>
 <ul>
 <li>按键：<strong>1</strong> 对，<strong>2</strong> 错，<strong>3</strong> 说不准。进度存在浏览器里。</li>
 <li>规则只有一条：最后的数值<strong>和</strong>结论都对，才算对。四舍五入的差别不管。</li>
 <li>判“错”的时候写几个字，后面要用。</li>
-<li>标完点“保存 labels.json”，把文件也放进同一个文件夹。（notebook 也会去“下载”文件夹里找。）</li>
+<li>标完点“保存 labels.json”。文件会存进“下载”文件夹，notebook 会去那里找。要是你的浏览器存到了别处，就把它放进 <code>days/12_be_the_judge</code> 文件夹。在 Google Colab 里，点左边的文件夹图标，把文件拖进去。</li>
 </ul>
 <p>50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。</p>
 <p>第 1 步是为了找错。这一次是要查评委，所以这 50 条用的是另一种抽法，叫<span class="word" role="button" tabindex="0" data-w="stratified">分层抽样</span>：四堆里各抽差不多的数量，免得哪一堆漏掉。</p>
@@ -592,7 +592,7 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="n">mine</span> <span class="o">=</span> <span class="kc">None</span>                                                 <span class="c1"># 你自己的标签，有的话</span>
-<span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"labels.json"</span><span class="p">),</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Downloads"</span> <span class="o">/</span> <span class="s2">"labels.json"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">place</span> <span class="ow">in</span> <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"labels.json"</span><span class="p">),</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Downloads"</span> <span class="o">/</span> <span class="s2">"labels.json"</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/content/labels.json"</span><span class="p">)):</span>
     <span class="k">if</span> <span class="n">place</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
         <span class="n">mine</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">place</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
         <span class="k">break</span>
@@ -819,7 +819,7 @@ L47 - Calculate the ratio of 'For' votes to 'Against' votes for the advisory app
 </blockquote>
 <p>面试里问到 <strong>“让一个模型给另一个模型打分，信得过吗？”</strong>，讲的就是这一段。（<a href="../stories.html">全部问题</a>）</p>
 <h2>必背</h2>
-<p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
+<p>先别点开，自己说一遍，再看答案。<a href="../cards.html">二十天的卡片都在这里</a>，可以一张张翻。</p>
 <details><summary><b>什么是大模型评委？它有什么毛病？</b></summary>
 
 <p>用一个模型给另一个模型的回答打分。便宜，不会累；可是偏爱长回答、偏爱自己的风格，而且错得有偏向。所以先和人比一比。</p>

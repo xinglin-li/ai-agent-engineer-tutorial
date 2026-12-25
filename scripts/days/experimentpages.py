@@ -9,7 +9,7 @@ import nbformat
 
 import daypages
 from experiments import EXPERIMENTS, GROUPS, Experiment
-from kit import DAYS, LANGS, REPO, ROOT, Day, file_name, mark
+from kit import DAYS, LANGS, REPO, ROOT, Day, file_name, mark, site
 from pagekit import bi, shell
 
 INTRO = (
@@ -53,7 +53,10 @@ def readme(days: Sequence[Day], lang: str) -> str:
     """notebooks/README.md and README.zh-CN.md."""
     i = LANGS.index(lang)
     out = [
-        ("# The experiments\n\n[中文](README.zh-CN.md) · [The tutorial](../README.md)\n", "# 大实验\n\n[English](README.md) · [教程首页](../README.zh-CN.md)\n")[i],
+        (
+            f"# The experiments\n\n[中文](README.zh-CN.md) · [As web pages]({site('experiments.html', 'en')}) · [The tutorial](../README.md)\n",
+            f"# 大实验\n\n[English](README.md) · [网页版]({site('experiments.html', 'zh')}) · [教程首页](../README.zh-CN.md)\n",
+        )[i],
         INTRO[i] + "\n",
         (
             "**You do not need any of this for the 20 days.** Read an experiment when you want to know where a number came from, or run one when you have a graphics card and an evening.\n",

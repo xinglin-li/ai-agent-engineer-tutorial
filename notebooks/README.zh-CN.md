@@ -1,6 +1,6 @@
 # 大实验
 
-[English](README.md) · [教程首页](../README.zh-CN.md)
+[English](README.md) · [网页版](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html?lang=zh) · [教程首页](../README.zh-CN.md)
 
 每一天用到的结果都不是编的，它们来自下面这些实验：真模型、真财报、租来的显卡。每个实验只问一个问题。结果都存在里面了，不用运行就能读。
 

@@ -2,7 +2,7 @@
 
 English · [中文](must-know.zh-CN.md)
 
-93 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
+93 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. [As flip cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html).
 
 ## Week 1 · The product works
 

@@ -2,7 +2,7 @@
 
 English · [中文](glossary.zh-CN.md)
 
-Every technical word used in the tutorial: 125 terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.
+Every technical word used in the tutorial: 125 terms in plain language, each with an example from this project. [As a page you can search](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/glossary.html).
 
 [The product](#product) · [Models and how they run](#models) · [Finding documents](#finding) · [Checking answers](#checking) · [Safety and privacy](#safety) · [Measuring and comparing](#measuring) · [Training a model](#training) · [Running a service](#running) · [Finance and filings](#finance)
 

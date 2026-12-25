@@ -51,6 +51,6 @@ def label_page(day: Day) -> None:
         f'<div class="bar1"><b id="id"></b><button class="r" data-v="right"><span class="dot good"></span>1 · {bi("right", "对")}</button><button class="f" data-v="wrong"><span class="dot bad"></span>2 · {bi("wrong", "错")}</button><button class="u" data-v="unsure"><span class="dot look"></span>3 · {bi("cannot tell", "拿不准")}</button>'
         f'<span id="n"></span><span class="space" style="flex:1"></span><button id="back" aria-label="back">←</button><button id="next" aria-label="next">→</button><button id="save">{bi("save labels.json", "保存 labels.json")}</button></div>'
         f'<div class="dots" style="margin:12px 0"></div>{cards}<h3>{bi("why? (one line, for yourself)", "为什么？（一句话，写给自己）")}</h3><textarea id="why"></textarea>'
-        f"<p>{bi('Keys: 1, 2, 3 to judge, arrow keys to move. Your labels stay in this browser until you save them; put the saved file into the folder of this day.', '按键：1、2、3 判对错，左右方向键翻页。标签留在这个浏览器里，直到你点保存；存下来的文件放进这一天的文件夹。')}</p>{SCRIPT}"
+        f"<p>{bi('Keys: 1, 2, 3 to judge, arrow keys to move. Your labels stay in this browser. The notebook looks for the saved file in your Downloads.', '按键：1、2、3 判对错，左右方向键翻页。标签留在这个浏览器里。存下来的文件，notebook 会去“下载”文件夹里找。')}</p>{SCRIPT}"
     )
     shell(day.folder / "label.html", ("50 answers for you to judge", "50 个回答，由你来判"), body, f'<a href="index.html">{bi(f"Day {day.number}", f"第 {day.number} 天")}</a>')

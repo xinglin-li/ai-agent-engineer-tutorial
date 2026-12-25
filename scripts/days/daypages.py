@@ -18,7 +18,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
-from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, STORIES, WEEKS, Day, file_name, folder_name, link_terms, refs, story
+from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, SITE, STORIES, WEEKS, Day, file_name, folder_name, link_terms, refs, story
 from pagekit import ABOUT, bi, esc, shared, shell
 
 SOURCE = f"https://github.com/xinglin-li/{REPO}/blob/main/"
@@ -46,7 +46,9 @@ f.onclick=()=>{{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.da
 
 
 def _target(url: str) -> str:
-    """Where a link of a notebook leads on the web pages."""
+    """Where a link of a notebook leads on the web pages. A page that stands beside them needs no network."""
+    if url.startswith(f"{SITE}/days/"):
+        return "../" + url.removeprefix(f"{SITE}/days/").partition("?")[0]
     if m := re.fullmatch(r"\.\./\.\./docs/glossary(?:\.zh-CN)?\.md(#[\w-]+)?", url):
         return "../glossary.html" + (m[1] or "")
     if re.fullmatch(r"\.\./\.\./docs/python(?:\.zh-CN)?\.md", url):

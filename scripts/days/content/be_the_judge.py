@@ -98,12 +98,12 @@ But look at the last line. Among the quiet runs, which look perfectly normal, mo
 
 ## Step 2 · Label fifty answers
 
-Open **[label.html](label.html)** in your browser (double-click the file `days/12_be_the_judge/label.html`). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.
+Open **[the page for labelling](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/label.html)**. It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.
 
 - Keys: **1** right, **2** wrong, **3** cannot tell. Your progress is saved in the browser.
 - One rule: *right* means that the final value **and** the conclusion are right. Rounding does not matter.
 - Write a few words when you choose “wrong”. You will need them.
-- At the end press “save labels.json” and put the file into the same folder. (The notebook also looks in your Downloads.)
+- At the end press “save labels.json”. The file goes to your Downloads, and the notebook finds it there. If your browser saves elsewhere, put it into the folder `days/12_be_the_judge`. In Google Colab, click the folder icon on the left and drop the file there.
 
 Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.
 
@@ -116,12 +116,12 @@ Step 1 was about finding mistakes. This time we want to check the judge, so the 
 
 ## 第 2 步 · 标 50 条
 
-用浏览器打开 **[label.html](label.html)**（文件在 `days/12_be_the_judge/label.html`，双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。
+打开**[标注页面](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/label.html?lang=zh)**，上面有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。
 
 - 按键：**1** 对，**2** 错，**3** 说不准。进度存在浏览器里。
 - 规则只有一条：最后的数值**和**结论都对，才算对。四舍五入的差别不管。
 - 判“错”的时候写几个字，后面要用。
-- 标完点“保存 labels.json”，把文件也放进同一个文件夹。（notebook 也会去“下载”文件夹里找。）
+- 标完点“保存 labels.json”。文件会存进“下载”文件夹，notebook 会去那里找。要是你的浏览器存到了别处，就把它放进 `days/12_be_the_judge` 文件夹。在 Google Colab 里，点左边的文件夹图标，把文件拖进去。
 
 50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。
 
@@ -157,7 +157,7 @@ import json
 from pathlib import Path
 
 mine = None                                                 # «your own labels, if there are any|你自己的标签，有的话»
-for place in (Path("labels.json"), Path.home() / "Downloads" / "labels.json"):
+for place in (Path("labels.json"), Path.home() / "Downloads" / "labels.json", Path("/content/labels.json")):
     if place.exists():
         mine = json.loads(place.read_text(encoding="utf-8"))
         break

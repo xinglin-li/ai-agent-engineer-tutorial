@@ -2,7 +2,7 @@
 
 [English](glossary.md) · 中文
 
-教程里用到的每个技术词，一共 125 个，用大白话解释，各配一个这个项目里的例子。能搜索的网页版：`days/glossary.html`。
+教程里用到的每个技术词，一共 125 个，用大白话解释，各配一个这个项目里的例子。[能搜索的网页版](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/glossary.html?lang=zh)。
 
 [产品本身](#product) · [模型，和模型怎么跑](#models) · [找资料](#finding) · [核对答案](#checking) · [安全和隐私](#safety) · [衡量和比较](#measuring) · [训练模型](#training) · [线上运行](#running) · [金融和财报](#finance)
 

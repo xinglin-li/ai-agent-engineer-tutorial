@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from glossary import GROUPS, TERMS
-from kit import DAYS, Day, Pair, folder_name, refs
+from kit import DAYS, SITE, Day, Pair, folder_name, refs
 
 ACCENT = {"good": "#2e8b57", "bad": "#cf4437", "look": "#dfae0a", "other": "#2f7bd0", "": "#8fa3bb"}  # edges, dots, bars
 SMALL = {"good": "#c3dccb", "bad": "#d8685a", "look": "#ecc24a", "other": "#6f9fd8", "": "#e3e7ed"}  # squares: the normal case is pale, so that the exceptions stand out
@@ -296,7 +296,6 @@ def readable(text: str, box: bool = True) -> Html:
 Section = tuple[Pair, Pair, Html]
 
 
-SITE = "https://xinglin-li.github.io/ai-agent-engineer-tutorial"
 ABOUT = "A tutorial that simulates the job of an AI agent engineer: 20 workdays with real data, real code and real models. No graphics card, no API key."
 ICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E"

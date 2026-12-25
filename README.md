@@ -1,6 +1,6 @@
 # Your first month as an AI agent engineer
 
-[中文版](README.zh-CN.md) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Interview questions](docs/stories.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
+[中文版](README.zh-CN.md) &nbsp;·&nbsp; [**Read it as a website**](https://xinglin-li.github.io/ai-agent-engineer-tutorial/) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Interview questions](docs/stories.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
@@ -29,11 +29,11 @@ The average hardly moved, so the new version was about to go live. For this cust
 
 ## Start
 
-**Just read.** Open [day 1](days/01_one_conversation/day01.ipynb) right here on GitHub. Every notebook is saved with its results, so you see what the code does without running it.
+**Read it as a website:** [xinglin-li.github.io/ai-agent-engineer-tutorial](https://xinglin-li.github.io/ai-agent-engineer-tutorial/). Nothing to install, no account. Click a dotted word and it is explained, see each day's data up close, flip the cards, and tick off your days.
 
-**The nicer way to read.** Get the files (`git clone`, or the green *Code* button → *Download ZIP*) and double-click `days/index.html`. Same content, plus: click any dotted word and it is explained, see each day's data up close, flip the cards, and tick off your days. Nothing has to be installed.
+[![The start page: three messages from colleagues, how a day goes, and the first week](docs/images/home.png)](https://xinglin-li.github.io/ai-agent-engineer-tutorial/)
 
-![The start page: three messages from colleagues, how a day goes, and the first week](docs/images/home.png)
+**Or read it right here.** Open [day 1](days/01_one_conversation/day01.ipynb) on GitHub. Every notebook is saved with its results, so you see what the code does without running it.
 
 **Run and change it.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the right Python and all packages for you. Then:
 
@@ -43,7 +43,7 @@ cd ai-agent-engineer-tutorial
 uv run --group days jupyter lab days/01_one_conversation/day01.ipynb
 ```
 
-The first start takes a few minutes. Your browser opens day 1; **Shift + Enter** runs a cell and goes to the next one. Each day also has a link to open it in Google Colab, where nothing has to be installed at all.
+The first start takes a few minutes. Your browser opens day 1; **Shift + Enter** runs a cell and goes to the next one. Each day also has a link to open it in Google Colab, where nothing has to be installed at all. The website is among the files too: to read without a network, double-click `days/index.html`.
 
 ## The month
 

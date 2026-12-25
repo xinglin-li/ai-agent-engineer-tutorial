@@ -1,8 +1,8 @@
 # The sample files of the days · 每天用到的数据样本
 
-Small pieces of the real runs, cut by [`scripts/days/make_samples.py`](../../scripts/days/make_samples.py). `.json` holds one object, `.jsonl` one record per line, `.gz` means compressed. In a notebook, `load("real_trace.json")` opens any of them. You can also look at them without code: each day has a page `data.html`.
+Small pieces of the real runs, cut by [`scripts/days/make_samples.py`](../../scripts/days/make_samples.py). `.json` holds one object, `.jsonl` one record per line, `.gz` means compressed. In a notebook, `load("real_trace.json")` opens any of them. You can also look at them without code: each day has a page that shows its data up close, such as [the one of day 17](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/data.html).
 
-这些小文件是从真实的运行记录里剪下来的，剪的脚本是 [`scripts/days/make_samples.py`](../../scripts/days/make_samples.py)。`.json` 是一个对象，`.jsonl` 一行一条记录，`.gz` 是压缩过的。在 notebook 里用 `load("real_trace.json")` 就能打开。不想写代码也能看：每一天都有一页 `data.html`。
+这些小文件是从真实的运行记录里剪下来的，剪的脚本是 [`scripts/days/make_samples.py`](../../scripts/days/make_samples.py)。`.json` 是一个对象，`.jsonl` 一行一条记录，`.gz` 是压缩过的。在 notebook 里用 `load("real_trace.json")` 就能打开。不想写代码也能看：每一天都有一页把数据摊开来讲，比如[第 17 天的](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/data.html?lang=zh)。
 
 | File | What is inside | Day | Comes from |
 |---|---|---|---|

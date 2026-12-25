@@ -36,6 +36,7 @@ Pair = tuple[str, str]
 ROOT = Path(__file__).resolve().parents[2]
 DAYS = ROOT / "days"
 REPO = "ai-agent-engineer-tutorial"
+SITE = f"https://xinglin-li.github.io/{REPO}"
 LANGS = ("en", "zh")
 LOCAL_PATH = re.compile(r"[A-Za-z]:\\\\?(?:Users|AI Agent)|/(?:home|Users)/\w+|AppData")
 
@@ -327,6 +328,11 @@ if "google.colab" in sys.modules:
 """
 
 
+def site(page: str, lang: str) -> str:
+    """The address of a web page. GitHub would show the file itself as source code."""
+    return f"{SITE}/days/{page}" + ("" if lang == "en" else "?lang=zh")
+
+
 def inbox(day: Day, lang: str) -> str:
     i = LANGS.index(lang)
     out = [("## Your inbox this morning", "## 早上收到的消息")[i]]
@@ -337,8 +343,8 @@ def inbox(day: Day, lang: str) -> str:
 def cards(day: Day, lang: str) -> str:
     i = LANGS.index(lang)
     head = (
-        "## Know by heart\n\nCover the answer, say it aloud, then open it. All cards of all days are in [cards.html](../cards.html).",
-        "## 必背\n\n先别点开，自己说一遍，再看答案。二十天的卡片都在 [cards.html](../cards.html)。",
+        f"## Know by heart\n\nCover the answer, say it aloud, then open it. [All cards of all days]({site('cards.html', 'en')}), to turn over one by one.",
+        f"## 必背\n\n先别点开，自己说一遍，再看答案。[二十天的卡片都在这里]({site('cards.html', 'zh')})，可以一张张翻。",
     )[i]
     return "\n\n".join([head, *[f"<details><summary><b>{c.question[i]}</b></summary>\n\n{c.answer[i].strip()}\n\n</details>" for c in day.cards]])
 
@@ -354,12 +360,13 @@ def words_table(keys: list[str], lang: str) -> str:
 def _top(day: Day, lang: str) -> str:
     i, other = LANGS.index(lang), ("zh", "en")[LANGS.index(lang)]
     badge = f"[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/xinglin-li/{REPO}/blob/main/days/{folder_name(day.slug)}/{file_name(day.slug, lang)})"
-    week = WEEKS[day.week - 1][0][i]
+    week, here = WEEKS[day.week - 1][0][i], folder_name(day.slug)
+    page, data = site(f"{here}/index.html", lang), site(f"{here}/data.html", lang)
     if lang == "en":
-        links = f"[中文版]({file_name(day.slug, other)}) · [as a web page](index.html) · [the data up close](data.html) · [glossary](../../docs/glossary.md) &nbsp; {badge}"
+        links = f"[中文版]({file_name(day.slug, other)}) · [as a web page]({page}) · [the data up close]({data}) · [glossary](../../docs/glossary.md) &nbsp; {badge}"
         facts = f"| Week {day.week} | Time | You need | Real or invented? |\n|---|---|---|---|\n| {week} | about {day.minutes} minutes | {day.needs[0]} | {day.real[0]} |"
         return f"# Day {day.number} · {day.title[0]}\n\n{links}\n\n**{day.goal[0]}**\n\n{facts}"
-    links = f"[English]({file_name(day.slug, other)}) · [网页版](index.html) · [用网页看数据](data.html) · [名词表](../../docs/glossary.zh-CN.md) &nbsp; {badge}"
+    links = f"[English]({file_name(day.slug, other)}) · [网页版]({page}) · [用网页看数据]({data}) · [名词表](../../docs/glossary.zh-CN.md) &nbsp; {badge}"
     facts = f"| 第 {day.week} 周 | 时间 | 需要什么 | 哪些是真的 |\n|---|---|---|---|\n| {week} | 约 {day.minutes} 分钟 | {day.needs[1]} | {day.real[1]} |"
     return f"# 第 {day.number} 天 · {day.title[1]}\n\n{links}\n\n**{day.goal[1]}**\n\n{facts}"
 
@@ -522,8 +529,8 @@ def glossary_markdown(lang: str) -> str:
         ("# Glossary", "# 名词表")[i],
         ("English · [中文](glossary.zh-CN.md)", "[English](glossary.md) · 中文")[i],
         (
-            f"Every technical word used in the tutorial: {len(TERMS)} terms in plain language, each with an example from this project. As a page you can search: `days/glossary.html`.",
-            f"教程里用到的每个技术词，一共 {len(TERMS)} 个，用大白话解释，各配一个这个项目里的例子。能搜索的网页版：`days/glossary.html`。",
+            f"Every technical word used in the tutorial: {len(TERMS)} terms in plain language, each with an example from this project. [As a page you can search]({site('glossary.html', 'en')}).",
+            f"教程里用到的每个技术词，一共 {len(TERMS)} 个，用大白话解释，各配一个这个项目里的例子。[能搜索的网页版]({site('glossary.html', 'zh')})。",
         )[i],
         " · ".join(f"[{name[i]}](#{key})" for key, name in GROUPS.items()),
     ]
@@ -587,8 +594,8 @@ def cards_markdown(all_days: list[Day], lang: str) -> str:
         ("# Know by heart", "# 必背")[i],
         ("English · [中文](must-know.zh-CN.md)", "[English](must-know.md) · 中文")[i],
         (
-            f"{total} things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.",
-            f"AI agent 工程师张口就该说得出来的 {total} 件事。每一条都来自你亲眼见过它发生的那一天。能翻面的卡片：`days/cards.html`。",
+            f"{total} things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. [As flip cards]({site('cards.html', 'en')}).",
+            f"AI agent 工程师张口就该说得出来的 {total} 件事。每一条都来自你亲眼见过它发生的那一天。[能翻面的卡片]({site('cards.html', 'zh')})。",
         )[i],
     ]
     for week, (name, _, slugs) in enumerate(WEEKS, 1):

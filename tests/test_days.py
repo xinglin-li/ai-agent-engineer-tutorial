@@ -263,6 +263,29 @@ def test_every_link_leads_somewhere() -> None:
     assert broken == []
 
 
+def test_a_link_to_a_web_page_leads_to_the_website() -> None:
+    """GitHub shows an .html file as source code. Who should see a page needs its address on the website, in the language they read."""
+    wrong = []
+    for path, text in _markdown_files():
+        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        for url in re.findall(r"\]\(([^)\s]+)\)", text):
+            page = url.partition("#")[0].partition("?")[0]
+            if page.startswith(kit.SITE):
+                there = ROOT / page.removeprefix(kit.SITE).strip("/")
+                if not (there / "index.html" if there.is_dir() else there).is_file():
+                    wrong.append(f"{path.relative_to(ROOT)}: {url} (no such page)")
+                if ".zh-CN." in path.name and "?lang=zh" not in url:
+                    wrong.append(f"{path.relative_to(ROOT)}: {url} (opens in English)")
+            elif page.endswith(".html") and not page.startswith("http"):
+                wrong.append(f"{path.relative_to(ROOT)}: {url} (GitHub shows its source)")
+    assert wrong == []
+
+
+def test_the_web_pages_also_work_from_a_folder_on_disk() -> None:
+    for path in (ROOT / "days").rglob("*.html"):
+        assert f'href="{kit.SITE}' not in path.read_text(encoding="utf-8").split("</head>")[1], path.relative_to(ROOT)
+
+
 def test_a_formula_is_shown_and_not_its_source() -> None:
     daypages = importlib.import_module("daypages")
     shown = daypages.formulas("Together:\n\n$$\\sum_{\\text{all of them}} \\frac{31}{95} \\times p_e = 48\\%$$\n\nIt costs $5.")
