@@ -209,3 +209,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 ## 许可
 
 代码用 [MIT 许可](LICENSE)。数据样本里有几份公开数据集的片段，它们有各自的许可，其中一份只允许非商业用途：见 [days/data](days/data/README.md#licenses)。没有任何一条记录来自真实客户，这里的内容也都不是投资建议。
+
+## 作者
+
+Xinglin Li（[GitHub](https://github.com/xinglin-li) · [领英](https://www.linkedin.com/in/xinglin-li) · [xinglin789@outlook.com](mailto:xinglin789@outlook.com)）。有问题、想聊聊、想合作，都欢迎写信。

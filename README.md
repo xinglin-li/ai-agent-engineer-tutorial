@@ -198,3 +198,7 @@ Found a mistake, or a sentence that you had to read twice? [Tell us](CONTRIBUTIN
 ## Licenses
 
 The code is under the [MIT license](LICENSE). The data samples contain pieces of public data sets with licenses of their own, one of them for non-commercial use only: see [days/data](days/data/README.md#licenses). No record comes from a real customer, and nothing here is investment advice.
+
+## Author
+
+Xinglin Li ([GitHub](https://github.com/xinglin-li) · [LinkedIn](https://www.linkedin.com/in/xinglin-li) · [xinglin789@outlook.com](mailto:xinglin789@outlook.com)). Questions, ideas, or something to build together? Write to me.
