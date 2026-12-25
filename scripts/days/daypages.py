@@ -173,8 +173,8 @@ def _output(output: Any) -> str:
     if "text/html" in data:
         text = re.sub(r"<style.*?</style>", "", data["text/html"], flags=re.S)
         text = re.sub(r' (?:style|border|class)="[^"]*"', "", text)
-        for mark, color in DOTS.items():
-            text = text.replace(f"<td>{mark}</td>", f'<td><span class="dot {color}"></span></td>')
+        for circle, color in DOTS.items():
+            text = text.replace(f"<td>{circle}</td>", f'<td><span class="dot {color}"></span></td>')
         return text
     for kind in ("image/png", "image/jpeg"):
         if kind in data:
