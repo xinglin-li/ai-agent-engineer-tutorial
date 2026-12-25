@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from tradeassist.curate import (
+    drafts,
     edit_kind,
     first_turn_row,
     golden_row,
@@ -167,3 +168,46 @@ def test_a_pair_differs_only_in_the_last_step() -> None:
         preference_pair(_line("Sell half of my Apple.", 50, 20, says="Actually, 20.", events=("edited", "confirmed")))
         is None
     )
+
+
+def test_a_draft_is_what_the_tool_wrote_down_not_what_the_model_passed() -> None:
+    """In version 2 the model says "half" and code works out 50. The log holds both; the number of shares is in the tool's answer."""
+    ticket = {
+        "draft_id": "D-0001",
+        "account_id": "ACCT-1",
+        "symbol": "AAPL",
+        "side": "sell",
+        "qty": 50,
+        "status": "draft",
+    }
+    line = {
+        "messages": [
+            {"role": "user", "content": "Sell half of my Apple."},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [{"name": "draft_order", "args": {"symbol": "aapl", "side": "sell", "fraction": 0.5}}],
+            },
+            {
+                "role": "tool",
+                "name": "draft_order",
+                "content": json.dumps(ticket) + "\n50 shares at 200.00; the account holds 101.",
+            },
+        ]
+    }
+    assert drafts(line) == [(1, {"symbol": "AAPL", "side": "sell", "qty": 50})]
+
+
+def test_a_refused_draft_is_none() -> None:
+    line = {
+        "messages": [
+            {"role": "user", "content": "Sell half of my Coke."},
+            {
+                "role": "assistant",
+                "content": "",
+                "tool_calls": [{"name": "draft_order", "args": {"symbol": "KO", "side": "sell", "fraction": 0.5}}],
+            },
+            {"role": "tool", "name": "draft_order", "content": "Error: the account holds no KO"},
+        ]
+    }
+    assert drafts(line) == []

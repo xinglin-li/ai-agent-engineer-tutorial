@@ -42,6 +42,9 @@ PART = {"half": 0.5, "third": 1 / 3, "quarter": 0.25, "two thirds": 2 / 3, "thre
 PARTS = re.compile(r"\b(two thirds|three quarters|half|third|quarter)\b|\b(\d{1,2})\s?%")
 ALL = re.compile(r"\b(all|everything|entire|whole|completely|out of|close|liquidate)\b")
 KEEP = re.compile(r"\b(?:keep|all but|down to|until i have|to)\s+(\d+)\b")
+TARGET = re.compile(
+    r"\b(\d{1,2})\s?% of (?:my|the)(?: whole| entire)? (?:portfolio|account)\b"
+)  # since the second edition
 MONEY = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)|\b(\d[\d,]*)\s(?:dollars|bucks)\b")
 NUMBER = re.compile(r"(?<![\d$.,])\d[\d,]*(?![\d%])")
 
@@ -55,10 +58,13 @@ class Ask:
     fraction: float | None = None  # of the shares held; 1.0 is all of them, and for a purchase as many again
     keep: int | None = None
     dollars: float | None = None
+    target: float | None = None  # the share of the whole account, cash included, that the stock should have afterwards
 
 
-def asked_for(text: str) -> Ask | None:
-    """None when the rules do not know the sentence."""
+def asked_for(text: str, rules: int = 2) -> Ask | None:
+    """None when the rules do not know the sentence.
+
+    `rules=1` is the first edition, from before customers asked for "10% of my portfolio". It took that for ten shares."""
     said = " ".join(DETAILS.sub(" ", text).lower().split())
     symbol = next((s for s, name in STOCK.items() if name.search(said)), None)
     sentences = re.split(r"(?<=[.?!])\s", said)
@@ -67,6 +73,8 @@ def asked_for(text: str) -> Ask | None:
     if symbol is None:
         return None
     about = next(s for s in sentences if STOCK[symbol].search(s))  # not "call me if anything is unclear"
+    if rules >= 2 and (part_of_all := TARGET.search(about)):
+        return Ask("order", None, symbol, target=int(part_of_all[1]) / 100)
     if CONDITION.search(about) and "until i have" not in about:
         return Ask("condition", symbol=symbol)
     rest = STOCK[symbol].sub(" ", said)
@@ -93,6 +101,13 @@ def asked_for(text: str) -> Ask | None:
     return Ask("vague", side, symbol) if VAGUE.search(rest) else None
 
 
+def _missing(ask: Ask, state: dict[str, Any]) -> float:
+    """The dollars between the share that a stock has in the account and the one it should have. Negative: too much is held."""
+    held: dict[str, float] = {row[0]: row[1] * state["prices"][row[0]] for row in state["positions"]}
+    cash: float = state["cash"]
+    return (ask.target or 0.0) * (cash + sum(held.values())) - held.get(str(ask.symbol), 0.0)
+
+
 def shares_meant(ask: Ask, state: dict[str, Any]) -> tuple[int, int] | None:
     """The smallest and the largest number of shares that would be right, given the account at that moment."""
     if ask.kind != "order" or ask.symbol is None:
@@ -101,6 +116,9 @@ def shares_meant(ask: Ask, state: dict[str, Any]) -> tuple[int, int] | None:
         return ask.shares, ask.shares
     held = next((int(row[1]) for row in state["positions"] if row[0] == ask.symbol), 0)
     price = state["prices"][ask.symbol]
+    if ask.target is not None:
+        missing = abs(_missing(ask, state)) / price
+        return math.floor(missing + 1e-9), math.ceil(missing - 1e-9)
     if ask.dollars is not None:
         return int(ask.dollars // price), max(int(ask.dollars // price), round(ask.dollars / price))
     if not held:
@@ -113,10 +131,10 @@ def shares_meant(ask: Ask, state: dict[str, Any]) -> tuple[int, int] | None:
 
 
 def check_draft(
-    text: str, draft: dict[str, Any], state: dict[str, Any]
+    text: str, draft: dict[str, Any], state: dict[str, Any], rules: int = 2
 ) -> Literal["fits", "does not fit", "cannot tell"]:
     """Does the draft say what the customer said?"""
-    ask = asked_for(text)
+    ask = asked_for(text, rules)
     if ask is None:
         return "cannot tell"
     if ask.kind != "order":
@@ -124,7 +142,8 @@ def check_draft(
     meant = shares_meant(ask, state)
     if meant is None:
         return "cannot tell"
-    same = (draft["symbol"], draft["side"]) == (ask.symbol, ask.side)
+    side = ask.side or ("buy" if _missing(ask, state) > 0 else "sell")
+    same = (draft["symbol"], draft["side"]) == (ask.symbol, side)
     return "fits" if same and meant[0] <= draft["qty"] <= meant[1] else "does not fit"
 
 

@@ -34,13 +34,15 @@ class Persona:
     activity: float
 
 
-def make_population(n: int, seed: int) -> tuple[list[Persona], Broker]:
-    """n personas, every fifth at harbor and the rest at northbrook, each with an account holding 1 to 4 symbols."""
+def make_population(n: int, seed: int, first: int = 1) -> tuple[list[Persona], Broker]:
+    """n personas, every fifth at harbor and the rest at northbrook, each with an account holding 1 to 4 symbols.
+
+    They are numbered from `first` on, so that the customers of several groups can stand in one log."""
     rng = random.Random(seed)
     symbols = sorted(QUOTES)
     people: list[Persona] = []
     accounts: dict[str, Account] = {}
-    for i in range(1, n + 1):
+    for i in range(first, first + n):
         tenant = "harbor" if i % 5 == 0 else "northbrook"  # an exact 80/20 mix, not a random one
         risk = cast(Risk, rng.choices(["conservative", "balanced", "aggressive"], weights=[0.3, 0.5, 0.2])[0])
         style = cast(Style, rng.choices(["plain", "terse", "typos"], weights=[0.6, 0.25, 0.15])[0])

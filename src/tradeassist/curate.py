@@ -116,14 +116,40 @@ def without_overlap(texts: Iterable[str], exam: Iterable[str], at: float = 0.7) 
 # ---- What an edit means ----------------------------------------------------------------------------------------------
 
 
+def _ticket(answer: str) -> dict[str, Any] | None:
+    """The draft in a tool's answer, or None when the tool refused."""
+    try:
+        found = json.loads(answer.split("\n")[0])
+    except json.JSONDecodeError:
+        return None
+    return {k: found[k] for k in ("symbol", "side", "qty")} if isinstance(found, dict) and "qty" in found else None
+
+
 def drafts(line: Line) -> list[tuple[int, dict[str, Any]]]:
-    """Every draft the model wrote: (place in the conversation, its arguments)."""
-    return [
-        (n, call["args"])
-        for n, m in enumerate(line["messages"])
-        for call in m.get("tool_calls", [])
-        if call["name"] == "draft_order" and {"symbol", "side", "qty"} <= call["args"].keys()
-    ]
+    """Every draft of the visit: (place of the model's call in the conversation, {symbol, side, qty}).
+
+    The numbers come from the tool's answer. Since version 2 the model only passes on "half", and code works out how many that is.
+    A log without the answers still has what the model passed, which in version 1 is the same."""
+    out = []
+    messages = line["messages"]
+    for n, m in enumerate(messages):
+        if not any(call["name"] == "draft_order" for call in m.get("tool_calls", [])):
+            continue
+        answers = [x for x in messages[n + 1 : n + 1 + len(m["tool_calls"])] if x.get("name") == "draft_order"]
+        for call, answer in zip(
+            [c for c in m["tool_calls"] if c["name"] == "draft_order"], answers or [None], strict=False
+        ):
+            args = call["args"]
+            ticket = _ticket(answer["content"]) if answer else None
+            if (
+                ticket is None
+                and {"symbol", "side", "qty"} <= args.keys()
+                and not (answer and "Error" in answer["content"][:20])
+            ):
+                ticket = _plain({k: args[k] for k in ("symbol", "side", "qty")})
+            if ticket:
+                out.append((n, ticket))
+    return out
 
 
 def edit_kind(line: Line) -> Literal["correction", "change of mind", "cannot tell"] | None:
@@ -222,7 +248,9 @@ def _call(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def repaired_row(line: Line, prompt: str | None = None, tools: Sequence[Any] | None = None) -> dict[str, Any] | None:
-    """A corrected visit as it should have gone: the same steps, and the number that the customer had meant."""
+    """A corrected visit as it should have gone: the same steps, and the number that the customer had meant.
+
+    For version 1 of the tools, where the model passes a number of shares."""
     found = _right_and_wrong(line)
     if found is None:
         return None

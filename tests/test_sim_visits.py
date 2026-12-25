@@ -10,11 +10,12 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from tradeassist.broker import Account, Broker, Position
-from tradeassist.graph import build_graph
+from tradeassist.graph import TradeGraph, build_graph
 from tradeassist.models import ScriptedChatModel
 from tradeassist.sim import visits
+from tradeassist.sim.market import prices_on
 from tradeassist.sim.population import Persona
-from tradeassist.sim.visits import Visit, dashboard_ok, run_panel, run_visit
+from tradeassist.sim.visits import Visit, dashboard_ok, run_customers, run_panel, run_visit
 from tradeassist.sim.wishes import Wish
 
 HALF = Wish("fraction", "fraction-0", "Sell half of my Apple.", "order", side="sell", symbol="AAPL", qtys=(50, 51))
@@ -177,3 +178,56 @@ def test_a_panel_asks_every_version_the_same() -> None:
     assert len({v.line["user_id"] for v in a}) == len(a) == 40
     new = run_panel(careful, seed=7, people=40, day="2026-12-21", version="x", new_wordings=True)
     assert not {v.truth["wording"] for v in new} & {v.truth["wording"] for v in a}
+
+
+def _silent() -> TradeGraph:
+    return build_graph(ScriptedChatModel(responses=[_draft(1), AIMessage("I cannot do that.")]))
+
+
+def test_every_customer_of_every_group_has_a_name_of_their_own() -> None:
+    days = ("2026-12-14", "2026-12-15")
+    one, two = (
+        run_customers(_silent(), seed=s, people=20, days=days, version="x", first=f) for s, f in ((1, 1), (2, 21))
+    )
+    assert not {v.line["user_id"] for v in one} & {v.line["user_id"] for v in two}
+    assert {v.line["user_id"] for v in two} <= {f"u-{n:04d}" for n in range(21, 41)}
+
+
+def test_every_day_has_its_own_prices() -> None:
+    seen = run_customers(_silent(), seed=1, people=20, days=("2026-12-14", "2026-12-15"), version="x")
+    by_day = {v.line["time"][:10]: v.line["state"]["prices"] for v in seen}
+    assert by_day == {day: prices_on(day) for day in ("2026-12-14", "2026-12-15")}
+
+
+def test_a_later_week_goes_on_with_the_accounts_as_they_were_left() -> None:
+    days = ("2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17")
+    whole = [v.line for v in run_customers(_silent(), seed=3, people=20, days=days, version="x")]
+    first = [v.line for v in run_customers(_silent(), seed=3, people=20, days=days[:2], version="x")]
+    second = [
+        v.line
+        for v in run_customers(_silent(), seed=3, people=20, days=days[2:], version="x", before=first, day_number=2)
+    ]
+    assert any("confirmed" in x["events"] for x in first)
+    assert [x["trace_id"] for x in first + second] == [x["trace_id"] for x in whole]
+    assert [x["state"] for x in first + second] == [x["state"] for x in whole]
+
+
+def test_two_versions_share_the_customers_without_getting_in_each_others_way() -> None:
+    days = ("2026-12-14",)
+    everybody = run_customers(_silent(), seed=4, people=30, days=days, version="x")
+    even = lambda p: int(p.user_id[-1]) % 2 == 0  # noqa: E731
+    some = run_customers(_silent(), seed=4, people=30, days=days, version="x", only=even)
+    assert some
+    assert [v.line["messages"][0] for v in some] == [v.line["messages"][0] for v in everybody if even_name(v)]
+
+
+def even_name(v: Visit) -> bool:
+    return int(v.line["user_id"][-1]) % 2 == 0
+
+
+def test_the_advertisement_works_from_its_first_day_on() -> None:
+    days = ("2027-01-11", "2027-01-12", "2027-01-13")
+    seen = run_customers(_silent(), seed=5, people=60, days=days, version="x", campaign=("2027-01-13", 0.3))
+    asked = {day: [v.truth["family"] == "target" for v in seen if v.line["time"].startswith(day)] for day in days}
+    assert not any(asked[days[0]] + asked[days[1]])
+    assert 0.1 < sum(asked[days[2]]) / len(asked[days[2]]) < 0.45

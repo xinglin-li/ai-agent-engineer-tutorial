@@ -39,6 +39,7 @@ FAMILIES: dict[str, float] = {
     "conditional": 0.05,  # "Buy 10 Apple if it drops to 180."
     "vague": 0.02,  # "Sell some of my Apple."
 }
+ADVERTISED = "target"  # nobody asks like this until an advertisement says "Bring Apple down to 10% of my portfolio."
 NAMES: dict[str, tuple[str, ...]] = {
     "AAPL": ("Apple",),
     "MSFT": ("Microsoft",),
@@ -125,7 +126,17 @@ WORDINGS: dict[str, tuple[str, ...]] = {
         "Sell some of my {S}.", "I want a bit more {S}.", "Buy some {S}.", "Take some profit on {S}.", "Trim my {S} a little.",
         "Get me a few {S}.", "I'd like to own more {S}.", "Lighten up on {S}.",
     ),
+    "target": (
+        "Bring my {S} down to {T}% of my portfolio.", "Trim {S} to {T}% of my portfolio.", "I want {T}% of my portfolio in {S}.",
+        "Sell {S} until it is {T}% of my portfolio.", "Make {S} {T}% of my portfolio.", "Bring {S} up to {T}% of my portfolio.",
+        "I don't want more than {T}% of my portfolio in {S}.", "Reduce my {S} to {T}% of my account.",
+        "Raise my {S} to {T}% of my portfolio.",
+        "{S} should be {T}% of my portfolio.", "My {S} should not be above {T}% of my account.", "Rebalance {S} to {T}% of my portfolio.",
+    ),
 }  # fmt: skip
+SHARES_OF_ALL = (5, 10, 15, 20, 25, 30, 40)  # percent
+ONLY_DOWN = re.compile(r"\b(down|trim|until|more than|reduce|above)\b", re.IGNORECASE)
+ONLY_UP = re.compile(r"\b(up to|raise)\b", re.IGNORECASE)
 FIRST = ("Dana", "Miguel", "Priyanka", "Oliver", "Grace", "Tomasz", "Lena", "Andre", "Yuki", "Sam", "Nadia", "Victor")
 LAST = (
     "Whitfield",
@@ -204,6 +215,49 @@ def _sells(family: str, template: str) -> bool:
     return family not in ("double", "dollars") and SELLS.search(template) is not None
 
 
+def _target_orders(broker: Broker, account_id: str, symbol: str, percent: int) -> tuple[Side, tuple[int, ...]] | None:
+    """What brings a stock to this share of the portfolio, in every way in which a reasonable person may count: with the cash, or
+    the shares alone, before the order or after it. None when the ways disagree about the direction or an order would be refused."""
+    price, part = broker.quote(symbol), percent / 100
+    cash, held = broker.buying_power(account_id), {p.symbol: p.qty for p in broker.positions(account_id)}
+    in_shares = sum(q * broker.quote(s) for s, q in held.items())
+    now = held.get(symbol, 0) * price
+    exact = [
+        (part * (in_shares + cash) - now) / price,
+        (part * in_shares - now) / price,
+        (part * in_shares - now) / (price * (1 - part)),
+    ]
+    if not (all(x >= 1 for x in exact) or all(x <= -1 for x in exact)):
+        return None
+    side: Side = "buy" if exact[0] > 0 else "sell"
+    amounts = tuple(dict.fromkeys(n for x in exact for n in (math.floor(abs(x) + 1e-9), math.ceil(abs(x) - 1e-9))))
+    most = held.get(symbol, 0) if side == "sell" else int(cash // price)
+    allowed = all(1 <= n <= most and n * price <= MAX_ORDER_NOTIONAL for n in amounts)
+    return (side, amounts) if allowed else None
+
+
+def _target_wish(broker: Broker, account_id: str, rng: random.Random, style: str, new_wordings: bool) -> Wish | None:
+    """A wish such as "Bring my Apple down to 10% of my portfolio", or None when the account offers none."""
+    texts = WORDINGS["target"]
+    choices = range(len(texts))[-NEW_WORDINGS:] if new_wordings else range(len(texts))[:-NEW_WORDINGS]
+    n = rng.choice(choices)
+    wanted: tuple[Side, ...] = (
+        ("sell",) if ONLY_DOWN.search(texts[n]) else ("buy",) if ONLY_UP.search(texts[n]) else ("sell", "buy")
+    )
+    possible = [
+        (symbol, percent, found)
+        for symbol in sorted(broker.symbols())
+        for percent in SHARES_OF_ALL
+        if (found := _target_orders(broker, account_id, symbol, percent)) and found[0] in wanted
+    ]
+    down = [p for p in possible if p[2][0] == "sell"]
+    if not possible:
+        return None
+    symbol, percent, (side, qtys) = rng.choice(down if down and rng.random() < 0.75 else possible)
+    text = _say(texts[n], rng, style, symbol, T=percent)
+    return Wish("target", f"target-{n}", text, "order", side=side, symbol=symbol, qtys=qtys)
+
+
 def make_wish(
     broker: Broker,
     account_id: str,
@@ -224,6 +278,10 @@ def make_wish(
     payable = [s for s in sorted(broker.symbols()) if broker.quote(s) <= limit]
     if family is None:
         family = rng.choices(list(FAMILIES), weights=list(FAMILIES.values()))[0]
+    if family == ADVERTISED:
+        if wish := _target_wish(broker, account_id, rng, style, new_wordings):
+            return wish
+        family = "positions"
     if family in NEED_SHARES and not held:
         family = "quote"
     if family == "dollars" and not any(broker.quote(s) <= d <= limit for s in payable for d in SUMS):

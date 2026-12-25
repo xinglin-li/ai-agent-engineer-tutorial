@@ -109,6 +109,11 @@ class Broker:
             raise ValueError(f"unknown symbol {symbol}")
         return self._quotes[symbol]
 
+    def set_quotes(self, quotes: dict[str, float]) -> None:
+        """The prices of a new day."""
+        with self._lock:
+            self._quotes = dict(quotes)
+
     def symbols(self) -> list[str]:
         return list(self._quotes)
 

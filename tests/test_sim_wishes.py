@@ -149,3 +149,57 @@ def test_an_empty_account_still_has_wishes() -> None:
         assert w.family not in ("fraction", "all", "keep", "double", "gain")
         if w.expect == "order":
             assert (w.side, w.symbol, w.qtys) == ("buy", "KO", (1,))
+
+
+# ---- What an advertisement brought: "Bring Apple down to 10% of my portfolio." ---------------------------------------
+
+
+def _targets(n: int = 200, **account: float) -> list[Wish]:
+    return [w for w in (_wish("target", seed, **account) for seed in range(n)) if w.family == "target"]
+
+
+def test_a_share_of_the_portfolio_is_worked_out_from_the_whole_account() -> None:
+    """101 Apple at 200 and 10,000 in cash make 30,200. Ten percent are 3,020, or 15.1 shares, so about 86 have to go."""
+    tenth = [w for w in _targets() if "10%" in w.text and w.side == "sell"]
+    assert tenth
+    for w in tenth:
+        assert (w.symbol, w.expect) == ("AAPL", "order")
+        assert w.qtys[0] in (85, 86)
+        # Without the cash it is 10% of 20,200, before the sale or after it: other people count like that, so it is right too.
+        assert set(w.qtys) <= {85, 86, 90, 91, 100, 101}
+
+
+def test_a_share_that_is_too_small_means_buying() -> None:
+    more = [w for w in _targets(shares=5, cash=20_000.0) if w.side == "buy"]
+    assert more
+    for w in more:
+        part = int(next(x for x in w.text.split() if "%" in x).strip(".,%")) / 100
+        assert w.symbol
+        price, held = PRICES[w.symbol], 5 if w.symbol == "AAPL" else 0
+        whole = 5 * 200.0 + 20_000.0
+        assert abs((held + w.qtys[0]) * price / whole - part) <= price / whole
+
+
+def test_nobody_asks_for_a_share_before_the_advertisement() -> None:
+    broker = _broker()
+    assert "target" not in FAMILIES
+    assert "target" not in {make_wish(broker, "ACCT-1", random.Random(s)).family for s in range(2000)}
+
+
+def test_the_broker_would_carry_out_every_change_of_share() -> None:
+    people, broker = make_population(60, seed=6)
+    seen = set()
+    for n in range(3000):
+        rng = random.Random(n)
+        who = rng.choice(people)
+        w = make_wish(broker, who.account_id, rng, family="target", style=who.style, new_wordings=n % 2 == 1)
+        if w.family != "target":
+            continue
+        seen.add((w.wording, w.side))
+        assert w.symbol
+        assert w.side
+        for q in w.qtys:
+            draft = broker.create_draft(who.account_id, w.symbol, w.side, q)
+            assert broker.pre_trade_checks(who.account_id, draft) == [], w
+    assert len({wording for wording, _ in seen}) == len(WORDINGS["target"])
+    assert {side for _, side in seen} == {"buy", "sell"}

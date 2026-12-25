@@ -92,3 +92,58 @@ def test_the_rules_know_their_limits_on_a_thousand_messages() -> None:
         right += answer == "fits"
     assert told / orders > 0.9
     assert right / told > 0.98
+
+
+# ---- The second edition of the rules ---------------------------------------------------------------------------------
+
+TENTH = "Bring my Apple down to 10% of my portfolio."
+SOLD = {"symbol": "AAPL", "side": "sell"}
+
+
+def test_the_first_rules_misread_a_share_of_the_portfolio() -> None:
+    """Nobody had written such a sentence when the rules were made. They do not say "cannot tell": they are sure, and wrong."""
+    assert asked_for(TENTH, rules=1) == Ask("order", "sell", "AAPL", keep=10)
+    assert check_draft(TENTH, {**SOLD, "qty": 91}, STATE, rules=1) == "fits"
+
+
+def test_the_second_rules_know_it() -> None:
+    """The account is worth 101 x 200 + 40 x 62 + 10,000 = 32,680. Ten percent are 3,268, or 16.3 Apple shares: sell 84 or 85."""
+    assert asked_for(TENTH) == Ask("order", None, "AAPL", target=0.1)
+    assert shares_meant(asked_for(TENTH), STATE) == (84, 85)  # type: ignore[arg-type]
+    assert check_draft(TENTH, {**SOLD, "qty": 84}, STATE) == "fits"
+    assert check_draft(TENTH, {**SOLD, "qty": 91}, STATE) == "does not fit"
+    assert check_draft(TENTH, {**SOLD, "side": "buy", "qty": 84}, STATE) == "does not fit"
+
+
+def test_a_share_can_also_mean_buying() -> None:
+    text = "I want 20% of my portfolio in Coke."  # 6,536 dollars are 105.4 shares, and 40 are there
+    assert shares_meant(asked_for(text), STATE) == (65, 66)  # type: ignore[arg-type]
+    assert check_draft(text, {"symbol": "KO", "side": "buy", "qty": 65}, STATE) == "fits"
+
+
+def test_a_part_of_a_position_is_still_a_part_of_a_position() -> None:
+    for text in ("Sell 10% of my Apple.", "Trim my Apple by 20%.", "Cut my Apple position by 10%."):
+        assert asked_for(text) == asked_for(text, rules=1)
+
+
+def test_the_second_rules_are_right_about_the_new_customers() -> None:
+    people, broker = make_population(80, seed=10)
+    told = right = orders = 0
+    for n in range(1500):
+        rng = random.Random(n)
+        who = rng.choice(people)
+        w = make_wish(broker, who.account_id, rng, family="target", style=who.style)
+        if w.family != "target":
+            continue
+        orders += 1
+        state = {
+            "cash": broker.buying_power(who.account_id),
+            "positions": [[p.symbol, p.qty, p.avg_cost] for p in broker.positions(who.account_id)],
+            "prices": {s: broker.quote(s) for s in broker.symbols()},
+        }
+        answer = check_draft(w.text, {"symbol": w.symbol, "side": w.side, "qty": w.qtys[0]}, state)
+        told += answer != "cannot tell"
+        right += answer == "fits"
+    assert orders > 500
+    assert told / orders > 0.9
+    assert right / told > 0.97

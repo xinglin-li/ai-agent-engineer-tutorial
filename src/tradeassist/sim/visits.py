@@ -14,7 +14,7 @@ from __future__ import annotations
 import random
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -24,9 +24,10 @@ from tradeassist.broker import Broker
 from tradeassist.graph import TradeGraph
 from tradeassist.session import confirm, send, thread_key
 from tradeassist.sim.clock import arrivals
+from tradeassist.sim.market import prices_on
 from tradeassist.sim.population import Persona, make_population
 from tradeassist.sim.runner import GO_AHEAD_PROMPT, HANDOFF_RATE, THUMBS_DOWN_RATE, asks_for_clarification
-from tradeassist.sim.wishes import Wish, make_wish, right_answer
+from tradeassist.sim.wishes import ADVERTISED, Wish, make_wish, right_answer
 from tradeassist.tools import Context
 
 CHANGES_MIND = 0.07  # of the customers who see a right draft
@@ -247,6 +248,16 @@ def run_visit(
     return Visit(line, truth)
 
 
+def _settle(broker: Broker, accounts: dict[str, str], lines: Sequence[dict[str, Any]]) -> None:
+    """Carry out again what an earlier log says was sold and bought, so that the accounts go on from there."""
+    for n, line in enumerate(sorted(lines, key=lambda x: x["time"])):
+        draft = line["draft"]
+        if draft and draft["status"] == "filled" and line["user_id"] in accounts:
+            broker.set_quotes(line["state"]["prices"])
+            again = broker.create_draft(draft["account_id"], draft["symbol"], draft["side"], int(draft["qty"]))
+            broker.execute(draft["account_id"], again.draft_id, f"earlier-{n}")
+
+
 def run_customers(
     graph: TradeGraph,
     seed: int,
@@ -255,30 +266,59 @@ def run_customers(
     version: str,
     limit: int | None = None,
     new_wordings: bool = False,
+    first: int = 1,
+    before: Sequence[dict[str, Any]] = (),
+    day_number: int = 0,
+    only: Callable[[Persona], bool] = lambda _: True,
+    campaign: tuple[str, float] | None = None,
 ) -> list[Visit]:
-    """A group of customers over some trading days, one visit after the other. `limit` ends early."""
-    group, broker = make_population(people, seed=seed)
+    """A group of customers over some trading days, one visit after the other. `limit` ends early.
+
+    `before` holds the lines of earlier days (`day_number` of them), whose orders stay as they are. `only` picks the customers who
+    get this version. `campaign` is the first day of an advertisement and the share of visits that it brings."""
+    group, broker = make_population(people, seed=seed, first=first)
+    _settle(broker, {p.user_id: p.account_id for p in group}, before)
     visits: list[Visit] = []
-    for d, day in enumerate(days):
+    for d, day in enumerate(days, day_number):
+        broker.set_quotes(prices_on(day))
         for n, (minute, persona) in enumerate(arrivals(group, random.Random(f"{seed}-{day}"))):
             if limit is not None and len(visits) >= limit:
                 return visits
+            if not only(persona):
+                continue
             rng = random.Random(f"{seed}-{day}-{n}")
-            wish = make_wish(broker, persona.account_id, rng, style=persona.style, new_wordings=new_wordings)
+            because = campaign and day >= campaign[0] and rng.random() < campaign[1]
+            wish = make_wish(
+                broker,
+                persona.account_id,
+                rng,
+                family=ADVERTISED if because else None,
+                style=persona.style,
+                new_wordings=new_wordings,
+            )
             when = f"{day}T{minute // 60:02d}:{minute % 60:02d}:{rng.randrange(60):02d}"
             visits.append(run_visit(graph, broker, persona, wish, rng, f"tr-{seed}{d}-{n:04d}", when, version))
     return visits
 
 
 def run_panel(
-    graph: TradeGraph, seed: int, people: int, day: str, version: str, new_wordings: bool = False
+    graph: TradeGraph,
+    seed: int,
+    people: int,
+    day: str,
+    version: str,
+    new_wordings: bool = False,
+    first: int = 1,
+    campaign: float = 0.0,
 ) -> list[Visit]:
     """Every customer comes once, with an untouched account, so that two versions of the assistant are asked exactly the same."""
-    group, broker = make_population(people, seed=seed)
+    group, broker = make_population(people, seed=seed, first=first)
+    broker.set_quotes(prices_on(day))
     visits = []
     for n, persona in enumerate(group):
         rng = random.Random(f"panel-{seed}-{n}")
-        wish = make_wish(broker, persona.account_id, rng, style=persona.style, new_wordings=new_wordings)
+        family = ADVERTISED if campaign and rng.random() < campaign else None
+        wish = make_wish(broker, persona.account_id, rng, family=family, style=persona.style, new_wordings=new_wordings)
         minute = rng.randrange(570, 960)
         when = f"{day}T{minute // 60:02d}:{minute % 60:02d}:{rng.randrange(60):02d}"
         visits.append(run_visit(graph, broker, persona, wish, rng, f"tr-{seed}-{n:04d}", when, version))
