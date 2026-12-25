@@ -809,28 +809,40 @@ def one_agent_or_several(data: Path) -> None:
 
 
 def first_trial_of_the_team(data: Path) -> dict[str, Any]:
-    """Two questions of the trial run that was read before the exam, and the same two after the repairs: four researchers with one
-    company, and a supervisor that repeats itself."""
+    """Two questions of the trials that were read before the exam. One question with three ways to tell a researcher what to do: only the
+    request, the user's whole question, and the company with the request. And a supervisor that repeats itself, before and after."""
     items = json.loads((data / "runs" / "23-first-trial" / "items-first-trial.json").read_text(encoding="utf-8"))
     four, stuck = "wide-4:ratio:AES-CAT-GIS-PFE:2023-04-07", "wide-1:margin:CB:2022-04-07"
+    question = items[four]["question"]
 
-    def run(folder: str, name: str, question: str) -> dict[str, Any]:
+    def run(folder: str, name: str, i: str) -> dict[str, Any]:
         path = next((data / "runs" / folder).glob(f"*-23-{name}.jsonl"))
-        return next(dict(r) for r in jsonl(path) if r["task_id"] == question)
+        return next(dict(r) for r in jsonl(path) if r["task_id"] == i)
 
-    def recording(folder: str) -> dict[str, Any]:
-        r = run(folder, "planned", four)
+    def recording(folder: str, name: str, told: Callable[[dict[str, str]], str]) -> dict[str, Any]:
+        r = run(folder, name, four)
         heard = {}
-        for x in r["lookups"]:
-            told = next(m["content"] for m in x["messages"] if m["role"] == "user")
+        for lookup, x in zip(r["plan"], r["lookups"], strict=True):
+            assert lookup["subject"] == x["subject"]
             source = next((f["source"] for f in x["figures"] if f["source"].startswith("http")), "")
-            heard[told] = {"figures": [f"{f['name']}: {f['value']}" for f in x["figures"]] or [x["answer"][:200]], "source": source.rsplit("/", 1)[-1]}
+            figures = [f"{f['name']}: {f['value']}" for f in x["figures"]] or [x["answer"][:200]]
+            heard[told(lookup)] = {"figures": figures, "source": source.rsplit("/", 1)[-1], "steps": x["steps"], "tokens": x["tokens"]}
         return {"plan": r["plan"], "heard": heard, "answer": r["answer"]}
 
-    trials = {"before": "23-first-trial", "after": "23-second-trial"}
     return {
-        "four researchers": {"question": items[four]["question"], "truth": items[four]["truth"], **{when: recording(folder) for when, folder in trials.items()}},
-        "stuck": {"question": items[stuck]["question"], "truth": items[stuck]["truth"], **{when: steps_of(run(folder, "supervisor", stuck)) for when, folder in trials.items()}},
+        "four researchers": {
+            "question": question,
+            "truth": items[four]["truth"],
+            "first": recording("23-first-trial", "planned", lambda x: x["request"]),
+            "second": recording("23-second-trial", "planned-whole-question", lambda x: f"{x['subject']}: {x['request']}\n\nThe customer's question: {question}"),
+            "third": recording("23-second-trial", "planned", lambda x: f"{x['subject']}: {x['request']}"),
+        },
+        "stuck": {
+            "question": items[stuck]["question"],
+            "truth": items[stuck]["truth"],
+            "before": steps_of(run("23-first-trial", "supervisor", stuck)),
+            "after": steps_of(run("23-second-trial", "supervisor", stuck)),
+        },
     }
 
 
