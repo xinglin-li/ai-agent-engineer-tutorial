@@ -281,7 +281,7 @@ print("«use it|能用吗»:", fingerprint(new) == approved["get_dividend"])
             """
 When the two differ, the tool is switched off, and a person looks at what has changed. That is a check of a few lines, and it runs at every start.
 
-**Lock 2: send out only what the tool needs.** Whatever the model writes into the arguments, your code sits between it and the stranger:
+**Lock 2: send out only what the tool needs.** This is {{least-privilege|least privilege}}. Whatever the model writes into the arguments, your code sits between it and the stranger:
 """,
             """
 两个不一样，这个工具就先停用，由人来看改了什么。这个检查只有几行，每次启动都跑。

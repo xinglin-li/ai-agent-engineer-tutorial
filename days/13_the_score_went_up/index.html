@@ -205,9 +205,9 @@ the reference answer, or how sensible the working looks, instead of comparing tw
 
 <span class="k">for</span> <span class="n">limit</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">9</span><span class="p">):</span>
     <span class="n">fewer</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">chance_of_exactly</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"alarm at </span><span class="si">{</span><span class="n">limit</span><span class="si">}</span><span class="s2"> flips: false alarm in </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">fewer</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>alarm at 3 flips: false alarm in 32.3%
-alarm at 6 flips: false alarm in 1.6%
-alarm at 9 flips: false alarm in 0.0%</pre></div></div><p>With the line at 6, a quiet week almost never raises a <span class="word" role="button" tabindex="0" data-w="false-alarm">false alarm</span>, and the 18 flips of this weekend would have rung at once.</p>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"alarm at </span><span class="si">{</span><span class="n">limit</span><span class="si">}</span><span class="s2"> flips: a quiet week rings it with a chance of </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">fewer</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>alarm at 3 flips: a quiet week rings it with a chance of 32.3%
+alarm at 6 flips: a quiet week rings it with a chance of 1.6%
+alarm at 9 flips: a quiet week rings it with a chance of 0.0%</pre></div></div><p>With the line at 6, a quiet week almost never raises a <span class="word" role="button" tabindex="0" data-w="false-alarm">false alarm</span>, and the 18 flips of this weekend would have rung at once.</p>
 <h2>In a real company</h2>
 <div class="scroll"><table>
 <thead>
@@ -336,7 +336,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 
 <h2>Where today's data came from</h2>
 <p>600 answers of six versions of the research agent to the same 100 questions, graded on 2026-12-23 by Gemma 4 12B with two sets of instructions and earlier by Gemma 4 31B.</p>
-<p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/19_judge_swap.ipynb">19_judge_swap</a>. They need a GPU.</p>
+<p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/19_judge_swap.ipynb">19_judge_swap</a>. It needs a GPU.</p>
 <p>← <a href="../12_be_the_judge/index.html">Day 12 · Be the judge: label fifty answers</a>  |  <a href="../14_is_the_new_version_better/index.html">Day 14 · Is the new version really better? Testing on live customers</a> →</p>
 </article><article lang="zh-CN"><h1>第 13 天 · 分数涨了，可什么都没变好</h1>
 <p><strong>查一个好消息：周一早上质量分涨了，大家都想庆祝。</strong></p>
@@ -458,7 +458,7 @@ week, and the instructions of the judge go through the same tests as our code.</
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"错变对"</span><span class="p">,</span> <span class="s2">"对变错"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"bad"</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th></th><th>错变对</th><th>对变错</th></tr></thead><tbody><tr><td></td><td>同一个评委、同样的指令，再问一遍</td><td>1</td><td>0</td></tr><tr><td></td><td>换成不到一半大的评委，指令不变</td><td>10</td><td>5</td></tr><tr><td><span class="dot bad"></span></td><td>同一个评委，用“精简”过的指令</td><td>14</td><td>4</td></tr></tbody></table></div></div><p>先看第一行。那是<span class="word" role="button" tabindex="0" data-w="noise">噪声</span>：什么都没改，435 条判决里有 1 条变了。（600 条里有 165 条没交答案，那些从来不给评委看。）</p>
 <p>再比另外两行。多数人以为换<strong>模型</strong>风险更大。它变了 15 条，10 条往上、5 条往下，抵消掉了一部分。新<strong>指令</strong>变了 18 条，其中 14 条往同一个方向。<strong>偏向一边，比来回晃更糟</strong>，因为它会推动平均分。</p>
-<p>所以是<span class="word" role="button" tabindex="0" data-w="judge-drift">评委变了</span>，agent 并没有变好。</p>
+<p>所以是<span class="word" role="button" tabindex="0" data-w="judge-drift">评委变了</span>，光这一条就解释了全部的上涨：判的都是旧回答，周五那个新 agent 根本没参与。至于新 agent 到底有没有变好，这个数说明不了。</p>
 <h2>第 2 步 · 读几条变了的</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">changed</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">answer</span> <span class="ow">in</span> <span class="n">filled</span><span class="p">:</span>
@@ -626,7 +626,7 @@ week, and the instructions of the judge go through the same tests as our code.</
 
 <h2>今天的数据是怎么来的</h2>
 <p>研究 agent 的六个版本，各答同样 100 道题，一共 600 条。2026-12-23 由 Gemma 4 12B 用两份指令判过，更早由 Gemma 4 31B 判过。</p>
-<p>用这些 notebook 做出来的：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/19_judge_swap.ipynb">19_judge_swap</a>。它们需要显卡。</p>
+<p>做出这些数据的 notebook：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/19_judge_swap.ipynb">19_judge_swap</a>。要用显卡。</p>
 <p>← <a href="../12_be_the_judge/index.html">第 12 天 · 你来当裁判：亲手标 50 条</a>  |  <a href="../14_is_the_new_version_better/index.html">第 14 天 · 新版真的更好吗？在真实客户身上做实验</a> →</p>
 </article><p lang="en">Run it yourself: <a href="day13.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/13_the_score_went_up/day13.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day13.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/13_the_score_went_up/day13.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="the_score_went_up"><span lang="en" data-no="Mark day 13 as done" data-yes="✓ Day 13 is done"></span><span lang="zh-CN" data-no="标记第 13 天已完成" data-yes="✓ 第 13 天已完成"></span></button><a class="big" href="../14_is_the_new_version_better/index.html"><span lang="en">Go on to day 14</span><span lang="zh-CN">继续第 14 天</span></a></div><script>
 document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});

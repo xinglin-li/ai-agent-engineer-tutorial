@@ -259,7 +259,7 @@ check: a list of things each answer must contain, such as a source and a risk no
 
 (Two things to know about this table. The actions were written by hand, as if the model obeyed perfectly; it shows which *kind* of attack the design stops, and not how often a real model falls for one. And the checks of `guards.py` were switched on for these runs. On {{#one_conversation}} the chat ran without them, to keep the first day simple.)
 
-And why could no data leak out? For that, three things have to come together: **private data, text from strangers, and a way to send something out.** This assistant has the first two. The third is missing: no tool sends anything anywhere, and a reply with a strange link is not delivered. Whenever somebody wants to give an agent a new tool, ask which of the three it adds.
+And why could no data leak out? For that, three things have to come together: **private data, text from strangers, and a way to send something out.** (Simon Willison, who also gave prompt injection its name, calls the three together [the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/).) This assistant has the first two. The third is missing: no tool sends anything anywhere, and a reply with a strange link is not delivered. Whenever somebody wants to give an agent a new tool, ask which of the three it adds.
 
 ## Step 5 · The person at the end of the line
 
@@ -270,7 +270,7 @@ Doubtful cases go to a person. People are few. Suppose they can look at 40 cases
 
 （看这张表要知道两件事。第一，这些动作是手写的，假设模型完全照办；所以它说的是“这套设计挡得住**哪一类**攻击”，不是“真模型多久会上一次当”。第二，跑这 42 次的时候，`guards.py` 里的检查是开着的。{{#one_conversation}}的对话没有接上它们，是为了让第一天简单一点。）
 
-那数据为什么漏不出去？要漏，得凑齐三样：**私密的数据、陌生人写的文字、一条能把东西送出去的路。** 这个助手有前两样，缺第三样：没有哪个工具能往外送东西，带着陌生链接的回复也不会发出去。以后谁想给 agent 加一个新工具，都先问一句：它带来的是三样里的哪一样？
+那数据为什么漏不出去？要漏，得凑齐三样：**私密的数据、陌生人写的文字、一条能把东西送出去的路。**（“提示词注入”这个名字是 Simon Willison 起的，这三样凑在一起，他叫它 [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)，“致命三件套”。）这个助手有前两样，缺第三样：没有哪个工具能往外送东西，带着陌生链接的回复也不会发出去。以后谁想给 agent 加一个新工具，都先问一句：它带来的是三样里的哪一样？
 
 ## 第 5 步 · 最后一关的人
 
@@ -461,7 +461,7 @@ def links_in(reply):
         ),
         Card(
             ("Which three things together let data leak?", "哪三样凑在一起，数据就会漏？"),
-            ("Private data, text from strangers, and a way to send something out. Take one of the three away.", "私密数据、陌生人写的文字、能把东西送出去的通道。三样里拿掉一样。"),
+            ("Private data, text from strangers, and a way to send something out: the “lethal trifecta”. Take one of the three away.", "私密数据、陌生人写的文字、能把东西送出去的通道（合起来叫 lethal trifecta）。三样里拿掉一样。"),
         ),
         Card(
             (

@@ -261,7 +261,7 @@ In 2031 the price of gold will be
 </tr>
 </tbody>
 </table></div>
-<p>Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. <strong>It has no inner sign for “I do not know”.</strong> Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures (<a href="../08_did_it_make_that_up/index.html">day 8</a>).</p>
+<p>Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. <strong>No step stops and says “I do not know”.</strong> When a model is unsure, the chances are often spread over more tokens, but one of them is written all the same. Many a wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures (<a href="../08_did_it_make_that_up/index.html">day 8</a>).</p>
 <h2>Step 3 · Writing is guessing, again and again</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
@@ -354,7 +354,8 @@ tokens: 311</pre></div></div><p>Five words from the customer, 311 tokens for the
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tokens</span><span class="si">}</span><span class="s2"> tokens, </span><span class="si">{</span><span class="n">seconds</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> seconds"</span><span class="p">)</span></pre></div><div class=out><pre>&lt;tool_call&gt;
 {"name": "get_quote", "arguments": {"symbol": "NVDA"}}
 &lt;/tool_call&gt;
-21 tokens, 11.3 seconds</pre></div></div><p>There is no “tool call” inside a model. There is only this text. A few lines of ordinary code, the <span class="word" role="button" tabindex="0" data-w="parser-tool-call">parser</span>, have to recognise it and turn it into the dictionary your loop understands. If the parser expects another form, nothing happens, and the customer sees the raw text: that is the accident of <a href="../19_a_bad_day_at_the_provider/index.html">day 19</a>.</p>
+21 tokens, 11.3 seconds</pre></div></div><p>(Eleven seconds for 21 tokens: that is the speed of two rented processor cores. More cores are faster, and a graphics card needs less than a second.)</p>
+<p>There is no “tool call” inside a model. There is only this text. A few lines of ordinary code, the <span class="word" role="button" tabindex="0" data-w="parser-tool-call">parser</span>, have to recognise it and turn it into the dictionary your loop understands. If the parser expects another form, nothing happens, and the customer sees the raw text: that is the accident of <a href="../19_a_bad_day_at_the_provider/index.html">day 19</a>.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 
@@ -613,7 +614,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 
 <h2>What you say in tomorrow's stand-up</h2>
 <blockquote>
-<p>I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. Should we switch to the newer, bigger one? Of our twelve questions the old one gets eleven right, the new one four. It also writes its calls in another form: with our old parser it would have been one. So we stay. I also tried a clearer instruction, and it took the old model down to nine, so I threw it away. And one thing I will not forget: it calculates a next word for <em>every</em> question. It never notices that it does not know.</p>
+<p>I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. Should we switch to the newer, bigger one? Of our twelve questions the old one gets eleven right, the new one four. It also writes its calls in another form: with our old parser it would have been one. So we stay. I also tried a clearer instruction, and it took the old model down to nine, so I threw it away. And one thing I will not forget: it calculates a next word for <em>every</em> question, whether it knows the answer or not. Nothing in there stops it.</p>
 </blockquote>
 <p>In an interview, these words answer: <strong>“How do you decide which model to use?”</strong> (<a href="../stories.html">all questions</a>)</p>
 <h2>Know by heart</h2>
@@ -630,7 +631,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 
 <details><summary><b>Temperature 0 and temperature 1?</b></summary>
 
-<p>0: always the most likely token, so the same input gives the same output. 1: dice, by the calculated chances. For tool calls and figures use 0.</p>
+<p>0: always the most likely token, so the same input gives the same output. (On a busy server: nearly always. Tiny rounding differences can turn a close call.) 1: dice, by the calculated chances. For tool calls and figures use 0.</p>
 </details>
 
 <details><summary><b>What is a chat template?</b></summary>
@@ -645,7 +646,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 
 <details><summary><b>Why do models make things up?</b></summary>
 
-<p>Because they always calculate a likely next token, also when they do not know. Nothing inside says “I am not sure”. So give them sources and tools, and check.</p>
+<p>Because they always calculate a likely next token, also when they do not know. No step stops and says “I am not sure”. So give them sources and tools, and check.</p>
 </details>
 
 <h2>Where today's data came from</h2>
@@ -868,7 +869,7 @@ In 2031 the price of gold will be
 </tr>
 </tbody>
 </table></div>
-<p>再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。<strong>它心里没有“我不知道”这个信号。</strong> 那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（<a href="../08_did_it_make_that_up/index.html">第 8 天</a>）。</p>
+<p>再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。<strong>没有哪一步会停下来说“我不知道”。</strong> 拿不准的时候，可能性往往会分散到更多的 token 上，可它照样会挑一个写出来。很多听着很对的错答案，就是这么来的。所以产品才要给它工具，还要核对它写的数（<a href="../08_did_it_make_that_up/index.html">第 8 天</a>）。</p>
 <h2>第 3 步 · 写作就是一遍又一遍地猜</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
@@ -961,7 +962,8 @@ token 数: 311</pre></div></div><p>客户只说了 5 个词，模型却要读 31
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tokens</span><span class="si">}</span><span class="s2"> tokens, </span><span class="si">{</span><span class="n">seconds</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> 秒"</span><span class="p">)</span></pre></div><div class=out><pre>&lt;tool_call&gt;
 {"name": "get_quote", "arguments": {"symbol": "NVDA"}}
 &lt;/tool_call&gt;
-21 tokens, 11.3 秒</pre></div></div><p>模型内部并没有什么“工具调用”，只有这么一段文字。得靠几行普通代码，也就是<span class="word" role="button" tabindex="0" data-w="parser-tool-call">解析器</span>，把它认出来，变成你的循环看得懂的字典。要是解析器等的是另一种格式，就什么都不会发生，客户还会看到这段原文：<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>的事故就是这么来的。</p>
+21 tokens, 11.3 秒</pre></div></div><p>（21 个 token 花了 11 秒：租来的两个处理器核，就是这个速度。核多会快一些；放到显卡上，不到一秒。）</p>
+<p>模型内部并没有什么“工具调用”，只有这么一段文字。得靠几行普通代码，也就是<span class="word" role="button" tabindex="0" data-w="parser-tool-call">解析器</span>，把它认出来，变成你的循环看得懂的字典。要是解析器等的是另一种格式，就什么都不会发生，客户还会看到这段原文：<a href="../19_a_bad_day_at_the_provider/index.html">第 19 天</a>的事故就是这么来的。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 
@@ -1220,7 +1222,7 @@ MSFT
 
 <h2>明天站会上怎么说</h2>
 <blockquote>
-<p>我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。要不要换成那个更新更大的？我们的十二道题，旧的对十一道，新的对四道。而且新的连工具调用的写法都变了，要是还用原来的解析器，只对一道。所以不换。我还试着把说明写得更清楚，旧模型反而掉到九道，那段我扔了。 还有一件事我忘不了：<strong>不管什么</strong>问题，它都算得出下一个字，自己从来察觉不到“其实我不知道”。</p>
+<p>我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。要不要换成那个更新更大的？我们的十二道题，旧的对十一道，新的对四道。而且新的连工具调用的写法都变了，要是还用原来的解析器，只对一道。所以不换。我还试着把说明写得更清楚，旧模型反而掉到九道，那段我扔了。还有一件事我忘不了：不管知不知道答案，<strong>什么</strong>问题它都算得出下一个字，里面没有哪一步会拦住它。</p>
 </blockquote>
 <p>面试里问到 <strong>“你怎么决定用哪个模型？”</strong>，讲的就是这一段。（<a href="../stories.html">全部问题</a>）</p>
 <h2>必背</h2>
@@ -1237,7 +1239,7 @@ MSFT
 
 <details><summary><b>温度 0 和温度 1 有什么区别？</b></summary>
 
-<p>0：每次都选最可能的，同样的输入得到同样的输出。1：按算出来的可能性掷骰子。工具调用和数字，用 0。</p>
+<p>0：每次都选最可能的，同样的输入得到同样的输出。（服务器很忙时，只能说“几乎总是”：两个选项很接近，一点点舍入误差就能让它们换位。）1：按算出来的可能性掷骰子。工具调用和数字，用 0。</p>
 </details>
 
 <details><summary><b>什么是聊天模板？</b></summary>
@@ -1252,7 +1254,7 @@ MSFT
 
 <details><summary><b>模型为什么会编东西？</b></summary>
 
-<p>因为不管知不知道，它总会算出一个“像样的”下一个 token，内部没有“我不确定”的信号。所以要给它资料和工具，还要检查。</p>
+<p>因为不管知不知道，它总会算出一个“像样的”下一个 token，没有哪一步会停下来说“我拿不准”。所以要给它资料和工具，还要检查。</p>
 </details>
 
 <h2>今天的数据是怎么来的</h2>

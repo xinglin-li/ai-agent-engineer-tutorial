@@ -501,8 +501,8 @@ def with_retries(call, tries=3):
      )
 """,
         answer=(
-            "A new number for every *attempt* is the one thing this key must never be. If the process dies after the purchase, this step runs again, makes up another number, and the broker takes it for another order. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.",
-            "**每次尝试**都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号，券商就当成另一张单。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。",
+            "A new number for every *attempt* is the one thing this key must never be. If the process dies after the purchase, this step runs again and makes up another number. Our own broker then answers “draft is filled”, and the customer reads that nothing was bought. A broker that knows nothing of our drafts simply buys a second time. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.",
+            "**每次尝试**都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号。我们自己的券商会回一句“这张草稿已经用掉了”，客户看到的就成了“没买成”；换一家不认识我们草稿的券商，就真的再买一遍。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。",
         ),
     ),
     source=(

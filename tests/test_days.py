@@ -1,6 +1,6 @@
 """The tutorial holds together: what is saved in days/ and docs/ is what the sources say, and no link or word leads nowhere.
 
-These tests run no notebook. `scripts/days/build.py` does that, and refuses to save one that fails.
+These tests run no day. `scripts/days/build.py` does that, and refuses to save one that fails.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 
-pytest.importorskip("nbformat", reason="needs the packages of the days: uv run --group days pytest")
+nbformat = pytest.importorskip("nbformat", reason="needs the packages of the days: uv run --group days pytest")
 pytest.importorskip("mistune")
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +81,21 @@ def test_a_day_has_a_pull_request_to_review(day: Any) -> None:
         assert review.title[lang == "zh"] in cells[at]
         assert cells[at].index("```diff") < cells[at].index("<details>")
         assert any(("stand-up" in text or "站会" in text) for text in cells[at + 1 :])
+
+
+def test_a_day_runs_in_a_copy_of_its_folder_so_that_two_languages_at_once_do_not_meet(tmp_path: Path) -> None:
+    day, data = tmp_path / "04_a_day", tmp_path / "data"
+    day.mkdir()
+    data.mkdir()
+    (day / "helper.txt").write_text("from the day's folder", encoding="utf-8")
+    (data / "sample.txt").write_text("and its data", encoding="utf-8")
+    code = """from pathlib import Path
+print(Path("helper.txt").read_text(), Path("../data/sample.txt").read_text())
+Path("left_behind.txt").write_text("x")"""
+    nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(code)])
+    kit.run(nb, day)
+    assert nb.cells[0].outputs[0]["text"] == "from the day's folder and its data\n"
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.*")) == ["04_a_day/helper.txt", "data/sample.txt"]
 
 
 def test_a_day_opened_on_colab_installs_what_the_days_need() -> None:

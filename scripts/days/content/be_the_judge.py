@@ -288,7 +288,7 @@ for model in ("small model", "large model"):
             """
 The two lines with `variance` and `error` say how far the number may be off. When a share p is measured on n labels, `p * (1 - p) / n` is the square of the usual miss. Take the root, multiply it by 1.96, and in 95 of 100 cases the miss is smaller than that. You need not remember the formula, only what stands in it: the number of answers that *you* have read.
 
-This idea has a name, *prediction-powered inference*: a cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one.
+A cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one: statisticians have done this for a long time and call it a *stratified estimate*. In talk about AI you will hear a newer name for the wider idea, *prediction-powered inference*.
 
 **What goes into the report is the corrected number with its range.** The range depends on how many answers *you* read. The judge may grade ten thousand more; it will not get narrower.
 
@@ -299,7 +299,7 @@ They are the most valuable part of the whole exercise.
             """
 带 `variance` 和 `error` 的那两行，算的是这个数可能偏多远。用 n 条标签去量一个比例 p，通常会偏一点，偏的平方大约是 `p * (1 - p) / n`；开方，再乘 1.96，100 次里有 95 次偏不出这个范围。公式不用背，记住里面有什么就行：**你**读过的条数。
 
-这个想法有个名字，叫 prediction-powered inference：便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份。
+便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份：统计学里早就这么做了，叫**分层估计**。做 AI 评测的人说起这一类办法，常用一个新一点的名字：prediction-powered inference。
 
 **写进报告的，是改正以后的数，带上区间。** 区间多宽，看**你**读了多少条。评委再多判一万条，它也不会变窄。
 
@@ -442,7 +442,7 @@ mostly_right = [True] * 9 + [False]
 print("✓" if kappa(careful, careful) == 1 else "✗", "«the same list twice|同一个列表比自己»:", kappa(careful, careful))
 one_different = [True] * 4 + [False] * 6
 print("✓" if abs(kappa(careful, one_different) - 0.8) < 0.01 else "✗", "«one different of ten|十条里差一条»:", round(kappa(careful, one_different), 2))
-print("«the lazy judge agrees in 90% of cases, and his kappa is|懒评委有 90% 判得一样，他的 kappa 是»", round(kappa(mostly_right, lazy), 2))
+print("«the lazy judge agrees in 90% of cases, and its kappa is|懒评委有 90% 判得一样，它的 kappa 是»", round(kappa(mostly_right, lazy), 2))
 """,
             """
 def kappa(yours, judges):

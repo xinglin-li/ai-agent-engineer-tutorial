@@ -27,6 +27,7 @@ mlruns/
 *.bin
 
 # Written while the days run
+days/.run-*/
 days/*/what_the_server_saw.txt
 days/*/labels.json
 

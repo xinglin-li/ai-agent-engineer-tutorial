@@ -194,7 +194,7 @@ table(head, rows, ["", "look", "", "good"])
 """),
         md(
             """
-Eleven answers flipped although nothing had changed. That is the {{noise}}, and it is the ruler for everything below it. The 4-bit version flipped 25, evenly in both directions. It uses 60% less memory, is almost 40% faster, and no loss can be seen.
+Eleven answers flipped although nothing had changed. That is the {{noise}}, and it is the ruler for everything below it. The 4-bit version flipped 25, evenly in both directions. It uses 60% less memory, takes almost 40% less time, and no loss can be seen.
 
 (The model takes 7.9 GiB here and 8.7 in step 1. The server leaves out the part that looks at pictures, because nobody sends any.)
 
@@ -205,7 +205,7 @@ Be careful with the wording. “No loss can be seen” means that it is *at most
 A long run carries every old tool result along, in every step. The idea suggests itself: throw the old ones away. Fewer tokens, less money. Four variants, 200 questions each:
 """,
             """
-什么都没改，也有 11 道题的对错变了。这就是{{noise|噪声}}，下面的数都要拿它当尺子。4 位的版本变了 25 道，变好变差差不多一半一半。显存少了六成，快了将近四成，看不出变差。
+什么都没改，也有 11 道题的对错变了。这就是{{noise|噪声}}，下面的数都要拿它当尺子。4 位的版本变了 25 道，变好变差差不多一半一半。显存少了六成，时间省了将近四成，看不出变差。
 
 （模型在这里占 7.9 GiB，第 1 步是 8.7。因为没有人发图片，服务器没有加载模型里看图的那一部分。）
 
@@ -231,7 +231,7 @@ for t in data["trimming"]:
     sent, cached = f"{t['tokens sent']:,}", f"{t['from the cache']:.0%}"
     rows.append([kept[t["kept"]], t["right"], t["repeated calls"], sent, cached, f"{price:,.0f}"])
 
-head = ["«kept in the conversation|对话里留着»", "«right, of 200|200 题答对»", "«repeated calls|重复的调用»", "«tokens sent per question|每题送的 token»", "«from the cache|缓存里的»", "«price per question|每题的价钱»"]
+head = ["«kept in the conversation|对话里留着»", "«right, of 200|200 题答对»", "«repeated calls|重复的调用»", "«tokens sent per question|每题送的 token»", "«from the cache|缓存里的»", "«price per question, in full-price tokens|每题的价钱（折合成原价 token）»"]
 table(head, rows, ["good", "bad", "", ""])
 """),
         md(
@@ -416,7 +416,7 @@ def cost(sent, from_cache, written):
         ),
         Card(
             ("Is a difference of three questions in 640 real?", "640 道题里差 3 道，算数吗？"),
-            ("Ask the same model twice: 11 answers changed by themselves. Anything smaller than that is noise.", "把同一个模型问两遍：自己就有 11 道不一样。比这更小的差别，都是噪声。"),
+            ("No. Ask the same model twice, and 11 answers change by themselves, some for the better, some for the worse. With that much noise, three more or three fewer say nothing.", "不算。把同一个模型问两遍，自己就有 11 道变了，有的变好，有的变差。噪声这么大，多 3 道、少 3 道都说明不了什么。"),
         ),
         Card(
             ("Which questions teach a model something in reinforcement learning?", "强化学习里，哪些题能教会模型东西？"),

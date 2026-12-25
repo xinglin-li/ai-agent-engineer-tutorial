@@ -131,7 +131,7 @@ So the {{judge-drift|judge drifted}}, and that alone explains the whole rise: th
 
 再比另外两行。多数人以为换**模型**风险更大。它变了 15 条，10 条往上、5 条往下，抵消掉了一部分。新**指令**变了 18 条，其中 14 条往同一个方向。**偏向一边，比来回晃更糟**，因为它会推动平均分。
 
-所以是{{judge-drift|评委变了}}，agent 并没有变好。
+所以是{{judge-drift|评委变了}}，光这一条就解释了全部的上涨：判的都是旧回答，周五那个新 agent 根本没参与。至于新 agent 到底有没有变好，这个数说明不了。
 
 ## 第 2 步 · 读几条变了的
 """,
@@ -209,7 +209,7 @@ def chance_of_exactly(k):
 
 for limit in (3, 6, 9):
     fewer = sum(chance_of_exactly(k) for k in range(limit))
-    print(f"«alarm at|报警线» {limit} «flips: false alarm in|条：平静的一周里误报» {1 - fewer:.1%}")
+    print(f"«alarm at|报警线» {limit} «flips: a quiet week rings it with a chance of|条：平静的一周里误报» {1 - fewer:.1%}")
 """),
         md(
             """

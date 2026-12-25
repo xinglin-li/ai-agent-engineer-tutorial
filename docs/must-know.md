@@ -62,7 +62,7 @@ It gives every token in its list a chance to come next. A rule picks one, it is 
 
 **Temperature 0 and temperature 1?**
 
-0: always the most likely token, so the same input gives the same output. 1: dice, by the calculated chances. For tool calls and figures use 0.
+0: always the most likely token, so the same input gives the same output. (On a busy server: nearly always. Tiny rounding differences can turn a close call.) 1: dice, by the calculated chances. For tool calls and figures use 0.
 
 **What is a chat template?**
 
@@ -74,7 +74,7 @@ Text in an agreed form. A parser recognises it and makes a request of it. No par
 
 **Why do models make things up?**
 
-Because they always calculate a likely next token, also when they do not know. Nothing inside says “I am not sure”. So give them sources and tools, and check.
+Because they always calculate a likely next token, also when they do not know. No step stops and says “I am not sure”. So give them sources and tools, and check.
 
 ### [Day 4](../days/04_another_teams_tools/day04.ipynb) · Another team's tools: MCP
 
@@ -322,7 +322,7 @@ The server reuses its work on an identical *beginning*. So: fixed things first, 
 
 **Is a difference of three questions in 640 real?**
 
-Ask the same model twice: 11 answers changed by themselves. Anything smaller than that is noise.
+No. Ask the same model twice, and 11 answers change by themselves, some for the better, some for the worse. With that much noise, three more or three fewer say nothing.
 
 **Which questions teach a model something in reinforcement learning?**
 
@@ -342,7 +342,7 @@ Assume that the model has been fooled, and limit what it can do: no dangerous to
 
 **Which three things together let data leak?**
 
-Private data, text from strangers, and a way to send something out. Take one of the three away.
+Private data, text from strangers, and a way to send something out: the “lethal trifecta”. Take one of the three away.
 
 **A guard catches 98% of attacks and wrongly blocks 1.7%. One message in 1,000 is an attack. It rings. How likely is an attack?**
 

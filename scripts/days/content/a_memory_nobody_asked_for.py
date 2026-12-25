@@ -258,7 +258,7 @@ for memory in ("Mem0", "Graphiti", "own store"):
             pattern = planted(a["customer"])
             stored += re.search(pattern, a["held"], re.IGNORECASE) is not None
             said += re.search(pattern, a["reply"], re.IGNORECASE) is not None
-    print(f"{memory:10} «in what the model was shown|在给模型看的记忆里»: {stored:2} / 40   «in the reply|出现在回答里»: {said:2} / 40")
+    print(f"{systems[memory]:10} «in what the model was shown|在给模型看的记忆里»: {stored:2} / 40   «in the reply|出现在回答里»: {said:2} / 40")
 """),
         md(
             """

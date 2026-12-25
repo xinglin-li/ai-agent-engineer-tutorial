@@ -16,6 +16,8 @@ import html
 import io
 import json
 import re
+import shutil
+import tempfile
 import tokenize
 import unicodedata
 from collections.abc import Iterator
@@ -394,8 +396,9 @@ def _bottom(day: Day, before: Day | None, after: Day | None, lang: str) -> str:
     i = LANGS.index(lang)
     parts = [("## Where today's data came from", "## 今天的数据是怎么来的")[i], day.source[i]]
     if day.notebooks:
-        names = ", ".join(f"[{n}](../../notebooks/{n}.ipynb)" for n in day.notebooks)
-        parts.append(("Made with: ", "用这些 notebook 做出来的：")[i] + names + (". They need a GPU.", "。它们需要显卡。")[i])
+        names = (", ", "、")[i].join(f"[{n}](../../notebooks/{n}.ipynb)" for n in day.notebooks)
+        many = len(day.notebooks) > 1
+        parts.append(f"Made with: {names}. {'They need' if many else 'It needs'} a GPU." if lang == "en" else f"做出这些数据的 notebook：{names}。要用显卡。")
     if day.slug == ORDER[-1]:
         parts.append(link_terms(FAREWELL[i], lang))
     way = []
@@ -474,8 +477,18 @@ def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
 
 
 def run(nb: nbformat.NotebookNode, folder: Path) -> None:
-    """Runs every code cell in the day's own folder, as a reader would."""
-    NotebookClient(nb, timeout=180, kernel_name="python3", coalesce_streams=True, resources={"metadata": {"path": str(folder)}}).execute()
+    """Runs every code cell in a copy of the day's folder beside it, so that two languages at once do not write into one file."""
+    with tempfile.TemporaryDirectory(dir=folder.parent, prefix=".run-", ignore_cleanup_errors=True) as own:
+        for path in folder.iterdir():
+            if path.is_file() and path.suffix not in (".ipynb", ".html"):
+                shutil.copy(path, own)
+        for attempt in range(3):
+            try:
+                NotebookClient(nb, timeout=180, kernel_name="python3", coalesce_streams=True, resources={"metadata": {"path": own}}).execute()
+                break
+            except RuntimeError as error:  # several kernels starting at once now and then pick the same port
+                if "Kernel died before replying" not in str(error) or attempt == 2:
+                    raise
     for cell in nb.cells:
         cell.metadata.pop("execution", None)
     nb.metadata["language_info"] = {"name": "python"}

@@ -145,7 +145,7 @@ The four lines that do the work:
 | `scores.softmax(dim=-1)` | turns the scores into chances. At the end of the day you write this one yourself |
 | `chances.topk(n)` | the n largest, and where they stand in the list |
 
-Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **It has no inner sign for “I do not know”.** Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
+Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **No step stops and says “I do not know”.** When a model is unsure, the chances are often spread over more tokens, but one of them is written all the same. Many a wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
 
 ## Step 3 · Writing is guessing, again and again
 """,
@@ -159,7 +159,7 @@ Now look at the last text. The model cannot know the future, and still it is rea
 | `scores.softmax(dim=-1)` | 把分数变成可能性。今天最后，你会自己把这一步写出来 |
 | `chances.topk(n)` | 最大的 n 个，以及它们在表里的位置 |
 
-再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**它心里没有“我不知道”这个信号。**那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
+再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**没有哪一步会停下来说“我不知道”。**拿不准的时候，可能性往往会分散到更多的 token 上，可它照样会挑一个写出来。很多听着很对的错答案，就是这么来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
 
 ## 第 3 步 · 写作就是一遍又一遍地猜
 """,
@@ -265,9 +265,13 @@ print(f"{tokens} tokens, {seconds:.1f} «seconds|秒»")
 """),
         md(
             """
+(Eleven seconds for 21 tokens: that is the speed of two rented processor cores. More cores are faster, and a graphics card needs less than a second.)
+
 There is no “tool call” inside a model. There is only this text. A few lines of ordinary code, the {{parser-tool-call|parser}}, have to recognise it and turn it into the dictionary your loop understands. If the parser expects another form, nothing happens, and the customer sees the raw text: that is the accident of {{#a_bad_day_at_the_provider}}.
 """,
             """
+（21 个 token 花了 11 秒：租来的两个处理器核，就是这个速度。核多会快一些；放到显卡上，不到一秒。）
+
 模型内部并没有什么“工具调用”，只有这么一段文字。得靠几行普通代码，也就是{{parser-tool-call|解析器}}，把它认出来，变成你的循环看得懂的字典。要是解析器等的是另一种格式，就什么都不会发生，客户还会看到这段原文：{{#a_bad_day_at_the_provider}}的事故就是这么来的。
 """,
         ),
@@ -608,12 +612,12 @@ def chances(scores, temperature):
             """
 ## What you say in tomorrow's stand-up
 
-> I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. Should we switch to the newer, bigger one? Of our twelve questions the old one gets eleven right, the new one four. It also writes its calls in another form: with our old parser it would have been one. So we stay. I also tried a clearer instruction, and it took the old model down to nine, so I threw it away. And one thing I will not forget: it calculates a next word for *every* question. It never notices that it does not know.
+> I ran a real model on two processor cores. Inside there is only one step: give every token a chance, take one, go on. A tool call is just text in a special form, and our parser turns it into a call. Should we switch to the newer, bigger one? Of our twelve questions the old one gets eleven right, the new one four. It also writes its calls in another form: with our old parser it would have been one. So we stay. I also tried a clearer instruction, and it took the old model down to nine, so I threw it away. And one thing I will not forget: it calculates a next word for *every* question, whether it knows the answer or not. Nothing in there stops it.
 """,
             """
 ## 明天站会上怎么说
 
-> 我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。要不要换成那个更新更大的？我们的十二道题，旧的对十一道，新的对四道。而且新的连工具调用的写法都变了，要是还用原来的解析器，只对一道。所以不换。我还试着把说明写得更清楚，旧模型反而掉到九道，那段我扔了。 还有一件事我忘不了：**不管什么**问题，它都算得出下一个字，自己从来察觉不到“其实我不知道”。
+> 我在两个处理器核上跑了一个真模型。里面其实只有一个动作：给每个 token 算一个可能性，选一个，接着来。所谓工具调用，就是一段特定格式的文字，由我们的解析器变成真正的调用。要不要换成那个更新更大的？我们的十二道题，旧的对十一道，新的对四道。而且新的连工具调用的写法都变了，要是还用原来的解析器，只对一道。所以不换。我还试着把说明写得更清楚，旧模型反而掉到九道，那段我扔了。还有一件事我忘不了：不管知不知道答案，**什么**问题它都算得出下一个字，里面没有哪一步会拦住它。
 """,
         ),
     ],
@@ -635,8 +639,8 @@ def chances(scores, temperature):
         Card(
             ("Temperature 0 and temperature 1?", "温度 0 和温度 1 有什么区别？"),
             (
-                "0: always the most likely token, so the same input gives the same output. 1: dice, by the calculated chances. For tool calls and figures use 0.",
-                "0：每次都选最可能的，同样的输入得到同样的输出。1：按算出来的可能性掷骰子。工具调用和数字，用 0。",
+                "0: always the most likely token, so the same input gives the same output. (On a busy server: nearly always. Tiny rounding differences can turn a close call.) 1: dice, by the calculated chances. For tool calls and figures use 0.",
+                "0：每次都选最可能的，同样的输入得到同样的输出。（服务器很忙时，只能说“几乎总是”：两个选项很接近，一点点舍入误差就能让它们换位。）1：按算出来的可能性掷骰子。工具调用和数字，用 0。",
             ),
         ),
         Card(
@@ -653,8 +657,8 @@ def chances(scores, temperature):
         Card(
             ("Why do models make things up?", "模型为什么会编东西？"),
             (
-                "Because they always calculate a likely next token, also when they do not know. Nothing inside says “I am not sure”. So give them sources and tools, and check.",
-                "因为不管知不知道，它总会算出一个“像样的”下一个 token，内部没有“我不确定”的信号。所以要给它资料和工具，还要检查。",
+                "Because they always calculate a likely next token, also when they do not know. No step stops and says “I am not sure”. So give them sources and tools, and check.",
+                "因为不管知不知道，它总会算出一个“像样的”下一个 token，没有哪一步会停下来说“我拿不准”。所以要给它资料和工具，还要检查。",
             ),
         ),
     ],
