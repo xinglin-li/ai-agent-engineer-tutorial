@@ -365,7 +365,7 @@ Work out one or two of them by hand before you open this.
 
 **Four times the key is wrong.** Berkshire (BRK-B), Walmart, Wyndham (WH) and American Water (AWK) file two figures: their *total* revenue, and the part of it that comes from contracts with customers. The question asks for the total. Our program took the first figure it found, and that was the part. The model was right.
 
-**Once the model is wrong.** VSE (VSEC): “pro forma” means “as if”. That line imagines that VSE had bought another company a year earlier than it did. Both versions took it, although the right table stood just above it.
+**Once the model is wrong.** VSE (VSEC): “pro forma” means “as if”. That line imagines that VSE had bought another company two years earlier than it did. Both versions took it, although the right table stood just above it.
 
 </details>
 
@@ -380,7 +380,7 @@ The repair is one function. Of two figures for the same year, the larger one is 
 
 **四次是答案键错了。** 伯克希尔（BRK-B）、沃尔玛、温德姆（WH）和美国水务（AWK）都报了两个数：**总**营收，和其中来自客户合同的那一部分。题目问的是总数，我们的程序却拿了它碰到的第一个数，也就是那一部分。模型是对的。
 
-**一次是模型错了。** VSE（VSEC）：“pro forma”的意思是“假设”。那一行假设 VSE 早一年就买下了另一家公司。两个版本都抄了这一行，而正确的那张表就在它上面。
+**一次是模型错了。** VSE（VSEC）：“pro forma”的意思是“假设”。那一行假设 VSE 早两年就买下了另一家公司。两个版本都抄了这一行，而正确的那张表就在它上面。
 
 </details>
 
