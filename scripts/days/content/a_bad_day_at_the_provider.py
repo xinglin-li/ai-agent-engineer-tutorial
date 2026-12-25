@@ -362,7 +362,7 @@ One right answer: 129 instead of 130. The three other signs had sent eleven more
 
 ## 自测
 
-1. 仪表显示对话比任何时候都快。说出两种可能的原因。
+1. 看板显示对话比任何时候都快。说出两种可能的原因。
 2. 什么时候该重试，什么时候只会更糟？
 3. “平均分只动了 0.3 个点。”上线之前你要问什么？
 

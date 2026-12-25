@@ -48,10 +48,10 @@ GROUPS: list[tuple[Pair, list[Experiment]]] = [
             Experiment(
                 "02_a_day_of_traffic",
                 ("A day of traffic", "一天的客流"),
-                ("The dashboard sees clicks. How often is it wrong about what really happened?", "仪表盘只看得见点击。它有多少次把真相看错了？"),
+                ("The dashboard sees clicks. How often is it wrong about what really happened?", "看板只看得见点击。它有多少次把真相看错了？"),
                 (
                     "120 customers: 97% got what they wanted, the dashboard says 91%. Everybody who changed their mind and cancelled was counted as a failure.",
-                    "120 位客户，97% 办成了事，仪表盘却说只有 91%：凡是自己改了主意、取消订单的，全被算成了失败。",
+                    "120 位客户，97% 办成了事，看板却说只有 91%：凡是自己改了主意、取消订单的，全被算成了失败。",
                 ),
                 "L4",
                 ("15 min", "15 分钟"),

@@ -727,7 +727,7 @@ it within seconds is the share of replies with a tool call. Before each release 
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">chosen</span><span class="p">)</span><span class="si">}</span><span class="s2"> 道转走; </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">ok</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> 答对; </span><span class="si">{</span><span class="n">tokens</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> 百万 token"</span><span class="p">)</span></pre></div><div class=out><pre>34 道转走; 72.9% 答对; 1.6 百万 token</pre></div></div><p>只少对一道：从 130 道变成 129 道。另外三个信号多转了 11 道题给大模型，它对了 4 道，小模型自己也能对 3 道。这 11 道却占了账单的五分之二，因为大模型在自己也答不出的题上，磨了很久。</p>
 <h2>自测</h2>
 <ol>
-<li>仪表显示对话比任何时候都快。说出两种可能的原因。</li>
+<li>看板显示对话比任何时候都快。说出两种可能的原因。</li>
 <li>什么时候该重试，什么时候只会更糟？</li>
 <li>“平均分只动了 0.3 个点。”上线之前你要问什么？</li>
 </ol>

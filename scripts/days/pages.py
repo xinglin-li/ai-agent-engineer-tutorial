@@ -205,8 +205,8 @@ def a_real_model(day: Day) -> Page:
             (
                 ("Text in pieces", "切成小段的文字"),
                 (
-                    f"One box is one token. A dot stands for a space. The list of the model has {d['tokens in the list']:,} of them.",
-                    f"一个格子是一个 token，圆点代表空格。模型的表里一共有 {d['tokens in the list']:,} 个。",
+                    f"One box is one token. A dot stands for a space. A token can also be a piece of one Chinese character, shown as �. The list of the model has {d['tokens in the list']:,} tokens.",
+                    f"一个格子是一个 token，圆点代表空格。“股”字被切成了三段，不完整的字显示成 �。模型的表里一共有 {d['tokens in the list']:,} 个 token。",
                 ),
                 table(
                     [bi("text", "文字"), bi("tokens", "token")],
@@ -357,12 +357,12 @@ def a_day_of_customers(day: Day) -> Page:
                 ),
             ),
             (
-                (f"The {len(odd)} conversations in which the gauge is wrong", f"仪表看错了的 {len(odd)} 段对话"),
+                (f"The {len(odd)} conversations in which the dashboard is wrong", f"看板看错了的 {len(odd)} 段对话"),
                 (
                     "The dashboard guesses from the {{signal|signals}} whether a customer was served. Yellow: it says bad, but the customer got what they wanted; most of these had come to cancel. Red: it says good, and nobody was helped.",
                     "看板只能根据{{signal|信号}}去猜客户的事办成了没有。黄色：它说差，其实客户如愿了，多数本来就是来撤单的。红色：它说好，其实谁也没帮上。",
                 ),
-                table(["", bi("wanted", "想要"), bi("conversation (› is the customer)", "对话（› 是客户）"), bi("signals", "信号"), bi("gauge", "仪表"), bi("truth", "真相")], strange),
+                table(["", bi("wanted", "想要"), bi("conversation (› is the customer)", "对话（› 是客户）"), bi("signals", "信号"), bi("dashboard", "看板"), bi("truth", "真相")], strange),
             ),
         ],
     )
