@@ -362,12 +362,42 @@ def _top(day: Day, lang: str) -> str:
     return f"# 第 {day.number} 天 · {day.title[1]}\n\n{links}\n\n**{day.goal[1]}**\n\n{facts}"
 
 
+FAREWELL = (
+    """## The month is over
+
+On the first day you followed one sentence through a system. Since then you have found out why a customer bought twice, why a score rose when nothing had improved, and why four researchers all came back with the wrong company. And each time you looked at the data first.
+
+What now?
+
+1. **Tell the stories.** [One interview question for each day](../../docs/stories.md). Aloud, in your own words, with the numbers.
+2. **Go through [the cards](../../docs/must-know.md)** again in a week, and again in a month.
+3. **Do one thing with data of your own.** The easiest to carry over is the table of {{#read_the_failures_first}}: take thirty runs of any agent and count *how they ended*.
+4. **Look behind it.** The [23 experiments](../../notebooks/README.md) are the long version of this month. With a graphics card and a free evening you can repeat one of them, and then change something.
+
+If anything was unclear or wrong, [tell us](../../CONTRIBUTING.md). Both count as bugs here. And if the month was worth your time, a star on GitHub helps the next person to find it.""",
+    """## 一个月过完了
+
+第一天，你跟着一句话走完了一个系统。从那以后，你查清楚了：客户为什么买了两次，分数为什么涨了却什么都没变好，四个研究员为什么带回来的都是同一家不相干的公司。每一次，你都是先看数据。
+
+接下来呢？
+
+1. **把故事讲出来。** [每天一个面试问题](../../docs/stories.zh-CN.md)。出声讲，用自己的话，带上数字。
+2. **[必背卡片](../../docs/must-know.zh-CN.md)**一个星期后再过一遍，一个月后再来一遍。
+3. **拿你自己的数据做一次。** 最容易搬走的是{{#read_the_failures_first}}那张表：随便找一个 agent 的三十次运行，数一数它们**是怎么结束的**。
+4. **看看背后。** [23 个大实验](../../notebooks/README.zh-CN.md)是这个月的完整版。有显卡、有一个空闲的晚上，就挑一个重做一遍，再改一处试试。
+
+哪里没讲清楚、哪里错了，请[告诉我们](../../CONTRIBUTING.md)，两种在这里都算 bug。要是这一个月没有白花，在 GitHub 上点个 star，下一个人就更容易找到它。""",
+)
+
+
 def _bottom(day: Day, before: Day | None, after: Day | None, lang: str) -> str:
     i = LANGS.index(lang)
     parts = [("## Where today's data came from", "## 今天的数据是怎么来的")[i], day.source[i]]
     if day.notebooks:
         names = ", ".join(f"[{n}](../../notebooks/{n}.ipynb)" for n in day.notebooks)
         parts.append(("Made with: ", "用这些 notebook 做出来的：")[i] + names + (". They need a GPU.", "。它们需要显卡。")[i])
+    if day.slug == ORDER[-1]:
+        parts.append(link_terms(FAREWELL[i], lang))
     way = []
     if before:
         way.append(f"← [{('Day', '第')[i]} {before.number}{('', ' 天')[i]} · {before.title[i]}](../{before.folder.name}/{file_name(before.slug, lang)})")

@@ -51,8 +51,9 @@ def _target(url: str) -> str:
         return "../glossary.html" + (m[1] or "")
     if re.fullmatch(r"\.\./\.\./docs/python(?:\.zh-CN)?\.md", url):
         return "../python.html"
-    if re.fullmatch(r"\.\./\.\./docs/stories(?:\.zh-CN)?\.md", url):
-        return "../stories.html"
+    for file, page in (("docs/stories", "stories"), ("docs/must-know", "cards"), ("notebooks/README", "experiments")):
+        if re.fullmatch(rf"\.\./\.\./{file}(?:\.zh-CN)?\.md", url):
+            return f"../{page}.html"
     if m := re.fullmatch(r"(\.\./\w+/)day\d\d(?:\.zh-CN)?\.ipynb", url):
         return m[1] + "index.html"
     if re.fullmatch(r"day\d\d(?:\.zh-CN)?\.ipynb", url):

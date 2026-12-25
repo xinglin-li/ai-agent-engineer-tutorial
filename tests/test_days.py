@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import dataclasses
 import importlib
 import io
 import json
@@ -131,6 +132,17 @@ def test_each_day_ends_with_the_interview_question_it_answers(lang: str) -> None
         assert question in stand_up, day.slug
         assert question in readme, day.slug
         assert question in page, day.slug
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_only_the_last_day_says_what_to_do_after_the_month(lang: str) -> None:
+    heading = ("## The month is over", "## 一个月过完了")[LANGS.index(lang)]
+    last = dataclasses.replace(DAYS[-1], slug=kit.ORDER[-1])
+    end = kit._bottom(last, DAYS[-2], None, lang)
+    assert heading in end
+    for link in re.findall(r"\]\(\.\./\.\./([^)#]+)\)", end):
+        assert (ROOT / link).exists(), link
+    assert heading not in kit._bottom(DAYS[0], None, DAYS[1], lang)
 
 
 def test_a_pull_request_is_a_real_question_because_some_are_fine() -> None:
