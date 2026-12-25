@@ -610,8 +610,8 @@ def mrr(way):
     ),
     source=(
         "Report questions: FinanceBench (CC BY-NC 4.0). Forum questions: FiQA (CC BY-SA 4.0). The rankings by meaning and the rerankers' scores were computed on a graphics card on 2026-12-22 with "
-        "Harrier-0.6B and Yuanbao-Reranker-4B; the rankings by words were computed with this project's `BM25Index`. The firms' notes are written by a program.",
-        "财报题来自 FinanceBench（CC BY-NC 4.0），论坛题来自 FiQA（CC BY-SA 4.0）。按意思搜的排名和重排器的分数，是 2026-12-22 在显卡上用 Harrier-0.6B 和 Yuanbao-Reranker-4B 算的；按词搜的排名用的是项目自己的 `BM25Index`。两家公司的笔记是程序写的。",
+        "Harrier-0.6B and Yuanbao-Reranker-4B; the rankings by words were computed with this project's `BM25Index`. (All of it was calculated again for this page. For the trained model, one question of 150 comes out differently than in experiment 09.) The firms' notes are written by a program.",
+        "财报题来自 FinanceBench（CC BY-NC 4.0），论坛题来自 FiQA（CC BY-SA 4.0）。按意思搜的排名和重排器的分数，是 2026-12-22 在显卡上用 Harrier-0.6B 和 Yuanbao-Reranker-4B 算的；按词搜的排名用的是项目自己的 `BM25Index`。（这些都是为这一页重新算的，训练过的那个模型，150 道题里有一道和实验 09 不一样。）两家公司的笔记是程序写的。",
     ),
     notebooks=["04_retrieval", "05_vector_indexes", "09_retrieval_finetune"],
 )

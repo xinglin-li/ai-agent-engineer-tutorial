@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
-**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer bought twice, the quality score fell overnight, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
+**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer has bought twice, the quality score jumped over the weekend, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
 
 You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
 

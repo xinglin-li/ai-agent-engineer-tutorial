@@ -2,7 +2,11 @@
 
 Last updated: 2026-12-24
 
+[Back to the tutorial](../README.md) · [回到教程](../README.zh-CN.md)
+
 **What a model card is:** the leaflet in the medicine box. What is in it, what it is for, what it must not be used for, and how well it works. Everybody who trains a model should write one.
+
+> **中文说明。** 模型卡就像药盒里的说明书：里面是什么、用来干什么、不能干什么、效果怎么样。训练过模型的人都该写一份。下面这张说的是教程里那个做研究的小模型，权重没有公开，做法全在 [notebook](../notebooks/10_student_sft.ipynb) 里。最要紧的三条：它只能用来做研究，**别拿它接单**；它答错的时候，用的常常是真的数字，所以“查有没有来源”抓不住；第 2、3 版（强化学习）没有明显变好，没有采用。
 
 This one describes the small research model of the tutorial (days [11](../days/11_read_the_failures_first/day11.ipynb), [15](../days/15_a_smaller_cheaper_model/day15.ipynb) and [19](../days/19_a_bad_day_at_the_provider/day19.ipynb)): a LoRA adapter for Qwen3.5-4B, that is, a small file of extra numbers that is added to a free model. With tools it searches the reports companies file with the SEC, reads them, looks up reported figures, calculates, and submits an answer with its source. The weights are not published; the [notebook](../notebooks/10_student_sft.ipynb) shows how they were made.
 
@@ -37,9 +41,10 @@ Right means submitted, and the final value matches the answer key.
 | 640 fresh questions (563 filing, 77 hard) | not run | 557 (87.0%) | not run |
 
 - The gain over the untrained model is +8 points [+3, +14] on filing questions and +13 points [0, +25] on hard ones.
-- Running the same model twice on the 640 questions changes 11 of them. Read any smaller difference as noise.
+- Running the same model twice on the 640 questions changes 11 of them, some for the better, some for the worse. So a difference of a few questions says nothing.
 - A stricter grade needs the answer key and a judge model to agree. By that grade this model gets 117 of 177, the untrained model
   109 (+4.5 points [−1.1, +10.2]) and the teacher 141. It also needs 31,000 tokens per question instead of 69,000.
+- [Notebook 10](../notebooks/10_student_sft.ipynb) and [notebook 13](../notebooks/13_student_grpo.ipynb) print 37 hard questions for this model, not 36. The code that did the marking had a mistake, which was repaired afterwards; the numbers on this page were counted again.
 - Before any training, repairing the tools took the untrained model from 21 to 109 of the same 177 questions (+50 points [+42, +57]).
 
 ## Known limits
@@ -57,7 +62,7 @@ Right means submitted, and the final value matches the answer key.
 |---|---|---|
 | 1 | supervised fine-tuning on graded teacher runs | in use for research |
 | 2 | GRPO on top of version 1, first try | no gain (125 of 177 against 130); not used |
-| 3 | GRPO, training environment matched to the test | 135 of 177 against 130, +2.8 points [−1.1, +6.8], 44% more tokens; not used |
+| 3 | GRPO, training environment matched to the test | 135 of 177 against 130, +2.8 points [−1.1, +6.8], a third more tokens; not used |
 | 4 | version 1's recipe with 275 of the product's own sessions mixed in | passes the release check, but lost one wording ("px SPY"); kept in reserve |
 
 A 4-bit copy for serving (W4A16) matched version 1 on the 640 questions: 560 right, +0.5 points [−1.1, +2.0], with 3.0 GiB

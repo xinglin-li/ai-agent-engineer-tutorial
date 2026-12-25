@@ -40,8 +40,8 @@ The code of this project is under the [MIT license](../../LICENSE). Pieces of ot
 | [FinanceBench](https://huggingface.co/datasets/PatronusAI/financebench), Patronus AI (questions, answers, evidence) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) | name the source; **no commercial use** |
 | [FiQA](https://huggingface.co/datasets/BeIR/fiqa) in the version of BEIR (questions, posts, relevance labels) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | name the source; share changed versions under the same license |
 | [Nemotron-RL-Agentic-Finance-v1](https://huggingface.co/datasets/nvidia/Nemotron-RL-Agentic-Finance-v1), NVIDIA Corporation (questions, reference answers) | OpenMDW 1.1, copy in [OpenMDW-1.1.txt](OpenMDW-1.1.txt) | keep the notices and a copy of the license |
-| [RAGTruth](https://github.com/ParticleMedia/RAGTruth) (used for the scores only) | MIT | |
-| Annual and quarterly reports filed with the [SEC](https://www.sec.gov/search-filings) | public records | |
+| [RAGTruth](https://github.com/ParticleMedia/RAGTruth), [prompt_injections_v2](https://huggingface.co/datasets/yanismiraoui/prompt_injections_v2) | see there | only scores measured on them are here, none of their texts |
+| Annual and quarterly reports filed with the [SEC](https://www.sec.gov/search-filings), as text and as two pictures of pages (day 6) | public filings | [free to access and reuse](https://www.sec.gov/about/webmaster-frequently-asked-questions), says the SEC |
 
 What was changed: records were selected, shortened and put into other fields; nothing was reworded.
 

@@ -274,7 +274,7 @@ print(f"«questions that can teach something|能教会它点什么的题»: {use
 """),
         md(
             """
-Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training ([experiment 13](../../notebooks/13_student_grpo.ipynb)) began with a later version of the small model, which already had 130 of 177 right, and ended at 135. That could be chance. It also used 44% more tokens. It was not shipped. **A negative result, measured properly, is a result.**
+Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training ([experiment 13](../../notebooks/13_student_grpo.ipynb)) began with the trained model of {{#read_the_failures_first}} and took it from 130 to 135 right answers of 177. That could be chance, and each question now cost a third more tokens. It was not shipped. (Why 130 and not the 117 of {{#read_the_failures_first}}? Here only the answer key was asked. When a judge has to agree as well, it is 117 before and 119 after.) **A negative result, measured properly, is a result.**
 
 ## In a real company
 
@@ -289,7 +289,7 @@ Always right or always wrong: all four tries get the same reward, and there is n
 How many conversations at once waste the most? Try 2, 8 and 32, in random order.
 """,
             """
-四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后（[实验 13](../../notebooks/13_student_grpo.ipynb)），177 道题从 130 道升到 135 道（起点是小模型后来的一个版本，它本来就能对 130 道）。多出来的 5 道可能只是碰巧，token 还多用了 44%，所以没有上线。**老老实实量出来的“没用”，也是一个结果。**
+四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。起点就是{{#read_the_failures_first}}训练过的那个模型，练完以后（[实验 13](../../notebooks/13_student_grpo.ipynb)），177 道题从对 130 道升到对 135 道。多出来的 5 道可能只是碰巧，每道题的 token 还多花了三分之一，所以没有上线。（为什么这里是 130，{{#read_the_failures_first}}是 117？因为这里只看答案键。要是评委也得点头，练之前是 117，练之后是 119。）**老老实实量出来的“没用”，也是一个结果。**
 
 ## 真公司里是什么样
 

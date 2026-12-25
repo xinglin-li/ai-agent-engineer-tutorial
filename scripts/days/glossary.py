@@ -198,8 +198,8 @@ _add(
     "MCP",
     "Model Context Protocol, a common way to offer tools to a model across programs or companies.",
     "Model Context Protocol，一种通用的接法，让模型能用别的程序、别的公司提供的工具。",
-    "A tool goes through MCP only when another team or company runs it; the product's own tools are plain functions. On day 4, another team's dividend tool comes in this way.",
-    "别的团队或公司提供的工具才走 MCP；产品自己的工具就是普通函数。第 4 天，另一个团队的股息工具就是这样接进来的。",
+    "A tool goes through MCP only when another team or company runs it; the product's own tools are plain functions. On {{#another_teams_tools}}, another team's dividend tool comes in this way.",
+    "别的团队或公司提供的工具才走 MCP；产品自己的工具就是普通函数。{{#another_teams_tools}}，另一个团队的股息工具就是这样接进来的。",
 )
 
 # ---- Models and how they run -------------------------------------------------------------------------------------------
@@ -270,8 +270,8 @@ _add(
     "vLLM",
     "An open-source server program that runs a language model and answers requests from many users at once.",
     "一个开源的服务程序：把语言模型跑起来，同时应付很多用户的请求。",
-    "Except on day 3, every stored answer of a model came from a vLLM server.",
-    "除了第 3 天，教程里存下来的模型回答都来自 vLLM 服务器。",
+    "Except on {{#a_real_model}}, every stored answer of a model came from a vLLM server.",
+    "除了{{#a_real_model}}，教程里存下来的模型回答都来自 vLLM 服务器。",
 )
 _add(
     "open-weight",

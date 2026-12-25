@@ -1,10 +1,14 @@
-# Model selection
+# How the models were chosen
+
+[Back to the tutorial](../README.md) · [回到教程](../README.zh-CN.md)
 
 Last updated: 2026-12-24
 
 **In one minute.** Which model should the product use? We took seven open models that were current in December 2026, let each serve the same 120 simulated customers, and compared customer by customer. Qwen3.5-4B served 119 of 120, as many as its larger sister with 9 billion numbers, and it was faster. So it became the product's model. The same was done for the search models, the reranker and the judge further down.
 
 You can use the method for your own product: (1) list what is current today, (2) throw out what you may not use (license) or cannot run, (3) give all the rest *your* exam, not the maker's, (4) compare case by case, (5) read the failures before you decide. On [day 3](../days/03_a_real_model/day03.ipynb) you do this on a small scale.
+
+> **中文一分钟版。** 产品该用哪个模型？挑出 2026 年 12 月时还算新的七个开放模型，让每个都去接待同样的 120 位模拟客户，一位一位地比。Qwen3.5-4B 办成了 119 位，和大一倍的 9B 一样多，还更快，所以选了它。搜索模型、重排器也是这样挑的，数字在下面的表里。这套办法可以照搬：(1) 查今天有哪些新的；(2) 许可不允许的、自己跑不动的，先划掉；(3) 剩下的全来考**你自己的**题，别信厂家的分数；(4) 一题一题地比；(5) 先读失败的，再做决定。[第 3 天](../days/03_a_real_model/day03.zh-CN.ipynb)会带你做一个小号的。
 
 Numbers of the makers are a hint and no proof: for one and the same model, a well-known tool-calling score appears as 50.3, 56.8 and 63.9 on three different pages.
 

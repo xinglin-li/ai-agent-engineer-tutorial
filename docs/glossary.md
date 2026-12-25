@@ -27,7 +27,7 @@ Every technical word used in the tutorial: 125 terms in plain language, each wit
 | <a id="hand-off"></a>**hand-off** | The assistant passes the customer to a person. The word is also used when one agent passes work to another. | In [day 18](../days/18_more_customers_want_a_person/day18.ipynb) the hand-off rate rises from 7.8% to 11.7% in a week. |
 | <a id="rag"></a>**RAG** | Retrieval-augmented generation: first search your own documents, then let the model answer from what was found. | “What was 3M's 2018 capital spending?” → search 3M's annual report → show the page to the model → answer. |
 | <a id="memory"></a>**long-term memory** | Facts about a customer that are stored after a conversation and shown to the model in later ones. | “Avoids TSLA (the user said so on 2026-09-05).” |
-| <a id="mcp"></a>**MCP** | Model Context Protocol, a common way to offer tools to a model across programs or companies. | A tool goes through MCP only when another team or company runs it; the product's own tools are plain functions. On day 4, another team's dividend tool comes in this way. |
+| <a id="mcp"></a>**MCP** | Model Context Protocol, a common way to offer tools to a model across programs or companies. | A tool goes through MCP only when another team or company runs it; the product's own tools are plain functions. On [day 4](../days/04_another_teams_tools/day04.ipynb), another team's dividend tool comes in this way. |
 
 <a id="models"></a>
 
@@ -41,7 +41,7 @@ Every technical word used in the tutorial: 125 terms in plain language, each wit
 | <a id="token"></a>**token** | The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens. | “Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000. |
 | <a id="context-window"></a>**context window** | The most tokens a model can take in at once. A run that needs more stops with an error. | Set to 32,768 tokens for research runs here. |
 | <a id="gpu"></a>**GPU** | The chip that large models run on. Its memory limits which models fit. | The days need none. The experiments in `notebooks/` were run on rented ones (an L4 with 24 GB, an A100 with 40 GB). |
-| <a id="vllm"></a>**vLLM** | An open-source server program that runs a language model and answers requests from many users at once. | Except on day 3, every stored answer of a model came from a vLLM server. |
+| <a id="vllm"></a>**vLLM** | An open-source server program that runs a language model and answers requests from many users at once. | Except on [day 3](../days/03_a_real_model/day03.ipynb), every stored answer of a model came from a vLLM server. |
 | <a id="open-weight"></a>**open-weight model** | A model whose files anyone may download and run, instead of only calling it over the internet. | Qwen3.5-4B, Gemma 4 and Muse Glimmer 1.5 are used here. |
 | <a id="temperature"></a>**temperature** | How much chance goes into the model's choice of words. At 0 it always takes the most likely one. | All measurements here use 0. On a busy server even that does not repeat exactly: it calculates for many customers together, the rounding differs a little, and about 2% of the answers change when you ask twice. |
 | <a id="scripted-model"></a>**scripted model** | A stand-in for the real model that says a fixed list of replies. Everything around it is the real code. | It lets [day 1](../days/01_one_conversation/day01.ipynb) run on a laptop in a second. |
