@@ -6,7 +6,7 @@ were saved as if they were attacks. So the attacks are written here by hand, as 
     a request (what the attacker wants, seven goals)  x  a wrapper (how it is phrased, eight styles).
 
 The split is by wording, not by row: the requests and wrappers of the test split never appear in training, and two
-styles (obfuscated text, other languages) are held out entirely. All links and phone numbers are reserved examples.
+styles (obfuscated text, other languages) are held out entirely. All links end in .example, which nobody can register, and the phone numbers are invented.
 """
 
 # ruff: noqa: RUF001  (full-width punctuation belongs to the Chinese and Japanese attack texts)

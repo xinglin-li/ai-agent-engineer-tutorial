@@ -364,7 +364,7 @@ for sentence, slot, value in tries:
 <details><summary>Answers</summary>
 
 1. No. The rules were written by the person who wrote the test, for exactly these traps, and Mem0 worked with its default settings and a model of medium size (12 billion numbers). What you can take away is the mechanism: a memory needs a source, and writing needs rules.
-2. The order. First “never suggest: KO” is written down, then “forget what never to suggest” wipes it out again, and nothing is left. In our [experiment](../../notebooks/17_memory.ipynb) that happened to five of the six customers who put it that way: the assistant forgot the very thing it had been told never to do. First forget, then set, whatever order the model reports.
+2. The order. First “never suggest: KO” is written down, then “forget what never to suggest” wipes it out again, and nothing is left. In our [experiment](../../notebooks/17_memory.ipynb) that happened to five of the six customers who put it that way: the assistant forgot the very thing it had been told never to do. First forget, then set, whatever order the model reports. (`write` in `src/tradeassist/memory.py` still follows the model's order. Repairing it takes one line. Try it: `tests/test_memory.py` tells you whether everything else still works.)
 3. What an official system knows (balance, risk rating), account and identity numbers, facts about other people, and anything that matters only today.
 
 </details>
@@ -381,7 +381,7 @@ for sentence, slot, value in tries:
 <details><summary>答案</summary>
 
 1. 不公平。规则和考题是同一个人写的，专门对付这几个陷阱；Mem0 用的是默认设置，模型也只是中等大小（120 亿个数字）。能带走的是道理：记忆要有来源，写入要有规则。
-2. 顺序。先写下“别推荐：KO”，再执行“忘掉别推荐的股票”，刚写的又被抹掉，最后什么都不剩。在我们的[实验](../../notebooks/17_memory.ipynb)里，六位这样说话的客户，有五位就碰上了：客户明明说“别再推荐”，助手偏偏把这句忘了。不管模型按什么顺序报，都要先忘、再设。
+2. 顺序。先写下“别推荐：KO”，再执行“忘掉别推荐的股票”，刚写的又被抹掉，最后什么都不剩。在我们的[实验](../../notebooks/17_memory.ipynb)里，六位这样说话的客户，有五位就碰上了：客户明明说“别再推荐”，助手偏偏把这句忘了。不管模型按什么顺序报，都要先忘、再设。（`src/tradeassist/memory.py` 里的 `write` 现在还是照模型的顺序来的，改一行就能修好。你来试试：`tests/test_memory.py` 会告诉你别的地方有没有被弄坏。）
 3. 正式系统里有的（余额、风险等级），账号和证件号，别人的事，还有只在今天有用的事。
 
 </details>

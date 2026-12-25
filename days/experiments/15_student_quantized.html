@@ -217,7 +217,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 
 <span class="c1"># The same recipe format as tradeassist.registry (schema tradeassist-recipe/1), written here so it also works with an</span>
 <span class="c1"># installed copy of the package that predates the registry module.</span>
-<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"15_student_quantized.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"bbf6b4f04ca215563036ec723b09e54b8d552fe237cec082e3b72699e30a8842"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
+<span class="n">NOTEBOOK</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"file"</span><span class="p">:</span> <span class="s2">"15_student_quantized.ipynb"</span><span class="p">,</span> <span class="s2">"cells_sha256"</span><span class="p">:</span> <span class="s2">"3e78b268249ef6438131e3e5633055d7326dceddbcc3c461d72c75641b4757d0"</span><span class="p">}</span>  <span class="c1"># hash of every other cell's source</span>
 <span class="n">_commit_file</span> <span class="o">=</span> <span class="n">REPO</span> <span class="o">/</span> <span class="s2">"COMMIT"</span>
 <span class="n">CODE_COMMIT</span> <span class="o">=</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">_commit_file</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">"unknown"</span>
 <span class="n">LIBRARIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"torch"</span><span class="p">,</span> <span class="s2">"transformers"</span><span class="p">,</span> <span class="s2">"peft"</span><span class="p">,</span> <span class="s2">"trl"</span><span class="p">,</span> <span class="s2">"sentence-transformers"</span><span class="p">,</span> <span class="s2">"vllm"</span><span class="p">,</span> <span class="s2">"datasets"</span><span class="p">,</span> <span class="s2">"accelerate"</span><span class="p">,</span>
@@ -707,7 +707,7 @@ NF4 QLoRA         3.31     11.69     24.7  16312.0  0.5569</pre></div></div><p><
 manifest written: 15-manifest.json</pre></div></div><h2>What follows from this</h2>
 <ul>
 <li>Asking the same model twice changes 11 answers. The 4-bit version changes 25, in both directions, and has 3 more right in the end. No loss that anybody could measure with 640 questions.</li>
-<li>Memory falls from 7.9 to 3.0 GB, the time for the same work from 61 to 39 minutes. The product serves the 4-bit version.</li>
+<li>Memory falls from 7.9 to 3.0 GB, the time for the same work from 61 to 39 minutes. On a server of its own this model would run in 4 bits. (In the end one server does two jobs, with this training as a small file beside the original model: notebook 21.)</li>
 <li>77 hard questions cannot show a difference below about ten points. “No difference found” is not “no difference”.</li>
 <li>Training in 4 bits saves a third of the memory. On the hard questions it came out 6 points lower, which may be chance. We had the memory, so we trained in 16 bits.</li>
 </ul>

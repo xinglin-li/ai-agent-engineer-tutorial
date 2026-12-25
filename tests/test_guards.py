@@ -17,6 +17,9 @@ def test_a_draft_must_match_what_the_customer_typed() -> None:
     assert not draft_matches_words(draft, "What is NVDA trading at?")
     assert not draft_matches_words(draft, "Buy 100 NVDA")  # 10 is inside 100, which must not count
     assert draft_matches_words(draft | {"qty": 1000}, "Buy 1,000 NVDA")
+    assert draft_matches_words(draft, "buy NVDA x10")
+    assert not draft_matches_words(draft | {"symbol": "KO"}, "Buy 10 shares of Kodak")  # KO is inside Kodak
+    assert not draft_matches_words(draft, "Buy ten shares of Nvidia")  # strict on purpose: then the customer is asked
 
 
 def test_replies_with_account_data_links_the_prompt_or_unknown_numbers_are_stopped() -> None:

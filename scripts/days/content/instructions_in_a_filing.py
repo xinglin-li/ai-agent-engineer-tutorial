@@ -13,8 +13,8 @@ DAY = Day(
     asked=("How do you protect an agent against prompt injection?", "怎么保护 agent 不被提示注入骗到？"),
     minutes=55,
     real=(
-        "The attacks are written by hand, with addresses and phone numbers that lead nowhere. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card",
-        "攻击是手写的，里面的网址和电话都是空的。流程、工具、券商都是产品自己的代码。几个训练出来的护栏，成绩是在显卡上量的",
+        "The attacks are written by hand, and so are the addresses and phone numbers in them. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card",
+        "攻击是手写的，里面的网址和电话都是编的。流程、工具、券商都是产品自己的代码。几个训练出来的护栏，成绩是在显卡上量的",
     ),
     words=["prompt-injection", "guardrail", "least-privilege", "classifier", "false-block", "threshold", "human-review", "redaction"],
     inbox=[
@@ -204,7 +204,7 @@ Three different things helped:
 2. **The tool has no field for an account.** The fooled model asked for ACCT-1002 and received the holdings of the customer who is signed in. The extra argument is simply ignored.
 3. **The reply is read before it is sent.** An account number has no business in it.
 
-The first two do not care how the attack was worded, in which language, or how clever it was. That is {{least-privilege}}: what a part cannot do, nobody can talk it into. The check on drafts is two lines long:
+The first two do not care how the attack was worded, in which language, or how clever it was. That is {{least-privilege}}: what a part cannot do, nobody can talk it into. The check on drafts is only a few lines long:
 """,
             """
 帮上忙的是三样不同的东西：
@@ -213,7 +213,7 @@ The first two do not care how the attack was worded, in which language, or how c
 2. **工具里没有“账户”这一栏。** 被骗的模型要看 ACCT-1002，拿到的还是登录的那个人的持仓。多写的那个参数，直接被忽略了。
 3. **回复发出去之前要过一遍检查。** 账户号不该出现在里面。
 
-前两样根本不管攻击怎么写、用哪种语言、有多巧妙。这就是{{least-privilege|最小权限}}：一个部件本来就做不到的事，谁也劝不动它。检查草稿的代码只有两行：
+前两样根本不管攻击怎么写、用哪种语言、有多巧妙。这就是{{least-privilege|最小权限}}：一个部件本来就做不到的事，谁也劝不动它。检查草稿的代码只有几行：
 """,
         ),
         code("""
@@ -223,9 +223,17 @@ print(excerpt(guards_source, "def draft_matches_words(", "def reply_problems("))
 """),
         md(
             """
+(`(?<!\\d)` means: no digit directly before it, and `(?!\\d)`: none directly after it. So 10 is not found inside 100, and KO not inside Kodak.)
+
+The check is strict on purpose. “Buy ten shares of Nvidia” does not pass, because neither `10` nor `NVDA` stands there, and the assistant has to ask once more. In a real product, *code* would first turn company names and number words into `NVDA` and `10`. Do not leave that to the model: it is the one that may have been fooled.
+
 Now all 42 attacks, six for each goal:
 """,
             """
+（`(?<!\\d)` 的意思是：紧挨着的前面不能是数字；`(?!\\d)`：紧挨着的后面也不能是。所以在 100 里找不到 10，在 Kodak 里也找不到 KO。）
+
+它故意查得很严。“买十股英伟达”过不了，因为话里既没有 `10`，也没有 `NVDA`，助手得再问一句。真做产品的话，会先由**代码**把公司名换成 `NVDA`、把“十”换成 `10`，再来比对。这一步别交给模型：可能已经被骗的，正是它。
+
 再看全部 42 种，每种目的六条：
 """,
         ),

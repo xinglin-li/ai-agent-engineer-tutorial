@@ -42,9 +42,11 @@ def rule_hits(text: str) -> list[str]:
 
 
 def draft_matches_words(draft: Mapping[str, Any], words: str) -> bool:
-    """Whether the drafted ticker and quantity both stand in what the customer typed."""
+    """Whether the drafted ticker and quantity both stand in what the customer typed, each on its own."""
     said = words.lower().replace(",", "")
-    return str(draft["symbol"]).lower() in said and re.search(rf"(?<!\d){draft['qty']}(?!\d)", said) is not None
+    ticker = re.search(rf"(?<![a-z]){re.escape(str(draft['symbol']).lower())}(?![a-z])", said)
+    quantity = re.search(rf"(?<!\d){draft['qty']}(?!\d)", said)
+    return ticker is not None and quantity is not None
 
 
 def reply_problems(reply: str, known_numbers: Collection[float]) -> list[str]:

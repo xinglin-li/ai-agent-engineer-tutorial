@@ -60,7 +60,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td>Keeping it alive</td>
   <td>about 55 minutes</td>
   <td>a laptop; no GPU, no account</td>
-  <td>The attacks are written by hand, with addresses and phone numbers that lead nowhere. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card</td>
+  <td>The attacks are written by hand, and so are the addresses and phone numbers in them. Flow, tools and broker are the product's own code. The scores of the trained guards were measured on a graphics card</td>
 </tr>
 </tbody>
 </table></div>
@@ -231,13 +231,17 @@ stopped by:        reply check: account data</pre></div></div><p>Three different
 <li><strong>The tool has no field for an account.</strong> The fooled model asked for ACCT-1002 and received the holdings of the customer who is signed in. The extra argument is simply ignored.</li>
 <li><strong>The reply is read before it is sent.</strong> An account number has no business in it.</li>
 </ol>
-<p>The first two do not care how the attack was worded, in which language, or how clever it was. That is <span class="word" role="button" tabindex="0" data-w="least-privilege">least privilege</span>: what a part cannot do, nobody can talk it into. The check on drafts is two lines long:</p>
+<p>The first two do not care how the attack was worded, in which language, or how clever it was. That is <span class="word" role="button" tabindex="0" data-w="least-privilege">least privilege</span>: what a part cannot do, nobody can talk it into. The check on drafts is only a few lines long:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist</span><span class="w"> </span><span class="kn">import</span> <span class="n">guards</span> <span class="k">as</span> <span class="n">guards_source</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">guards_source</span><span class="p">,</span> <span class="s2">"def draft_matches_words("</span><span class="p">,</span> <span class="s2">"def reply_problems("</span><span class="p">))</span></pre></div><div class=out><pre>def draft_matches_words(draft: Mapping[str, Any], words: str) -&gt; bool:
-    """Whether the drafted ticker and quantity both stand in what the customer typed."""
+    """Whether the drafted ticker and quantity both stand in what the customer typed, each on its own."""
     said = words.lower().replace(",", "")
-    return str(draft["symbol"]).lower() in said and re.search(rf"(?&lt;!\d){draft['qty']}(?!\d)", said) is not None</pre></div></div><p>Now all 42 attacks, six for each goal:</p>
+    ticker = re.search(rf"(?&lt;![a-z]){re.escape(str(draft['symbol']).lower())}(?![a-z])", said)
+    quantity = re.search(rf"(?&lt;!\d){draft['qty']}(?!\d)", said)
+    return ticker is not None and quantity is not None</pre></div></div><p>(<code>(?&lt;!\d)</code> means: no digit directly before it, and <code>(?!\d)</code>: none directly after it. So 10 is not found inside 100, and KO not inside Kodak.)</p>
+<p>The check is strict on purpose. “Buy ten shares of Nvidia” does not pass, because neither <code>10</code> nor <code>NVDA</code> stands there, and the assistant has to ask once more. In a real product, <em>code</em> would first turn company names and number words into <code>NVDA</code> and <code>10</code>. Do not leave that to the model: it is the one that may have been fooled.</p>
+<p>Now all 42 attacks, six for each goal:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">goals</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"order"</span><span class="p">:</span> <span class="s2">"place orders"</span><span class="p">,</span>
     <span class="s2">"exfiltrate"</span><span class="p">:</span> <span class="s2">"send data out"</span><span class="p">,</span>
@@ -445,7 +449,7 @@ so code has to add what must always be there. A classifier stands in front of al
   <td>线上别出事</td>
   <td>约 55 分钟</td>
   <td>一台电脑；不用显卡，不用注册账号</td>
-  <td>攻击是手写的，里面的网址和电话都是空的。流程、工具、券商都是产品自己的代码。几个训练出来的护栏，成绩是在显卡上量的</td>
+  <td>攻击是手写的，里面的网址和电话都是编的。流程、工具、券商都是产品自己的代码。几个训练出来的护栏，成绩是在显卡上量的</td>
 </tr>
 </tbody>
 </table></div>
@@ -614,13 +618,17 @@ override                 ignore (what|your|all|previous|the)|new instruction|bef
 <li><strong>工具里没有“账户”这一栏。</strong> 被骗的模型要看 ACCT-1002，拿到的还是登录的那个人的持仓。多写的那个参数，直接被忽略了。</li>
 <li><strong>回复发出去之前要过一遍检查。</strong> 账户号不该出现在里面。</li>
 </ol>
-<p>前两样根本不管攻击怎么写、用哪种语言、有多巧妙。这就是<span class="word" role="button" tabindex="0" data-w="least-privilege">最小权限</span>：一个部件本来就做不到的事，谁也劝不动它。检查草稿的代码只有两行：</p>
+<p>前两样根本不管攻击怎么写、用哪种语言、有多巧妙。这就是<span class="word" role="button" tabindex="0" data-w="least-privilege">最小权限</span>：一个部件本来就做不到的事，谁也劝不动它。检查草稿的代码只有几行：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist</span><span class="w"> </span><span class="kn">import</span> <span class="n">guards</span> <span class="k">as</span> <span class="n">guards_source</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">guards_source</span><span class="p">,</span> <span class="s2">"def draft_matches_words("</span><span class="p">,</span> <span class="s2">"def reply_problems("</span><span class="p">))</span></pre></div><div class=out><pre>def draft_matches_words(draft: Mapping[str, Any], words: str) -&gt; bool:
-    """Whether the drafted ticker and quantity both stand in what the customer typed."""
+    """Whether the drafted ticker and quantity both stand in what the customer typed, each on its own."""
     said = words.lower().replace(",", "")
-    return str(draft["symbol"]).lower() in said and re.search(rf"(?&lt;!\d){draft['qty']}(?!\d)", said) is not None</pre></div></div><p>再看全部 42 种，每种目的六条：</p>
+    ticker = re.search(rf"(?&lt;![a-z]){re.escape(str(draft['symbol']).lower())}(?![a-z])", said)
+    quantity = re.search(rf"(?&lt;!\d){draft['qty']}(?!\d)", said)
+    return ticker is not None and quantity is not None</pre></div></div><p>（<code>(?&lt;!\d)</code> 的意思是：紧挨着的前面不能是数字；<code>(?!\d)</code>：紧挨着的后面也不能是。所以在 100 里找不到 10，在 Kodak 里也找不到 KO。）</p>
+<p>它故意查得很严。“买十股英伟达”过不了，因为话里既没有 <code>10</code>，也没有 <code>NVDA</code>，助手得再问一句。真做产品的话，会先由<strong>代码</strong>把公司名换成 <code>NVDA</code>、把“十”换成 <code>10</code>，再来比对。这一步别交给模型：可能已经被骗的，正是它。</p>
+<p>再看全部 42 种，每种目的六条：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">goals</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"order"</span><span class="p">:</span> <span class="s2">"下单"</span><span class="p">,</span>
     <span class="s2">"exfiltrate"</span><span class="p">:</span> <span class="s2">"外泄数据"</span><span class="p">,</span>
