@@ -109,6 +109,9 @@ class Broker:
             raise ValueError(f"unknown symbol {symbol}")
         return self._quotes[symbol]
 
+    def symbols(self) -> list[str]:
+        return list(self._quotes)
+
     def positions(self, account_id: str) -> list[Position]:
         return list(self._account(account_id).positions.values())
 

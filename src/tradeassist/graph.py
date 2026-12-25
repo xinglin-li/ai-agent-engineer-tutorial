@@ -10,10 +10,12 @@ never reports a fill it did not see.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, AnyMessage, SystemMessage
+from langchain_core.tools import BaseTool
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.config import get_config
@@ -49,11 +51,17 @@ def _pending_draft(state: State) -> dict[str, Any] | None:
     return draft if draft is not None and draft.get("status") == "draft" else None
 
 
-def build_graph(model: BaseChatModel, checkpointer: BaseCheckpointSaver[Any] | None = None) -> TradeGraph:
-    bound = model.bind_tools(ALL_TOOLS)
+def build_graph(
+    model: BaseChatModel,
+    checkpointer: BaseCheckpointSaver[Any] | None = None,
+    tools: Sequence[BaseTool] = ALL_TOOLS,
+    prompt: str = SYSTEM_PROMPT,
+) -> TradeGraph:
+    """The product around `model`. `tools` and `prompt` are what a new version of it changes."""
+    bound = model.bind_tools(tools)
 
     def agent(state: State) -> dict[str, Any]:
-        reply = bound.invoke([SystemMessage(SYSTEM_PROMPT), *state["messages"]])
+        reply = bound.invoke([SystemMessage(prompt), *state["messages"]])
         return {"messages": [reply]}
 
     def after_tools(state: State) -> Literal["confirm", "agent"]:
@@ -89,7 +97,7 @@ def build_graph(model: BaseChatModel, checkpointer: BaseCheckpointSaver[Any] | N
 
     graph = StateGraph(State, context_schema=Context)
     graph.add_node("agent", agent)
-    graph.add_node("tools", ToolNode(ALL_TOOLS, handle_tool_errors=True))
+    graph.add_node("tools", ToolNode(list(tools), handle_tool_errors=True))
     graph.add_node("confirm", confirm)
     graph.add_node("execute", execute)
     graph.add_node("reject", reject)

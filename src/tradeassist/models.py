@@ -45,6 +45,7 @@ def vllm_chat_model(
     template_kwargs: dict[str, Any] | None = None,
     max_retries: int = 2,
     max_tokens: int | None = None,
+    logprobs: bool | None = None,
 ) -> ChatOpenAI:
     """A model behind vLLM's OpenAI-compatible server, for example base_url='http://localhost:8000/v1'.
 
@@ -65,6 +66,7 @@ def vllm_chat_model(
         extra_body=extra,
         max_retries=max_retries,
         max_tokens=max_tokens,  # type: ignore[call-arg]  # an alias the type stubs do not list
+        logprobs=logprobs,
     )
 
 

@@ -63,7 +63,7 @@ def get_buying_power(runtime: ToolRuntime[Context]) -> str:
 ONE_DRAFT_AT_A_TIME = "only one order can be drafted at a time; ask the user which order to draft first"
 
 
-def _drafts_requested(runtime: ToolRuntime[Context]) -> int:
+def drafts_requested(runtime: ToolRuntime[Context]) -> int:
     """How many draft_order calls the model's latest message makes."""
     for message in reversed(runtime.state.get("messages", [])):
         if isinstance(message, AIMessage):
@@ -74,7 +74,7 @@ def _drafts_requested(runtime: ToolRuntime[Context]) -> int:
 @tool
 def draft_order(symbol: str, side: Side, qty: int, runtime: ToolRuntime[Context]) -> Command[None]:
     """Draft one market order for the user to review. It is not sent until the user confirms."""
-    if _drafts_requested(runtime) > 1:
+    if drafts_requested(runtime) > 1:
         raise ToolException(ONE_DRAFT_AT_A_TIME)  # the user confirms one draft at a time
     ctx = runtime.context
     try:
