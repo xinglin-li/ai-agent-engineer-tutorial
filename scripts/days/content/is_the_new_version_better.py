@@ -67,7 +67,8 @@ new, sessions, good, before = two_weeks(np.random.default_rng(1))
 busiest_tenth = np.sort(sessions)[-200:].sum() / sessions.sum()
 print(f"{sessions.sum():,} «sessions; the busiest tenth of the customers made|次会话；最活跃的一成客户占了» {busiest_tenth:.0%}")
 
-order = np.argsort(-sessions)                               # «numbers of the customers, the busiest first|客户的编号，来得最勤的在前»
+# «numbers of the customers, the busiest first; “stable”: equally busy ones stay in the order they had|客户的编号，来得最勤的在前；“stable” 是说一样勤的保持原来的先后»
+order = np.argsort(-sessions, kind="stable")
 rows = []
 for i in [*order[:3], *order[1000:1003]]:
     rows.append([f"u-{i:04}", "«new|新版»" if new[i] else "«old|旧版»", int(sessions[i]), int(good[i])])

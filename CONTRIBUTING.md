@@ -26,7 +26,7 @@ uv run pytest
 
 Day 3 needs a real model, so its results are recorded: `scripts/days/record.py` explains how.
 
-The two pictures in the READMEs show the start page and day 17. When those change, `scripts/days/pictures.py` takes them again.
+The pictures in the READMEs show the website. When it changes, `scripts/days/pictures.py` takes them again. When the code of a day changes, `scripts/days/run_in_browser.py` presses *Run* on every cell of its web page and tells you whether the same results appear there.
 
 ## How we write
 

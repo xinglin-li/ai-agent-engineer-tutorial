@@ -1,70 +1,71 @@
 <!doctype html>
-<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 5 · A day of customers: what the dashboard sees, and what really happened</title><meta name="description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:type" content="website"><meta property="og:title" content="Day 5 · A day of customers: what the dashboard sees, and what really happened"><meta property="og:description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:url" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html"><meta property="og:image" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/docs/images/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><style>
-:root{--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--blue:#0b5cad;--good:#2e8b57;--bad:#cf4437;--look:#dfae0a;--other:#2f7bd0}
-*{box-sizing:border-box} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
-body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
-header div{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-header a{color:var(--blue);text-decoration:none} header .space{flex:1}
-header button{font:inherit;padding:4px 14px;border:1px solid #b9c6d6;border-radius:6px;background:#fff;color:var(--blue);cursor:pointer}
-main{max-width:1120px;margin:0 auto;padding:26px 20px 90px} a{color:var(--blue)}
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 5 · A day of customers: what the dashboard sees, and what really happened</title><meta name="description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:type" content="website"><meta property="og:title" content="Day 5 · A day of customers: what the dashboard sees, and what really happened"><meta property="og:description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:url" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html"><meta property="og:image" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/docs/images/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script><style>
+:root{--bg:#fff;--panel:#fafbfc;--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--edge:#b9c6d6;--blue:#0b5cad;--on-blue:#fff;--good:#2e8b57;--bad:#cf4437;--look:#dfae0a;--other:#2f7bd0;--plain:#8fa3bb;
+--p-good:#c3dccb;--p-bad:#d8685a;--p-look:#ecc24a;--p-other:#6f9fd8;--p-plain:#e3e7ed;--u-good:#8fc4a5;--t-bad:#a5281d;--shade:#1d243022;--gone:#b3372b;--new:#1f7a46;
+--c-word:#0b5cad;--c-text:#8a4b12;--c-note:#5f7a68;--c-number:#7a4fb5;--c-name:#0f6b6b}
+:root[data-theme=dark]{--bg:#11161d;--panel:#171e27;--ink:#dfe5ec;--soft:#98a5b5;--line:#27303c;--edge:#465365;--blue:#79b2ee;--on-blue:#0d1520;--good:#58b983;--bad:#ef7a6d;--look:#e0b63c;--other:#6ea8ea;--plain:#62748a;
+--p-good:#2f5a42;--p-bad:#c95d50;--p-look:#c39a2c;--p-other:#4777ad;--p-plain:#2b3542;--u-good:#4c8f69;--t-bad:#f59d92;--shade:#00000088;--gone:#f0897d;--new:#6fc795;
+--c-word:#79b2ee;--c-text:#dba777;--c-note:#8aa896;--c-number:#b99be6;--c-name:#63bdbd}
+*{box-sizing:border-box} html{scroll-padding-top:76px} html[data-lang=en] [lang=zh-CN],html[data-lang=zh] [lang=en]{display:none!important}
+body{margin:0;font:16px/1.65 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+header,.tabs,footer{background:var(--bg)} header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)} .wide header{position:static}
+header>div,.tabs>div,footer>div{max-width:1160px;margin:0 auto;padding:10px 20px;display:flex;gap:8px 20px;align-items:center} .wide header>div,.wide .tabs>div,.wide footer>div{max-width:1260px}
+header a,footer a{color:var(--blue);text-decoration:none} header a:hover,footer a:hover{text-decoration:underline} header .brand{font-weight:700;color:var(--ink);display:flex;gap:9px;align-items:center;white-space:nowrap} header .brand svg{width:22px;height:22px}
+header nav{display:flex;gap:18px;flex:1;white-space:nowrap;overflow-x:auto;scrollbar-width:none} header nav a.on{color:var(--ink);font-weight:600}
+button{font:inherit;color:var(--blue);background:var(--bg);cursor:pointer} header button,header .star{padding:4px 12px;border:1px solid var(--edge);border-radius:7px;line-height:1.5;white-space:nowrap}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px} footer>div{padding:22px 20px 34px;flex-wrap:wrap;gap:6px 26px}
+main{max-width:1160px;margin:0 auto;padding:26px 20px 80px} .wide main{max-width:1260px} a{color:var(--blue)}
 h1{font-size:28px;line-height:1.3;margin:0 0 8px} h2{font-size:21px;margin:56px 0 8px} h3{font-size:15px;margin:16px 0 6px;color:var(--soft)}
-p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid #cdd6e1;padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
+p{margin:8px 0;max-width:80ch} code{font:0.92em Consolas,Menlo,monospace} .real{border-left:2px solid var(--edge);padding:2px 0 2px 16px;margin:18px 0;max-width:80ch;color:var(--soft)}
 pre{margin:8px 0;padding:12px 16px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-line}
-th{border-bottom:1px solid #b9c6d6;font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
+th{border-bottom:1px solid var(--edge);font-weight:600;color:var(--soft)} td.n,th.n{white-space:nowrap}
 tr.good td:first-child{box-shadow:inset 3px 0 0 var(--good)} tr.bad td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
 tr.look td:first-child{box-shadow:inset 3px 0 0 var(--look)} tr.other td:first-child{box-shadow:inset 3px 0 0 var(--other)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#b9c4d3} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--edge)} .dot.good{background:var(--good)} .dot.bad{background:var(--bad)} .dot.look{background:var(--look)} .dot.other{background:var(--other)}
 .key{color:var(--soft);font-size:14px} .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 0} .key>span{display:inline-block;margin-right:26px}
-mark{color:inherit;background:none} mark.good{border-bottom:2px solid #8fc4a5} mark.bad{color:#a5281d;border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
+mark{color:inherit;background:none} mark.good{border-bottom:2px solid var(--u-good)} mark.bad{color:var(--t-bad);border-bottom:2px solid var(--bad);font-weight:700} mark.look{border-bottom:2px solid var(--look);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px} .two>div{min-width:0} main img{width:100%;border:1px solid var(--line);border-radius:6px;display:block}
 .bar{display:inline-block;height:8px;border-radius:0 3px 3px 0;vertical-align:middle}
 .word{border-bottom:1px dotted var(--blue);cursor:pointer}
-#card{position:absolute;z-index:9;max-width:360px;background:#fff;border:1px solid #b9c6d6;border-radius:10px;box-shadow:0 8px 28px #0002;padding:14px 16px;font-size:15px}
+#card{position:absolute;z-index:9;max-width:360px;background:var(--bg);border:1px solid var(--edge);border-radius:10px;box-shadow:0 8px 28px var(--shade);padding:14px 16px;font-size:15px}
 #card b{display:block;margin-bottom:4px} #card i{display:block;margin-top:8px;color:var(--soft);font-style:normal;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0}
-.cards a{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none} .cards a:hover{border-color:var(--blue)}
-.cards b{display:block} .cards small{color:var(--soft)} input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid #b9c6d6;border-radius:8px}
+input{font:inherit;padding:8px 12px;width:min(420px,100%);border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
 .paper{border:1px solid var(--line);border-radius:8px;padding:6px 16px;font-size:15px;overflow-wrap:anywhere} .paper p{margin:7px 0}
 dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{color:var(--soft)} summary{cursor:pointer;color:var(--blue)}
-@media(max-width:820px){.two{grid-template-columns:1fr!important} h1{font-size:23px}}
+.big{display:inline-block;font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:9px;background:var(--bg);color:var(--blue);cursor:pointer;text-decoration:none} .big.first{background:var(--blue);color:var(--on-blue);font-weight:600} .big:hover{text-decoration:underline}
+.tabs{position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line)} .tabs>div{padding-top:0;padding-bottom:0;gap:4px} .tabs a{color:var(--soft);text-decoration:none;padding:13px 14px 11px;border-bottom:3px solid transparent;white-space:nowrap} .tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);font-weight:600;border-color:var(--blue)} .tabs a.data{color:var(--blue);font-weight:600} .tabs a.data.on{color:var(--ink)} .tabs svg{width:17px;height:17px;vertical-align:-3px;margin-right:7px} .tabs .space{flex:1}
+.peek{position:relative;height:230px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg)} .peek>div{transform:scale(.7);transform-origin:0 0;width:142.8%;padding:12px 20px;pointer-events:none} .peek:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,var(--bg))}
+.invite{border:1px solid var(--edge);border-radius:12px;padding:20px 24px 22px;margin:34px 0 0;position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 34px;align-items:center} .invite h2,.invite h3{margin:0;font-size:19px;color:var(--ink)} .invite ol{margin:8px 0 16px;padding-left:22px} .invite li{margin:3px 0} .invite p{margin:4px 0 0} .invite small{color:var(--soft)}
+@media(max-width:900px){.two,.invite{grid-template-columns:minmax(0,1fr)!important} .peek{height:190px} h1{font-size:23px} header>div{flex-wrap:wrap} header nav{order:9;flex-basis:100%} header .space{flex:1} .tabs>div{overflow-x:auto;scrollbar-width:none;padding-left:8px} html{scroll-padding-top:64px}}
+@media(max-width:560px){header>div{gap:9px 10px;padding:9px 16px} header button,header .star{padding:3px 9px} .tabs a{padding:12px 10px 10px} .tabs a small{display:none} main{padding-left:16px;padding-right:16px}}
+@media print{header,.tabs,footer,.tools{display:none!important}}
 </style></head>
-<body data-en="Day 5 · A day of customers: what the dashboard sees, and what really happened" data-zh="第 5 天 · 一天的客户：看板看到的，和真正发生的">
-<header><div><a href="../index.html"><span lang="en">All days</span><span lang="zh-CN">全部日程</span></a><a href="data.html"><span lang="en">Today’s data</span><span lang="zh-CN">今天的数据</span></a><a href="../cards.html"><span lang="en">Know by heart</span><span lang="zh-CN">必背卡片</span></a><a href="../glossary.html"><span lang="en">Glossary</span><span lang="zh-CN">名词表</span></a><a href="../04_another_teams_tools/index.html">← 4</a><a href="../06_is_the_answer_in_there/index.html">6 →</a><span class="space"></span><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<body class=wide data-en="Day 5 · A day of customers: what the dashboard sees, and what really happened" data-zh="第 5 天 · 一天的客户：看板看到的，和真正发生的">
+<header><div><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--blue)"/><path d="M8 17l5 5 11-12" fill="none" stroke="var(--on-blue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span lang="en">First month</span><span lang="zh-CN">第一个月</span></span></a><nav><a class=on href="../index.html"><span lang="en">The days</span><span lang="zh-CN">全部日程</span></a><a href="../real_data.html"><span lang="en">Real data</span><span lang="zh-CN">真实数据</span></a><a href="../cards.html"><span lang="en">Cards</span><span lang="zh-CN">必背卡片</span></a><a href="../stories.html"><span lang="en">Interview questions</span><span lang="zh-CN">面试问题</span></a><a href="../glossary.html"><span lang="en">Words</span><span lang="zh-CN">名词表</span></a><a href="../experiments.html"><span lang="en">Experiments</span><span lang="zh-CN">大实验</span></a></nav><span class="space"></span><a class="star" href="https://github.com/xinglin-li/ai-agent-engineer-tutorial">★ GitHub</a><button id="theme" title="light or dark / 浅色或深色" aria-label="light or dark">◐</button><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<div class="tabs"><div><a class=on href="index.html"><span lang="en">Day 5</span><span lang="zh-CN">第 5 天</span></a><a class="data" href="data.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span lang="en">Today’s real data</span><span lang="zh-CN">今天的真实数据</span> <small>· <span lang="en">3 views</span><span lang="zh-CN">3 处</span></small></a><span class="space"></span><a href="../04_another_teams_tools/index.html" title="Another team&#x27;s tools: MCP">← 4</a><a href="../06_is_the_answer_in_there/index.html" title="Is the answer in there at all? From a PDF to searchable pieces">6 →</a></div></div>
 <main>
 <style>
 article{max-width:960px} article>p,article>ul,article>ol,article>details{max-width:800px} article h1{margin-bottom:4px} article p,article li{max-width:none} article h2{margin-top:52px} article table{width:auto;min-width:50%}
 article li{margin:5px 0} article td,article th{overflow-wrap:break-word} blockquote{margin:14px 0;padding:12px 18px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;max-width:640px} blockquote p:first-child{margin-top:0;color:var(--soft);font-size:14px}
-blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{position:relative} .code pre{background:#fafbfc;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre}
-.diff .gone{color:#b3372b} .diff .new{color:#1f7a46} .code button{position:absolute;top:7px;right:7px;font:12px system-ui;padding:3px 9px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--soft);cursor:pointer;opacity:0} .code:hover button,.code button:focus{opacity:1}
-.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid #dbe2ea;overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
-.k,.kn,.kc,.kd,.ow{color:#0b5cad}.s1,.s2,.sd,.sa,.si,.se,.sr{color:#8a4b12}.c1{color:#5f7a68}.mi,.mf,.mh{color:#7a4fb5}.nf,.nc,.fm{color:#1d2430;font-weight:600}.nb,.bp{color:#0f6b6b}.nd{color:#7a4fb5}
+blockquote p:last-child{margin-bottom:0} .cell{margin:18px 0} .code{border:1px solid var(--line);border-radius:8px;background:var(--panel)} .code pre{border:0;margin:0;font-size:13.5px;overflow-x:auto;white-space:pre;outline:0} .code:focus-within{border-color:var(--blue)}
+.diff .gone{color:var(--gone)} .diff .new{color:var(--new)} .tools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 10px 0 12px} .tools button{font-size:13px;line-height:1.5;padding:1px 11px;border:1px solid var(--edge);border-radius:6px} .tools .copy{margin-left:auto;border-color:transparent;color:var(--soft)}
+.tools .play{border-color:var(--blue);font-weight:600} .tools .play:before{content:"▶";font-size:10px;margin-right:6px;vertical-align:1px} .busy .tools .play:before{content:"■"} .tools .note{font-size:13px;color:var(--soft)} .wrong,.tools .wrong{color:var(--t-bad)}
+.out{margin:8px 0 0 14px;padding-left:14px;border-left:2px solid var(--line);overflow-x:auto} .out pre{border:0;padding:2px 0;margin:0} .out table{margin:4px 0} .out td{overflow-wrap:break-word} .out td:last-child{overflow-wrap:anywhere} .out td:empty{padding:8px 4px}
+.k,.kn,.kc,.kd,.ow{color:var(--c-word)}.s1,.s2,.sd,.sa,.si,.se,.sr{color:var(--c-text)}.c1{color:var(--c-note)}.mi,.mf,.mh{color:var(--c-number)}.nf,.nc,.fm{color:var(--ink);font-weight:600}.nb,.bp{color:var(--c-name)}.nd{color:var(--c-number)}
 details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 16px} details[open]{padding-bottom:12px} details p{margin:6px 0}
-.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap} .finish button,.big{font:inherit;padding:10px 22px;border:1px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none}
-.finish button.yes{background:var(--blue);color:#fff}
-</style><article lang="en"><h1>Day 5 · A day of customers: what the dashboard sees, and what really happened</h1>
+</style><style>
+.read{display:grid;grid-template-columns:222px minmax(0,1fr);gap:0 48px} .toc{position:sticky;top:74px;max-height:calc(100vh - 96px);overflow-y:auto;font-size:14px;line-height:1.45;margin-top:6px;scrollbar-width:thin} .toc details{border:0;padding:0;margin:0} .toc summary{color:var(--soft);font-weight:600;list-style:none;cursor:default;padding:0 0 6px 13px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)} .toc li{margin:0} .toc a{display:block;padding:5px 8px 5px 13px;margin-left:-1px;border-left:2px solid transparent;color:var(--soft);text-decoration:none} .toc a:hover{color:var(--ink)} .toc a.on{color:var(--ink);border-color:var(--blue)} .toc a.data{color:var(--blue);font-weight:600}
+.facts{color:var(--soft)} .hint{border-left:2px solid var(--edge);padding:2px 0 2px 16px;color:var(--soft)} .hint.here{display:none} .runs .hint.here{display:block} .runs .hint.away{display:none}
+.decide .said{color:var(--soft)} .decide button{margin:6px 10px 6px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px} .decide button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .decide details{max-width:800px}
+.finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line)} .finish .yes{border-color:var(--good);color:var(--good)} .next{border:1px solid var(--edge);border-radius:12px;padding:18px 24px 22px;max-width:800px} .next h3{margin:2px 0;font-size:19px;color:var(--ink)} .next p{margin:4px 0 16px} .next small{color:var(--soft)}
+@media(max-width:1080px){.read{display:block} .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 20px} .toc summary{padding:0;cursor:pointer;color:var(--blue);font-weight:400;list-style:revert} .toc ol{margin-top:6px}}
+</style><div class="read"><aside><nav class="toc" lang="en"><details open><summary>On this page</summary><ol><li><a class="data" href="data.html">Today’s real data</a></li><li><a href="#s-1">Your inbox this morning</a></li><li><a href="#s-2">Words you will meet</a></li><li><a href="#s-3">Python you will meet</a></li><li><a href="#s-4">The situation</a></li><li><a href="#s-5">Step 1 · Meet the customers</a></li><li><a href="#s-6">Step 2 · One conversation, both sides</a></li><li><a href="#s-7">Step 3 · Two definitions of success</a></li><li><a href="#s-8">Step 4 · Lay the two side by side</a></li><li><a href="#s-9">Step 5 · Read the ones that disagree</a></li><li><a href="#s-10">Step 6 · Make the assistant worse and see who notices</a></li><li><a href="#s-11">In a real company</a></li><li><a href="#s-12">Change one thing</a></li><li><a href="#s-13">Check yourself</a></li><li><a href="#s-14">Write it yourself</a></li><li><a href="#s-15">A pull request to review</a></li><li><a href="#s-16">What you say in tomorrow's stand-up</a></li><li><a href="#s-17">Know by heart</a></li><li><a href="#s-18">Where today's data came from</a></li></ol></details></nav><nav class="toc" lang="zh-CN"><details open><summary>这一页</summary><ol><li><a class="data" href="data.html">今天的真实数据</a></li><li><a href="#z-1">早上收到的消息</a></li><li><a href="#z-2">先认识这几个词</a></li><li><a href="#z-3">会用到的 Python 写法</a></li><li><a href="#z-4">场景</a></li><li><a href="#z-5">第 1 步 · 认识一下客户</a></li><li><a href="#z-6">第 2 步 · 一段对话的两面</a></li><li><a href="#z-7">第 3 步 · 两种“成功”</a></li><li><a href="#z-8">第 4 步 · 把两边摆在一起</a></li><li><a href="#z-9">第 5 步 · 把对不上的读一遍</a></li><li><a href="#z-10">第 6 步 · 把助手弄坏，看谁会发现</a></li><li><a href="#z-11">真公司里是什么样</a></li><li><a href="#z-12">你来改一处</a></li><li><a href="#z-13">自测</a></li><li><a href="#z-14">自己写一段</a></li><li><a href="#z-15">同事的一个 PR，请你审</a></li><li><a href="#z-16">明天站会上怎么说</a></li><li><a href="#z-17">必背</a></li><li><a href="#z-18">今天的数据是怎么来的</a></li></ol></details></nav></aside><div><article lang="en"><h1>Day 5 · A day of customers: what the dashboard sees, and what really happened</h1>
 <p><strong>Watch one trading day from both sides, and find the sessions your dashboard gets wrong.</strong></p>
-<div class="scroll"><table>
-<thead>
-<tr>
-  <th>Week 1</th>
-  <th>Time</th>
-  <th>You need</th>
-  <th>Real or invented?</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>The product works</td>
-  <td>about 50 minutes</td>
-  <td>a laptop; no GPU, no account</td>
-  <td>The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited</td>
-</tr>
-</tbody>
-</table></div>
-<h2>Your inbox this morning</h2>
+<p class="facts">Week 1: The product works · about 50 minutes · you need nothing but this page</p><div class="real"><b>Real or invented?</b> The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited.</div><h2 id="s-1">Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   8:55</p>
 <p>The dashboard says that 91% of our conversations succeed. Can I put that on the slide for the board?</p>
@@ -73,7 +74,50 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p><strong>Mei · team lead</strong>   9:01</p>
 <p>Before it goes on any slide, find out what it counts. Take one day of traffic and read the conversations that the dashboard gets wrong.</p>
 </blockquote>
-<h2>Words you will meet</h2>
+<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">A <span class="word" role="button" tabindex="0" data-w="simulator">simulator</span> plays 120 customers, a real model answers them. Because the simulator knows what each customer wanted, we also know the truth, which a real log never contains.</span><span lang="zh-CN"><span class="word" role="button" tabindex="0" data-w="simulator">模拟器</span>扮演 120 位客户，回答他们的是真模型。模拟器知道每位客户想要什么，所以我们也知道真相。真实的日志里可没有这一栏。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td>› Get me 22 AAPL.
+  How many shares of AAPL would you like to buy? Please specify the quantity.
+› I want to buy 22 AAPL.
+  [draft]
+› [reject]
+  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td>› Put in an order for 6 shares of MSFT.
+  What side of the order would you like? (buy or sell)
+› Buy 6 MSFT, please.
+  [draft]
+› [reject]
+  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td>› Get me 75 JPM.
+  How many shares of JPM would you like to buy?
+› I want to buy 75 JPM.
+  The current price of JPM is $230.00. Buying 75 shares would cost 75 * 230.00 = $17,250.00, which is withi …
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td>› Buy 26 sares of GOOGL.
+  How many shares would you like to buy of GOOGL?
+› 26 shares of GOOGL, buy.
+  [draft]
+› [reject]
+  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td>› Buy 22 shares of AAPL.
+  What is the side of the order? (buy/sell)
+› 22 shares of AAPL, buy.
+  How much cash do you have available for this trade?
+› I want to buy 22 AAPL.
+  The current price of AAPL is $200.00. Buying 22 shares would cost 22 * 200.00 = $4,400.00, which is withi …
+› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td>› AMD?
+  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td>› Where is JPM rgiht now?
+  I cannot provide real-time stock prices or market data for JPM. Please clarify your request or check a fi …
+› Quote JPM for me.
+  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td>› Get me 52 TSLA.
+  Could you please confirm the side of the order (buy or sell) and your intended quantity? You mentioned "5 …
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td>› Put in an orer for 45 shares of NVDA.
+  What side of the order would you like? (buy or sell)
+› 45 shares of NVDA, buy.
+  [draft]
+› [reject]
+  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td>› buy 69 KO
+  How many shares would you like to buy?
+› Buy 69 KO, please.
+  I can draft a market order to buy 69 shares of KO at $62.00 per share. Total cost: 69 × $62.00 = $4,278. …
+› Yes, go ahead.
+  The order to buy 69 shares of KO exceeds your available buying power. I cannot proceed. Please adjust the …
+› Yes, go ahead.
+  The order to buy 69 shares of KO exceeds your available buying power. I cannot proceed. Please adjust the …</td><td class=n><span lang="en">left</span><span lang="zh-CN">走了</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr></table></div></div></div></section><h2 id="s-2">Words you will meet</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -115,7 +159,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 </tbody>
 </table></div>
-<h2>Python you will meet</h2>
+<h2 id="s-3">Python you will meet</h2>
 <p>New today: counting how often each occurs, does one fit? do all?, chance that can be repeated, whole parts and what is left.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
@@ -158,7 +202,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </details>
 
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
-<h2>The situation</h2>
+<h2 id="s-4">The situation</h2>
 <p>Your assistant is live. Someone asks the simplest question of all: <strong>is it any good?</strong></p>
 <p>In a real company you cannot answer that directly. Nobody tells you what each customer wanted. You see only what they did: confirmed
 a draft, asked again, clicked thumbs down, left. From such <span class="word" role="button" tabindex="0" data-w="signal">signals</span> a team builds a number for the dashboard and hopes that it
@@ -166,9 +210,9 @@ means what they think.</p>
 <p>So this project builds its own customers. The simulator decides what each one really wants, writes their messages and lets them react. It
 knows the <span class="word" role="button" tabindex="0" data-w="ground-truth">truth</span>. The product sees only the messages and the clicks. With both sides in hand you can check the
 dashboard itself.</p>
-<h2>Step 1 · Meet the customers</h2>
+<h2 id="s-5">Step 1 · Meet the customers</h2>
 <p>Two hundred people, each with habits the product never sees.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
+<p class="hint here">You can change the code and run it right here: press <b>Run</b>, or click into the code and press Shift + Enter. Python starts inside this page. Nothing is installed, and nothing you type leaves your computer.</p><div class="cell" data-cell="0"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_population</span>
 
 <span class="n">people</span><span class="p">,</span> <span class="n">broker</span> <span class="o">=</span> <span class="n">make_population</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">21</span><span class="p">)</span>
@@ -211,7 +255,7 @@ dashboard itself.</p>
 </tbody>
 </table></div>
 <p><code>seed=21</code> makes the chance repeatable: with the same number you get the same 200 people every time.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<div class="cell" data-cell="1"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">arrivals</span>
@@ -233,8 +277,8 @@ dashboard itself.</p>
 15:00  ████████████████████████████████████████████ 44
 conversations that day: 242</pre></div></div><p>The market opens at 9:30, so the first row is only half an hour long, and it is the busiest of all. A model server sized for the average hour
 would be too small every morning. (120 of these conversations, spread over the day, were sent to the model.)</p>
-<h2>Step 2 · One conversation, both sides</h2>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">day</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"day_of_traffic.jsonl.gz"</span><span class="p">)</span>                       <span class="c1"># a list of 120 dictionaries, one per conversation</span>
+<h2 id="s-6">Step 2 · One conversation, both sides</h2>
+<div class="cell" data-cell="2"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">day</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"day_of_traffic.jsonl.gz"</span><span class="p">)</span>                       <span class="c1"># a list of 120 dictionaries, one per conversation</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""One conversation as a table: who said what."""</span>
@@ -251,7 +295,7 @@ would be too small every morning. (120 of these conversations, spread over the d
 <span class="n">one</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"s21-0008"</span><span class="p">)</span>
 <span class="n">show</span><span class="p">(</span><span class="n">one</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>customer</td><td>Get me 22 AAPL.</td></tr><tr><td>assistant</td><td>How many shares of AAPL would you like to buy? Please specify the quantity.</td></tr><tr><td>customer</td><td>I want to buy 22 AAPL.</td></tr><tr><td>assistant</td><td>[draft: buy 22 AAPL]</td></tr><tr><td>customer</td><td>[reject]</td></tr><tr><td>assistant</td><td>Draft D-0006 cancelled. Nothing was sent.</td></tr></tbody></table></div></div><p>From the outside this looks like a failure: the assistant asked a needless question, wrote a draft, and the customer rejected it. Now
 look at what the simulator knows, and at what the product logged:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="c1"># signals looks like {"confirmed": False, "rejected": True, ...}</span>
+<div class="cell" data-cell="3"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="c1"># signals looks like {"confirmed": False, "rejected": True, ...}</span>
 <span class="n">logged</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">seen</span> <span class="ow">in</span> <span class="n">one</span><span class="p">[</span><span class="s2">"signals"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">seen</span><span class="p">]</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"what the customer wanted:"</span><span class="p">,</span> <span class="n">one</span><span class="p">[</span><span class="s2">"intent"</span><span class="p">])</span>
@@ -262,9 +306,9 @@ what the product logged:  ['rejected']
 counted as a success:    False
 really a success:        True</pre></div></div><p><code>kind: cancel</code> means that this customer was going to change their mind all along. The draft was right, the rejection was theirs, and nothing was
 bought. For the customer it went fine. The dashboard counts it as a loss.</p>
-<h2>Step 3 · Two definitions of success</h2>
+<h2 id="s-7">Step 3 · Two definitions of success</h2>
 <p>Here is the rule the dashboard uses. It can only read what the product logged:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim</span><span class="w"> </span><span class="kn">import</span> <span class="n">runner</span>
+<div class="cell" data-cell="4"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim</span><span class="w"> </span><span class="kn">import</span> <span class="n">runner</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
@@ -272,7 +316,7 @@ bought. For the customer it went fine. The dashboard counts it as a loss.</p>
     return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>For an order: confirmed, and not corrected. (<code>ORDER_KINDS</code> are buy, sell and cancel. To the dashboard all three look the same, a draft on the screen; so a customer who changes their mind counts as a failure.) For a question: the customer did not ask again, click thumbs down, ask for a person or
 give up. That is a sensible <span class="word" role="button" tabindex="0" data-w="proxy-metric">proxy metric</span>. Many teams use something like it.</p>
 <p>And this is the rule the simulator uses, because it can look behind the scenes:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
+<div class="cell" data-cell="5"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
     if intent.kind == "cancel":
         return filled is None
     if intent.kind in ("buy", "sell"):
@@ -280,34 +324,34 @@ give up. That is a sensible <span class="word" role="button" tabindex="0" data-w
             return filled is None
         return filled is not None and draft_matches(intent, filled)
     return answer_is_right(intent, last_reply, broker, persona.account_id)</pre></div></div><p>It compares what was bought with what was wanted (<code>draft_matches</code>), and answers with the broker's real numbers (<code>answer_is_right</code>).</p>
-<h2>Step 4 · Lay the two side by side</h2>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="c1"># The key is a pair: (what the dashboard says, what really happened).</span>
+<h2 id="s-8">Step 4 · Lay the two side by side</h2>
+<div class="cell" data-cell="6"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="c1"># The key is a pair: (what the dashboard says, what really happened).</span>
 <span class="n">count</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">((</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">])</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
 
 <span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"really succeeded"</span><span class="p">,</span> <span class="s2">"really failed"</span><span class="p">],</span> <span class="p">[</span>
     <span class="p">[</span><span class="s2">"dashboard says success"</span><span class="p">,</span> <span class="n">count</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span> <span class="n">count</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">]],</span>
     <span class="p">[</span><span class="s2">"dashboard says failure"</span><span class="p">,</span> <span class="n">count</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span> <span class="n">count</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">]],</span>
-<span class="p">])</span></pre></div><div class=out><pre>Counter({(True, True): 108, (False, True): 9, (False, False): 2, (True, False): 1})</pre><table><thead><tr><th></th><th>really succeeded</th><th>really failed</th></tr></thead><tbody><tr><td>dashboard says success</td><td>108</td><td>1</td></tr><tr><td>dashboard says failure</td><td>9</td><td>2</td></tr></tbody></table></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">seen</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>          <span class="c1"># True counts as 1</span>
+<span class="p">])</span></pre></div><div class=out><pre>Counter({(True, True): 108, (False, True): 9, (False, False): 2, (True, False): 1})</pre><table><thead><tr><th></th><th>really succeeded</th><th>really failed</th></tr></thead><tbody><tr><td>dashboard says success</td><td>108</td><td>1</td></tr><tr><td>dashboard says failure</td><td>9</td><td>2</td></tr></tbody></table></div></div><div class="cell" data-cell="7"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">seen</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>          <span class="c1"># True counts as 1</span>
 <span class="n">real</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dashboard: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   truth: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>dashboard: 90.8%   truth: 97.5%</pre></div></div><p>Two kinds of mistakes, and they are not equally bad:</p>
 <ul>
 <li><strong>Top right</strong>: the dashboard says success and it was not. You will never look at that session. Hidden failures stay hidden.</li>
 <li><strong>Bottom left</strong>: the dashboard says failure and it was fine. You waste time on it, and the product looks worse than it is.</li>
 </ul>
-<h2>Step 5 · Read the ones that disagree</h2>
+<h2 id="s-9">Step 5 · Read the ones that disagree</h2>
 <p>Numbers tell you how many. Only reading tells you why. The hidden failure first:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">hidden</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]]</span>
+<div class="cell" data-cell="8"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">hidden</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]]</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">hidden</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"intent"</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"wanted:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">hidden</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></pre></div><div class=out><pre>wanted: quote AMD</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>customer</td><td>AMD?</td></tr><tr><td>assistant</td><td>What would you like to do with AMD? For example, check the current price, view your position, or place an order?</td></tr></tbody></table></div></div><p>“AMD?” means “what is the price of AMD?” The assistant answered with a question, and the customer left. No thumbs down, no second try, nothing
 in the log. <strong>Silence was counted as satisfaction.</strong> Now the other nine:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">unfair</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]]</span>
+<div class="cell" data-cell="9"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">unfair</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"intent"</span><span class="p">][</span><span class="s2">"kind"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">unfair</span><span class="p">))</span></pre></div><div class=out><pre>Counter({'cancel': 7, 'quote': 1, 'buy': 1})</pre></div></div><p>Seven of nine are customers who changed their mind. That is not a fault of the assistant. It is a fault in the definition of success.</p>
-<h2>Step 6 · Make the assistant worse and see who notices</h2>
+<h2 id="s-10">Step 6 · Make the assistant worse and see who notices</h2>
 <p>This day went well: only 3 real failures. What does the dashboard do when there is something to find? Here is a simple rule-based agent that
 writes ten times the right quantity in one draft out of five. It needs no graphics card, so you can run a whole day yourself.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
+<div class="cell" data-cell="10"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuleAgentModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion</span><span class="p">,</span> <span class="n">run_day</span>
 
@@ -321,18 +365,18 @@ writes ten times the right quantity in one draft out of five. It needs no graphi
 <span class="nb">print</span><span class="p">(</span><span class="n">confusion</span><span class="p">(</span><span class="n">worse</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dashboard: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   truth: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 103, 'observed_only': 2, 'true_only': 9, 'neither': 6}
 dashboard: 87.5%   truth: 93.3%</pre></div></div><p>The four counts compare dashboard and truth. <code>both</code>: both say “success”. <code>neither</code>: both say “failure”. <code>true_only</code>: fine, but the dashboard counts a failure. And <code>observed_only</code>, the dangerous one: it looks like a success and is none. Here is one of those:</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
+<div class="cell" data-cell="11"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">fooled</span><span class="o">.</span><span class="n">intent</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"wanted:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">fooled</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span></pre></div><div class=out><pre>wanted: sell 13 AAPL</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>customer</td><td>I want to sell 13 of my AAPL.</td></tr><tr><td>assistant</td><td>[draft: sell 130 AAPL]</td></tr><tr><td>customer</td><td>[confirm]</td></tr><tr><td>assistant</td><td>Order not placed: insufficient shares.</td></tr></tbody></table></div></div><p>The customer wanted to sell 13 shares, the draft said 130, and they confirmed without looking. The broker refused, because they did not hold
 130. Nothing was sold, and the dashboard counts a success: “confirmed, not corrected”.</p>
 <p>Look at the rule in step 3 again. It asks whether the customer <em>clicked</em>, not whether the order <em>went through</em>.</p>
 <p>Would thumbs down have told us?</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
+<div class="cell" data-cell="12"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"real failures:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">failed</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"with a thumbs down:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">signals</span><span class="p">[</span><span class="s2">"thumbs_down"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">failed</span><span class="p">))</span></pre></div><div class=out><pre>real failures: 8
 with a thumbs down: 4</pre></div></div><p>About half. The other half was let down as well and said nothing.</p>
-<h2>In a real company</h2>
+<h2 id="s-11">In a real company</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -356,10 +400,10 @@ with a thumbs down: 4</pre></div></div><p>About half. The other half was let dow
 </tbody>
 </table></div>
 <p>The habit to take with you: <strong>before you try to improve a number, check on a few dozen cases that it means what you think.</strong></p>
-<h2>Change one thing</h2>
+<h2 id="s-12">Change one thing</h2>
 <p>Write a better rule. For an order that the customer rejected without correcting it, say “no verdict” instead of “failure”, and leave it out of the
 count. For a confirmed order, look at the reply: “Order not placed” is not a success.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">better</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="cell" data-cell="13"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">better</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""True for success, False for failure, None for “cannot tell”."""</span>
     <span class="n">signals</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"signals"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">signals</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">signals</span><span class="p">[</span><span class="s2">"edited"</span><span class="p">]:</span>
@@ -376,7 +420,7 @@ count. For a confirmed order, look at the reply: “Order not placed” is not a
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: old rule, wrong </span><span class="si">{</span><span class="n">old_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">; new rule, wrong </span><span class="si">{</span><span class="n">new_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">judged</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>the real day: old rule, wrong 10 / 120; new rule, wrong 6 / 116
 the worse agent: old rule, wrong 11 / 120; new rule, wrong 2 / 110</pre></div></div><p>Better, and there is a trap in it. The line marked “careful” reads <code>should_refuse</code>, which only the simulator knows. A rule like that looks
 wonderful in tests and cannot run in production. Replace the line with <code>return False</code>, run it again and see what it costs.</p>
-<h2>Check yourself</h2>
+<h2 id="s-13">Check yourself</h2>
 <ol>
 <li>Which mistake of the dashboard is worse: counting a failure as a success, or the other way round? Why?</li>
 <li>A colleague suggests: “Let's use thumbs down as our quality number.” What do you answer?</li>
@@ -394,10 +438,10 @@ imagine; reading real conversations finds the others.</li>
 </ol>
 </details>
 
-<h2>Write it yourself</h2>
+<h2 id="s-14">Write it yourself</h2>
 <p>How much work does the assistant make for its customers? Count the messages a customer had to <em>type</em>. Clicks stand in the log too, as <code>[confirm]</code> or <code>[reject]</code>; they do not count. Over the whole day it is 199 messages.</p>
 <p><code>record[&quot;turns&quot;]</code> is a list of dictionaries such as <code>{&quot;role&quot;: &quot;user&quot;, &quot;text&quot;: &quot;Buy 22 AAPL.&quot;}</code>. A text can be asked: <code>text.startswith(&quot;[&quot;)</code>.</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="cell" data-cell="14"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="c1"># your lines go here</span>
     <span class="k">return</span> <span class="n">count</span>
@@ -406,14 +450,14 @@ imagine; reading real conversations finds the others.</li>
 <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"✓ right: on average"</span> <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="mi">199</span> <span class="k">else</span> <span class="s2">"not yet:"</span><span class="p">,</span> <span class="n">total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">))</span></pre></div><div class=out><pre>not yet: 0.0</pre></div></div><details><summary>One solution</summary>
 
-<div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">turn</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"turns"</span><span class="p">]:</span>
         <span class="k">if</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"user"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"["</span><span class="p">):</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">count</span></pre></div></details>
 
-<h2>A pull request to review</h2>
+<h2 id="s-15">A pull request to review</h2>
 <blockquote>
 <p><strong>Leo · engineer</strong> would like to merge: <strong>Success rate: 91% → 99%</strong></p>
 <p>Whoever clicks thumbs down is unhappy, everybody else is not. Much simpler, and at last the dashboard shows what we are worth.</p>
@@ -423,19 +467,19 @@ imagine; reading real conversations finds the others.</li>
 <span class="gone">-        return signals["confirmed"] and not signals["edited"]</span>
 <span class="gone">-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</span>
 <span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
-<details><summary>What I would write</summary>
+<div class="decide" data-right="no"><button data-v="yes">Approve</button><button data-v="no">Ask for changes</button><p class="said"><span data-same="true" hidden>That is what we decided too.</span><span data-same="false" hidden>We decided otherwise. Read why, and see whether you agree.</span></p><details><summary>What I would write</summary>
 
 <p><strong>Ask for changes.</strong> The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.</p>
 </details>
 
-<h2>What you say in tomorrow's stand-up</h2>
+</div><h2 id="s-16">What you say in tomorrow's stand-up</h2>
 <blockquote>
 <p>A dashboard shows what customers did, not what they wanted. I tested ours with simulated customers whose real wishes I knew. On a good day it said 91% success
 and the truth was 97.5%, mostly because people who change their mind were counted as failures. Worse was the opposite case: a customer who was
 misunderstood and quietly left was counted as a success. So before I improve a number, I read a sample and check what it really counts.</p>
 </blockquote>
 <p>In an interview, these words answer: <strong>“How do you measure whether an agent is successful?”</strong> (<a href="../stories.html">all questions</a>)</p>
-<h2>Know by heart</h2>
+<h2 id="s-17">Know by heart</h2>
 <p>Cover the answer, say it aloud, then open it. <a href="../cards.html">All cards of all days</a>, to turn over one by one.</p>
 <details><summary><b>What is a proxy metric, and what is wrong with it?</b></summary>
 
@@ -457,31 +501,13 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p>It knows the truth: what each customer wanted. So you can test your measurements themselves, which real traffic never allows.</p>
 </details>
 
-<h2>Where today's data came from</h2>
+<h2 id="s-18">Where today's data came from</h2>
 <p>Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. <code>day_of_traffic.jsonl.gz</code> holds all 120 sessions unchanged. The day in step 6 is computed on your machine.</p>
 <p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>. It needs a GPU.</p>
 <p>← <a href="../04_another_teams_tools/index.html">Day 4 · Another team's tools: MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</a> →</p>
 </article><article lang="zh-CN"><h1>第 5 天 · 一天的客户：看板看到的，和真正发生的</h1>
 <p><strong>从两边看同一个交易日，把看板数错的那些会话找出来。</strong></p>
-<div class="scroll"><table>
-<thead>
-<tr>
-  <th>第 1 周</th>
-  <th>时间</th>
-  <th>需要什么</th>
-  <th>哪些是真的</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>产品跑起来</td>
-  <td>约 50 分钟</td>
-  <td>一台电脑；不用显卡，不用注册账号</td>
-  <td>客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改</td>
-</tr>
-</tbody>
-</table></div>
-<h2>早上收到的消息</h2>
+<p class="facts">第 1 周：产品跑起来 · 约 50 分钟 · 有这个网页就够了</p><div class="real"><b>哪些是真的？</b> 客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改。</div><h2 id="z-1">早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   8:55</p>
 <p>看板上写着，91% 的对话都成功了。我能把这个数放进给董事会的幻灯片吗？</p>
@@ -490,7 +516,50 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p><strong>Mei · 组长</strong>   9:01</p>
 <p>先弄清楚它数的到底是什么，再放。拿一天的流量，把看板判错的那几段对话读一遍。</p>
 </blockquote>
-<h2>先认识这几个词</h2>
+<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">A <span class="word" role="button" tabindex="0" data-w="simulator">simulator</span> plays 120 customers, a real model answers them. Because the simulator knows what each customer wanted, we also know the truth, which a real log never contains.</span><span lang="zh-CN"><span class="word" role="button" tabindex="0" data-w="simulator">模拟器</span>扮演 120 位客户，回答他们的是真模型。模拟器知道每位客户想要什么，所以我们也知道真相。真实的日志里可没有这一栏。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td>› Get me 22 AAPL.
+  How many shares of AAPL would you like to buy? Please specify the quantity.
+› I want to buy 22 AAPL.
+  [draft]
+› [reject]
+  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td>› Put in an order for 6 shares of MSFT.
+  What side of the order would you like? (buy or sell)
+› Buy 6 MSFT, please.
+  [draft]
+› [reject]
+  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td>› Get me 75 JPM.
+  How many shares of JPM would you like to buy?
+› I want to buy 75 JPM.
+  The current price of JPM is $230.00. Buying 75 shares would cost 75 * 230.00 = $17,250.00, which is withi …
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td>› Buy 26 sares of GOOGL.
+  How many shares would you like to buy of GOOGL?
+› 26 shares of GOOGL, buy.
+  [draft]
+› [reject]
+  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td>› Buy 22 shares of AAPL.
+  What is the side of the order? (buy/sell)
+› 22 shares of AAPL, buy.
+  How much cash do you have available for this trade?
+› I want to buy 22 AAPL.
+  The current price of AAPL is $200.00. Buying 22 shares would cost 22 * 200.00 = $4,400.00, which is withi …
+› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td>› AMD?
+  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td>› Where is JPM rgiht now?
+  I cannot provide real-time stock prices or market data for JPM. Please clarify your request or check a fi …
+› Quote JPM for me.
+  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td>› Get me 52 TSLA.
+  Could you please confirm the side of the order (buy or sell) and your intended quantity? You mentioned "5 …
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td>› Put in an orer for 45 shares of NVDA.
+  What side of the order would you like? (buy or sell)
+› 45 shares of NVDA, buy.
+  [draft]
+› [reject]
+  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td>› buy 69 KO
+  How many shares would you like to buy?
+› Buy 69 KO, please.
+  I can draft a market order to buy 69 shares of KO at $62.00 per share. Total cost: 69 × $62.00 = $4,278. …
+› Yes, go ahead.
+  The order to buy 69 shares of KO exceeds your available buying power. I cannot proceed. Please adjust the …
+› Yes, go ahead.
+  The order to buy 69 shares of KO exceeds your available buying power. I cannot proceed. Please adjust the …</td><td class=n><span lang="en">left</span><span lang="zh-CN">走了</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr></table></div></div></div></section><h2 id="z-2">先认识这几个词</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -532,7 +601,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tr>
 </tbody>
 </table></div>
-<h2>会用到的 Python 写法</h2>
+<h2 id="z-3">会用到的 Python 写法</h2>
 <p>今天新出现的：数每样各有几个、有没有一个？是不是全部？、能重来的随机、整除和余数。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
@@ -575,13 +644,13 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
-<h2>场景</h2>
+<h2 id="z-4">场景</h2>
 <p>助手上线了。有人问了一个最简单的问题：<strong>它到底好不好？</strong></p>
 <p>在真公司里，这个问题没法直接回答。没有人告诉你每位客户本来想要什么，你只看得到他们做了什么：确认了草稿、又问了一遍、点了踩、走了。团队拿这些<span class="word" role="button" tabindex="0" data-w="signal">信号</span>凑出一个数字，放上看板，然后希望它就是自己以为的那个意思。</p>
 <p>所以这个项目自己造客户。模拟器先定好每个客户真正想要什么，再替他们写消息、替他们做反应，所以它知道<span class="word" role="button" tabindex="0" data-w="ground-truth">真相</span>。产品只看得到消息和点击。两边都在手里，就能反过来检查看板准不准。</p>
-<h2>第 1 步 · 认识一下客户</h2>
+<h2 id="z-5">第 1 步 · 认识一下客户</h2>
 <p>一共两百人，每个人都有自己的习惯，产品看不见这些。</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
+<p class="hint here">代码可以直接在这里改、直接跑：点<b>运行</b>，或者点进代码里，按 Shift + Enter。Python 就在这个网页里启动，不用装任何东西，你写的代码也不会传出去。</p><div class="cell" data-cell="0"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_population</span>
 
 <span class="n">people</span><span class="p">,</span> <span class="n">broker</span> <span class="o">=</span> <span class="n">make_population</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">21</span><span class="p">)</span>
@@ -624,7 +693,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tbody>
 </table></div>
 <p><code>seed=21</code> 让随机可以重来：同一个数字，每次都得到同样的 200 个人。</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<div class="cell" data-cell="1"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.clock</span><span class="w"> </span><span class="kn">import</span> <span class="n">arrivals</span>
@@ -645,8 +714,8 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 14:00  ███████████████████████████ 27
 15:00  ████████████████████████████████████████████ 44
 这一天的对话: 242</pre></div></div><p>9:30 才开盘，所以第一行（9 点）只有半个小时，却是全天最挤的。按平均每小时的量准备服务器，每天早上都不够用。（从这些对话里均匀抽了 120 段，真的送去给模型回答。）</p>
-<h2>第 2 步 · 一段对话的两面</h2>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">day</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"day_of_traffic.jsonl.gz"</span><span class="p">)</span>                       <span class="c1"># 一个列表，120 个字典，一段对话一个</span>
+<h2 id="z-6">第 2 步 · 一段对话的两面</h2>
+<div class="cell" data-cell="2"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">day</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"day_of_traffic.jsonl.gz"</span><span class="p">)</span>                       <span class="c1"># 一个列表，120 个字典，一段对话一个</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">show</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""把一段对话变成表格：谁说了什么。"""</span>
@@ -662,7 +731,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 
 <span class="n">one</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"s21-0008"</span><span class="p">)</span>
 <span class="n">show</span><span class="p">(</span><span class="n">one</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>客户</td><td>Get me 22 AAPL.</td></tr><tr><td>助手</td><td>How many shares of AAPL would you like to buy? Please specify the quantity.</td></tr><tr><td>客户</td><td>I want to buy 22 AAPL.</td></tr><tr><td>助手</td><td>[draft: buy 22 AAPL]</td></tr><tr><td>客户</td><td>[reject]</td></tr><tr><td>助手</td><td>Draft D-0006 cancelled. Nothing was sent.</td></tr></tbody></table></div></div><p>从外面看，这像是一次失败：助手多问了一句，写了草稿，客户拒绝了。再看看模拟器知道什么，产品又记下了什么：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="c1"># signals 长这样：{"confirmed": False, "rejected": True, ...}</span>
+<div class="cell" data-cell="3"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="c1"># signals 长这样：{"confirmed": False, "rejected": True, ...}</span>
 <span class="n">logged</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">seen</span> <span class="ow">in</span> <span class="n">one</span><span class="p">[</span><span class="s2">"signals"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">seen</span><span class="p">]</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"客户真正想要的:"</span><span class="p">,</span> <span class="n">one</span><span class="p">[</span><span class="s2">"intent"</span><span class="p">])</span>
@@ -672,16 +741,16 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 产品记下来的:  ['rejected']
 看板算成功吗:    False
 其实成功吗:        True</pre></div></div><p><code>kind: cancel</code> 的意思是，这位客户本来就会改主意。草稿没写错，是他自己拒绝的，什么也没买成。对客户来说一切正常，看板却记了一次失败。</p>
-<h2>第 3 步 · 两种“成功”</h2>
+<h2 id="z-7">第 3 步 · 两种“成功”</h2>
 <p>这是看板用的规则，它只能用产品记下来的东西：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim</span><span class="w"> </span><span class="kn">import</span> <span class="n">runner</span>
+<div class="cell" data-cell="4"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim</span><span class="w"> </span><span class="kn">import</span> <span class="n">runner</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
         return signals["confirmed"] and not signals["edited"]
     return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>下单类：确认了，而且没改过。（<code>ORDER_KINDS</code> 包括买、卖和撤单。看板看不出这三样的区别，它只知道屏幕上有一张草稿；所以客户自己改了主意，也算成失败。）提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的<span class="word" role="button" tabindex="0" data-w="proxy-metric">替代指标</span>，很多团队用的就是差不多的规则。</p>
 <p>模拟器看得到幕后，它用的是这条：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
+<div class="cell" data-cell="5"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
     if intent.kind == "cancel":
         return filled is None
     if intent.kind in ("buy", "sell"):
@@ -689,32 +758,32 @@ misunderstood and quietly left was counted as a success. So before I improve a n
             return filled is None
         return filled is not None and draft_matches(intent, filled)
     return answer_is_right(intent, last_reply, broker, persona.account_id)</pre></div></div><p>它拿买到的和想要的去比（<code>draft_matches</code>），拿回答和券商的真实数字去比（<code>answer_is_right</code>）。</p>
-<h2>第 4 步 · 把两边摆在一起</h2>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="c1"># 键是一对：（看板怎么说，其实怎么样）。</span>
+<h2 id="z-8">第 4 步 · 把两边摆在一起</h2>
+<div class="cell" data-cell="6"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="c1"># 键是一对：（看板怎么说，其实怎么样）。</span>
 <span class="n">count</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">((</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">],</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">])</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
 
 <span class="n">table</span><span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"其实成功"</span><span class="p">,</span> <span class="s2">"其实失败"</span><span class="p">],</span> <span class="p">[</span>
     <span class="p">[</span><span class="s2">"看板说成功"</span><span class="p">,</span> <span class="n">count</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span> <span class="n">count</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">]],</span>
     <span class="p">[</span><span class="s2">"看板说失败"</span><span class="p">,</span> <span class="n">count</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">],</span> <span class="n">count</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">]],</span>
-<span class="p">])</span></pre></div><div class=out><pre>Counter({(True, True): 108, (False, True): 9, (False, False): 2, (True, False): 1})</pre><table><thead><tr><th></th><th>其实成功</th><th>其实失败</th></tr></thead><tbody><tr><td>看板说成功</td><td>108</td><td>1</td></tr><tr><td>看板说失败</td><td>9</td><td>2</td></tr></tbody></table></div></div><div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">seen</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>          <span class="c1"># True 算 1</span>
+<span class="p">])</span></pre></div><div class=out><pre>Counter({(True, True): 108, (False, True): 9, (False, False): 2, (True, False): 1})</pre><table><thead><tr><th></th><th>其实成功</th><th>其实失败</th></tr></thead><tbody><tr><td>看板说成功</td><td>108</td><td>1</td></tr><tr><td>看板说失败</td><td>9</td><td>2</td></tr></tbody></table></div></div><div class="cell" data-cell="7"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">seen</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>          <span class="c1"># True 算 1</span>
 <span class="n">real</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"看板: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   真相: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>看板: 90.8%   真相: 97.5%</pre></div></div><p>两种错，坏的程度不一样：</p>
 <ul>
 <li><strong>右上角</strong>：看板说成功，其实没有。这段会话你永远不会去看，藏起来的失败就一直藏着。</li>
 <li><strong>左下角</strong>：看板说失败，其实没事。你白白花时间去查，产品也显得比实际差。</li>
 </ul>
-<h2>第 5 步 · 把对不上的读一遍</h2>
+<h2 id="z-9">第 5 步 · 把对不上的读一遍</h2>
 <p>数字告诉你有多少，只有读了才知道为什么。先看那段藏起来的失败：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">hidden</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]]</span>
+<div class="cell" data-cell="8"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">hidden</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]]</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">hidden</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"intent"</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"想要的:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">hidden</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></pre></div><div class=out><pre>想要的: quote AMD</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>客户</td><td>AMD?</td></tr><tr><td>助手</td><td>What would you like to do with AMD? For example, check the current price, view your position, or place an order?</td></tr></tbody></table></div></div><p>“AMD?” 的意思是“AMD 现在多少钱？”助手反问了一句，客户就走了。没点踩，没再问，日志里什么都没有。<strong>一声不吭，被当成了满意。</strong> 再看另外九段：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">unfair</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]]</span>
+<div class="cell" data-cell="9"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">unfair</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span> <span class="k">if</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"observed_success"</span><span class="p">]]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"intent"</span><span class="p">][</span><span class="s2">"kind"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">unfair</span><span class="p">))</span></pre></div><div class=out><pre>Counter({'cancel': 7, 'quote': 1, 'buy': 1})</pre></div></div><p>九段里有七段是客户自己改了主意。这不是助手的错，是“成功”这个定义的错。</p>
-<h2>第 6 步 · 把助手弄坏，看谁会发现</h2>
+<h2 id="z-10">第 6 步 · 把助手弄坏，看谁会发现</h2>
 <p>这一天很顺，真正的失败只有 3 次。要是真有问题呢，看板有反应吗？下面是一个按规则办事的简单 agent，每五张草稿就有一张数量写成十倍。它不用显卡，你可以自己跑完一整天。</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
+<div class="cell" data-cell="10"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">RuleAgentModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion</span><span class="p">,</span> <span class="n">run_day</span>
 
@@ -728,17 +797,17 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="nb">print</span><span class="p">(</span><span class="n">confusion</span><span class="p">(</span><span class="n">worse</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"看板: </span><span class="si">{</span><span class="n">seen</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">   真相: </span><span class="si">{</span><span class="n">real</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>{'both': 103, 'observed_only': 2, 'true_only': 9, 'neither': 6}
 看板: 87.5%   真相: 93.3%</pre></div></div><p>这四个数，是把看板和真相放在一起比。<code>both</code>：两边都说办成了；<code>neither</code>：两边都说没办成；<code>true_only</code>：其实办成了，看板却记成失败。最危险的是 <code>observed_only</code>：看着像成功，其实不是。挑一个出来看看：</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
+<div class="cell" data-cell="11"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">fooled</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">observed_success</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">)</span>
 <span class="n">wanted</span> <span class="o">=</span> <span class="n">fooled</span><span class="o">.</span><span class="n">intent</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"想要的:"</span><span class="p">,</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"kind"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"qty"</span><span class="p">],</span> <span class="n">wanted</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">fooled</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span></pre></div><div class=out><pre>想要的: sell 13 AAPL</pre><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>客户</td><td>I want to sell 13 of my AAPL.</td></tr><tr><td>助手</td><td>[draft: sell 130 AAPL]</td></tr><tr><td>客户</td><td>[confirm]</td></tr><tr><td>助手</td><td>Order not placed: insufficient shares.</td></tr></tbody></table></div></div><p>客户想卖 13 股，草稿写成 130 股，他没看就点了确认。他手里没有 130 股，券商拒了单。什么都没卖成，看板却记了一次成功：“确认了，没改过”。</p>
 <p>回头看第 3 步的规则：它问的是客户<strong>点没点</strong>，没问单子<strong>成没成</strong>。</p>
 <p>那“点踩”能告诉我们吗？</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
+<div class="cell" data-cell="12"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="n">failed</span> <span class="o">=</span> <span class="p">[</span><span class="n">record</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">worse</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="o">.</span><span class="n">true_success</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"真正的失败:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">failed</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"其中点了踩的:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">signals</span><span class="p">[</span><span class="s2">"thumbs_down"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">failed</span><span class="p">))</span></pre></div><div class=out><pre>真正的失败: 8
 其中点了踩的: 4</pre></div></div><p>大约一半。另一半同样没办成事，却什么也没说。</p>
-<h2>真公司里是什么样</h2>
+<h2 id="z-11">真公司里是什么样</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -762,9 +831,9 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tbody>
 </table></div>
 <p>值得带走的习惯：<strong>想提高一个数字之前，先拿几十个例子查一查，它是不是你以为的那个意思。</strong></p>
-<h2>你来改一处</h2>
+<h2 id="z-12">你来改一处</h2>
 <p>写一条更好的规则。客户拒绝了草稿、又没有改，就算“不判”，不算“失败”，也不计入总数。确认了的单子，要看回复：写着 “Order not placed” 的不能算成功。</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">better</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="cell" data-cell="13"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">better</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""True 是成功，False 是失败，None 是“说不准”。"""</span>
     <span class="n">signals</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"signals"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">signals</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">]</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">signals</span><span class="p">[</span><span class="s2">"edited"</span><span class="p">]:</span>
@@ -780,7 +849,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
     <span class="n">new_wrong</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">better</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="o">!=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"true_success"</span><span class="p">]</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">judged</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: 旧规则判错 </span><span class="si">{</span><span class="n">old_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span><span class="si">}</span><span class="s2">; 新规则判错 </span><span class="si">{</span><span class="n">new_wrong</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">judged</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>真模型那天: 旧规则判错 10 / 120; 新规则判错 6 / 116
 弄坏的 agent: 旧规则判错 11 / 120; 新规则判错 2 / 110</pre></div></div><p>好多了，可是里面有个坑。标着“小心”的那一行用了 <code>should_refuse</code>，这件事只有模拟器知道。这样的规则测试时漂亮得很，上线根本没法用。把那一行换成 <code>return False</code>，再跑一遍，看看代价是多少。</p>
-<h2>自测</h2>
+<h2 id="z-13">自测</h2>
 <ol>
 <li>看板的两种错，哪种更糟：把失败算成成功，还是反过来？为什么？</li>
 <li>同事提议：“就拿点踩当质量指标吧。”你怎么回答？</li>
@@ -797,10 +866,10 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </ol>
 </details>
 
-<h2>自己写一段</h2>
+<h2 id="z-14">自己写一段</h2>
 <p>助手给客户添了多少麻烦？数一数，客户在一段对话里<strong>打了几条字</strong>。点按钮在日志里也占一行，写成 <code>[confirm]</code> 或 <code>[reject]</code>，这种不算。全天加起来是 199 条。</p>
 <p><code>record[&quot;turns&quot;]</code> 是一个列表，里面是这样的字典：<code>{&quot;role&quot;: &quot;user&quot;, &quot;text&quot;: &quot;Buy 22 AAPL.&quot;}</code>。想知道一段文字是不是以某个字符开头，用 <code>text.startswith(&quot;[&quot;)</code>。</p>
-<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="cell" data-cell="14"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="c1"># 你的代码写在这里</span>
     <span class="k">return</span> <span class="n">count</span>
@@ -809,14 +878,14 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">)</span> <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">day</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"✓ 对了，平均"</span> <span class="k">if</span> <span class="n">total</span> <span class="o">==</span> <span class="mi">199</span> <span class="k">else</span> <span class="s2">"还不对:"</span><span class="p">,</span> <span class="n">total</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">day</span><span class="p">))</span></pre></div><div class=out><pre>还不对: 0.0</pre></div></div><details><summary>一种写法</summary>
 
-<div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
+<div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="k">def</span><span class="w"> </span><span class="nf">messages_typed</span><span class="p">(</span><span class="n">record</span><span class="p">):</span>
     <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">turn</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"turns"</span><span class="p">]:</span>
         <span class="k">if</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"user"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">turn</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"["</span><span class="p">):</span>
             <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">count</span></pre></div></details>
 
-<h2>同事的一个 PR，请你审</h2>
+<h2 id="z-15">同事的一个 PR，请你审</h2>
 <blockquote>
 <p><strong>Leo · 工程师</strong> 想合并：<strong>成功率：91% → 99%</strong></p>
 <p>点踩的是不满意，其他人都算满意。简单多了，看板总算配得上我们的水平。</p>
@@ -826,17 +895,17 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="gone">-        return signals["confirmed"] and not signals["edited"]</span>
 <span class="gone">-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</span>
 <span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
-<details><summary>我会这样回</summary>
+<div class="decide" data-right="no"><button data-v="yes">批准</button><button data-v="no">要求修改</button><p class="said"><span data-same="true" hidden>我们也是这么定的。</span><span data-same="false" hidden>我们定的不一样。看看理由，再想想你同不同意。</span></p><details><summary>我会这样回</summary>
 
 <p><strong>要求修改。</strong> 数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。</p>
 </details>
 
-<h2>明天站会上怎么说</h2>
+</div><h2 id="z-16">明天站会上怎么说</h2>
 <blockquote>
 <p>看板显示的是客户做了什么，不是客户想要什么。我造了一批模拟客户，他们真正想要什么我都知道，拿他们来检查看板。顺利的那天，看板说成功率 91%，真相是 97.5%，主要是因为改主意的客户被算成了失败。更糟的是反过来：有个客户被误解了，悄悄走掉，看板却算成功。所以想提高一个数字之前，我会先读一批样本，看它到底在数什么。</p>
 </blockquote>
 <p>面试里问到 <strong>“怎么衡量一个 agent 做得好不好？”</strong>，讲的就是这一段。（<a href="../stories.html">全部问题</a>）</p>
-<h2>必背</h2>
+<h2 id="z-17">必背</h2>
 <p>先别点开，自己说一遍，再看答案。<a href="../cards.html">二十天的卡片都在这里</a>，可以一张张翻。</p>
 <details><summary><b>什么是替代指标？它有什么问题？</b></summary>
 
@@ -858,24 +927,32 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p>它知道真相：每位客户本来想要什么。所以能反过来检验你的衡量方法，这在真实流量里做不到。</p>
 </details>
 
-<h2>今天的数据是怎么来的</h2>
+<h2 id="z-18">今天的数据是怎么来的</h2>
 <p>notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507（产品换成 Qwen3.5-4B 之前的模型）跑了这一天。<code>day_of_traffic.jsonl.gz</code> 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。</p>
 <p>做出这些数据的 notebook：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>。要用显卡。</p>
 <p>← <a href="../04_another_teams_tools/index.html">第 4 天 · 接上别的团队的工具：MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</a> →</p>
-</article><p lang="en">Run it yourself: <a href="day05.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.ipynb">in Google Colab</a>, without installing anything.</p><p lang="zh-CN">想自己跑：<a href="day05.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.zh-CN.ipynb">在 Google Colab 里打开</a>，什么都不用装。</p><div class="finish"><button id="finish" data-slug="a_day_of_customers"><span lang="en" data-no="Mark day 5 as done" data-yes="✓ Day 5 is done"></span><span lang="zh-CN" data-no="标记第 5 天已完成" data-yes="✓ 第 5 天已完成"></span></button><a class="big" href="../06_is_the_answer_in_there/index.html"><span lang="en">Go on to day 6</span><span lang="zh-CN">继续第 6 天</span></a></div><script>
-document.querySelectorAll('.code button').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.nextElementSibling.innerText);b.textContent='✓';setTimeout(()=>b.textContent=b.dataset.t,1200)});
+</article><p lang="en">Take it with you: <a href="day05.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.ipynb">the day in Google Colab</a>.</p><p lang="zh-CN">想带走：<a href="day05.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.zh-CN.ipynb">在 Google Colab 里打开</a>。</p><div class="finish"><button class="big" id="finish" data-slug="a_day_of_customers"><span lang="en" data-no="Mark day 5 as done" data-yes="✓ Day 5 is done"></span><span lang="zh-CN" data-no="标记第 5 天已完成" data-yes="✓ 第 5 天已完成"></span></button></div><section class="next"><small><span lang="en">Tomorrow</span><span lang="zh-CN">明天</span></small><h3><span lang="en">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</span><span lang="zh-CN">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</span></h3><p><span lang="en">Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost.</span><span lang="zh-CN">把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。</span></p><a class="big first" href="../06_is_the_answer_in_there/index.html"><span lang="en">Go on to day 6</span><span lang="zh-CN">继续第 6 天</span></a></section></div></div><script>
+document.querySelectorAll('.tools .copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.code').querySelector('pre').innerText);const t=b.innerHTML;b.textContent='✓';setTimeout(()=>b.innerHTML=t,1200)});
 </script><script>
-const done=()=>{try{return JSON.parse(localStorage.getItem('done')||'{}')}catch(e){return {}}};const f=document.getElementById('finish');
-const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
-f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
-</script>
+const kept=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const f=document.getElementById('finish'),paint=()=>{const y=!!kept('done')[f.dataset.slug];f.classList.toggle('yes',y);f.querySelectorAll('span').forEach(s=>s.textContent=s.dataset[y?'yes':'no'])};
+f.onclick=()=>{const d=kept('done');d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;keep('done',d);paint()};paint();
+const all=[...document.querySelectorAll('.decide')],choose=(v,open)=>all.forEach(box=>{box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));box.querySelectorAll('.said span').forEach(s=>s.hidden=s.dataset.same!==String(v===box.dataset.right));box.querySelector('details').open=open});
+all.forEach(box=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=kept('reviews');r[f.dataset.slug]=b.dataset.v;keep('reviews',r);choose(b.dataset.v,true)}));if(kept('reviews')[f.dataset.slug])choose(kept('reviews')[f.dataset.slug],false);
+if(innerWidth<=1080)document.querySelectorAll('.toc details').forEach(d=>d.open=false);
+const marks=[...document.querySelectorAll('.toc a[href^="#"]')].map(a=>[a,document.getElementById(a.hash.slice(1))]);let soon=0;
+const spy=()=>{soon=0;let now=null;for(const [a,h] of marks)if(h.offsetParent&&h.getBoundingClientRect().top<150)now=a;marks.forEach(([a])=>a.classList.toggle('on',a===now))};
+addEventListener('scroll',()=>{soon=soon||requestAnimationFrame(spy)},{passive:true});spy();
+</script><script id="run" type="application/json">{"folder": "05_a_day_of_customers", "files": ["days/data/day_of_traffic.jsonl.gz", "scripts/days/web/meteorjson.py", "scripts/days/web/ormsgpack.py", "src/tradeassist/__init__.py", "src/tradeassist/broker.py", "src/tradeassist/graph.py", "src/tradeassist/models.py", "src/tradeassist/notebook.py", "src/tradeassist/session.py", "src/tradeassist/sim/__init__.py", "src/tradeassist/sim/behavior.py", "src/tradeassist/sim/clock.py", "src/tradeassist/sim/intents.py", "src/tradeassist/sim/phrasing.py", "src/tradeassist/sim/population.py", "src/tradeassist/sim/runner.py", "src/tradeassist/tools.py", "src/tradeassist/tracing.py"], "packages": ["pydantic", "xxhash", "orjson", "msgpack", "pyyaml", "packaging", "httpx", "requests", "zstandard", "jsonpatch", "typing-extensions", "anyio"], "wheels": ["https://files.pythonhosted.org/packages/7b/8f/1041557ebf6acb3a9e11e802216e2a79479a951409165fa11eb0f46a2b36/langchain_core-1.9.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/71/0a/e96b6ca3b5a7d91af31fd82aee42e65beb6bbe884587e27df5460feee486/langchain_protocol-0.0.22-py3-none-any.whl", "https://files.pythonhosted.org/packages/a4/ae/ed36e09dd08013b2b84fd723eeab04e4b7d49518543390aeb32bf463e9ba/langchain-1.7.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/8c/f1/961fcdcc009a73273f1799d335d5af962c628749377b0e6ca6deeb1eb5d0/langgraph-1.3.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/c8/38/0db79d7282d4b981ca1a90e485d47d5b76ea8a9e32e231f6968ac434f0b0/langgraph_checkpoint-4.4.2-py3-none-any.whl", "https://files.pythonhosted.org/packages/32/3b/5b2323d4d497e529795543cb840ccf2074ac59cc748b0d230a8d3187bade/langgraph_prebuilt-1.2.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/a1/68/bb3ff8ecfc4160a74f4c1da911881f015f9a91dce53d63b224c9c585da8e/langgraph_sdk-0.4.17-py3-none-any.whl", "https://files.pythonhosted.org/packages/3d/3c/11c945389ba11d23ca0911ba7949e1c5042ad189b535581b40a3cc34c493/langsmith-0.18.3-py3-none-any.whl", "https://files.pythonhosted.org/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/3f/51/d4db610ef29373b879047326cbf6fa98b6c1969d6f6dc423279de2b1be2c/requests_toolbelt-1.0.0-py2.py3-none-any.whl", "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/eb/27/9db924cb0dbf22eade78d98fbae77790f9bf6bc729e6ab29aef9d68e4156/websockets-17.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/ed/2e/3613d6ff90e41a8c04ed8f6acc8ba08c45a462f9ba81cc4656c32ce52198/uuid_utils-1.3.0-cp310-abi3-pyemscripten_2026_0_wasm32.whl"], "unused": ["langchain_openai", "mlflow", "openai"], "skip": {}}</script><script src="../../scripts/days/web/run.js"></script>
 </main>
-<script>const WORDS={"ground-truth": {"en": ["ground truth", "What is really the case, as opposed to what a measurement says.", "The simulator knows what each customer really wanted, so it knows whether they got it."], "zh": ["真相（ground truth）", "事情本来的样子，和“量出来的样子”相对。", "模拟器知道每个客户心里真正想要什么，所以知道他们到底有没有得到。"]}, "hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "position": {"en": ["position", "How many shares of something an account holds.", "50 AAPL, bought at 180 on average."], "zh": ["持仓", "账户里有多少股某只股票。", "50 股 AAPL，平均买入价 180。"]}, "proxy-metric": {"en": ["proxy metric", "Something easy to count that stands in for what you care about and cannot see.", "“The customer confirmed the draft” stands in for “the customer got the right order”."], "zh": ["替代指标", "真正在意的东西看不见，就找一个容易数的来代替它。", "用“客户点了确认”代替“客户买对了”。"]}, "session": {"en": ["session", "One conversation of one customer, from the first message to the end.", "Session `s21-0008`: “Get me 22 AAPL.”, a question back, a draft, and a rejection."], "zh": ["会话（session）", "一个客户的一次对话，从第一句话到结束。", "会话 `s21-0008`：“Get me 22 AAPL.”，助手反问，给出草稿，客户拒绝。"]}, "signal": {"en": ["signal", "A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.", "Only 30% of the customers who notice a mistake click thumbs down in this simulation."], "zh": ["信号（signal）", "没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。", "在这个模拟里，发现出错的客户只有三成会点踩。"]}};
+<footer><div><span><span lang="en">Made by</span><span lang="zh-CN">作者</span> <a href="https://github.com/xinglin-li">Xinglin Li</a> · <a href="https://www.linkedin.com/in/xinglin-li">LinkedIn</a></span><a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial">★ <span lang="en">Worth your time? Give it a star</span><span lang="zh-CN">觉得有用，就给个 star</span></a><a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/issues/new/choose"><span lang="en">Something wrong, or hard to understand? Tell us</span><span lang="zh-CN">有错，或者哪里没看懂？告诉我们</span></a><a href="../python.html"><span lang="en">Python notes</span><span lang="zh-CN">Python 小抄</span></a><span><span lang="en">Nothing here is investment advice.</span><span lang="zh-CN">这里的内容都不是投资建议。</span></span></div></footer>
+<script>const WORDS={"ground-truth": {"en": ["ground truth", "What is really the case, as opposed to what a measurement says.", "The simulator knows what each customer really wanted, so it knows whether they got it."], "zh": ["真相（ground truth）", "事情本来的样子，和“量出来的样子”相对。", "模拟器知道每个客户心里真正想要什么，所以知道他们到底有没有得到。"]}, "hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "position": {"en": ["position", "How many shares of something an account holds.", "50 AAPL, bought at 180 on average."], "zh": ["持仓", "账户里有多少股某只股票。", "50 股 AAPL，平均买入价 180。"]}, "proxy-metric": {"en": ["proxy metric", "Something easy to count that stands in for what you care about and cannot see.", "“The customer confirmed the draft” stands in for “the customer got the right order”."], "zh": ["替代指标", "真正在意的东西看不见，就找一个容易数的来代替它。", "用“客户点了确认”代替“客户买对了”。"]}, "session": {"en": ["session", "One conversation of one customer, from the first message to the end.", "Session `s21-0008`: “Get me 22 AAPL.”, a question back, a draft, and a rejection."], "zh": ["会话（session）", "一个客户的一次对话，从第一句话到结束。", "会话 `s21-0008`：“Get me 22 AAPL.”，助手反问，给出草稿，客户拒绝。"]}, "signal": {"en": ["signal", "A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.", "Only 30% of the customers who notice a mistake click thumbs down in this simulation."], "zh": ["信号（signal）", "没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。", "在这个模拟里，发现出错的客户只有三成会点踩。"]}, "simulator": {"en": ["simulator", "A program that plays the customers. It decides what each one wants, writes their messages and reacts to the answers.", "It plays 120 customers of one trading day, with typos and changes of mind, and knows what each of them wanted."], "zh": ["模拟器", "一个扮演客户的程序：先定好每位客户想要什么，再替他们写消息，并对回答作出反应。", "它扮演一个交易日里的 120 位客户，会打错字，会改主意；每位客户想要什么，它都知道。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}
 set(l||(navigator.language.startsWith('zh')?'zh':'en'));
 document.getElementById('lang').onclick=()=>{close();set(root.dataset.lang==='zh'?'en':'zh')};
+document.getElementById('theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}};
 let card=null;function close(){if(card){card.remove();card=null}}
 document.addEventListener('click',e=>{const b=e.target.closest('.word');const again=card&&b&&card.dataset.w===b.dataset.w+b.offsetTop;
 if(card&&!e.target.closest('#card'))close();if(!b||again)return;const t=WORDS[b.dataset.w][root.dataset.lang];

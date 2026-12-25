@@ -9,10 +9,8 @@
 <p align="center">Free, in your browser, also on a phone. Nothing to install, no account. &nbsp;·&nbsp; <a href="README.zh-CN.md">中文版</a></p>
 
 <p align="center">
-<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html"><img src="docs/images/day.gif" alt="Day 17: a customer has bought twice. You find the mistake, repair it, kill the program on purpose, read the data it left, tell the team, and keep a card."></a>
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html"><img src="docs/images/tour.gif" alt="Half a minute on the website: make a decision, see what real data looks like, write code and run it in the page, review a colleague's change, keep a card."></a>
 </p>
-
-<p align="center"><i><a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html">Day 17</a> in half a minute. Everything in the picture comes from the website.</i></p>
 
 You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer has bought twice, the quality score jumped over the weekend, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
 
@@ -39,8 +37,9 @@ The average hardly moved, so the new version was about to go live. For this cust
 
 | | |
 |---|---|
-| **[The 20 days](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html)** | Messages from your colleagues, the code with its results, a pull request to review, and what you say in the stand-up. Click a dotted word and it is explained. |
-| **[The data of each day](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html)** | What the days are about, laid out so that you can see it: a conversation as the log stores it, a page of an annual report and what five programs made of it, every step of a wrong answer. Each day has such a page. |
+| **[The 20 days](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html)** | Each begins with messages from your colleagues and ends with what you say in the stand-up. In between: words explained when you click them, code, a pull request on which you decide. |
+| **[The real data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/real_data.html)** | A conversation as the log stores it, a page of an annual report and what five programs made of it, every step of a wrong answer. Each day has a page that lays its data out. |
+| **[Code that runs in the page](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html)** | Change it, press *Run*, see what happens. Python starts inside your browser; nothing is installed, and nothing you type leaves your computer. |
 | **[The cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html)** | 93 things you should be able to say without looking them up. Turn them over one by one. |
 | **[The interview questions](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html)** | One for each day, and the story that answers it. |
 | **[The experiments](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html)** | 23 long ones, on rented graphics cards, with everything they printed. |

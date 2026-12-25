@@ -131,8 +131,7 @@ def list_page(days: Sequence[Day]) -> None:
                 f'<div class="exp"><h3><a href="experiments/{e.file}.html">{e.number} · {bi(*e.title)}</a></h3><div><p class="q">{bi(*e.question)}</p><p>{bi(*e.answer)}</p></div>'
                 f"<div><small>{bi(_machine(e, 'en'), _machine(e, 'zh'))}, {bi(*e.time)}</small>{used}</div></div>"
             )
-    links = f'<a href="index.html">{bi("All days", "全部日程")}</a><a href="cards.html">{bi("Know by heart", "必背卡片")}</a><a href="glossary.html">{bi("Glossary", "名词表")}</a>'
-    shell(DAYS / "experiments.html", ("The experiments", "大实验"), "".join(parts), links)
+    shell(DAYS / "experiments.html", ("The experiments", "大实验"), "".join(parts), "experiments")
 
 
 def experiment_page(e: Experiment) -> None:
@@ -146,13 +145,12 @@ def experiment_page(e: Experiment) -> None:
             out.append(daypages.code_cell(cell, fold=30))
     note = bi("", "解说是英文的；这个实验问了什么、结果是什么，中文版见")
     chinese = f'<p lang="zh-CN">{note}<a href="../experiments.html">大实验总表</a>。</p>'
-    links = f'<a href="../index.html">{bi("All days", "全部日程")}</a><a href="../experiments.html">{bi("All experiments", "全部大实验")}</a><a href="../glossary.html">{bi("Glossary", "名词表")}</a>'
     (DAYS / "experiments").mkdir(exist_ok=True)
     shell(
         DAYS / "experiments" / f"{e.file}.html",
         (f"{e.number} · {e.title[0]}", f"{e.number} · {e.title[1]}"),
         f'{daypages.STYLE}{chinese}<article lang="en-US">{"".join(out)}</article>{daypages.COPY_ONLY}',
-        links,
+        "experiments",
     )
 
 

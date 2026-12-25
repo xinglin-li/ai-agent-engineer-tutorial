@@ -23,14 +23,54 @@ from typing import Any
 from tradeassist.notebook import load
 
 import experimentpages
-from daypages import cards_page, day_links, day_page, home_page, python_page, stories_page
+from daypages import cards_page, day_page, home_page, python_page, real_data_page, stories_page
 from kit import DAYS, Day, Pair, folder_name
 from labelpage import label_page
-from pagekit import Html, Section, bar, bi, columns, data_page, dot, dots, esc, folded, glossary_page, join, key, picture, pre, ranges, readable, record, squares, sub, table, two, verdict
+from pagekit import (
+    Html,
+    Section,
+    bar,
+    bi,
+    columns,
+    data_page,
+    day_tabs,
+    dot,
+    dots,
+    esc,
+    folded,
+    glossary_page,
+    join,
+    key,
+    look,
+    picture,
+    pre,
+    ranges,
+    readable,
+    record,
+    squares,
+    sub,
+    table,
+    two,
+    verdict,
+)
 
 Page = tuple[Pair, list[Section]]  # the introduction, the sections
 PAGES: dict[str, Callable[[Day], Page]] = {}
 RIGHT, WRONG = ("right", "对"), ("wrong", "错")
+# The section of a data page that shows best what it is about; the first one where nothing is said.
+PEEK = {
+    "one_conversation": 2,
+    "a_real_model": 2,
+    "another_teams_tools": 3,
+    "a_day_of_customers": 3,
+    "is_the_answer_in_there": 2,
+    "did_it_make_that_up": 2,
+    "ways_to_search": 2,
+    "a_memory_nobody_asked_for": 2,
+    "the_score_went_up": 2,
+    "is_the_new_version_better": 2,
+    "more_customers_want_a_person": 2,
+}
 
 
 def page(slug: str) -> Callable[[Callable[[Day], Page]], Callable[[Day], Page]]:
@@ -1405,22 +1445,27 @@ def a_bad_day(day: Day) -> Page:
     )
 
 
-def _pages_of(i: int, slugs: list[str]) -> None:
-    """The pages of one day. Runs in a process of its own, so it gets names instead of whole days."""
+def _pages_of(i: int, slugs: list[str]) -> tuple[Pair, list[Section], int]:
+    """The pages of one day, and what its data page shows. Runs in a process of its own, so it gets names instead of whole days."""
     days = [importlib.import_module(slug).DAY for slug in slugs]
     day, before, after = days[i], days[i - 1] if i else None, days[i + 1] if i + 1 < len(days) else None
     intro, sections = PAGES[day.slug](day)
-    data_page(day, day_links(day, before, after, "data"), intro, sections)
-    day_page(day, before, after)
+    shown = PEEK.get(day.slug, 1)
+    data_page(day, day_tabs(day, before, after, "data", len(sections)), intro, sections, after)
+    title = ("Before the code: look at today’s real data", "写代码之前，先看看今天的真实数据")
+    day_page(day, day_tabs(day, before, after, "day", len(sections)), look(day, intro, sections, shown, title), after)
     if day.slug == "be_the_judge":
         label_page(day)
+    return intro, sections, shown
 
 
 def build(days: Sequence[Day]) -> None:
     """All web pages: the data of each day, each day itself, the start page, the cards, the glossary and the Python notes."""
     with ProcessPoolExecutor(max_workers=6) as pool:
-        list(pool.map(_pages_of, range(len(days)), [[d.slug for d in days]] * len(days)))
-    home_page(days)
+        found = pool.map(_pages_of, range(len(days)), [[d.slug for d in days]] * len(days))
+        contents = {d.slug: shown for d, shown in zip(days, found, strict=True)}
+    home_page(days, contents)
+    real_data_page(days, contents)
     cards_page(days)
     stories_page(days)
     python_page()

@@ -9,10 +9,8 @@
 <p align="center">免费，浏览器里就能看，手机也行。不用装东西，不用注册。&nbsp;·&nbsp;<a href="README.md">English</a></p>
 
 <p align="center">
-<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html?lang=zh"><img src="docs/images/day.zh-CN.gif" alt="第 17 天：客户的单子成交了两次。你找到错在哪，改好它，故意把程序杀掉，看留下的数据，讲给团队听，把要点留在卡片上。"></a>
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh"><img src="docs/images/tour.zh-CN.gif" alt="半分钟看网页版：做一个决定，看真实数据长什么样，写代码并在网页里直接跑，审同事的改动，留下一张卡片。"></a>
 </p>
-
-<p align="center"><i>半分钟看完<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html?lang=zh">第 17 天</a>。画面里的内容全部来自网页版。</i></p>
 
 你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分过了个周末突然涨了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，审一审同事的 PR，然后告诉团队你发现了什么。
 
@@ -39,8 +37,9 @@
 
 | | |
 |---|---|
-| **[20 天](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)** | 同事发来的消息、带着结果的代码、等你审的 PR、站会上要说的话。点一下带虚线的词就有解释。 |
-| **[每一天的真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html?lang=zh)** | 把当天的数据摊开来给你看：一次对话在日志里长什么样，一页年报被五个程序读成了什么，一个错误答案的每一步。每天都有这么一页。 |
+| **[20 天](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)** | 每一天从同事发来的消息开始，到站会上要说的话结束。中间有一点就解释的名词、代码，还有一个等你拍板的 PR。 |
+| **[真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/real_data.html?lang=zh)** | 一次对话在日志里长什么样，一页年报被五个程序读成了什么，一个错误答案的每一步。每天都有一页，把当天的数据摊开来给你看。 |
+| **[网页里就能跑的代码](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html?lang=zh)** | 改一改，点“运行”，看看会怎样。Python 就在你的浏览器里启动，不用装东西，你写的代码也不会传出去。 |
 | **[必背卡片](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html?lang=zh)** | 93 件张口就该说得出来的事，一张张翻。 |
 | **[面试问题](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html?lang=zh)** | 每天一个，配上能回答它的故事。 |
 | **[大实验](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html?lang=zh)** | 23 个，用租来的显卡跑的，打印出来的结果全在。 |

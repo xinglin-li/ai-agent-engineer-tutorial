@@ -1,10 +1,10 @@
-"""The pictures around the tutorial, made from the finished pages: the start page, one day in half a minute, and the card that is
+"""The pictures around the tutorial, made from the finished pages: the start page, the website in half a minute, and the card that is
 shown when somebody shares a link.
 
-    uv run --with playwright --with pillow python scripts/days/pictures.py [home] [day] [social] [--browser chrome]
+    uv run --with playwright --with pillow python scripts/days/pictures.py [home] [tour] [social] [--browser chrome]
 
-It needs Edge, Chrome or another Chromium that is installed already (`--browser`). Run it again when the pages it shows have changed:
-the start page, day 17, its data page, and the cards.
+It needs Edge, Chrome or another Chromium that is installed already (`--browser`), and for `tour` the internet, because it really runs
+code in a page. Run it again when the pages it shows have changed: the start page, days 1 and 17, and the cards.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import argparse
 import functools
 import io
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,60 +25,7 @@ from playwright.sync_api import Browser, sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "images"
 LANGS = ("en", "zh")
-DAY = "17_the_process_dies/index.html"
-DATA = "17_the_process_dies/data.html"
-
-# caption in both languages, page, which piece of it, seconds on the screen, enlargement
-SCENES: list[tuple[tuple[str, str], str, str, float, float]] = [
-    (("A message arrives", "早上来了消息"), DAY, "inbox", 3.4, 1.42),
-    (("You look at what went wrong", "你先看哪里出了错"), DAY, "code 0", 3.8, 1.42),
-    (("You repair it, and run it again", "你改好它，再跑一遍"), DAY, "code 1", 4.4, 1.36),
-    (("You kill the program on purpose, and read the data", "你故意把程序杀掉，再看留下的数据"), DATA, "data", 4.0, 1.12),
-    (("You tell the team what you found", "你把结论讲给团队听"), DAY, "stand-up", 5.0, 1.32),
-    (("A card keeps what matters", "要点留在一张卡片上"), "cards.html", "card", 2.2, 1.45),
-    (("A card keeps what matters", "要点留在一张卡片上"), "cards.html", "open card", 3.6, 1.45),
-]
-WIDTH, HEIGHT, SCALE = 900, 440, 1.35
-CARD = "idempotency key"
-
-# Finds the piece of the page and returns its HTML.
-PICK = r"""([what, lang]) => {
-  const shown = e => e.offsetParent !== null, all = q => [...document.querySelectorAll(q)].filter(shown);
-  const after = (h, n) => { const out = []; for (let e = h.nextElementSibling; e && out.length < n; e = e.nextElementSibling) out.push(e); return out };
-  const head = (en, zh) => all('h2').find(e => e.textContent.trim().startsWith(lang === 'en' ? en : zh));
-  let got = [];
-  if (what === 'inbox') got = after(head('Your inbox', '早上收到'), 2);
-  if (what.startsWith('code')) got = [all('.cell').filter(c => c.querySelector('.code'))[+what.slice(5)]];
-  if (what === 'stand-up') got = after(head('What you say', '明天站会'), 1);
-  if (what === 'data') { const t = all('table')[0], box = t.closest('.scroll') || t; let e = box.previousElementSibling; while (!shown(e)) e = e.previousElementSibling; got = [e, box] }
-  if (what.endsWith('card')) got = [document.getElementById('flip')];
-  return got.map(e => e.outerHTML).join('');
-}"""
-
-# Shows that piece alone, large, under its caption. Of a code cell only the decisive lines, and comments only where the line stays short.
-STAGE = r"""([inner, caption, n, total, size]) => {
-  const dots = Array.from({length: total}, (_, k) => `<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:7px;background:${k === n ? '#0b6e4f' : '#d5dbe1'}"></i>`).join('');
-  document.body.innerHTML = `<div style="position:fixed;inset:0;background:#fff;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 34px 12px;border-bottom:1px solid #e3e7eb">
-      <b style="font-size:23px;color:#17202a">${caption}</b><span style="white-space:nowrap">${dots}</span></div>
-    <div id="stage" style="flex:1;overflow:hidden;padding:18px 34px 0;zoom:${size}">${inner}</div></div>`;
-  document.querySelectorAll('#stage button').forEach(b => b.remove());
-  const FROM = ['broker = TinyBroker()', 'broker = SafeBroker()'];
-  document.querySelectorAll('#stage .code pre').forEach(pre => {
-    let lines = pre.innerHTML.split('\n').map(line => { const box = document.createElement('div'); box.innerHTML = line;
-      const c = box.querySelector('.c1'); if (!c || box.textContent.trim() === c.textContent.trim()) return [box.textContent, line];
-      const note = c.textContent; while (c.nextSibling) c.nextSibling.remove(); c.remove();
-      const code = box.textContent.trimEnd(), html = box.innerHTML.replace(/(<span class="w">\s*<\/span>|\s)+$/, '');
-      const wide = [...note].reduce((n, x) => n + (x.charCodeAt(0) > 255 ? 2 : 1), code.length + 3);
-      return [code, wide <= 72 ? `${html}   <span class="c1">${note}</span>` : html] });
-    const at = lines.findIndex(([text]) => FROM.some(f => text.includes(f)));
-    pre.innerHTML = lines.slice(Math.max(at, 0)).map(([, h]) => h).join('\n').trimEnd() });
-  const css = document.createElement('style');
-  css.textContent = `#stage blockquote{border:1px solid #dfe4e8;border-radius:12px;padding:10px 18px;margin:0 0 12px;max-width:none;color:#17202a;background:#fff} #stage blockquote p{margin:3px 0}
-    #stage .card{border:1px solid #dfe4e8;border-radius:14px;padding:18px 22px;min-height:150px} #stage .card h2{margin:12px 0 8px} #stage p{max-width:none}`;
-  document.head.append(css);
-  const s = document.getElementById('stage'); return s.scrollHeight - s.clientHeight;
-}"""
+ADDRESS = "xinglin-li.github.io/ai-agent-engineer-tutorial"
 
 
 @contextmanager
@@ -88,6 +35,8 @@ def served(folder: Path) -> Iterator[str]:
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *args: Any) -> None: ...
 
+    Quiet.extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
+    ThreadingHTTPServer.request_queue_size = 128  # a page asks for twenty files at once
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -107,7 +56,7 @@ def screenshot(page: Any) -> Image.Image:
 def home(browser: Browser, site: str, lang: str) -> None:
     """The start page down to the end of the first week, without the menu."""
     page = browser.new_page(viewport={"width": 1200, "height": 905}, device_scale_factor=1.5)
-    page.goto(f"{site}/index.html?lang={lang}")
+    page.goto(f"{site}/days/index.html?lang={lang}")
     page.wait_for_timeout(500)
     top, end = page.evaluate("[document.querySelector('header'), document.querySelector('.week .days')].map(e => e.getBoundingClientRect().bottom + scrollY)")
     shot = page.screenshot(full_page=True, clip={"x": 0, "y": top, "width": 1200, "height": end - top + 24})
@@ -118,36 +67,131 @@ def home(browser: Browser, site: str, lang: str) -> None:
     picture.quantize(128, dither=Image.Dither.NONE).save(name("home", lang, "png"), optimize=True)
 
 
-def day(browser: Browser, site: str, lang: str) -> None:
-    """One day in half a minute, as a moving picture."""
-    i = LANGS.index(lang)
-    captions = list(dict.fromkeys(caption[i] for caption, *_ in SCENES))
-    frames: list[tuple[Image.Image, int]] = []
-    page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE)
-    for caption, url, what, seconds, size in SCENES:
-        page.goto(f"{site}/{url}?lang={lang}")
-        page.wait_for_timeout(400)
-        if what.endswith("card"):
-            place = page.evaluate("word => DECK.findIndex(card => card.q[0].includes(word))", CARD)
-            for _ in range(place):
-                page.keyboard.press("ArrowRight")
-            if what == "open card":
-                page.click("#flip")
-            page.wait_for_timeout(150)
-        piece = page.evaluate(PICK, [what, lang])
-        too_much = page.evaluate(STAGE, [piece, caption[i], captions.index(caption[i]), len(captions), size])
-        if too_much > 1:
-            raise SystemExit(f"“{caption[i]}”: {too_much} pixels do not fit into the picture")
-        page.wait_for_timeout(150)
-        frames.append((screenshot(page), int(seconds * 1000)))
+# ---- The website in half a minute ----------------------------------------------------------------------------------------
 
-    pictures, times = [], []
-    for (picture, milliseconds), (following, _) in zip(frames, frames[1:] + frames[:1], strict=True):
-        pictures += [picture, Image.blend(picture, following, 0.35), Image.blend(picture, following, 0.7)]
-        times += [milliseconds, 60, 60]
-    colors = few_colors([picture for picture, _ in frames])
-    small = [picture.quantize(palette=colors, dither=Image.Dither.NONE) for picture in pictures]
-    small[0].save(name("day", lang, "gif"), save_all=True, append_images=small[1:], duration=times, loop=0, optimize=True, disposal=1)
+WIDTH, HEIGHT, BAR, SCALE = 1060, 590, 58, 1.25
+POINTER = """([x, y]) => { document.getElementById('pointer')?.remove(); const p = document.createElement('div'); p.id = 'pointer';
+  p.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:26px;height:26px;z-index:99;pointer-events:none`;
+  p.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1-4 7z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg>'; document.body.append(p) }"""
+SELECT = """(pre) => { pre.focus(); const walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); let node;
+  while ((node = walk.nextNode())) if (node.data.startsWith('# ')) break;
+  const range = document.createRange(); range.selectNodeContents(node); getSelection().removeAllRanges(); getSelection().addRange(range) }"""
+Show = Callable[[int], None]
+
+
+def _point(page: Any, thing: Any) -> None:
+    box = thing.bounding_box()
+    page.evaluate(POINTER, [box["x"] + box["width"] * 0.62, box["y"] + box["height"] * 0.55])
+
+
+def _scroll(page: Any, thing: Any, top: int) -> None:
+    thing.evaluate("(e, top) => scrollBy({top: e.getBoundingClientRect().top - top, behavior: 'instant'})", top)
+    page.wait_for_timeout(250)
+
+
+def _decide(page: Any, site: str, lang: str, show: Show) -> None:
+    page.goto(f"{site}/days/index.html?lang={lang}")
+    button = page.locator(".try button").first
+    _scroll(page, page.locator(".top"), 82)
+    _point(page, button)
+    show(2600)
+    button.click()
+    _scroll(page, page.locator(".try"), 72)
+    _point(page, button)
+    show(4600)
+
+
+def _data(page: Any, site: str, lang: str, show: Show) -> None:
+    page.goto(f"{site}/days/17_the_process_dies/index.html?lang={lang}")
+    door = page.locator(f"article[lang^={lang}] .invite .big")
+    _scroll(page, page.locator(f"article[lang^={lang}] .invite"), 92)
+    _point(page, door)
+    show(2400)
+    door.click()
+    page.wait_for_load_state()
+    _scroll(page, page.locator("h2").first, 78)
+    show(3800)
+
+
+def _run(page: Any, site: str, lang: str, show: Show) -> None:
+    page.goto(f"{site}/days/01_one_conversation/index.html?lang={lang}")
+    cell = page.locator(f"article[lang^={lang}] .cell[data-cell='15']")
+    _scroll(page, cell, 150)
+    code, button = cell.locator("pre").first, cell.locator(".play")
+    code.evaluate(SELECT)
+    show(1700)
+    page.keyboard.type("for p in broker.positions(account_id):")
+    show(700)
+    page.keyboard.press("Enter")
+    page.keyboard.type("    total += p.qty * broker.quote(p.symbol)")
+    show(900)
+    _point(page, button)
+    show(900)
+    button.click()
+    page.wait_for_function("cell => !cell.classList.contains('busy')", arg=cell.element_handle(), timeout=120_000)
+    if "✓" not in cell.locator(".out").inner_text():
+        raise SystemExit("the exercise of day 1 was not solved: " + cell.inner_text()[:400])
+    show(3400)
+
+
+def _review(page: Any, site: str, lang: str, show: Show) -> None:
+    page.goto(f"{site}/days/01_one_conversation/index.html?lang={lang}")
+    choice = page.locator(f"article[lang^={lang}] .decide")
+    _scroll(page, choice, 330)
+    _point(page, choice.locator("button").first)
+    show(3000)
+    choice.locator("button").first.click()
+    _scroll(page, choice, 220)
+    page.evaluate("document.getElementById('pointer').remove()")
+    show(4600)
+
+
+def _card(page: Any, site: str, lang: str, show: Show) -> None:
+    page.goto(f"{site}/days/cards.html?lang={lang}")
+    for _ in range(page.evaluate("DECK.findIndex(card => card.q[0].includes('idempotency key'))")):
+        page.keyboard.press("ArrowRight")
+    _point(page, page.locator("#flip"))
+    show(1900)
+    page.locator("#flip").click()
+    show(3600)
+
+
+SCENES: tuple[tuple[tuple[str, str], Callable[[Any, str, str, Show], None]], ...] = (
+    (("Make a decision", "做一个决定"), _decide),
+    (("See what real data looks like", "看看真实数据长什么样"), _data),
+    (("Write code, and run it in the page", "写代码，在网页里直接跑"), _run),
+    (("Review a colleague’s change", "审同事的改动"), _review),
+    (("Keep what matters", "把要点记住"), _card),
+)
+FRAME = """<body style="margin:0;background:#fff;font:600 21px 'Segoe UI','Microsoft YaHei',system-ui;color:#1d2430"><div style="height:57px;border-bottom:1px solid #d5dce5;display:flex;align-items:center;gap:26px;padding:0 24px;box-sizing:border-box">
+<span style="white-space:nowrap">CAPTION</span><span style="flex:1"></span><span style="white-space:nowrap">DOTS</span><span style="font:15px 'Segoe UI',system-ui;color:#5b6675;border:1px solid #d5dce5;border-radius:20px;padding:4px 16px;white-space:nowrap">ADDRESS</span></div></body>"""
+
+
+def tour(browser: Browser, site: str, lang: str) -> None:
+    """What one can do on the website, as a moving picture: somebody decides, looks, writes code and runs it, reviews, and keeps a card."""
+    i = LANGS.index(lang)
+    frames: list[tuple[Image.Image, int, int]] = []  # picture, milliseconds, scene
+    for n, (caption, act) in enumerate(SCENES):
+        bar = browser.new_page(viewport={"width": WIDTH, "height": BAR}, device_scale_factor=SCALE)
+        dots = "".join(f'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:7px;background:{"#0b5cad" if k == n else "#d5dce5"}"></i>' for k in range(len(SCENES)))
+        bar.set_content(FRAME.replace("CAPTION", caption[i]).replace("DOTS", dots).replace("ADDRESS", ADDRESS))
+        top = screenshot(bar)
+        bar.close()
+        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=SCALE, color_scheme="light")
+
+        def show(milliseconds: int, page: Any = page, top: Image.Image = top, n: int = n) -> None:
+            page.wait_for_timeout(250)
+            below = screenshot(page)
+            whole = Image.new("RGB", (below.width, top.height + below.height), "white")
+            whole.paste(top, (0, 0))
+            whole.paste(below, (0, top.height))
+            frames.append((whole, milliseconds, n))
+
+        act(page, site, lang, show)
+        page.close()
+    colors = few_colors([picture for picture, *_ in frames])
+    small = [picture.quantize(palette=colors, dither=Image.Dither.NONE) for picture, *_ in frames]
+    small[0].save(name("tour", lang, "gif"), save_all=True, append_images=small[1:], duration=[ms for _, ms, _ in frames], loop=0, optimize=True, disposal=1)
 
 
 SOCIAL = """<style>*{box-sizing:border-box}body{margin:0;width:1280px;height:640px;background:#fff;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:#1d2430;display:grid;grid-template-columns:660px 1fr;gap:44px;padding:78px 64px 56px}
@@ -166,7 +210,7 @@ def social(browser: Browser, site: str, lang: str) -> None:
     if lang != "en":
         return
     page = browser.new_page(viewport={"width": 1280, "height": 640})
-    page.goto(f"{site}/cards.html")
+    page.goto(f"{site}/days/cards.html")
     cards = page.evaluate("DECK.length")
     experiments = len(list((ROOT / "notebooks").glob("*.ipynb")))
     page.set_content(SOCIAL.replace("CARDS", str(cards)).replace("EXPERIMENTS", str(experiments)))
@@ -174,20 +218,18 @@ def social(browser: Browser, site: str, lang: str) -> None:
     screenshot(page).quantize(128, dither=Image.Dither.NONE).save(OUT / "social.png", optimize=True)
 
 
-def few_colors(pictures: list[Image.Image], n: int = 120) -> Image.Image:
-    """A palette for all pictures together, in which white, black and the colors with a meaning are exact."""
+def few_colors(pictures: list[Image.Image], n: int = 128) -> Image.Image:
+    """A palette for all pictures together, in which the colors with a meaning are exact."""
     together = Image.new("RGB", (pictures[0].width, pictures[0].height * len(pictures)))
     for k, picture in enumerate(pictures):
         together.paste(picture, (0, k * picture.height))
-    common = [color for _, color in sorted(together.getcolors(1 << 24) or [], reverse=True)]
-    exact = [(255, 255, 255), (11, 110, 79), (213, 219, 225), (23, 32, 42)]
-    exact.append(next((r, g, b) for r, g, b in common if r > 130 and g < 50 and b < 50))  # red letters
-    exact.append(next((r, g, b) for r, g, b in common if r > 180 and g < 90 and b < 90))  # the line under them
-    exact.append(next((r, g, b) for r, g, b in common if b > 150 and r < 50))  # links
+    exact = [(255, 255, 255), (29, 36, 48), (11, 92, 173), (228, 232, 238), (91, 102, 117), (207, 68, 55), (179, 55, 43), (31, 122, 70)]
     table = (together.quantize(n, method=Image.Quantize.MEDIANCUT, kmeans=2).getpalette() or [])[: 3 * n]
     for k in range(0, len(table), 3):
+        if min(table[k : k + 3]) > 243:  # nearly white is white: a tinted page would look dirty
+            table[k : k + 3] = (255, 255, 255)
         nearest = min(exact, key=lambda color: sum((x - y) ** 2 for x, y in zip(color, table[k : k + 3], strict=True)))
-        if sum((x - y) ** 2 for x, y in zip(nearest, table[k : k + 3], strict=True)) < 200:
+        if sum((x - y) ** 2 for x, y in zip(nearest, table[k : k + 3], strict=True)) < 60:
             table[k : k + 3] = nearest
     table += [value for color in exact for value in color]
     palette = Image.new("P", (1, 1))
@@ -197,13 +239,13 @@ def few_colors(pictures: list[Image.Image], n: int = 120) -> Image.Image:
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument("which", nargs="*", help="home, day, social; without a name all of them")
+    args.add_argument("which", nargs="*", help="home, tour, social; without a name all of them")
     args.add_argument("--browser", default="msedge", help="msedge, chrome, or chromium after `playwright install chromium`")
     options = args.parse_args()
-    with served(ROOT / "days") as site, sync_playwright() as p:
+    with served(ROOT) as site, sync_playwright() as p:
         channel = None if options.browser == "chromium" else options.browser
         browser = p.chromium.launch(channel=channel, args=["--disable-gpu"])
-        for make in (home, day, social):
+        for make in (home, tour, social):
             if not options.which or make.__name__ in options.which:
                 for lang in LANGS:
                     make(browser, site, lang)

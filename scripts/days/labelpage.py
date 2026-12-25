@@ -11,11 +11,11 @@ from kit import Day
 from pagekit import bi, readable, shell
 
 STYLE = """<style>
-.item{display:none} .item.on{display:block} .bar1{position:sticky;top:52px;background:#fff;border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:3}
-.bar1 button,.go button{font:inherit;padding:7px 18px;border:1px solid #9fb3cc;border-radius:8px;background:#fff;cursor:pointer} .bar1 button.sel{outline:2px solid var(--blue);font-weight:600}
-.bar1 .sel.r{outline-color:var(--good)} .bar1 .sel.f{outline-color:var(--bad)} .bar1 .sel.u{outline-color:var(--look)} textarea{font:inherit;width:100%;min-height:64px;border:1px solid #9fb3cc;border-radius:8px;padding:8px 12px}
-.q{font-size:18px;font-weight:600} .q p{max-width:none} .dots{display:flex;flex-wrap:wrap;gap:4px} .dots i{width:14px;height:14px;border-radius:3px;background:#e3e7ed;cursor:pointer} .dots i.right{background:#8fc4a5} .dots i.wrong{background:var(--bad)}
-.dots i.unsure{background:var(--look)} .dots i.now{outline:2px solid #1d2430}
+.item{display:none} .item.on{display:block} .bar1{position:sticky;top:52px;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:3}
+.bar1 button,.go button{font:inherit;padding:7px 18px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);cursor:pointer} .bar1 button.sel{outline:2px solid var(--blue);font-weight:600}
+.bar1 .sel.r{outline-color:var(--good)} .bar1 .sel.f{outline-color:var(--bad)} .bar1 .sel.u{outline-color:var(--look)} textarea{font:inherit;width:100%;min-height:64px;border:1px solid var(--edge);border-radius:8px;padding:8px 12px}
+.q{font-size:18px;font-weight:600} .q p{max-width:none} .dots{display:flex;flex-wrap:wrap;gap:4px} .dots i{width:14px;height:14px;border-radius:3px;background:var(--p-plain);cursor:pointer} .dots i.right{background:var(--u-good)} .dots i.wrong{background:var(--bad)}
+.dots i.unsure{background:var(--look)} .dots i.now{outline:2px solid var(--ink)}
 </style>"""
 
 SCRIPT = """<script>
@@ -53,4 +53,5 @@ def label_page(day: Day) -> None:
         f'<div class="dots" style="margin:12px 0"></div>{cards}<h3>{bi("why? (one line, for yourself)", "为什么？（一句话，写给自己）")}</h3><textarea id="why"></textarea>'
         f"<p>{bi('Keys: 1, 2, 3 to judge, arrow keys to move. Your labels stay in this browser. The notebook looks for the saved file in your Downloads.', '按键：1、2、3 判对错，左右方向键翻页。标签留在这个浏览器里。存下来的文件，notebook 会去“下载”文件夹里找。')}</p>{SCRIPT}"
     )
-    shell(day.folder / "label.html", ("50 answers for you to judge", "50 个回答，由你来判"), body, f'<a href="index.html">{bi(f"Day {day.number}", f"第 {day.number} 天")}</a>')
+    back = f'<p><a href="index.html">← {bi(f"Day {day.number}", f"第 {day.number} 天")}</a></p>'
+    shell(day.folder / "label.html", ("50 answers for you to judge", "50 个回答，由你来判"), back + body, "index")
