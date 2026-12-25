@@ -812,6 +812,7 @@ def first_trial_of_the_team(data: Path) -> dict[str, Any]:
     """Two questions of the trials that were read before the exam. One question with three ways to tell a researcher what to do: only the
     request, the user's whole question, and the company with the request. And a supervisor that repeats itself, before and after."""
     items = json.loads((data / "runs" / "23-first-trial" / "items-first-trial.json").read_text(encoding="utf-8"))
+    flat = lambda t, n: " ".join(str(t).split())[:n]  # noqa: E731
     four, stuck = "wide-4:ratio:AES-CAT-GIS-PFE:2023-04-07", "wide-1:margin:CB:2022-04-07"
     question = items[four]["question"]
 
@@ -824,11 +825,14 @@ def first_trial_of_the_team(data: Path) -> dict[str, Any]:
         heard = {}
         for lookup, x in zip(r["plan"], r["lookups"], strict=True):
             assert lookup["subject"] == x["subject"]
-            source = next((f["source"] for f in x["figures"] if f["source"].startswith("http")), "")
-            figures = [f"{f['name']}: {f['value']}" for f in x["figures"]] or [x["answer"][:200]]
-            heard[told(lookup)] = {"figures": figures, "source": source.rsplit("/", 1)[-1], "steps": x["steps"], "tokens": x["tokens"]}
-        return {"plan": r["plan"], "heard": heard, "answer": r["answer"]}
+            sources = sorted((f["source"] for f in x["figures"]), key=lambda s: not s.startswith("http"))
+            source = sources[0].rsplit("/", 1)[-1][:60] if sources else ""
+            figures = [f"{f['name']}: {f['value']}" for f in x["figures"]]
+            opened = x["tools"].count("parse_html_page")
+            heard[told(lookup)] = {"figures": figures, "said": flat(x["answer"], 700), "source": source, "steps": x["steps"], "reports opened": opened}
+        return {"plan": r["plan"], "heard": heard, "answer": r["answer"], "tokens": r["tokens"]}
 
+    repaired = run("23-second-trial", "supervisor", stuck)
     return {
         "four researchers": {
             "question": question,
@@ -841,7 +845,8 @@ def first_trial_of_the_team(data: Path) -> dict[str, Any]:
             "question": items[stuck]["question"],
             "truth": items[stuck]["truth"],
             "before": steps_of(run("23-first-trial", "supervisor", stuck)),
-            "after": steps_of(run("23-second-trial", "supervisor", stuck)),
+            "after": steps_of(repaired),
+            "the researcher was told": next(m["content"] for m in repaired["lookups"][0]["messages"] if m["role"] == "user"),
         },
     }
 
