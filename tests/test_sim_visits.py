@@ -14,7 +14,7 @@ from tradeassist.graph import build_graph
 from tradeassist.models import ScriptedChatModel
 from tradeassist.sim import visits
 from tradeassist.sim.population import Persona
-from tradeassist.sim.visits import Visit, dashboard_ok, run_visit
+from tradeassist.sim.visits import Visit, dashboard_ok, run_panel, run_visit
 from tradeassist.sim.wishes import Wish
 
 HALF = Wish("fraction", "fraction-0", "Sell half of my Apple.", "order", side="sell", symbol="AAPL", qtys=(50, 51))
@@ -164,3 +164,16 @@ def test_a_line_can_be_written_as_json_and_tells_nothing_about_the_truth() -> No
         "tokens",
         "confidence",
     }
+
+
+def test_a_panel_asks_every_version_the_same() -> None:
+    """Each customer comes once, with an untouched account. So what one version does wrong cannot change what the next one is asked."""
+    careless = build_graph(ScriptedChatModel(responses=[_draft(1), AIMessage("I cannot do that.")]))
+    careful = build_graph(ScriptedChatModel(responses=[AIMessage("How many shares?"), AIMessage("I am not sure.")]))
+    a, b = (run_panel(g, seed=7, people=40, day="2026-12-21", version="x") for g in (careless, careful))
+    assert [v.truth["wording"] for v in a] == [v.truth["wording"] for v in b]
+    assert [v.line["messages"][0] for v in a] == [v.line["messages"][0] for v in b]
+    assert [v.line["state"] for v in a] == [v.line["state"] for v in b]
+    assert len({v.line["user_id"] for v in a}) == len(a) == 40
+    new = run_panel(careful, seed=7, people=40, day="2026-12-21", version="x", new_wordings=True)
+    assert not {v.truth["wording"] for v in new} & {v.truth["wording"] for v in a}

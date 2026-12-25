@@ -9,6 +9,7 @@ import pytest
 
 from tradeassist.curate import (
     edit_kind,
+    first_turn_row,
     golden_row,
     overlap,
     preference_pair,
@@ -128,6 +129,13 @@ def test_a_good_visit_becomes_an_example_that_ends_before_code_speaks() -> None:
 
 def test_a_visit_with_a_second_message_is_no_example() -> None:
     assert golden_row(_line("Sell half of my Apple.", 101, 50, says="No, 50.")) is None
+
+
+def test_the_log_as_it_is_teaches_the_first_attempt_right_or_wrong() -> None:
+    row = first_turn_row(_line("Sell half of my Apple.", 101, 50, says="No, 50.", events=("edited", "confirmed")))
+    assert row
+    assert row["messages"][-1]["tool_calls"][0]["function"]["arguments"]["qty"] == 101
+    assert first_turn_row(_line("Sell half of my Apple.", 50)) == golden_row(_line("Sell half of my Apple.", 50))
 
 
 def test_a_correction_teaches_the_right_number_if_the_model_could_have_known_it() -> None:

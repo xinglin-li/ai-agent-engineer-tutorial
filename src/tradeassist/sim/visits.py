@@ -268,3 +268,18 @@ def run_customers(
             when = f"{day}T{minute // 60:02d}:{minute % 60:02d}:{rng.randrange(60):02d}"
             visits.append(run_visit(graph, broker, persona, wish, rng, f"tr-{seed}{d}-{n:04d}", when, version))
     return visits
+
+
+def run_panel(
+    graph: TradeGraph, seed: int, people: int, day: str, version: str, new_wordings: bool = False
+) -> list[Visit]:
+    """Every customer comes once, with an untouched account, so that two versions of the assistant are asked exactly the same."""
+    group, broker = make_population(people, seed=seed)
+    visits = []
+    for n, persona in enumerate(group):
+        rng = random.Random(f"panel-{seed}-{n}")
+        wish = make_wish(broker, persona.account_id, rng, style=persona.style, new_wordings=new_wordings)
+        minute = rng.randrange(570, 960)
+        when = f"{day}T{minute // 60:02d}:{minute % 60:02d}:{rng.randrange(60):02d}"
+        visits.append(run_visit(graph, broker, persona, wish, rng, f"tr-{seed}-{n:04d}", when, version))
+    return visits

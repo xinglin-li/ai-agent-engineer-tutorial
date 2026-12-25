@@ -158,14 +158,12 @@ def chat(messages: Sequence[dict[str, Any]], prompt: str) -> list[dict[str, Any]
 
 
 def _own_part(line: Line) -> list[dict[str, Any]] | None:
-    """The conversation up to the first words that code wrote, if the customer wrote only once.
+    """What the model did about the customer's first message, up to the first words that code wrote.
 
     Code writes "Order O-0001: sold ...". A model that learned such a sentence would announce sales that never took place."""
-    if sum(m["role"] == "user" for m in line["messages"]) != 1:
-        return None
     own: list[dict[str, Any]] = []
     for m in line["messages"]:
-        if m.get("by") == "code":
+        if m.get("by") == "code" or (own and m["role"] == "user"):
             break
         own.append(m)
     while own and own[-1]["role"] == "tool":  # the result of the last step is not something the model has written
@@ -182,13 +180,19 @@ def tools_and_prompt(prompt: str | None, tools: Sequence[Any] | None) -> tuple[s
     return prompt or SYSTEM_PROMPT, [convert_to_openai_tool(t) for t in tools or ALL_TOOLS]
 
 
-def golden_row(line: Line, prompt: str | None = None, tools: Sequence[Any] | None = None) -> dict[str, Any] | None:
-    """The visit as a training example, or None when the customer had to write a second time."""
+def first_turn_row(line: Line, prompt: str | None = None, tools: Sequence[Any] | None = None) -> dict[str, Any] | None:
+    """The model's first attempt as a training example, right or wrong: what one learns from a log that nobody has looked at."""
     own = _own_part(line)
-    if own is None or line["events"] not in ([], ["confirmed"], ["rejected"]):
+    if own is None:
         return None
     said, schemas = tools_and_prompt(prompt, tools)
     return {"trace_id": line["trace_id"], "messages": chat(own, said), "tools": schemas}
+
+
+def golden_row(line: Line, prompt: str | None = None, tools: Sequence[Any] | None = None) -> dict[str, Any] | None:
+    """The visit as a training example, or None when the customer had to write a second time or was not happy."""
+    once = sum(m["role"] == "user" for m in line["messages"]) == 1
+    return first_turn_row(line, prompt, tools) if once and line["events"] in ([], ["confirmed"], ["rejected"]) else None
 
 
 def _right_and_wrong(line: Line) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]] | None:
