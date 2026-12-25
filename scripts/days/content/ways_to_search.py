@@ -10,6 +10,7 @@ DAY = Day(
         "一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。",
     ),
     topics="RAG tuning · Pareto front · winner's curse",
+    asked=("How do you choose between hundreds of configurations without fooling yourself?", "几百种配置里怎么挑，才不会自己骗自己？"),
     minutes=50,
     real=("Everything: 150 real questions, and results computed on a graphics card", "全是真的：150 道真实的考题，结果是在显卡上算出来的"),
     words=["reranker", "pareto", "winners-curse", "dev-test", "evidence", "llm-judge", "noise"],

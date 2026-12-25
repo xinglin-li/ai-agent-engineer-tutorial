@@ -10,6 +10,7 @@ DAY = Day(
         "查一个好消息：周一早上质量分涨了，大家都想庆祝。",
     ),
     topics="judge drift · regression set",
+    asked=("Your quality score went up overnight. What do you do?", "质量分一夜之间涨了，你怎么办？"),
     minutes=45,
     real=("The 600 answers and every verdict on them are real. The weekend story around them is invented", "600 条回答和每一次判决都是真的，周末那段故事是编的"),
     words=["llm-judge", "judge-drift", "incident", "noise", "false-alarm", "paired"],

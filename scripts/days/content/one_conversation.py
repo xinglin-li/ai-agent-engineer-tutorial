@@ -10,6 +10,7 @@ DAY = Day(
         "跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。",
     ),
     topics="LangGraph · tool calling · human in the loop",
+    asked=("How do you keep a language model from doing something dangerous, such as placing an order on its own?", "怎么保证大模型不会自己闯祸，比如擅自下单？"),
     minutes=45,
     real=(
         "The code is the product's own. The broker, the customers and the prices are invented. The model is a stand-in that repeats what a real one said; step 6 shows a recording of the real one",

@@ -10,6 +10,7 @@ DAY = Day(
         "报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。",
     ),
     topics="monitoring · incident analysis · rollback",
+    asked=("An alarm goes off in production. Walk me through what you do.", "线上报警响了，你一步步怎么查？"),
     minutes=50,
     real=("The log is simulated, with a cause hidden in it. The method is the one used on real logs", "日志是模拟的，里面藏了一个原因。查的方法和查真实日志一样"),
     words=["incident", "hand-off", "mix-rate", "slice", "tenant", "rollback"],

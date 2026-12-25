@@ -125,6 +125,7 @@ class Day:
     title: Pair
     goal: Pair  # one sentence: what you will do and find out
     topics: str  # what somebody would search for, the same in both languages
+    asked: Pair  # the question of an interviewer that the words for the stand-up answer
     minutes: int
     real: Pair  # what is real today and what is invented
     words: list[str]  # glossary keys explained at the top
@@ -394,6 +395,23 @@ def pull_request(day: Day, lang: str) -> str:
     return "\n\n".join(parts)
 
 
+def _is_stand_up(cell: Cell) -> bool:
+    return cell.kind == "markdown" and cell.text[0].lstrip().startswith("## What you say in tomorrow's stand-up")
+
+
+def _asked(day: Day, lang: str) -> str:
+    """The line under the words for the stand-up: the question of an interviewer that they answer."""
+    if lang == "en":
+        return f"In an interview, these words answer: **“{day.asked[0]}”** ([all questions](../../docs/stories.md))"
+    return f"面试里问到**“{day.asked[1]}”**，讲的就是这一段。（[全部问题](../../docs/stories.zh-CN.md)）"
+
+
+def story(day: Day, lang: str) -> str:
+    """The words for the stand-up: the quoted lines of that cell, without the marks at the side."""
+    said = next(c for c in day.cells if _is_stand_up(c)).text[LANGS.index(lang)]
+    return "\n".join(line.removeprefix(">").strip() for line in said.splitlines() if line.startswith(">")).strip()
+
+
 def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
     i = LANGS.index(lang)
     at = all_days.index(day)
@@ -410,9 +428,10 @@ def notebook(day: Day, lang: str, all_days: list[Day]) -> nbformat.NotebookNode:
         if c.kind == "code" and not setup_done:
             cells.append(new_code(pick(SETUP, lang).replace("FOLDER", folder_name(day.slug)), metadata={"tags": ["setup"]}))
             setup_done = True
-        if c.kind == "markdown" and c.text[0].lstrip().startswith("## What you say in tomorrow's stand-up"):
-            cells.append(text(pull_request(day, lang)))
-        cells.append(text(c.text[i]) if c.kind == "markdown" else new_code(c.text[i]))
+        if _is_stand_up(c):
+            cells += [text(pull_request(day, lang)), text(c.text[i] + "\n\n" + _asked(day, lang))]
+        else:
+            cells.append(text(c.text[i]) if c.kind == "markdown" else new_code(c.text[i]))
     if day.cards:
         cells.append(text(cards(day, lang)))
     cells.append(text(_bottom(day, before, after, lang)))
@@ -483,6 +502,38 @@ def python_markdown(lang: str) -> str:
     )[i]
     head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
     return mark(f"{title}{intro}\n\n" + "\n".join([head, "|---|---|---|---|", *python_rows(list(NOTES.values()), lang)])) + "\n"
+
+
+STORIES = (
+    (
+        "Interviewers seldom ask for a definition. They want to hear what you did when something broke. Here is one question for each day, and what you said in the stand-up as the answer. "
+        "Tell it aloud in your own words before you open it.",
+        "Say where a story comes from: “In a simulation I worked through, …”. It is a good story because you know every number in it, not because it happened to real customers.",
+    ),
+    (
+        "面试官很少考定义，他们想听的是：东西坏了的时候，你做了什么。这里每天一个问题，答案就是你在站会上说的那段话。先用自己的话讲一遍，再打开看。",
+        "讲的时候说清楚它从哪来：“在我做过的一个模拟项目里……”。它好讲，是因为里面每个数你都清楚，不是因为真有客户碰上过。",
+    ),
+)
+
+
+def stories_markdown(all_days: list[Day], lang: str) -> str:
+    """docs/stories.md and docs/stories.zh-CN.md: an interview question for each day, with an answer to unfold."""
+    i = LANGS.index(lang)
+    out = [
+        (f"# {len(all_days)} interview questions, and a story for each", f"# {len(all_days)} 个面试问题，每个都有故事可讲")[i],
+        ("English · [中文](stories.zh-CN.md)", "[English](stories.md) · 中文")[i],
+        *STORIES[i],
+    ]
+    for week, (name, _, slugs) in enumerate(WEEKS, 1):
+        out.append((f"## Week {week} · {name[0]}", f"## 第 {week} 周 · {name[1]}")[i])
+        for d in all_days:
+            if d.slug in slugs:
+                label = (f"day {d.number}", f"第 {d.number} 天")[i]
+                link = f"[{label}](../days/{folder_name(d.slug)}/{file_name(d.slug, lang)})"
+                fold = ("One way to tell it", "可以这样讲")[i]
+                out.append(f"### {d.asked[i]}\n\n{link} · {d.topics}\n\n<details><summary>{fold}</summary>\n\n{story(d, lang)}\n\n</details>")
+    return mark(link_terms("\n\n".join(out), lang, "", "../days/")) + "\n"
 
 
 def cards_markdown(all_days: list[Day], lang: str) -> str:

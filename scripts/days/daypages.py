@@ -18,7 +18,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
-from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, WEEKS, Day, file_name, folder_name, refs
+from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, STORIES, WEEKS, Day, file_name, folder_name, link_terms, refs, story
 from pagekit import ABOUT, bi, esc, shared, shell
 
 SOURCE = f"https://github.com/xinglin-li/{REPO}/blob/main/"
@@ -51,6 +51,8 @@ def _target(url: str) -> str:
         return "../glossary.html" + (m[1] or "")
     if re.fullmatch(r"\.\./\.\./docs/python(?:\.zh-CN)?\.md", url):
         return "../python.html"
+    if re.fullmatch(r"\.\./\.\./docs/stories(?:\.zh-CN)?\.md", url):
+        return "../stories.html"
     if m := re.fullmatch(r"(\.\./\w+/)day\d\d(?:\.zh-CN)?\.ipynb", url):
         return m[1] + "index.html"
     if re.fullmatch(r"day\d\d(?:\.zh-CN)?\.ipynb", url):
@@ -201,7 +203,7 @@ def home_page(days: Sequence[Day]) -> None:
         + f'</p><p><a class="big" id="start" href="{days[0].folder.name}/index.html">{bi("Start day 1", "从第 1 天开始")}</a></p><div class="bar1"><i id="bar"></i></div><small id="count"></small></div>'
     )
     more = (
-        f'<p class="more"><a href="cards.html">{bi("Know by heart: the cards", "必背卡片")}</a><a href="glossary.html">{bi("Every word explained", "每个名词的解释")}</a>'
+        f'<p class="more"><a href="cards.html">{bi("Know by heart: the cards", "必背卡片")}</a><a href="stories.html">{bi("Interview questions, with a story for each", "面试问题，每个都有故事可讲")}</a><a href="glossary.html">{bi("Every word explained", "每个名词的解释")}</a>'
         f'<a href="python.html">{bi("Python notes", "Python 小抄")}</a><a href="experiments.html">{bi("The experiments behind it", "背后的大实验")}</a><a href="https://github.com/xinglin-li/{REPO}">GitHub</a></p>'
     )
     steps = "".join(
@@ -288,6 +290,33 @@ def cards_page(days: Sequence[Day]) -> None:
         f"<p>{bi('Keys: space turns the card, the arrows go on and back.', '按键：空格翻面，左右方向键换卡。')}</p></div><script>const DECK={json.dumps(deck, ensure_ascii=False)}</script>{CARDS_JS}"
     )
     shell(DAYS / "cards.html", ("Know by heart", "必背"), body, f'<a href="index.html">{bi("All days", "全部日程")}</a><a href="glossary.html">{bi("Glossary", "名词表")}</a>')
+
+
+def stories_page(days: Sequence[Day]) -> None:
+    """An interview question for each day. The story that answers it is folded away, so that one tells it first."""
+
+    def target(url: str) -> str:
+        there = _target(url)
+        return there if there.startswith("../glossary") else there.removeprefix("../")  # this page stands one folder higher than a day
+
+    say = renderer(target)
+    parts = []
+    for week, (name, _, slugs) in enumerate(WEEKS, 1):
+        parts.append(f"<h2>{bi(f'Week {week} · {name[0]}', f'第 {week} 周 · {name[1]}')}</h2>")
+        for d in days:
+            if d.slug in slugs:
+                told = "".join(f'<div lang="{tag}">{say(link_terms(story(d, lang), lang))}</div>' for tag, lang in (("en", "en"), ("zh-CN", "zh")))
+                where = f'<p><a href="{d.folder.name}/index.html">{bi(f"Day {d.number} · {d.title[0]}", f"第 {d.number} 天 · {d.title[1]}")}</a></p>'
+                parts.append(f"<details><summary>{bi(*d.asked)}</summary>{told}{where}</details>")
+    title = (f"{len(days)} interview questions, and a story for each", f"{len(days)} 个面试问题，每个都有故事可讲")
+    intro = "".join(f"<p>{bi(en, zh)}</p>" for en, zh in zip(*STORIES, strict=True))
+    body = f"{STYLE}<h1>{bi(*title)}</h1>{intro}<article>{''.join(parts)}</article>"
+    shell(
+        DAYS / "stories.html",
+        title,
+        body,
+        f'<a href="index.html">{bi("All days", "全部日程")}</a><a href="cards.html">{bi("Know by heart", "必背卡片")}</a><a href="glossary.html">{bi("Glossary", "名词表")}</a>',
+    )
 
 
 def python_page() -> None:

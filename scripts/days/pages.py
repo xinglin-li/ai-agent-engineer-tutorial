@@ -23,7 +23,7 @@ from typing import Any
 from tradeassist.notebook import load
 
 import experimentpages
-from daypages import cards_page, day_links, day_page, home_page, python_page
+from daypages import cards_page, day_links, day_page, home_page, python_page, stories_page
 from kit import DAYS, Day, Pair, folder_name
 from labelpage import label_page
 from pagekit import Html, Section, bar, bi, columns, data_page, dot, dots, esc, folded, glossary_page, join, key, picture, pre, ranges, readable, record, squares, sub, table, two, verdict
@@ -1399,6 +1399,7 @@ def build(days: Sequence[Day]) -> None:
         list(pool.map(_pages_of, range(len(days)), [[d.slug for d in days]] * len(days)))
     home_page(days)
     cards_page(days)
+    stories_page(days)
     python_page()
     glossary_page()
     experimentpages.build(days)

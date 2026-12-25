@@ -118,6 +118,21 @@ def test_source_code_that_a_day_prints_uses_only_python_explained_by_then() -> N
         assert not missing, f"{day.slug}: add these to python=[...]"
 
 
+@pytest.mark.parametrize("lang", LANGS)
+def test_each_day_ends_with_the_interview_question_it_answers(lang: str) -> None:
+    i = LANGS.index(lang)
+    readme = (ROOT / ("README.md", "README.zh-CN.md")[i]).read_text(encoding="utf-8")
+    page = (ROOT / "days" / "stories.html").read_text(encoding="utf-8")
+    for day in DAYS:
+        question = day.asked[i]
+        assert question.endswith(("?", ".", "？", "。")), day.slug
+        heading = ("## What you say in tomorrow's stand-up", "## 明天站会上怎么说")[i]
+        stand_up = next(_text(c) for c in _saved(day, lang) if _text(c).startswith(heading))
+        assert question in stand_up, day.slug
+        assert question in readme, day.slug
+        assert question in page, day.slug
+
+
 def test_a_pull_request_is_a_real_question_because_some_are_fine() -> None:
     assert 1 / 6 < sum(day.review.approve for day in DAYS) / len(DAYS) < 1 / 2
 
@@ -125,7 +140,7 @@ def test_a_pull_request_is_a_real_question_because_some_are_fine() -> None:
 @pytest.mark.parametrize("lang", LANGS)
 def test_the_lists_in_docs_are_up_to_date(lang: str) -> None:
     ending = "" if lang == "en" else ".zh-CN"
-    for name, text in (("glossary", kit.glossary_markdown(lang)), ("python", kit.python_markdown(lang)), ("must-know", kit.cards_markdown(DAYS, lang))):
+    for name, text in (("glossary", kit.glossary_markdown(lang)), ("python", kit.python_markdown(lang)), ("must-know", kit.cards_markdown(DAYS, lang)), ("stories", kit.stories_markdown(DAYS, lang))):
         assert (ROOT / "docs" / f"{name}{ending}.md").read_text(encoding="utf-8") == text, name
 
 

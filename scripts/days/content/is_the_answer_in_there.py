@@ -10,6 +10,7 @@ DAY = Day(
         "把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。",
     ),
     topics="RAG · PDF parsing · chunking",
+    asked=("Your RAG system gives poor answers. Where do you look first?", "RAG 的答案很差，你先查哪里？"),
     minutes=50,
     real=(
         "Everything: a real annual report, real questions, and the real output of five programs",

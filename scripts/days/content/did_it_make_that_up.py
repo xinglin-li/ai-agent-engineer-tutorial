@@ -10,6 +10,7 @@ DAY = Day(
         "把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。",
     ),
     topics="hallucination · grounding · layered checks",
+    asked=("How do you catch hallucinations?", "怎么抓住模型编出来的东西？"),
     minutes=55,
     real=(
         "Everything: real company reports, and real answers of a real model (4 billion numbers, so it is called a 4B model) with every step it took",

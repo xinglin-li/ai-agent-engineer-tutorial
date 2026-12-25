@@ -1,6 +1,6 @@
 # Your first month as an AI agent engineer
 
-[中文版](README.zh-CN.md) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
+[中文版](README.zh-CN.md) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Interview questions](docs/stories.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
@@ -113,6 +113,34 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 8. **What you say in tomorrow's stand-up.** If you cannot say it in a few sentences, you have not understood it yet.
 9. **Know by heart.** Three to six cards for each day. [All of them](docs/must-know.md) on one page.
 
+## Twenty interview questions
+
+After the month you can answer each of these with something you have seen yourself: what broke, how you noticed, what you changed, and how you knew that it helped. [One way to tell each story](docs/stories.md).
+
+<!-- questions: written by scripts/days/build.py -->
+
+- How do you keep a language model from doing something dangerous, such as placing an order on its own? [day 1](days/01_one_conversation/day01.ipynb)
+- What is an agent, really? Could you build one without a framework? [day 2](days/02_write_the_loop_yourself/day02.ipynb)
+- How do you decide which model to use? [day 3](days/03_a_real_model/day03.ipynb)
+- What is MCP, and what can go wrong when you connect somebody else's tools? [day 4](days/04_another_teams_tools/day04.ipynb)
+- How do you measure whether an agent is successful? [day 5](days/05_a_day_of_customers/day05.ipynb)
+- Your RAG system gives poor answers. Where do you look first? [day 6](days/06_is_the_answer_in_there/day06.ipynb)
+- How would you improve the search behind a RAG system, and how do you know that it got better? [day 7](days/07_finding_the_right_page/day07.ipynb)
+- How do you catch hallucinations? [day 8](days/08_did_it_make_that_up/day08.ipynb)
+- How do you choose between hundreds of configurations without fooling yourself? [day 9](days/09_ways_to_search/day09.ipynb)
+- How would you give an agent long-term memory? [day 10](days/10_a_memory_nobody_asked_for/day10.ipynb)
+- Tell me about a time when you made an agent better. [day 11](days/11_read_the_failures_first/day11.ipynb)
+- Can you trust a model that grades another model? [day 12](days/12_be_the_judge/day12.ipynb)
+- Your quality score went up overnight. What do you do? [day 13](days/13_the_score_went_up/day13.ipynb)
+- How do you test a new version on real customers? [day 14](days/14_is_the_new_version_better/day14.ipynb)
+- How do you make a model cheaper to train and to run? [day 15](days/15_a_smaller_cheaper_model/day15.ipynb)
+- How do you protect an agent against prompt injection? [day 16](days/16_instructions_in_a_filing/day16.ipynb)
+- How do you make sure that an order is never executed twice? [day 17](days/17_the_process_dies/day17.ipynb)
+- An alarm goes off in production. Walk me through what you do. [day 18](days/18_more_customers_want_a_person/day18.ipynb)
+- What do you do when your model provider goes down? [day 19](days/19_a_bad_day_at_the_provider/day19.ipynb)
+
+<!-- /questions -->
+
 ## What is real, and what is not
 
 | Real | Invented |
@@ -152,14 +180,14 @@ You will find these out yourself. If you only have a minute:
 
 **Which framework does it teach?** You first write an agent without any. The product itself uses [LangGraph](https://github.com/langchain-ai/langgraph), and you will be able to say why.
 
-**Will this get me the job?** Nobody can promise that. But you will have twenty cases to talk about: what broke, how you found it, what you changed, and how you knew that it helped.
+**Will this get me the job?** Nobody can promise that. But you will have [twenty cases to talk about](docs/stories.md), and you will know every number in them. Do say that they come from a simulation.
 
 ## What is where
 
 | Folder | |
 |---|---|
 | [`days/`](days) | the 20 days: a notebook in two languages, a web page, and a page with the data up close. Small [samples of the data](days/data/README.md) |
-| [`docs/`](docs) | [how it works](docs/how-it-works.md) · [cards](docs/must-know.md) · [glossary](docs/glossary.md) · [Python notes](docs/python.md) · [how the models were chosen](docs/model-selection.md) · [what is done and what is not](docs/ROADMAP.md) |
+| [`docs/`](docs) | [how it works](docs/how-it-works.md) · [cards](docs/must-know.md) · [interview questions](docs/stories.md) · [glossary](docs/glossary.md) · [Python notes](docs/python.md) · [how the models were chosen](docs/model-selection.md) · [what is done and what is not](docs/ROADMAP.md) |
 | [`src/tradeassist/`](src/tradeassist) | the product: conversation flow, tools, broker, search, memory, guards, and the simulated customers |
 | [`notebooks/`](notebooks/README.md) | the 23 large experiments, with their results |
 | [`tests/`](tests) | more than 450 tests; `uv run pytest` takes about two minutes and needs no model |

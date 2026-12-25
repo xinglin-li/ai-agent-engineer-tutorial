@@ -10,6 +10,7 @@ DAY = Day(
         "从两边看同一个交易日，把看板数错的那些会话找出来。",
     ),
     topics="simulated users · success metrics",
+    asked=("How do you measure whether an agent is successful?", "怎么衡量一个 agent 做得好不好？"),
     minutes=50,
     real=(
         "The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited",

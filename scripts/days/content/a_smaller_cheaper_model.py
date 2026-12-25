@@ -10,6 +10,7 @@ DAY = Day(
         "弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。",
     ),
     topics="LoRA · quantization · prompt caching · GRPO",
+    asked=("How do you make a model cheaper to train and to run?", "怎么让模型训练和运行都更便宜？"),
     minutes=55,
     real=("Everything was measured on rented graphics cards", "全是在租来的显卡上量出来的"),
     words=["parameter", "gpu", "fine-tuning", "lora", "adapter", "padding", "quantization", "qlora", "noise", "prefix-cache"],

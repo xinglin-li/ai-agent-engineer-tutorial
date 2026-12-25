@@ -10,6 +10,7 @@ DAY = Day(
         "一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。",
     ),
     topics="error analysis · harness · tool errors",
+    asked=("Tell me about a time when you made an agent better.", "讲一次你把 agent 变好的经历。"),
     minutes=55,
     real=("Everything: 531 real runs of a real 4B model, shortened for reading", "全是真的：真的 4B 模型跑的 531 次，为了好读截短了"),
     words=["harness", "step-limit", "tool", "fine-tuning", "answer-key", "paired", "teacher-student"],

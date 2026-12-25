@@ -10,6 +10,7 @@ DAY = Day(
         "把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。",
     ),
     topics="MCP · JSON-RPC · tool poisoning",
+    asked=("What is MCP, and what can go wrong when you connect somebody else's tools?", "MCP 是什么？接别人的工具，会出什么问题？"),
     minutes=60,
     real=(
         "The server is a real MCP server and the messages are the real protocol. The dividends are invented, and the theft is staged",

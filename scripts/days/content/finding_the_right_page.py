@@ -10,6 +10,7 @@ DAY = Day(
         "在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。",
     ),
     topics="BM25 · embeddings · reranking · nDCG",
+    asked=("How would you improve the search behind a RAG system, and how do you know that it got better?", "RAG 的检索怎么改进？又怎么知道真的变好了？"),
     minutes=70,
     real=(
         "The reports, the questions and all search results are real. The two firms and their notes in the last part are invented",

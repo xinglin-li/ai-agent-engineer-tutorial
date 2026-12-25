@@ -34,6 +34,7 @@ from kit import (  # noqa: E402
     python_markdown,
     run,
     save,
+    stories_markdown,
 )
 
 PLANNED = {"one_agent_or_several": ("One agent, or several?", "一个 agent，还是好几个？")}
@@ -77,14 +78,25 @@ def day_table(lang: str) -> None:
     path.write_text(f"{before}{start}\n\n" + "\n".join(parts) + f"\n{end}{rest.split(end)[1]}", encoding="utf-8", newline="\n")
 
 
+def question_list(lang: str) -> None:
+    """Writes the interview questions into README.md and README.zh-CN.md, between the two markers."""
+    i = LANGS.index(lang)
+    path = ROOT / ("README.md", "README.zh-CN.md")[i]
+    start, end = "<!-- questions: written by scripts/days/build.py -->", "<!-- /questions -->"
+    lines = "\n".join(f"- {d.asked[i]} [{(f'day {d.number}', f'第 {d.number} 天')[i]}](days/{d.folder.name}/{file_name(d.slug, lang)})" for d in all_days())
+    before, rest = path.read_text(encoding="utf-8").split(start)
+    path.write_text(f"{before}{start}\n\n{lines}\n\n{end}{rest.split(end)[1]}", encoding="utf-8", newline="\n")
+
+
 def build_pages() -> None:
     days = all_days()
     importlib.import_module("pages").build(days)
     for lang in LANGS:
         ending = "" if lang == "en" else ".zh-CN"
-        for name, text in (("glossary", glossary_markdown(lang)), ("python", python_markdown(lang)), ("must-know", cards_markdown(days, lang))):
+        for name, text in (("glossary", glossary_markdown(lang)), ("python", python_markdown(lang)), ("must-know", cards_markdown(days, lang)), ("stories", stories_markdown(days, lang))):
             (ROOT / "docs" / f"{name}{ending}.md").write_text(text, encoding="utf-8", newline="\n")
         day_table(lang)
+        question_list(lang)
 
 
 def main(args: list[str]) -> None:

@@ -10,6 +10,7 @@ DAY = Day(
         "不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。",
     ),
     topics="agent loop · JSON Schema · step limits",
+    asked=("What is an agent, really? Could you build one without a framework?", "agent 到底是什么？不用框架，你写得出来吗？"),
     minutes=60,
     real=("The loop is the real thing. The model is a stand-in with a script; tomorrow a real one takes its place", "循环是真的。模型是个照着剧本说话的替身，明天换成真的"),
     words=["agent", "tool", "tool-call", "scripted-model", "token", "context-window", "step-limit", "langgraph"],

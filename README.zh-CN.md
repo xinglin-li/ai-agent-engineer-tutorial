@@ -1,6 +1,6 @@
 # 当 AI Agent 工程师的第一个月
 
-[English](README.md) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
+[English](README.md) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [面试问题](docs/stories.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
@@ -124,6 +124,34 @@ agent 是什么做的，一个真的产品怎么搭起来。
 8. **明天站会上怎么说。** 几句话说不清楚，就是还没弄懂。
 9. **必背。** 每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
 
+## 二十个面试问题
+
+学完这一个月，下面每个问题你都能拿亲眼见过的事来回答：什么坏了，你怎么发现的，改了什么，又怎么知道真的变好了。[每个故事可以这样讲](docs/stories.zh-CN.md)。
+
+<!-- questions: written by scripts/days/build.py -->
+
+- 怎么保证大模型不会自己闯祸，比如擅自下单？ [第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)
+- agent 到底是什么？不用框架，你写得出来吗？ [第 2 天](days/02_write_the_loop_yourself/day02.zh-CN.ipynb)
+- 你怎么决定用哪个模型？ [第 3 天](days/03_a_real_model/day03.zh-CN.ipynb)
+- MCP 是什么？接别人的工具，会出什么问题？ [第 4 天](days/04_another_teams_tools/day04.zh-CN.ipynb)
+- 怎么衡量一个 agent 做得好不好？ [第 5 天](days/05_a_day_of_customers/day05.zh-CN.ipynb)
+- RAG 的答案很差，你先查哪里？ [第 6 天](days/06_is_the_answer_in_there/day06.zh-CN.ipynb)
+- RAG 的检索怎么改进？又怎么知道真的变好了？ [第 7 天](days/07_finding_the_right_page/day07.zh-CN.ipynb)
+- 怎么抓住模型编出来的东西？ [第 8 天](days/08_did_it_make_that_up/day08.zh-CN.ipynb)
+- 几百种配置里怎么挑，才不会自己骗自己？ [第 9 天](days/09_ways_to_search/day09.zh-CN.ipynb)
+- 怎么给 agent 加长期记忆？ [第 10 天](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb)
+- 讲一次你把 agent 变好的经历。 [第 11 天](days/11_read_the_failures_first/day11.zh-CN.ipynb)
+- 让一个模型给另一个模型打分，信得过吗？ [第 12 天](days/12_be_the_judge/day12.zh-CN.ipynb)
+- 质量分一夜之间涨了，你怎么办？ [第 13 天](days/13_the_score_went_up/day13.zh-CN.ipynb)
+- 新版本怎么在真实客户身上做实验？ [第 14 天](days/14_is_the_new_version_better/day14.zh-CN.ipynb)
+- 怎么让模型训练和运行都更便宜？ [第 15 天](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb)
+- 怎么保护 agent 不被提示注入骗到？ [第 16 天](days/16_instructions_in_a_filing/day16.zh-CN.ipynb)
+- 怎么保证一张单绝不会成交两次？ [第 17 天](days/17_the_process_dies/day17.zh-CN.ipynb)
+- 线上报警响了，你一步步怎么查？ [第 18 天](days/18_more_customers_want_a_person/day18.zh-CN.ipynb)
+- 模型厂商出故障了，你怎么办？ [第 19 天](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)
+
+<!-- /questions -->
+
 ## 哪些是真的，哪些是编的
 
 | 真的 | 编的 |
@@ -163,14 +191,14 @@ agent 是什么做的，一个真的产品怎么搭起来。
 
 **教的是哪个框架？** 先不用框架，手写一个 agent。产品本身用的是 [LangGraph](https://github.com/langchain-ai/langgraph)，到时候你说得出为什么。
 
-**学完能找到工作吗？** 这个谁也不敢保证。但你会有二十个讲得清楚的案例：什么坏了，你怎么发现的，改了什么，又怎么知道真的变好了。
+**学完能找到工作吗？** 这个谁也不敢保证。但你会有[二十个讲得清楚的案例](docs/stories.zh-CN.md)，里面每个数你都说得出来历。讲的时候别忘了说明：这是一个模拟项目。
 
 ## 什么在哪里
 
 | 文件夹 | |
 |---|---|
 | [`days/`](days) | 20 天：每天一本 notebook（中英文各一）、一个网页，还有一页放大看数据。小份的[数据样本](days/data/README.md) |
-| [`docs/`](docs) | [它是怎么工作的](docs/how-it-works.zh-CN.md) · [必背卡片](docs/must-know.zh-CN.md) · [名词表](docs/glossary.zh-CN.md) · [Python 小抄](docs/python.zh-CN.md) · [模型是怎么选的](docs/model-selection.md) · [做完了什么，还没做什么](docs/ROADMAP.zh-CN.md) |
+| [`docs/`](docs) | [它是怎么工作的](docs/how-it-works.zh-CN.md) · [必背卡片](docs/must-know.zh-CN.md) · [面试问题](docs/stories.zh-CN.md) · [名词表](docs/glossary.zh-CN.md) · [Python 小抄](docs/python.zh-CN.md) · [模型是怎么选的](docs/model-selection.md) · [做完了什么，还没做什么](docs/ROADMAP.zh-CN.md) |
 | [`src/tradeassist/`](src/tradeassist) | 产品本身：对话流程、工具、券商、搜索、记忆、防护，还有模拟的客户 |
 | [`notebooks/`](notebooks/README.zh-CN.md) | 23 个大实验，带着结果 |
 | [`tests/`](tests) | 四百五十多个测试；`uv run pytest` 两分钟左右跑完，不需要模型 |
