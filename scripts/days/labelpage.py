@@ -38,11 +38,12 @@ show(Math.max(0,ids.findIndex(id=>!(labels[id]||{}).v)));
 
 
 def label_page(day: Day) -> None:
-    raw = json.loads((day.folder.parent / "data" / "answers_to_label.json").read_text(encoding="utf-8"))
+    items = json.loads((day.folder.parent / "data" / "answers_to_label.json").read_text(encoding="utf-8"))["items"]
+    shortest = min(items, key=lambda x: len(x["question"] + x["reference"] + x["answer"]))  # to begin with; the others keep their order
     cards = "".join(
         f'<section class="item" id="{x["id"]}"><div class="q">{readable(x["question"], box=False)}</div><div class="two"><div><h3>{bi("reference answer", "参考答案")}</h3>{readable(x["reference"])}</div>'
         f"<div><h3>{bi('answer to judge', '要你判的回答')}</h3>{readable(x['answer'])}</div></div></section>"
-        for x in raw["items"]
+        for x in [shortest, *(x for x in items if x is not shortest)]
     )
     body = (
         f"{STYLE}<h1>{bi('50 answers for you to judge', '50 个回答，由你来判')}</h1>"
@@ -52,4 +53,4 @@ def label_page(day: Day) -> None:
         f'<div class="dots" style="margin:12px 0"></div>{cards}<h3>{bi("why? (one line, for yourself)", "为什么？（一句话，写给自己）")}</h3><textarea id="why"></textarea>'
         f"<p>{bi('Keys: 1, 2, 3 to judge, arrow keys to move. Your labels stay in this browser until you save them; put the saved file into the folder of this day.', '按键：1、2、3 判对错，左右方向键翻页。标签留在这个浏览器里，直到你点保存；存下来的文件放进这一天的文件夹。')}</p>{SCRIPT}"
     )
-    shell(day.folder / "label.html", ("50 answers for you to judge", "50 个回答，由你来判"), body, f'<a href="index.html">{bi("{{^be_the_judge}}", "{{#be_the_judge}}")}</a>')
+    shell(day.folder / "label.html", ("50 answers for you to judge", "50 个回答，由你来判"), body, f'<a href="index.html">{bi(f"Day {day.number}", f"第 {day.number} 天")}</a>')

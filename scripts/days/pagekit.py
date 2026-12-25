@@ -281,6 +281,8 @@ def readable(text: str, box: bool = True) -> Html:
             continue
         if m := re.match(r"#{1,6}\s+(.*)", line):
             out.append(f"<h3>{inline(m[1])}</h3>")
+        elif m := re.match(r">\s*(.*)", line):
+            out.append(f'<p style="margin-left:18px;color:var(--soft)">{inline(m[1])}</p>' if m[1] else "")
         elif m := re.match(r"[-*•]\s+(.*)", line):
             out.append(f'<p style="margin:3px 0 3px 18px">• {inline(m[1])}</p>')
         else:

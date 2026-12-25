@@ -277,6 +277,22 @@ def test_a_formula_is_shown_and_not_its_source() -> None:
         assert not re.search(r"\\(?:frac|text|sum|times)\b", text), page.name
 
 
+def test_the_page_for_labelling_begins_with_the_shortest_answer() -> None:
+    """Fifty answers are work. The first one must not be the longest of them all."""
+    items = json.loads((ROOT / "days/data/answers_to_label.json").read_text(encoding="utf-8"))["items"]
+    page = (kit.DAYS / kit.folder_name("be_the_judge") / "label.html").read_text(encoding="utf-8")
+    shown = re.findall(r'<section class="item" id="(L\d+)"', page)
+    assert sorted(shown) == sorted(x["id"] for x in items)
+    assert shown[0] == min(items, key=lambda x: len(x["question"] + x["reference"] + x["answer"]))["id"]
+
+
+def test_the_web_pages_have_no_link_inside_a_link_and_no_raw_quotation_mark() -> None:
+    for path in (ROOT / "days").rglob("*.html"):
+        page = re.sub(r"<script.*?</script>|<pre>.*?</pre>", "", path.read_text(encoding="utf-8"), flags=re.S)
+        assert not re.search(r"<a [^>]*>(?:(?!</a>).)*<a ", page, re.S), path.relative_to(ROOT)
+        assert "<p>&gt; " not in page, path.relative_to(ROOT)
+
+
 def test_a_shared_link_shows_what_it_leads_to() -> None:
     """Chat programs and social networks read these lines and show a title, a sentence and a picture."""
     for path in (ROOT / "days").rglob("*.html"):
