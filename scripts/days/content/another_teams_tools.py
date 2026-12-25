@@ -216,12 +216,10 @@ The market data team brings out version 2. Nobody tells you. Your program asks `
 """,
         ),
         code("""
-import inspect
-
 server.stop()
 new_server = McpServer("v2")
 new = new_server.ask("tools/list")["tools"][0]
-print(inspect.cleandoc(new["description"]))
+print(new["description"])
 print()
 print("«parameters|参数»:", list(new["inputSchema"]["properties"]))
 """),
