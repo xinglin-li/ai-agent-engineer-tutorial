@@ -20,7 +20,7 @@ from pygments.lexers import PythonLexer
 
 from browser import NOT_HERE, SKIP, WEB, plan
 from glossary import TERMS
-from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, SITE, STORIES, WEEKS, Day, Pair, file_name, folder_name, link_terms, refs, story
+from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, SITE, STORIES, WEEKS, Day, Pair, file_name, folder_name, link_terms, mark, refs, story
 from pagekit import ABOUT, LENS, NEAR, Section, bi, esc, look, peek, shared, shell
 
 SOURCE = f"https://github.com/xinglin-li/{REPO}/blob/main/"
@@ -41,6 +41,8 @@ DAY_STYLE = """<style>
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)} .toc li{margin:0} .toc a{display:block;padding:5px 8px 5px 13px;margin-left:-1px;border-left:2px solid transparent;color:var(--soft);text-decoration:none} .toc a:hover{color:var(--ink)} .toc a.on{color:var(--ink);border-color:var(--blue)} .toc a.data{color:var(--blue);font-weight:600}
 .facts{color:var(--soft)} .hint{border-left:2px solid var(--edge);padding:2px 0 2px 16px;color:var(--soft)} .hint.here{display:none} .runs .hint.here{display:block} .runs .hint.away{display:none}
 .decide .said{color:var(--soft)} .decide button{margin:6px 10px 6px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px} .decide button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .decide details{max-width:800px}
+.choose{border:1px solid var(--edge);border-radius:12px;padding:16px 22px 18px;margin:26px 0;max-width:800px} .choose small{color:var(--soft);font-weight:600} .choose>p{margin:4px 0 12px;font-size:17px} .choose button{margin:4px 10px 4px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;text-align:left}
+.choose button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .choose .then{border-left:2px solid var(--edge);padding:2px 0 2px 16px;margin:14px 0 0} .choose .then.mine{border-color:var(--blue)} .choose .after{color:var(--soft);margin:14px 0 0;font-size:15px} .choose .rest{padding:3px 12px;font-size:14px}
 .finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line)} .finish .yes{border-color:var(--good);color:var(--good)} .next{border:1px solid var(--edge);border-radius:12px;padding:18px 24px 22px;max-width:800px} .next h3{margin:2px 0;font-size:19px;color:var(--ink)} .next p{margin:4px 0 16px} .next small{color:var(--soft)}
 @media(max-width:1080px){.read{display:block} .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 20px} .toc summary{padding:0;cursor:pointer;color:var(--blue);font-weight:400;list-style:revert} .toc ol{margin-top:6px}}
 </style>"""
@@ -53,6 +55,9 @@ const f=document.getElementById('finish'),paint=()=>{{const y=!!kept('done')[f.d
 f.onclick=()=>{{const d=kept('done');d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;keep('done',d);paint()}};paint();
 const all=[...document.querySelectorAll('.decide')],choose=(v,open)=>all.forEach(box=>{{box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));box.querySelectorAll('.said span').forEach(s=>s.hidden=s.dataset.same!==String(v===box.dataset.right));box.querySelector('details').open=open}});
 all.forEach(box=>box.querySelectorAll('button').forEach(b=>b.onclick=()=>{{const r=kept('reviews');r[f.dataset.slug]=b.dataset.v;keep('reviews',r);choose(b.dataset.v,true)}}));if(kept('reviews')[f.dataset.slug])choose(kept('reviews')[f.dataset.slug],false);
+const picks=(key,v,all)=>document.querySelectorAll('.choose[data-key="'+key+'"]').forEach(box=>{{box.querySelectorAll('button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));box.querySelectorAll('.then').forEach(t=>{{t.hidden=!all&&t.dataset.for!==v;t.classList.toggle('mine',t.dataset.for===v)}});
+const a=box.querySelector('.after');a.hidden=false;a.querySelectorAll('[data-same]').forEach(s=>s.hidden=s.dataset.same!==String(v===box.dataset.ours));a.querySelector('.rest').hidden=!!all}});
+document.querySelectorAll('.choose').forEach(box=>{{const key=box.dataset.key;box.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{{const c=kept('choices');c[key]=b.dataset.v;keep('choices',c);picks(key,b.dataset.v)}});box.querySelector('.rest').onclick=()=>picks(key,kept('choices')[key],true);if(kept('choices')[key])picks(key,kept('choices')[key])}});
 if(innerWidth<=1080)document.querySelectorAll('.toc details').forEach(d=>d.open=false);
 const marks=[...document.querySelectorAll('.toc a[href^="#"]')].map(a=>[a,document.getElementById(a.hash.slice(1))]);let soon=0;
 const spy=()=>{{soon=0;let now=null;for(const [a,h] of marks)if(h.offsetParent&&h.getBoundingClientRect().top<150)now=a;marks.forEach(([a])=>a.classList.toggle('on',a===now))}};
@@ -229,6 +234,24 @@ def _decision(page: str, day: Day, lang: str) -> str:
     return f'{before}<div class="decide" data-right="{"yes" if day.review.approve else "no"}">{buttons}{said}<details>{answer}</div>'
 
 
+def _choices(day: Day, key: str, lang: str) -> str:
+    """A decision with buttons. What follows is shown for the choice that was made, then for the others if one wants."""
+    i = LANGS.index(lang)
+    decision = next(c.decision for c in day.cells if c.decision and c.decision.key == key)
+    say = lambda text: _markdown(mark(link_terms(text.strip(), lang)))  # noqa: E731
+    ours = next("abcdef"[n] for n, c in enumerate(decision.choices) if c.ours)
+    buttons = "".join(f'<button data-v="{"abcdef"[n]}">{html.escape(c.label[i], quote=False)}</button>' for n, c in enumerate(decision.choices))
+    then = "".join(f'<div class="then" hidden data-for="{"abcdef"[n]}"><b>{html.escape(c.label[i], quote=False)}</b>{say(c.then[i])}</div>' for n, c in enumerate(decision.choices))
+    head, same, other, more = (
+        ("Your decision", "We did the same.", "We did something else.", "What would have followed from the others?"),
+        ("你来定", "我们也是这么做的。", "我们做的不一样。", "选别的会怎样？"),
+    )[i]
+    return (
+        f'<div class="choose" data-key="{key}" data-ours="{ours}"><small>{head}</small>{say(decision.question[i])}<div>{buttons}</div>{then}'
+        f'<p class="after" hidden><span data-same="true">{same}</span><span data-same="false">{other}</span> <button class="rest">{more}</button></p></div>'
+    )
+
+
 def _article(day: Day, lang: str, invitation: str) -> tuple[str, str]:
     """The day in one language, and its table of contents."""
     i = LANGS.index(lang)
@@ -251,6 +274,9 @@ def _article(day: Day, lang: str, invitation: str) -> tuple[str, str]:
             codes += 1
             continue
         source = cell.source
+        if m := re.match(r"<!-- decide:([\w-]+) -->", source):
+            out.append(_choices(day, m[1], lang))
+            continue
         if n == 0:  # the links under the title stand in the line above, and the table of facts would be too wide for a phone
             source = re.sub(r"\n\n\[[^\n]*colab[^\n]*\n", "\n", source, count=1).split("\n\n|")[0]
         page = re.sub(r"<h2>(.*?)</h2>", head, _markdown(formulas(source)))

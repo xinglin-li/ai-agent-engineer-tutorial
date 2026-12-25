@@ -1,6 +1,46 @@
 """A small model that asks a big one, two bad days, and a release that looked fine."""
 
-from kit import Card, Day, Message, Review, code, exercise, md
+from kit import Card, Choice, Day, Message, Review, code, decide, exercise, md
+
+RELEASE = decide(
+    "release-the-mixed-model",
+    "The check is passed, and Leo has his finger on the button. What do you say?",
+    "检查过了，Leo 的手指已经放在按钮上。你怎么说？",
+    Choice(
+        ("Release it: the rule was agreed on beforehand, and it is met", "上线：规矩是事先定好的，它也达到了"),
+        (
+            """
+Then every customer who types “px SPY” to ask for a price is shown an order to *buy* SPY, 4 times out of 4. The rule was good, and it looked only at the average.
+""",
+            """
+那么每一位打“px SPY”问价的客户，看到的都是一张**买入** SPY 的单子，4 次里有 4 次。规矩本身没问题，可它只看平均数。
+""",
+        ),
+    ),
+    Choice(
+        ("Not yet: first see whether some group of customers has lost everything", "先等等：看看有没有哪一群客户全军覆没"),
+        (
+            """
+It takes ten lines of code, and they stand right below. An average of 360 conversations can hide four that always fail.
+""",
+            """
+十行代码的事，就在下面。360 段对话的平均数里，藏得住 4 段次次都错的。
+""",
+        ),
+        ours=True,
+    ),
+    Choice(
+        ("Train once more, until the number is above the old one", "再训练一次，训到分数超过旧版为止"),
+        (
+            """
+A difference of 0.3 points is nothing but chance, so another training could bring +0.3 just as well, and you would still not know what was lost. Not one of the 360 conversations has been read yet.
+""",
+            """
+差 0.3 个点纯属碰巧，再训一次说不定就是 +0.3，可你还是不知道丢了什么。那 360 段对话，到现在一段都没人读过。
+""",
+        ),
+    ),
+)
 
 DAY = Day(
     slug="a_bad_day_at_the_provider",
@@ -253,14 +293,20 @@ The second line is a disaster, and it is the 62% of part 2: those days ran with 
 
 So it was trained again, with product conversations mixed in, and the {{release-check}} now covers both jobs: at most 5 points worse than before, even at the bad end of the range in which the true change probably lies. Result: −0.3 points, range [−1.9, +1.4]. Passed.
 
-Would you release it? First sort the conversations by *how the customer asked*, and look for wordings that always worked before and never work now:
 """,
             """
 第二行是灾难，第二部分那个 62% 就是它：那几天跑的正是这个模型。91 个只是来问问题的人，看到的是一张订单草稿。训练用的例子里，每个回答都是工具调用，它从来没见过“客户问一句、答一句”是什么样。**它自己的考试只考了研究，它过了。**
 
 于是把产品里的对话混进去重新训练，{{release-check|上线检查}}也改成两样都考：真正的变化大概落在一个区间里，就算取最差的那头，也不能比以前差 5 个点以上。结果：−0.3 个点，区间 [−1.9, +1.4]。过了。
-
-你会让它上线吗？先按**客户怎么问的**把对话分堆，找出以前次次都行、现在次次都不行的问法：
+""",
+        ),
+        RELEASE,
+        md(
+            """
+Sort the conversations by *how the customer asked*, and look for wordings that always worked before and never work now:
+""",
+            """
+先按**客户怎么问的**把对话分堆，找出以前次次都行、现在次次都不行的问法：
 """,
         ),
         code("""

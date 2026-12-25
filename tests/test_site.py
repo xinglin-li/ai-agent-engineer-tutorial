@@ -109,6 +109,32 @@ def test_the_reader_decides_about_the_pull_request_before_the_answer_opens(day: 
         assert part.index("<button") < part.index("<details")
 
 
+DECISIONS = [(d, c.decision) for d in DAYS for c in d.cells if c.decision]
+
+
+def test_the_reader_has_to_decide_now_and_then() -> None:
+    keys = [decision.key for _, decision in DECISIONS]
+    assert len(keys) == len(set(keys))
+    assert {d.slug for d, _ in DECISIONS} >= {"more_customers_want_a_person", "a_bad_day_at_the_provider"}
+
+
+@pytest.mark.parametrize(("day", "decision"), DECISIONS, ids=[decision.key for _, decision in DECISIONS])
+def test_a_decision_shows_what_follows_only_after_the_choice(day: Any, decision: Any) -> None:
+    assert sum(c.ours for c in decision.choices) == 1
+    page = _day(day)
+    boxes = page.split(f'<div class="choose" data-key="{decision.key}"')[1:]
+    assert len(boxes) == 2  # once in each language
+    for i, box in enumerate(boxes):
+        box = box.split("</section>")[0]
+        assert len(re.findall(r'<button data-v="[a-z]"', box)) == len(decision.choices)
+        assert box.count('class="then" hidden') == len(decision.choices)
+        ours = next(k for k, c in enumerate(decision.choices) if c.ours)
+        assert box.startswith(f' data-ours="{"abcdef"[ours]}"')
+        notebook = _read(day.folder / kit.file_name(day.slug, kit.LANGS[i]))
+        for c in decision.choices:
+            assert json.dumps(c.label[i], ensure_ascii=False)[1:-1] in notebook
+
+
 def test_colors_have_names_so_that_the_dark_page_can_change_them() -> None:
     for name in ("pages", "daypages", "labelpage", "experimentpages"):
         source = _read(ROOT / "scripts" / "days" / f"{name}.py")

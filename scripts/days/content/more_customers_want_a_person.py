@@ -1,6 +1,50 @@
 """An incident. The rate of hand-offs went up; was it the agent or the customers?"""
 
-from kit import Card, Day, Message, Review, code, exercise, md
+from kit import Card, Choice, Day, Message, Review, code, decide, exercise, md
+
+ROLL_BACK = decide(
+    "roll-back",
+    "It is 9:20, and Tom is waiting for your answer. What do you do?",
+    "现在 9 点 20 分，Tom 在等你回话。你怎么办？",
+    Choice(
+        ("Roll everything back at once", "马上全部退回旧版"),
+        (
+            """
+The rate falls from 11.7% to about 10.5%, and not to 7.8%. Tomorrow Tom writes: “You rolled back, and it did not help.” And northbrook, whose customers had no trouble with the new tools, has lost them too.
+
+You will see further down where the 10.5% comes from.
+""",
+            """
+转人工率从 11.7% 降到 10.5% 左右，回不到 7.8%。明天 Tom 会写：“回滚了，根本没用。”而 northbrook 的客户本来用新工具用得好好的，现在也没得用了。
+
+10.5% 是怎么来的，往下看就知道。
+""",
+        ),
+    ),
+    Choice(
+        ("Wait until tomorrow: perhaps it goes away", "等到明天，说不定自己就好了"),
+        (
+            """
+It does not go away. Every day, about 35 more customers of one firm end up on the phone although they only wanted to place an order. Nobody has noticed yet that it is only that firm.
+""",
+            """
+它不会自己好。每天都有大约 35 位客户，只想下个单，却被转去打电话，而且全是同一家公司的。这一点，还没有人发现。
+""",
+        ),
+    ),
+    Choice(
+        ("Say “one hour”, and look at who came", "回一句“给我一小时”，先看来的都是谁"),
+        (
+            """
+An hour is cheap here: nobody is losing money, the customers are only waiting for a person. In that hour you find out that Tom is one third right, and *where* he is right. Then you roll back one version for one firm.
+""",
+            """
+这里等一小时不贵：没有人亏钱，客户只是多等一会儿人工。这一小时里你会发现，Tom 说对了三分之一，而且你知道他对在**哪里**。然后只给一家公司退回一个版本。
+""",
+        ),
+        ours=True,
+    ),
+)
 
 DAY = Day(
     slug="more_customers_want_a_person",
@@ -60,10 +104,6 @@ From 7.8% to 11.7%. That is real, far too large for chance.
 In the first story, rolling back helps. In the second, it does nothing at all.
 
 </details>
-
-## Step 1 · Who came, and how did each kind go?
-
-The log says what each conversation was about. For each kind, two things: its share of all conversations, and how often it was handed over.
 """,
             """
 从 7.8% 到 11.7%。这是真的，差这么多，不会是碰巧。
@@ -78,7 +118,16 @@ The log says what each conversation was about. For each kind, two things: its sh
 第一个故事里，回滚有用。第二个故事里，回滚一点用都没有。
 
 </details>
+""",
+        ),
+        ROLL_BACK,
+        md(
+            """
+## Step 1 · Who came, and how did each kind go?
 
+The log says what each conversation was about. For each kind, two things: its share of all conversations, and how often it was handed over.
+""",
+            """
 ## 第 1 步 · 来的都是谁，每一类做得怎样？
 
 日志里写着每次对话是干什么的。每一类看两样：占全部对话的多少，转人工的有多少。

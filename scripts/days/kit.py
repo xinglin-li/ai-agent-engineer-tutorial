@@ -88,11 +88,28 @@ def file_name(slug: str, lang: str) -> str:
 
 
 @dataclass(frozen=True)
+class Choice:
+    """One of the things the reader could do, and what would follow from it."""
+
+    label: Pair
+    then: Pair
+    ours: bool = False  # what we did
+
+
+@dataclass(frozen=True)
+class Decision:
+    key: str  # the browser keeps the reader's choice under this name
+    question: Pair
+    choices: tuple[Choice, ...]
+
+
+@dataclass(frozen=True)
 class Cell:
     kind: str  # "markdown" or "code"
     text: Pair
     check: str = ""  # only in the cell of an exercise: the lines that check the answer ...
     solution: str = ""  # ... and code that passes the check
+    decision: Decision | None = None  # a text cell in which the reader has to choose
 
 
 @dataclass(frozen=True)
@@ -157,6 +174,19 @@ class Day:
 
 def md(en: str, zh: str) -> Cell:
     return Cell("markdown", (en.strip("\n"), zh.strip("\n")))
+
+
+def decide(key: str, en: str, zh: str, *choices: Choice) -> Cell:
+    """The reader chooses before reading on. In a notebook every choice is folded; on the web page it is a button."""
+    decision = Decision(key, (en.strip(), zh.strip()), choices)
+    heads = ("**Your decision.**", "**你来定。**")
+    asks = ("Open the one that you would choose.", "你会选哪个，就点开哪个。")
+    texts = [
+        f"<!-- decide:{key} -->\n{heads[i]} {decision.question[i]} {asks[i]}\n\n"
+        + "\n\n".join(f"<details><summary>{letter} · {c.label[i]}</summary>\n\n{c.then[i].strip()}\n\n</details>" for letter, c in zip("ABCDEF", choices, strict=False))
+        for i in range(2)
+    ]
+    return Cell("markdown", (texts[0], texts[1]), decision=decision)
 
 
 def pick(source: str, lang: str) -> str:
