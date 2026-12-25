@@ -1,0 +1,103 @@
+{
+ "xbrl:lookup:BRK-B:2025-12-31": [
+  [
+   "in millions",
+   "2025"
+  ],
+  [
+   "Revenues from contracts with customers",
+   "247,244"
+  ],
+  [
+   "Other revenues",
+   "124,200"
+  ],
+  [
+   "Total revenues",
+   "371,444"
+  ]
+ ],
+ "xbrl:compare:C:WMT:2025-04-07": [
+  [
+   "Walmart, in millions",
+   "fiscal 2025",
+   "fiscal 2024"
+  ],
+  [
+   "Net sales",
+   "674,538",
+   "642,637"
+  ],
+  [
+   "Membership and other income",
+   "6,447",
+   "5,488"
+  ],
+  [
+   "Total revenues",
+   "680,985",
+   "648,125"
+  ]
+ ],
+ "xbrl:yoy:VSEC:2025-12-31": [
+  [
+   "in thousands",
+   "2025",
+   "2024"
+  ],
+  [
+   "Total revenues",
+   "1,112,275",
+   "786,256"
+  ],
+  [
+   "Revenue, unaudited pro forma",
+   "1,222,244",
+   "901,940"
+  ]
+ ],
+ "xbrl:yoy:WH:2024-12-31": [
+  [
+   "in millions",
+   "2024",
+   "2023"
+  ],
+  [
+   "Fee-related and other revenues",
+   "1,404",
+   "1,384"
+  ],
+  [
+   "Cost reimbursements",
+   "4",
+   "13"
+  ],
+  [
+   "Net revenues",
+   "1,408",
+   "1,397"
+  ]
+ ],
+ "xbrl:yoy:AWK:2024-12-31": [
+  [
+   "in millions",
+   "2024",
+   "2023"
+  ],
+  [
+   "Revenues from Contracts with Customers",
+   "4,653",
+   "4,217"
+  ],
+  [
+   "Other Revenues Not from Contracts with Customers",
+   "31",
+   "17"
+  ],
+  [
+   "Total operating revenues",
+   "4,684",
+   "4,234"
+  ]
+ ]
+}

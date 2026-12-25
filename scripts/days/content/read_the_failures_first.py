@@ -9,9 +9,9 @@ DAY = Day(
         "A model gets 21 of 177 questions right. Find out why before you try to make the model better.",
         "一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。",
     ),
-    topics="error analysis · harness · tool errors",
+    topics="error analysis · harness · tool errors · answer keys",
     asked=("Tell me about a time when you made an agent better.", "讲一次你把 agent 变好的经历。"),
-    minutes=55,
+    minutes=65,
     real=("Everything: 531 real runs of a real 4B model, shortened for reading", "全是真的：真的 4B 模型跑的 531 次，为了好读截短了"),
     words=["harness", "step-limit", "tool", "fine-tuning", "answer-key", "paired", "teacher-student"],
     inbox=[
@@ -294,10 +294,136 @@ for version, name in versions.items():
 - **Training on top: +4.5 points**, and the {{confidence-interval|interval}}, the range in which the true gain probably lies, still contains zero. Probably better, not proven. What training did clearly buy is in the last lines: less than half the {{token|tokens}}, because the model stopped wandering about.
 
 Had we trained first, the model would have learned to live with a bad error message. And we would have written in the report: “training raised the result from 21 to 117”.
+""",
+            """
+- **修工具：涨 50 个点。** 毫无疑问。
+- **再加训练：涨 4.5 个点**，而且{{confidence-interval|区间}}（真正的涨幅多半落在这个范围里）还包含零。多半变好了，但不能下结论。训练真正换来的写在最后几行：{{token}} 不到一半，因为模型不再乱转了。
 
-## Step 5 · What is left?
+要是先去训练，模型学会的就是怎么和一句糟糕的报错共处。报告上还会写着：“训练让成绩从 21 升到了 117。”
+""",
+        ),
+        md(
+            """
+## Step 5 · Is the key right?
 
-The third column has a new problem: **55 submitted answers are wrong**, against 12 at the start. The trained model nearly always finishes. When it does not know, it hands in something anyway. {{^did_it_make_that_up}} and {{#be_the_judge}} are about that.
+In the third column, 55 answers were handed in and marked wrong. Before you read them as mistakes of the model, ask one quick question: **where do two versions give the same answer, and the {{answer-key}} says something else?** Two people who make a mistake seldom make the same one.
+
+You can check that for 100 of the questions. Those we made ourselves, with a program: it takes figures that companies have filed, writes the question and works out the right answer.
+""",
+            """
+## 第 5 步 · 答案键就一定对吗？
+
+第三列里，有 55 个答案交了上来，却被判错。先别急着全算在模型头上，问一句：**有没有这样的题，两个版本答得一样，却和{{answer-key|答案键}}对不上？** 两个人各自做错，很少会错成一样。
+
+有 100 道题可以这样查。它们是我们自己出的，用一个程序：拿公司上报的数字，写成题目，再算出正确答案。
+""",
+        ),
+        code("""
+import re
+
+def figures(text):
+    \"\"\"«The percentages and the billions in a text, each of them once.|一段话里的百分比和“多少 billion”，每个只留一次。»\"\"\"
+    return sorted(set(re.findall(r"-?\\d+\\.\\d\\d%|\\$\\d+\\.\\d\\d billion", text)))
+
+runs_of = {}                                                # «{question: {version: run}}|{题目: {版本: 运行}}»
+for run in runs:
+    if "key" in run:                                        # «our own 100 questions carry their key|我们自己出的 100 道题，带着答案键»
+        runs_of.setdefault(run["id"], {})[run["version"]] = run
+
+suspects = []
+for by_version in runs_of.values():
+    before, after = by_version["repaired tools"], by_version["repaired tools + training"]
+    both_wrong = before["end"] == after["end"] == "submitted, wrong"
+    if both_wrong and figures(before["answer"]) == figures(after["answer"]):
+        suspects.append(after)
+
+rows = [[run["question"], run["key"], ", ".join(figures(run["answer"]))] for run in suspects]
+table(["«question|题目»", "«our key|我们的答案键»", "«both versions say|两个版本都说»"], rows)
+"""),
+        md(
+            """
+Five questions, and every time the two versions agree to the second decimal. Who is right, they or the key? There is only one way to find out: open the reports. These are the lines that decide it, copied from the five annual reports.
+""",
+            """
+五道题，两个版本每次都一致到小数点后两位。到底谁对，是它们，还是答案键？只有一个办法：翻开年报。下面是从五份年报里抄下来的、能定案的几行。
+""",
+        ),
+        code("""
+reports = load("two_against_the_key.json")                  # «{question: lines of the annual report}|{题目: 年报里的几行}»
+for run in suspects:
+    print(run["question"])
+    print("   «key|答案键»:", run["key"], "   «both versions|两个版本»:", ", ".join(figures(run["answer"])))
+    for label, *numbers in reports[run["id"]]:
+        print(f"      {label:52}" + "".join(f"{number:>13}" for number in numbers))
+    print()
+"""),
+        md(
+            """
+Work out one or two of them by hand before you open this.
+
+<details><summary>Who is right?</summary>
+
+**Four times the key is wrong.** Berkshire (BRK-B), Walmart, Wyndham (WH) and American Water (AWK) file two figures: their *total* revenue, and the part of it that comes from contracts with customers. The question asks for the total. Our program took the first figure it found, and that was the part. The model was right.
+
+**Once the model is wrong.** VSE (VSEC): “pro forma” means “as if”. That line imagines that VSE had bought another company a year earlier than it did. Both versions took it, although the right table stood just above it.
+
+</details>
+
+So agreement is a hint and not a proof. These two versions are the same small model, after all, and can stumble over the same table. But it tells you *where to look*: five questions out of 177, and four of them show a mistake in the exam itself.
+
+The repair is one function. Of two figures for the same year, the larger one is the total:
+""",
+            """
+先自己动手算一两道，再点开看。
+
+<details><summary>到底谁对？</summary>
+
+**四次是答案键错了。** 伯克希尔（BRK-B）、沃尔玛、温德姆（WH）和美国水务（AWK）都报了两个数：**总**营收，和其中来自客户合同的那一部分。题目问的是总数，我们的程序却拿了它碰到的第一个数，也就是那一部分。模型是对的。
+
+**一次是模型错了。** VSE（VSEC）：“pro forma”的意思是“假设”。那一行假设 VSE 早一年就买下了另一家公司。两个版本都抄了这一行，而正确的那张表就在它上面。
+
+</details>
+
+所以，答得一致只是线索，不是证明：这两个版本毕竟是同一个小模型，会在同一张表上绊倒。但它告诉你**该看哪里**：177 道题里只看五道，就有四道露出了考卷自己的错。
+
+要改的只有一个函数。同一年报了两个数，大的那个才是总数：
+""",
+        ),
+        code("""
+from tradeassist.research import xbrl_questions
+
+print(excerpt(xbrl_questions, "def _revenue", "def _company"))
+"""),
+        md(
+            """
+Now mark every version again. No model has to run; the answers are on file.
+""",
+            """
+然后把每个版本重新判一遍。不用再跑模型，答案都存着。
+""",
+        ),
+        code("""
+right_now = {                                               # «question: the figure that a right answer must contain|题目：答对的话，里面一定有的那个数»
+    "xbrl:lookup:BRK-B:2025-12-31": "$371.44 billion",
+    "xbrl:compare:C:WMT:2025-04-07": "5.07%",
+    "xbrl:yoy:WH:2024-12-31": "0.79%",
+    "xbrl:yoy:AWK:2024-12-31": "10.63%",
+}
+for version, name in versions.items():
+    mine = [run for run in runs if run["version"] == version]
+    old = sum(run["end"] == "right" for run in mine)
+    more = sum(right_now[run["id"]] in run.get("answer", "") for run in mine if run["id"] in right_now)
+    print(f"{name}: {old} → {old + more}")
+"""),
+        md(
+            """
+All three go up, and the gaps between them stay almost as they were. That is what the *same questions* are good for: a mistake in the exam hits every version.
+
+In a company you would now throw the old numbers away. This tutorial keeps them, because the later experiments were marked with the old key as well, and their results are saved that way. Where you read “117 of 177” on another day, it would be 121 with the repaired key.
+
+## Step 6 · What is left?
+
+The third column has a new problem: **55 submitted answers are marked wrong**, 51 without our own four, against 12 at the start. The trained model nearly always finishes. When it does not know, it hands in something anyway. {{^did_it_make_that_up}} and {{#be_the_judge}} are about that.
 
 That is normal. You remove the largest cause, and the next one becomes visible. Then you read again.
 
@@ -307,17 +433,17 @@ That is normal. You remove the largest cause, and the next one becomes visible. 
 |---|---|
 | 177 questions with known answers | a list of a few hundred real cases that you keep and extend with each new kind of failure |
 | we read a handful and counted the rest | the same. Read 20 to 50 failed runs a week, give each a short label, count the labels, repair the most frequent one |
+| four of our own 100 keys were wrong | keys written by people have mistakes too. Read a sample of them before the first exam, and look again wherever versions agree with each other and not with the key |
 | one model | when you change to another model, read again: it stumbles over other sentences |
 """,
             """
-- **修工具：涨 50 个点。** 毫无疑问。
-- **再加训练：涨 4.5 个点**，而且{{confidence-interval|区间}}（真正的涨幅多半落在这个范围里）还包含零。多半变好了，但不能下结论。训练真正换来的写在最后几行：{{token}} 不到一半，因为模型不再乱转了。
+三个版本都涨了，彼此的差距几乎没变。所以比较版本要用**同一批题**：考卷有错，大家一起吃亏。
 
-要是先去训练，模型学会的就是怎么和一句糟糕的报错共处。报告上还会写着：“训练让成绩从 21 升到了 117。”
+在公司里，旧数字这时候就该作废了。这套教程里还留着，因为后面的实验也是用旧答案键判的，结果就是那样存下来的。以后哪天读到“177 道对了 117 道”，按修好的键算，是 121 道。
 
-## 第 5 步 · 还剩什么？
+## 第 6 步 · 还剩什么？
 
-第三列冒出了一个新问题：**交上来又错的有 55 条**，一开始只有 12 条。训练过的模型几乎每次都会做完，不知道的时候也照样交一个。{{#did_it_make_that_up}}和{{#be_the_judge}}讲的就是这个。
+第三列冒出了一个新问题：**交上来又被判错的有 55 条**（去掉我们自己的 4 条，是 51 条），一开始只有 12 条。训练过的模型几乎每次都会做完，不知道的时候也照样交一个。{{#did_it_make_that_up}}和{{#be_the_judge}}讲的就是这个。
 
 这很正常。去掉了最大的原因，下一个才露出来，然后接着读。
 
@@ -327,6 +453,7 @@ That is normal. You remove the largest cause, and the next one becomes visible. 
 |---|---|
 | 177 道有答案的题 | 留着几百个真实案例，每出现一种新的失败就加进去 |
 | 读了几次，其余靠数 | 也一样。每周读 20 到 50 次失败的运行，每次贴一个短标签，数一数，先修最多的那种 |
+| 自己出的 100 道题，4 道答案键是错的 | 人写的标准答案也会错。第一次考试之前先抽一些来读；以后只要几个版本答得一致、却和答案键对不上，就再回头查 |
 | 一个模型 | 换了模型要重新读：它会在别的句子上绊倒 |
 """,
         ),
@@ -359,6 +486,7 @@ show(run["steps"][:12])
 2. A tool returns `[]`. Write a better answer for a search that found nothing.
 3. The large model never stumbled over the bad error message. Was it still a fault of the tool?
 4. Your team wants to train a model on conversations that were recorded with a broken tool. What do you say?
+5. The key has been repaired. Why do you mark the *old* versions again too?
 
 <details><summary>Answers</summary>
 
@@ -366,6 +494,7 @@ show(run["steps"][:12])
 2. Say what was searched, what exists instead, and what to try: “No 8-K for HD. There are 7 annual reports (10-K) and 18 quarterly ones, filed 2019 to 2025.”
 3. The large model hides the fault, the small one shows it. An error message that helps the weakest reader helps everybody, and it costs one line.
 4. Repair the tool first and record again. Otherwise the model learns to work around our mistake, and that knowledge is worthless the day the tool is repaired.
+5. Otherwise the next version gets four points for nothing, and you would take them for progress.
 
 </details>
 """,
@@ -376,6 +505,7 @@ show(run["steps"][:12])
 2. 一个工具返回 `[]`。替“什么都没搜到”写一条更好的回答。
 3. 大模型从来没在那句糟糕的报错上绊倒过。这还算工具的毛病吗？
 4. 团队想拿“工具坏着的时候”录下来的对话去训练模型。你怎么说？
+5. 答案键修好了。为什么**旧**版本也要重新判一遍？
 
 <details><summary>答案</summary>
 
@@ -383,6 +513,7 @@ show(run["steps"][:12])
 2. 说清楚搜了什么、库里有什么、可以试什么：“HD 没有 8-K。有 7 份年报（10-K）和 18 份季报，提交日期从 2019 到 2025。”
 3. 算。大模型替你把毛病盖住了，小模型让它露了出来。能帮到最弱的读者的报错，对谁都有好处，而且只要多写一行。
 4. 先修工具，重新录。不然模型学会的是怎么绕过我们的错，工具一修好，这份本事就没用了。
+5. 不然下一个版本白得四分，你还以为是进步。
 
 </details>
 """,
@@ -458,6 +589,13 @@ def longest_streak(run):
             (
                 "It says what was wrong and shows a right call with values that exist: “saved keys: ['hd_10k_2024']”.",
                 "说清楚错在哪，再给一个能照抄的正确写法，用的是现在真有的值：“saved keys: ['hd_10k_2024']”。",
+            ),
+        ),
+        Card(
+            ("Two versions give the same answer, and the answer key says something else. What do you do?", "两个版本答得一样，却和答案键对不上。怎么办？"),
+            (
+                "Open the source. We had five such questions of our own: four times the key was wrong, and once the model.",
+                "去看原文。我们自己出的题里碰到过五道：四道是答案键错了，只有一道是模型错了。",
             ),
         ),
         Card(

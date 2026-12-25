@@ -2,7 +2,7 @@
 
 English · [中文](must-know.zh-CN.md)
 
-92 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
+93 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. As flip cards: `days/cards.html`.
 
 ## Week 1 · The product works
 
@@ -235,6 +235,10 @@ The tools. Repairing ours took the same model from 21 to 109 right answers out o
 **What does a good error message for a model look like?**
 
 It says what was wrong and shows a right call with values that exist: “saved keys: ['hd_10k_2024']”.
+
+**Two versions give the same answer, and the answer key says something else. What do you do?**
+
+Open the source. We had five such questions of our own: four times the key was wrong, and once the model.
 
 **What ends an agent's run?**
 

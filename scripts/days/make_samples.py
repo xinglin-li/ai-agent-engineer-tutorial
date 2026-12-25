@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
@@ -457,10 +458,64 @@ def expected_answers(data: Path) -> dict[str, str]:
     return {t.task_id: t.expected for t in keyed}
 
 
+# Four keys of our own questions were wrong when the runs were marked: they rested on a part of the revenue (see `xbrl_questions`).
+KEYS_THEN = {
+    "xbrl:lookup:BRK-B:2025-12-31": "$247.24 billion",
+    "xbrl:compare:C:WMT:2025-04-07": "3.41%, 4.96%",
+    "xbrl:yoy:WH:2024-12-31": "1.45%",
+    "xbrl:yoy:AWK:2024-12-31": "10.34%",
+}
+
+# The questions of our own on which both later versions gave the same answer and the key another one: the annual report, and the lines
+# that decide it. Every number is looked up in the report before it is written.
+DECIDING_LINES: dict[str, tuple[str, list[list[str]]]] = {
+    "xbrl:lookup:BRK-B:2025-12-31": (
+        "0001193125-26-083899",
+        [["in millions", "2025"], ["Revenues from contracts with customers", "247,244"], ["Other revenues", "124,200"], ["Total revenues", "371,444"]],
+    ),
+    "xbrl:compare:C:WMT:2025-04-07": (
+        "0000104169-25-000021",
+        [
+            ["Walmart, in millions", "fiscal 2025", "fiscal 2024"],
+            ["Net sales", "674,538", "642,637"],
+            ["Membership and other income", "6,447", "5,488"],
+            ["Total revenues", "680,985", "648,125"],
+        ],
+    ),
+    "xbrl:yoy:VSEC:2025-12-31": (
+        "0000102752-26-000015",
+        [["in thousands", "2025", "2024"], ["Total revenues", "1,112,275", "786,256"], ["Revenue, unaudited pro forma", "1,222,244", "901,940"]],
+    ),
+    "xbrl:yoy:WH:2024-12-31": (
+        "0001722684-25-000005",
+        [["in millions", "2024", "2023"], ["Fee-related and other revenues", "1,404", "1,384"], ["Cost reimbursements", "4", "13"], ["Net revenues", "1,408", "1,397"]],
+    ),
+    "xbrl:yoy:AWK:2024-12-31": (
+        "0001410636-25-000022",
+        [
+            ["in millions", "2024", "2023"],
+            ["Revenues from Contracts with Customers", "4,653", "4,217"],
+            ["Other Revenues Not from Contracts with Customers", "31", "17"],
+            ["Total operating revenues", "4,684", "4,234"],
+        ],
+    ),
+}
+
+
 @maker("read_the_failures_first")
 def read_the_failures_first(data: Path) -> None:
     """The same 177 research questions three times: first tools, repaired tools, and the model trained on top. Texts are shortened."""
     from tradeassist.research.grade import numeric_match
+    from tradeassist.research.store import CorpusStore
+
+    store = CorpusStore(data / "research" / "research.duckdb", read_only=True)
+    lines = {}
+    for question, (accession, table) in DECIDING_LINES.items():
+        report = store.document_text(accession) or ""
+        for _, *numbers in table[1:]:
+            assert all(re.search(rf"(?<![\d,]){re.escape(n)}(?![\d,])", report) for n in numbers), (question, numbers)
+        lines[question] = table
+    write("two_against_the_key.json", lines)
 
     runs = data / "runs"
     versions = {
@@ -481,6 +536,10 @@ def read_the_failures_first(data: Path) -> None:
             last = next((s[1] for s in reversed(steps_of(r)) if s[0] == "said"), "")
             end = "right" if g["right"] else "submitted, wrong" if g["submitted"] else {"step_limit": "ran out of steps", "no_submit": "never submitted"}.get(r["error"], "conversation too long")
             row = {"version": version, "id": r["task_id"], "question": flat(question_of(r), 400), "end": end, "tokens": g["tokens"], "steps": steps}
+            if r["task_id"].startswith("xbrl"):  # our own questions; the others have reference answers in words
+                row["key"] = KEYS_THEN.get(r["task_id"], ", ".join(re.findall(r"\*\*(.+?)\*\*", expected[r["task_id"]])))
+            if end == "submitted, wrong":
+                row["answer"] = flat(r["answer"], 1500)
             if end == "never submitted":
                 row |= {"last words": flat(last, 700), "last words were right": bool(last) and numeric_match(expected[r["task_id"]], last) == 1.0}
             rows.append(row)

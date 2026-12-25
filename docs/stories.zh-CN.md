@@ -114,7 +114,7 @@
 
 ### 讲一次你把 agent 变好的经历。
 
-[第 11 天](../days/11_read_the_failures_first/day11.zh-CN.ipynb) · error analysis · harness · tool errors
+[第 11 天](../days/11_read_the_failures_first/day11.zh-CN.ipynb) · error analysis · harness · tool errors · answer keys
 
 <details><summary>可以这样讲</summary>
 

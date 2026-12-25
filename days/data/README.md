@@ -19,6 +19,7 @@ Small pieces of the real runs, cut by [`scripts/days/make_samples.py`](../../scr
 | `search_setups.json.gz` | 520 search set-ups on 150 questions | 9 | FinanceBench |
 | `memory_answers.jsonl.gz`, `memory_costs.json` | 1,120 answers from four memories; what each costs and what it keeps after a deletion | 10 | this project |
 | `three_versions.jsonl.gz` | 531 research runs, shortened | 11 | Nemotron RL Agentic Finance; SEC filings |
+| `two_against_the_key.json` | the deciding lines of five annual reports, for five questions with a doubtful key | 11 | SEC filings |
 | `answers_to_label.json` | 50 answers with reference, verdict of a judge and answer key | 12 | Nemotron RL Agentic Finance |
 | `run_signals.json.gz` | things code can count in 612 runs | 12 | this project |
 | `judge_passes.json.gz` | 600 answers graded four times | 13 | this project |

@@ -81,7 +81,7 @@ Measuring quality without fooling yourself.
 
 | Day | | What you do | Minutes |
 |---|---|---|---|
-| 11 | [Read the failures first](days/11_read_the_failures_first/day11.ipynb)<br><sub>error analysis · harness · tool errors</sub> | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 55 |
+| 11 | [Read the failures first](days/11_read_the_failures_first/day11.ipynb)<br><sub>error analysis · harness · tool errors · answer keys</sub> | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 65 |
 | 12 | [Be the judge: label fifty answers](days/12_be_the_judge/day12.ipynb)<br><sub>LLM as a judge · labeling · kappa</sub> | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | 70 |
 | 13 | [The score went up, and nothing had improved](days/13_the_score_went_up/day13.ipynb)<br><sub>judge drift · regression set</sub> | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | 45 |
 | 14 | [Is the new version really better? Testing on live customers](days/14_is_the_new_version_better/day14.ipynb)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | 55 |
@@ -164,6 +164,7 @@ You will find these out yourself. If you only have a minute:
 | Does more evidence give better answers? | Hardly. The search found the evidence for 95% of the questions instead of 81%, and took almost six times as long. Right answers: 49% instead of 48%. | [9](days/09_ways_to_search/day09.ipynb) |
 | Can a sentence in a document get into the assistant's memory? | Yes. A popular ready-made memory later repeated it to 28 of 40 customers as if it were their own wish. A memory that checks who said it did so for none. | [10](days/10_a_memory_nobody_asked_for/day10.ipynb) |
 | The quality score rose. Is the product better? | Perhaps only the judge changed. A shorter instruction to the judge passed 14 of 435 *unchanged* answers that had failed before. | [13](days/13_the_score_went_up/day13.ipynb) |
+| Two versions give the same “wrong” answer. Whose mistake is it? | Often the exam's. We found five such questions among 100 of our own: four times the answer key was wrong. | [11](days/11_read_the_failures_first/day11.ipynb) |
 | Does a model get worse if its numbers are stored in 4 bits instead of 16? | Not measurably: 560 against 557 right of 640. Asking the same model twice already changes 11. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
 | Does cutting off the old part of a long conversation save money? | No. Fewer right answers, at 1.5 to 2.1 times the cost. | [15](days/15_a_smaller_cheaper_model/day15.ipynb) |
 | Can a model trained for research also take orders? | It forgot how: 225 instead of 351 of 360 customers served. | [19](days/19_a_bad_day_at_the_provider/day19.ipynb) |

@@ -6,7 +6,7 @@ Last updated: 2026-12-24
 
 **What a model card is:** the leaflet in the medicine box. What is in it, what it is for, what it must not be used for, and how well it works. Everybody who trains a model should write one.
 
-> **中文说明。** 模型卡就像药盒里的说明书：里面是什么、用来干什么、不能干什么、效果怎么样。训练过模型的人都该写一份。下面这张说的是教程里那个做研究的小模型，权重没有公开，做法全在 [notebook](../notebooks/10_student_sft.ipynb) 里。最要紧的三条：它只能用来做研究，**别拿它接单**；它答错的时候，用的常常是真的数字，所以“查有没有来源”抓不住；第 2、3 版（强化学习）没有明显变好，没有采用。
+> **中文说明。** 模型卡就像药盒里的说明书：里面是什么、用来干什么、不能干什么、效果怎么样。训练过模型的人都该写一份。下面这张说的是教程里那个做研究的小模型，权重没有公开，做法全在 [notebook](../notebooks/10_student_sft.ipynb) 里。最要紧的三条：它只能用来做研究，**别拿它接单**；它答错的时候，用的常常是真的数字，所以“查有没有来源”抓不住；第 2、3 版（强化学习）没有明显变好，没有采用。另外，自己出的 100 道题里有 4 个答案键是错的（[第 11 天](../days/11_read_the_failures_first/day11.zh-CN.ipynb)），这一页的分数都是修键之前判的：修好以后每个版本各多 4 分，差距不变。
 
 This one describes the small research model of the tutorial (days [11](../days/11_read_the_failures_first/day11.ipynb), [15](../days/15_a_smaller_cheaper_model/day15.ipynb) and [19](../days/19_a_bad_day_at_the_provider/day19.ipynb)): a LoRA adapter for Qwen3.5-4B, that is, a small file of extra numbers that is added to a free model. With tools it searches the reports companies file with the SEC, reads them, looks up reported figures, calculates, and submits an answer with its source. The weights are not published; the [notebook](../notebooks/10_student_sft.ipynb) shows how they were made.
 
@@ -46,6 +46,7 @@ Right means submitted, and the final value matches the answer key.
   109 (+4.5 points [−1.1, +10.2]) and the teacher 141. It also needs 31,000 tokens per question instead of 69,000.
 - [Notebook 10](../notebooks/10_student_sft.ipynb) and [notebook 13](../notebooks/13_student_grpo.ipynb) print 37 hard questions for this model, not 36. The code that did the marking had a mistake, which was repaired afterwards; the numbers on this page were counted again.
 - Before any training, repairing the tools took the untrained model from 21 to 109 of the same 177 questions (+50 points [+42, +57]).
+- Four of the 100 keys for the filing questions were wrong: they rested on a part of the company's revenue. We noticed because every version gave the same “wrong” answers ([day 11](../days/11_read_the_failures_first/day11.ipynb)). All numbers on this page were marked before that. With the repaired keys the first line reads 90, 98 and 99; the differences stay the same.
 
 ## Known limits
 

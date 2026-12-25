@@ -195,6 +195,8 @@ Read both results:
 - **As a warning sign it is excellent.** An answer with a figure from nowhere is wrong two times out of three.
 - **As a net it has big holes.** It catches four of ten wrong answers. In the other six, every single figure is real.
 
+(Four of the “wrong” answers are in truth right; what was wrong is our own answer key. On {{#read_the_failures_first}} you will see how one notices that.)
+
 How can an answer be wrong when all its figures are real?
 
 ## Step 4 · All figures real, answer wrong
@@ -206,6 +208,8 @@ Read this one slowly before you go on.
 
 - **当警报用，非常好。** 带着“哪里都没有的数”的回答，三条里有两条是错的。
 - **想靠它一网打尽，还差得远。** 答错的十条里只抓到四条。另外六条，每一个数都是真的。
+
+（“答错”的里面，有四条其实是对的，错的是我们自己的答案键。这种事怎么发现，{{#read_the_failures_first}}会讲。）
 
 数都是真的，答案怎么会错？
 

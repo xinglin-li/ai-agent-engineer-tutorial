@@ -126,7 +126,7 @@ customer's own words. It had happened to 39 of 40 customers. We stopped writing 
 
 ### Tell me about a time when you made an agent better.
 
-[day 11](../days/11_read_the_failures_first/day11.ipynb) · error analysis · harness · tool errors
+[day 11](../days/11_read_the_failures_first/day11.ipynb) · error analysis · harness · tool errors · answer keys
 
 <details><summary>One way to tell it</summary>
 

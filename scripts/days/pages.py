@@ -877,6 +877,14 @@ def read_the_failures(day: Day) -> Page:
         c = Counter((s[1], s[2]) for s in r["steps"] if s[0] == "call")
         return c.most_common(1)[0] if c else (None, 0)
 
+    reports = load("two_against_the_key.json")
+
+    def result_figures(text: str) -> list[str]:
+        return sorted(set(re.findall(r"-?\d+\.\d\d%|\$\d+\.\d\d billion", text)))
+
+    def sub_line(label: str, *numbers: str) -> Html:
+        return Html(f'<div style="display:flex;gap:18px"><span style="flex:1">{esc(label)}</span>' + "".join(f'<span style="width:72px;text-align:right">{esc(n)}</span>' for n in numbers) + "</div>")
+
     lost = next(r for r in runs if r["end"] == "never submitted" and "MSFT" in r["question"])
     stuck = max((r for r in runs if r["version"] == "first tools"), key=lambda r: most_repeated(r)[1])
     call, times = most_repeated(stuck)
@@ -910,6 +918,21 @@ def read_the_failures(day: Day) -> Page:
                     f"“{cut(stuck['question'], 200)}” 一共 {len(stuck['steps'])} 步，这是前十二步。工具返回一个空列表，也不说该怎么办，模型就再试一次。",
                 ),
                 steps_table(stuck["steps"][:12], color=lambda i, s: "bad" if s[0] == "call" and (s[1], s[2]) == call else ""),
+            ),
+            (
+                ("Two versions agree, and the answer key says something else", "两个版本答得一样，答案键却是另一个数"),
+                (
+                    "Five of our own questions. The last column shows the lines of the annual report that decide it. Who is right?",
+                    "我们自己出的五道题。最后一列是年报里能定案的几行。谁对？",
+                ),
+                table(
+                    [bi("question", "题目"), bi("our key", "我们的答案键"), bi("both versions", "两个版本都说"), bi("in the annual report", "年报里写的")],
+                    [
+                        ("", [r["question"], r["key"], ", ".join(result_figures(r["answer"])), join(*(sub_line(*line) for line in reports[r["id"]]))])
+                        for r in runs
+                        if r["id"] in reports and r["version"] == versions[-1]
+                    ],
+                ),
             ),
         ],
     )

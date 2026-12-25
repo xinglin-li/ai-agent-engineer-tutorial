@@ -542,10 +542,10 @@ _add(
     "checking",
     "answer key",
     "答案键",
-    "The final values that must appear in a right answer, listed so that code can check them.",
-    "一个对的回答里必须出现的最终数值，列成清单，好让代码来查。",
-    "`[15.34%]`. Before the key existed, code demanded every bold number of the reference and failed right answers.",
-    "`[15.34%]`。没有它的时候，代码要求参考答案里加粗的数全都出现，把对的也判错了。",
+    "The final values that must appear in a right answer, listed so that code can check them. A key can be wrong as well.",
+    "一个对的回答里必须出现的最终数值，列成清单，好让代码来查。答案键自己也会错。",
+    "`[15.34%]`. Of 100 keys that our own program had made, 4 were wrong ({{#read_the_failures_first}}).",
+    "`[15.34%]`。我们自己的程序算出来的 100 个答案键，有 4 个是错的（{{#read_the_failures_first}}）。",
 )
 _add(
     "label",

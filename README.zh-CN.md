@@ -92,7 +92,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 
 | 天 | | 做什么 | 分钟 |
 |---|---|---|---|
-| 11 | [先读失败，再想办法](days/11_read_the_failures_first/day11.zh-CN.ipynb)<br><sub>error analysis · harness · tool errors</sub> | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | 55 |
+| 11 | [先读失败，再想办法](days/11_read_the_failures_first/day11.zh-CN.ipynb)<br><sub>error analysis · harness · tool errors · answer keys</sub> | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | 65 |
 | 12 | [你来当裁判：亲手标 50 条](days/12_be_the_judge/day12.zh-CN.ipynb)<br><sub>LLM as a judge · labeling · kappa</sub> | 一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。 | 70 |
 | 13 | [分数涨了，可什么都没变好](days/13_the_score_went_up/day13.zh-CN.ipynb)<br><sub>judge drift · regression set</sub> | 查一个好消息：周一早上质量分涨了，大家都想庆祝。 | 45 |
 | 14 | [新版真的更好吗？在真实客户身上做实验](days/14_is_the_new_version_better/day14.zh-CN.ipynb)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | 做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。 | 55 |
@@ -175,6 +175,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 | 证据给得越多，答案就越好吗？ | 几乎没有。找到证据的题从 81% 升到 95%，时间要将近六倍，答对的只从 48% 升到 49%。 | [9](days/09_ways_to_search/day09.zh-CN.ipynb) |
 | 文档里的一句话，会不会溜进助手的记忆？ | 会。一个流行的现成记忆库，回答 40 位客户里的 28 位时，把那句话说成了客户自己的愿望。会核对“这话是谁说的”的那一个，一次都没上当。 | [10](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb) |
 | 质量分涨了，产品变好了吗？ | 也许只是评委变了。给评委的说明缩短以后，435 个**一字未改**的答案里，有 14 个从不过关变成了过关。 | [13](days/13_the_score_went_up/day13.zh-CN.ipynb) |
+| 两个版本给出同一个“错误”答案，错在谁？ | 多半错在考卷。我们自己出的 100 道题里有五道这样的：四道是答案键错了。 | [11](days/11_read_the_failures_first/day11.zh-CN.ipynb) |
 | 模型的数字从 16 位存成 4 位，会变笨吗？ | 量不出来：640 道题，对 560 道和 557 道。同一个模型问两遍，本来就有 11 道不一样。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |
 | 把长对话的旧内容删掉，省钱吗？ | 不省。答对的变少，花费是 1.5 到 2.1 倍。 | [15](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb) |
 | 为做研究训练过的模型，还会接单吗？ | 它忘了：360 位客户，办成事的从 351 位掉到 225 位。 | [19](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb) |
