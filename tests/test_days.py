@@ -108,6 +108,20 @@ def test_the_examples_of_the_python_notes_give_the_results_they_claim() -> None:
         assert printed.getvalue().strip() == note.result.strip(), note.name_en
 
 
+def test_source_code_that_a_day_prints_uses_only_python_explained_by_then() -> None:
+    explained: set[str] = set()
+    for day in DAYS:
+        explained |= {note.key for note in kit.new_patterns(day, DAYS)}
+        cells = [c for c in _saved(day, "en") if c["cell_type"] == "code" and re.search(r"excerpt\(|\.py\"\)", _text(c))]
+        printed = "\n".join("".join(o.get("text", "")) for c in cells for o in c["outputs"])
+        missing = [n.key for n in python_notes.NOTES.values() if n.key not in explained and re.search(n.looks_like, printed, flags=re.M)]
+        assert not missing, f"{day.slug}: add these to python=[...]"
+
+
+def test_a_pull_request_is_a_real_question_because_some_are_fine() -> None:
+    assert 1 / 6 < sum(day.review.approve for day in DAYS) / len(DAYS) < 1 / 2
+
+
 @pytest.mark.parametrize("lang", LANGS)
 def test_the_lists_in_docs_are_up_to_date(lang: str) -> None:
     ending = "" if lang == "en" else ".zh-CN"

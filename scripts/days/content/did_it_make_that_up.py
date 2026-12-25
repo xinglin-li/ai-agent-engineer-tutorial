@@ -125,10 +125,10 @@ check(bond)
 """),
         md(
             """
-The real price was 99.916%, so the right answer is about 499.6 million euros. The model wrote 105.00%. How did that happen? Walk back through the run:
+The real price was 99.916% (the reference answer has it), so the right answer is about 499.6 million euros. The model wrote 105.00%. How did that happen? Walk back through the run:
 """,
             """
-真正的发行价是 99.916%，正确答案约 4.996 亿欧元。模型写的是 105.00%。怎么来的？把这次运行从头看一遍：
+真正的发行价是 99.916%（参考答案里写着），正确答案约 4.996 亿欧元。模型写的是 105.00%。怎么来的？把这次运行从头看一遍：
 """,
         ),
         code("""
@@ -157,7 +157,7 @@ And now look at the check again. `105` is reported, good. But 525,000,000 counts
 
 ## Step 3 · Does the check find wrong answers?
 
-One example is a story. There are 172 answers here, and for each we know whether it was right. If the check is any good, answers with a figure from nowhere should be wrong more often:
+One example is a story. There are 172 answers here, and for each we know whether it was right. (Two of them contain no figure at all and are left out.) If the check is any good, answers with a figure from nowhere should be wrong more often:
 """,
             """
 工具四次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 `500000000 * 1.05` 打进了计算器（黄色）。从来没有谁告诉过它 1.05。
@@ -166,7 +166,7 @@ One example is a story. There are 172 answers here, and for each we know whether
 
 ## 第 3 步 · 这个检查真能找出错误的回答吗？
 
-一个例子只是故事。这里有 172 条回答，每条是对是错都知道。检查要是有用，带着“哪里都没有的数”的回答，就应该错得更多：
+一个例子只是故事。这里有 172 条回答，每条是对是错都知道。（其中两条一个数都没有，不算在内。）检查要是有用，带着“哪里都没有的数”的回答，就应该错得更多：
 """,
         ),
         code("""
@@ -283,7 +283,7 @@ This is why checks are stacked, cheapest first:
 |---|---|
 | we know which answers were right | nobody does; a person reads a small random sample every week, and that is how you know that the layers still work |
 | checking after the fact | checking before the customer sees it. First let the model try again, telling it which figure has no source. If that fails, remove the sentence or mark it “not verified” |
-| one model | change the model and measure again. With the large 30B model the same check says little: of the answers with an alarm 12% are wrong, of the others 9%. It rarely invents figures |
+| one model | change the model and measure again. With a much larger one (30 billion numbers instead of 4) the same check says little: of the answers with an alarm 12% are wrong, of the others 9%. It rarely invents figures |
 """,
             """
 最好的那个也漏掉两成，摘要更是漏掉四成。所以名气和平均分说明不了多少，要拿**你自己那类**回答去考它。
@@ -303,7 +303,7 @@ This is why checks are stacked, cheapest first:
 |---|---|
 | 哪些回答是对的，我们知道 | 没有人知道；每周请人随机读一小批，靠它才知道这几层还管不管用 |
 | 事后检查 | 客户看到之前就查。先告诉模型哪个数没有来源，让它重写一次；还不行，就删掉那句，或者标上“未核实” |
-| 一个模型 | 换了模型要重新量。同样的检查放在 30B 的大模型上就没什么用：报警的回答里 12% 是错的，没报警的里也有 9%，因为它很少编数 |
+| 一个模型 | 换了模型要重新量。同样的检查，放在一个大得多的模型上（300 亿个数字，不是 40 亿）就没什么用：报警的回答里 12% 是错的，没报警的里也有 9%，因为它很少编数 |
 """,
         ),
         md(
@@ -330,8 +330,8 @@ def invented_inputs(run):
             known.append(step[1])
         elif step[1] == "calculate":
             expression = json.loads(step[2])["expression"]                  # «for example "500*1.05"|比如 "500*1.05"»
-            spaced = re.sub(r"([*/+()-])", r" \\1 ", expression)             # «... becomes "500 * 1.05"|……变成 "500 * 1.05"»
-            invented += untraced(spaced, known)
+            spaced = re.sub(r"([*/+()-])", r" \\1 ", expression)             # «"500 * 1.05"; \\1 is the sign that was found|"500 * 1.05"；\\1 就是找到的那个符号»
+            invented += untraced(spaced, known)             # «the question is in `known` already, so no third argument|问题已经在 known 里了，不用再给第三个参数»
     return invented
 
 loose = [run for run in clean if invented_inputs(run)]
@@ -351,7 +351,7 @@ One more. The hole was real, and closing it is right, because it costs nothing. 
 
 <details><summary>Answers</summary>
 
-1. A real link proves that the page exists. Whether the page says what the sentence claims is another question; the Marriott answer had a real link too.
+1. A real link proves that the page exists. Whether the page says what the sentence claims is another question; the answer about Marriott (step 4) names a real source as well.
 2. The value of a check belongs to the model it was measured on. After a change, measure again, and set the limits again.
 3. It depends on the damage. Research: send it back once with the figure named, then remove or mark it. An amount of money that will be traded: block it. Report how often you block *and* how often you blocked something that was fine.
 
@@ -368,7 +368,7 @@ One more. The hole was real, and closing it is right, because it costs nothing. 
 
 <details><summary>答案</summary>
 
-1. 链接是真的，只说明那个网页存在。网页上是不是这么写的，是另一回事；Marriott 那条的链接也是真的。
+1. 链接是真的，只说明那个网页存在。网页上是不是这么写的，是另一回事；第 4 步万豪（Marriott）那条，出处也是真的。
 2. 一个检查管不管用，是对着某个模型量出来的。换了模型要重新量，门槛也要重新定。
 3. 看代价。研究类：指明是哪个数，退回去重写一次；还不行就删掉或者标出来。要拿去交易的金额：直接拦。还要报两个数：拦了多少，**其中多少是冤枉的**。
 
@@ -475,7 +475,7 @@ def as_number(text):
 """,
         answer=(
             "It is quiet because it has stopped seeing. A report contains hundreds of numbers, and within 10% there is nearly always one that fits. I ran it on our 172 answers: the alarms go down from 34 to 5, and of the 22 wrong answers it used to catch, 4 are left. The invented price of the FedEx bond passes. Rounding is taken care of already: both sides are rounded to the digits of the answer before they are compared.",
-            "它清静，是因为瞎了。一份年报里有好几百个数，误差放到 10%，几乎总能碰上一个对得上的。我拿那 172 条回答跑了一遍：报警从 34 条降到 5 条，原来抓得到的 22 条错答，只剩 4 条；编出来的那个联邦快递债券价格，也放过去了。四舍五入早就处理过了：比之前，两边都先舍入到回答里的位数。",
+            "它清静，是因为瞎了。一份年报里有好几百个数，误差放到 10%，几乎总能碰上一个对得上的。我拿那 172 条回答跑了一遍：报警从 34 条降到 5 条；原来能抓到 22 条错答，现在只抓得到 4 条，连编出来的那个联邦快递债券价格也放过去了。四舍五入其实早就处理好了：比对的时候，两边都先舍入到回答里的位数。",
         ),
     ),
     source=(

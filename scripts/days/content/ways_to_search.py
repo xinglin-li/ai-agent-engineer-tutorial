@@ -18,8 +18,8 @@ DAY = Day(
             "jonas",
             "8:40",
             (
-                "I let all 520 search set-ups run overnight. The best one finds the evidence for **100%** of the questions! Shall I switch it on?",
-                "我让 520 种搜索配置跑了一整夜。最好的那个，**100%** 的题都找到了证据！要上线吗？",
+                "I let all 520 search set-ups run overnight. The best one found the evidence for **100%** of the questions I picked it with! Shall I switch it on?",
+                "我让 520 种搜索配置跑了一整夜。最好的那个，我拿来挑它的那些题，**100%** 都找到了证据！要上线吗？",
             ),
         ),
         Message(
@@ -40,7 +40,7 @@ By now there are five things to decide about the search:
 
 | Knob | Choices | From |
 |---|---|---|
-| how the reports are cut | 1,500 or 800 characters, or whole pages | {{#is_the_answer_in_there}} |
+| how the reports are read and cut | `pypdf-1500`, `plumber-1500`, `plumber-800`, `plumber-page`: the parser, and 1,500 characters, 800 characters or a whole page | {{#is_the_answer_in_there}} |
 | how much weight search by words gets | 0 to 0.5; the rest goes to search by meaning | {{#finding_the_right_page}} |
 | which {{reranker}} | none, small (0.6B) or large (4B, 4 billion numbers) | {{#finding_the_right_page}} |
 | how many results it re-reads | 10, 20, ... | {{#finding_the_right_page}} |
@@ -55,7 +55,7 @@ So far each was set by itself. Together they make 520 set-ups. All of them were 
 
 | 旋钮 | 可选 | 出自 |
 |---|---|---|
-| 财报怎么切 | 1,500 或 800 个字符一块，或者整页一块 | {{#is_the_answer_in_there}} |
+| 财报用什么读、怎么切 | `pypdf-1500`、`plumber-1500`、`plumber-800`、`plumber-page`：前面是解析器，后面是 1,500 个字符、800 个字符或者整页一块 | {{#is_the_answer_in_there}} |
 | 按词搜占多少分量 | 0 到 0.5，剩下的归按意思搜 | {{#finding_the_right_page}} |
 | 用哪个{{reranker|重排器}} | 不用、小的（0.6B）、大的（4B，40 亿个数字） | {{#finding_the_right_page}} |
 | 让它重读几条 | 10、20…… | {{#finding_the_right_page}} |
@@ -88,14 +88,14 @@ table(["«cut|怎么切»", "«weight of words|按词的分量»", "«reranker|�
 """),
         md(
             """
-For one question, “evidence found” means: among the passages handed to the model, at least 80% of the text that proves the answer is there.
+For one question, “evidence found” means: at least 80% of the text that proves the answer is in the passages handed to the model. The percentages count the questions for which that is true. “Seconds” is the time for one question: the search, the reranker, and the model reading the passages, on a small graphics card. Writing the answer comes on top.
 
 ## Step 1 · One knob at a time
 
 Start from where the product began, and turn a single knob:
 """,
             """
-“找到证据”的意思是：交给模型的那几段里，能证明答案的原文至少在八成以上。
+对一道题来说，“找到证据”是指：能证明答案的那段原文，至少有八成在交给模型的几段里。表里的百分数，说的是有几成的题做到了。“秒”是一道题要花的时间：搜索、重排，加上模型把那几段读一遍，在一块小显卡上量的；写答案的时间另算。
 
 ## 第 1 步 · 一次只拧一个旋钮
 
@@ -124,7 +124,7 @@ table(["«change|改动»", "«evidence found|找到证据»", "«seconds|秒»"
 """),
         md(
             """
-Cutting by whole pages brings the most: 26 points for half a second. (Showing 12 passages instead of 5 brings as much for a little more time.) The large reranker, which most people would reach for first, brings half of that, and the question then takes four times as long. If you have a day, spend it on how the documents are cut.
+Cutting by whole pages brings the most: 26 points for half a second. (Showing 12 passages instead of 5 brings as much for a little more time.) The large reranker, which most people would reach for first, brings half of that, and each question takes almost eight times as long as before. (On {{#finding_the_right_page}} it needed only half a second more. That was measured on a graphics card that costs several times as much.) If you have a day, spend it on how the documents are cut.
 
 ## Step 2 · All at once
 
@@ -132,7 +132,7 @@ What is “best”? The set-up with the highest score takes 5.8 seconds for each
 least as much, in less time. What remains is called the {{pareto}}.
 """,
             """
-改成整页一块，涨得最多：多花半秒，涨 26 个点。（一次给 12 段而不是 5 段，涨得一样多，时间再多一点。）多数人会先去加的大重排器，涨的只有它的一半，一道题花的时间却是它的四倍。要是只有一天时间，花在“怎么切”上。
+改成整页一块，涨得最多：多花半秒，涨 26 个点。（一次给 12 段而不是 5 段，涨得一样多，时间再多一点。）多数人会先去加的大重排器，涨的只有它的一半，一道题花的时间却差不多是原来的八倍。（{{#finding_the_right_page}}里它只多花半秒，那是在一块贵好几倍的显卡上量的。）要是只有一天时间，花在“怎么切”上。
 
 ## 第 2 步 · 全部一起看
 
@@ -177,7 +177,7 @@ table(head, rows, [""] * (len(rows) - 2) + ["look", "bad"])
             """
 520 set-ups shrink to 16. Read them from top to bottom: each line tells you what the next bit of time buys.
 
-Only half of the companies were used to choose (“found”). The last column shows the **other** half, which the choice never saw. Now compare the last two lines. The winner is perfect on our half. On the other companies it is no better than the line above it, which needs less than half the
+Only half of the companies were used to choose (“found”), 81 of the 150 questions; that is why whole pages with 5 passages stand here with 85% and 72%, and not with 79% as in step 1. The last column shows the **other** half, which the choice never saw. Now compare the last two lines. The winner is perfect on our half. On the other companies it is no better than the line above it, which needs less than half the
 time and no reranker at all.
 
 ## Step 3 · How much of a top score is luck?
@@ -189,7 +189,7 @@ But careful. Maybe the other companies are simply harder? Look at set-ups that n
             """
 520 种缩到 16 种。从上往下读，每一行都在说：再多花一点时间，能换来什么。
 
-挑的时候只用了一半的公司（“找到”那一列）。最后一列是**另一半**，挑的时候没见过。比一比最后两行：冠军在我们这一半上是满分，到了别的公司，并不比上一行好，而上一行时间不到它的一半，连重排器都没用。
+挑的时候只用了一半的公司（“找到”那一列），也就是 150 道题里的 81 道；所以同样是整页、给 5 段，这里写的是 85% 和 72%，不是第 1 步的 79%。最后一列是**另一半**，挑的时候没见过。比一比最后两行：冠军在我们这一半上是满分，到了别的公司，并不比上一行好，而上一行时间不到它的一半，连重排器都没用。
 
 ## 第 3 步 · 最高分里，有多少是运气？
 
@@ -243,14 +243,14 @@ print(f"«the same choice made on only 15 questions: the score is|只用 15 道�
 """),
         md(
             """
-With 150 questions the luck is small, 1.4 points. With 15 it is seven. **The fewer the questions and the more the set-ups, the less the top score means.**
+Chosen on half of the questions, the winner is only 1.4 points too good. Chosen on 15 questions, it is seven. **The fewer the questions and the more the set-ups, the less the top score means.**
 
 ## Step 4 · Does more evidence mean better answers?
 
 Finding evidence is not the goal. The answer is. So four of the set-ups were used for real: a 4B model answered all 150 questions with the passages it was given, and a {{llm-judge|judge}} marked the answers.
 """,
             """
-有 150 道题，运气的成分不大，1.4 个点。只有 15 道题，就是 7 个点。**题越少、试的配置越多，最高分就越不可信。**
+拿一半的题来挑，冠军的分数里只有 1.4 个点是运气；只拿 15 道题来挑，就有 7 个点。**题越少、试的配置越多，最高分就越不可信。**
 
 ## 第 4 步 · 证据多了，答案就更好吗？
 
@@ -355,7 +355,7 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
 """),
         md(
             """
-With 2.5 seconds you get 91%, with twelve whole pages and no reranker at all. A bargain? Think of step 4 first: finding more evidence did not bring more right *answers*. Before you spend that second and a half, let the model answer the questions with it.
+With 0.6 seconds you get 52% (three whole pages), with 1.0 it is 72% (five), and with 2.5 it is 91%: twelve whole pages, and no reranker at all. A bargain? Think of step 4 first: finding more evidence did not bring more right *answers*. Before you spend that second and a half, let the model answer the questions with it.
 
 ## Check yourself
 
@@ -372,7 +372,7 @@ With 2.5 seconds you get 91%, with twelve whole pages and no reranker at all. A 
 </details>
 """,
             """
-给 2.5 秒，能找到 91%：给模型 12 整页，连重排器都不用。划算吗？先想想第 4 步：证据找得更多，**答对的**并没有更多。所以多花这一秒半之前，先让模型拿着它真去答一遍题。
+给 0.6 秒，能找到 52%（3 整页）；1.0 秒，72%（5 整页）；2.5 秒，91%：给模型 12 整页，连重排器都不用。划算吗？先想想第 4 步：证据找得更多，**答对的**并没有更多。所以多花这一秒半之前，先让模型拿着它真去答一遍题。
 
 ## 自测
 
@@ -423,13 +423,13 @@ def beats(a, b):
 ## What you say in tomorrow's stand-up
 
 > I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for half a second more per question. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
-> were right equally often. I also measured the luck: with 150 questions the winner's score was 1.4 points too high, with 15 it would have been seven.
+> were right equally often. I also measured the luck: chosen on half of the questions, the winner's score was 1.4 points too high; chosen on 15, it would have been seven.
 """,
             """
 ## 明天站会上怎么说
 
 > 我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
-> 我还量了运气的成分：150 道题，冠军的分数虚高 1.4 个点；要是只有 15 道题，就是 7 个点。
+> 我还量了运气的成分：拿一半的题来挑，冠军的分数虚高 1.4 个点；要是只拿 15 道题来挑，就是 7 个点。
 """,
         ),
     ],

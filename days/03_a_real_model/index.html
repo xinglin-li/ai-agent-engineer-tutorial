@@ -101,7 +101,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="temperature">temperature</span></td>
   <td>How much chance goes into the model's choice of words. At 0 it always takes the most likely one.</td>
-  <td>All measurements here use 0. Even so, about 2% of answers change when the same model is asked twice.</td>
+  <td>All measurements here use 0. On a busy server even that does not repeat exactly: it calculates for many customers together, the rounding differs a little, and about 2% of the answers change when you ask twice.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="open-weight">open-weight model</span></td>
@@ -126,7 +126,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: searching with a pattern, two lists side by side.</p>
+<p>New today: searching with a pattern, taking out one part of what was found, two lists side by side, an entry that is made when it is needed, a block that tidies up after itself.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -146,10 +146,28 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>['ACCT-1001', 'ACCT-2002']</code></td>
 </tr>
 <tr>
+  <td><strong>taking out one part of what was found</strong></td>
+  <td>In a pattern, round brackets mark the part you want: <code>&lt;b&gt;(.*?)&lt;/b&gt;</code> gives only what stands between the two marks. <code>.*?</code> means “anything, but as little as possible”. <code>[0]</code> after <code>re.search(...)</code> is the text it found. With <code>flags=re.S</code> the dot stands for line breaks too.</td>
+  <td><code>import re<br>re.findall(r&quot;&lt;b&gt;(.*?)&lt;/b&gt;&quot;, &quot;&lt;b&gt;buy&lt;/b&gt; or &lt;b&gt;sell&lt;/b&gt;&quot;)</code></td>
+  <td><code>['buy', 'sell']</code></td>
+</tr>
+<tr>
   <td><strong>two lists side by side</strong></td>
   <td><code>zip(a, b)</code> goes through two lists at the same time and gives pairs.</td>
   <td><code>list(zip([&quot;old&quot;, &quot;new&quot;], [351, 350]))</code></td>
   <td><code>[('old', 351), ('new', 350)]</code></td>
+</tr>
+<tr>
+  <td><strong>an entry that is made when it is needed</strong></td>
+  <td><code>d.setdefault(key, [])</code> gives the entry of that key. If there is none, it first makes one: here an empty list.</td>
+  <td><code>d = {}<br>d.setdefault(&quot;buy&quot;, []).append(10)<br>print(d)</code></td>
+  <td><code>{'buy': [10]}</code></td>
+</tr>
+<tr>
+  <td><strong>a block that tidies up after itself</strong></td>
+  <td><code>with X:</code> gets something ready before the lines below it and puts it back afterwards, even if there is an error: a file is closed, a lock is opened, a setting is what it was before.</td>
+  <td><code>import tempfile<br>with tempfile.TemporaryFile(&quot;w&quot;) as file:<br>    inside = file.closed<br>print(inside, file.closed)</code></td>
+  <td><code>False True</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -158,7 +176,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>You have used language models through a chat window. Behind it there is a file with numbers and a program that calculates with them. Today you open the lid.</p>
-<p>The model is <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a> from April 2025: about 600 million <span class="word" role="button" tabindex="0" data-w="parameter">numbers</span>, free to download and use (<span class="word" role="button" tabindex="0" data-w="open-weight">open-weight model</span>). TradeAssist uses a relative with more than 4 billion. The largest models have a thousand times as many as this one.</p>
+<p>The model is <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a> from April 2025: about 600 million <span class="word" role="button" tabindex="0" data-w="parameter">numbers</span>, free to download and use (<span class="word" role="button" tabindex="0" data-w="open-weight">open-weight model</span>). TradeAssist uses a relative with more than 4 billion. The largest open models have about a trillion, more than a thousand times as many as this one.</p>
 <p>To run today's cells, start Jupyter with the packages for the model:</p>
 <pre>uv run --group days --group model jupyter lab
 </pre><p>The first cell downloads 1.5 GB, once.</p>
@@ -216,7 +234,34 @@ In 2031 the price of gold will be
     11.1% ████ ' '
      4.7% ██ ' expected'
      4.6% ██ ' higher'
-     3.6% █ ' at'</pre></div></div><p>Look at the last one. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. <strong>It has no inner sign for “I do not know”.</strong> Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures (<a href="../08_did_it_make_that_up/index.html">day 8</a>).</p>
+     3.6% █ ' at'</pre></div></div><p>The four lines that do the work:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>Line</th>
+  <th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>tokenizer(text, return_tensors=&quot;pt&quot;)</code></td>
+  <td>the text becomes numbers, packed the way PyTorch wants them (<code>torch</code>, the library that does all the calculating)</td>
+</tr>
+<tr>
+  <td><code>model(**inputs).logits[0, -1]</code></td>
+  <td>runs the model once. After each piece of the text it has a score for every token in its list; <code>[0, -1]</code> takes our only text and its last position</td>
+</tr>
+<tr>
+  <td><code>scores.softmax(dim=-1)</code></td>
+  <td>turns the scores into chances. At the end of the day you write this one yourself</td>
+</tr>
+<tr>
+  <td><code>chances.topk(n)</code></td>
+  <td>the n largest, and where they stand in the list</td>
+</tr>
+</tbody>
+</table></div>
+<p>Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. <strong>It has no inner sign for “I do not know”.</strong> Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures (<a href="../08_did_it_make_that_up/index.html">day 8</a>).</p>
 <h2>Step 3 · Writing is guessing, again and again</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
@@ -224,7 +269,7 @@ In 2031 the price of gold will be
         <span class="n">text</span> <span class="o">+=</span> <span class="n">token</span>
     <span class="k">return</span> <span class="n">text</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">write</span><span class="p">(</span><span class="s2">"A stock is"</span><span class="p">))</span></pre></div><div class=out><pre>A stock is expected to pay a dividend of $1.50 and</pre></div></div><p>Always taking the most likely token is called <span class="word" role="button" tabindex="0" data-w="temperature">temperature</span> 0. The same text gives the same answer every time. With a higher temperature the model rolls dice, and unlikely tokens get a turn as well:</p>
+<span class="nb">print</span><span class="p">(</span><span class="n">write</span><span class="p">(</span><span class="s2">"A stock is"</span><span class="p">))</span></pre></div><div class=out><pre>A stock is expected to pay a dividend of $1.50 and</pre></div></div><p>Always taking the most likely token is called <span class="word" role="button" tabindex="0" data-w="temperature">temperature</span> 0. On your own computer, the same text then gives the same answer every time. With a higher temperature the model rolls dice, and unlikely tokens get a turn as well:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tokens</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="n">inputs</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">temperature</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -261,7 +306,7 @@ In 2031 the price of gold will be
         <span class="n">tools</span><span class="o">=</span><span class="n">TOOL_LIST</span><span class="p">,</span>
         <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>                                     <span class="c1"># we want to see the text</span>
         <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>                         <span class="c1"># end with “now the assistant speaks”</span>
-        <span class="n">enable_thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">enable_thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>                              <span class="c1"># no long thinking aloud before the answer</span>
     <span class="p">)</span>
 
 <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">SYSTEM</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"What is NVDA trading at?"</span><span class="p">}]</span>
@@ -511,7 +556,7 @@ MSFT
 <li>Two runs at temperature 0 give the same text. Does that make the answer more likely to be true?</li>
 <li>A customer pastes 30 pages into the chat. What does that cost before the first word appears?</li>
 <li>After an upgrade your model never calls a tool any more, and customers see <code>&lt;tool_call&gt;</code> in the chat. What do you check first?</li>
-<li>A colleague improved the instruction “a little”. What do you ask?</li>
+<li>“Newer, bigger, same makers. I changed one line, and all tests are green.” What do you ask before you approve?</li>
 </ol>
 <details><summary>Answers</summary>
 
@@ -519,7 +564,7 @@ MSFT
 <li>No. It makes it repeatable. A wrong answer is then wrong every time.</li>
 <li>The model has to read all of it first, on every call: about a thousand tokens a page, so some 30,000 tokens.</li>
 <li>The parser. The model is writing its calls in a form that nobody reads. Look at the raw text.</li>
-<li>“How did it do in the exam?” Every changed sentence is a new version.</li>
+<li>“How did it do in the exam?” The tests of our product run with a stand-in for the model, so they would be green with any model. And: “Is the parser that belongs to it in there?” The same goes for a changed instruction. Every sentence is a new version.</li>
 </ol>
 </details>
 
@@ -556,14 +601,14 @@ not yet</pre></div></div><details><summary>One solution</summary>
 
 <h2>A pull request to review</h2>
 <blockquote>
-<p><strong>Leo · engineer</strong> would like to merge: <strong>Upgrade to the newer model</strong></p>
-<p>Newer, bigger, same makers. One line. All tests pass.</p>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Temperature 0 for orders</strong></p>
+<p>The model now always takes the most likely word. Its answers get a little boring. And when it is wrong, it is wrong in the same way every time.</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-MODEL = "Qwen/Qwen3-0.6B"</span>
-<span class="new">+MODEL = "Qwen/Qwen3.5-0.8B"</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<div class="code diff"><pre><span class="gone">-out = model.generate(**inputs, max_new_tokens=120, do_sample=True, temperature=0.7)</span>
+<span class="new">+out = model.generate(**inputs, max_new_tokens=120, do_sample=False)</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Not yet. Our tests run with a stand-in, so they say nothing about a real model; they would also pass with one that only speaks in rhymes. How did it do in the exam? (Four of twelve, against eleven for the one we have, and only one with our present parser.) A pull request that changes the model needs the exam result in its description, and the parser that belongs to the new model.</p>
+<p><strong>Approve.</strong> Boring is what we want here: “buy 10 NVDA” must not turn into another order once in a while. And a mistake that comes back in the same way every time is the better kind of mistake. It shows up in the exam, we can look at it, repair it, and see that it is gone. One that happens in one case of twenty is found by a customer. Only do not expect the answers to become <em>truer</em>. Temperature 0 makes them repeatable, nothing more.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -662,7 +707,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="temperature">温度（temperature）</span></td>
   <td>模型选词时带多少随机。设成 0，就每次都选最可能的那个。</td>
-  <td>这里的测量都用 0。就算这样，同一个模型问两遍，也有约 2% 的答案会变。</td>
+  <td>这里的测量都用 0。在繁忙的服务器上，连这样也不会完全重复：它把很多客户的请求放在一起算，舍入会差一点点，同样的问题问两遍，约 2% 的答案会变。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="open-weight">开放权重模型</span></td>
@@ -687,7 +732,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：按样子找文字、两个列表并排走。</p>
+<p>今天新出现的：按样子找文字、只取其中一段、两个列表并排走、没有就先建一个、用完自动收拾的一段。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -707,10 +752,28 @@ not yet</pre></div></div><details><summary>One solution</summary>
   <td><code>['ACCT-1001', 'ACCT-2002']</code></td>
 </tr>
 <tr>
+  <td><strong>只取其中一段</strong></td>
+  <td>规则里的圆括号圈出你要的那一段：<code>&lt;b&gt;(.*?)&lt;/b&gt;</code> 只给你两个标记中间的内容。<code>.*?</code> 的意思是“什么都行，但越短越好”。<code>re.search(...)</code> 后面的 <code>[0]</code> 就是它找到的那段文字。加上 <code>flags=re.S</code>，点号连换行也算。</td>
+  <td><code>import re<br>re.findall(r&quot;&lt;b&gt;(.*?)&lt;/b&gt;&quot;, &quot;&lt;b&gt;buy&lt;/b&gt; or &lt;b&gt;sell&lt;/b&gt;&quot;)</code></td>
+  <td><code>['buy', 'sell']</code></td>
+</tr>
+<tr>
   <td><strong>两个列表并排走</strong></td>
   <td><code>zip(a, b)</code>：两个列表一起往前走，每次各拿一个，配成一对。</td>
   <td><code>list(zip([&quot;old&quot;, &quot;new&quot;], [351, 350]))</code></td>
   <td><code>[('old', 351), ('new', 350)]</code></td>
+</tr>
+<tr>
+  <td><strong>没有就先建一个</strong></td>
+  <td><code>d.setdefault(键, [])</code> 给你这个键的内容；要是还没有，就先建一个，这里建的是空列表。</td>
+  <td><code>d = {}<br>d.setdefault(&quot;buy&quot;, []).append(10)<br>print(d)</code></td>
+  <td><code>{'buy': [10]}</code></td>
+</tr>
+<tr>
+  <td><strong>用完自动收拾的一段</strong></td>
+  <td><code>with X:</code> 在下面几行开始之前做好准备，跑完以后自动收尾，中途出错也一样：文件会关上，锁会打开，设置会恢复原样。</td>
+  <td><code>import tempfile<br>with tempfile.TemporaryFile(&quot;w&quot;) as file:<br>    inside = file.closed<br>print(inside, file.closed)</code></td>
+  <td><code>False True</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -719,7 +782,7 @@ not yet</pre></div></div><details><summary>One solution</summary>
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>你平时都是隔着聊天窗口用语言模型。窗口后面，其实就是一个装满数字的文件，和一个拿这些数字做计算的程序。今天把盖子打开看看。</p>
-<p>这个模型叫 <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a>，2025 年 4 月发布，大约有 6 亿个<span class="word" role="button" tabindex="0" data-w="parameter">数字</span>，谁都可以免费下载使用（<span class="word" role="button" tabindex="0" data-w="open-weight">开源权重</span>）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的那些模型，还要再大一千倍。</p>
+<p>这个模型叫 <a href="https://huggingface.co/Qwen/Qwen3-0.6B">Qwen3-0.6B</a>，2025 年 4 月发布，大约有 6 亿个<span class="word" role="button" tabindex="0" data-w="parameter">数字</span>，谁都可以免费下载使用（<span class="word" role="button" tabindex="0" data-w="open-weight">开放权重</span>）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的开放模型大约有一万亿个，是今天这个的一千多倍。</p>
 <p>想自己跑今天的格子，启动 Jupyter 时把模型要的包也带上：</p>
 <pre>uv run --group days --group model jupyter lab
 </pre><p>第一格会下载 1.5 GB，只下载一次。</p>
@@ -777,7 +840,34 @@ In 2031 the price of gold will be
     11.1% ████ ' '
      4.7% ██ ' expected'
      4.6% ██ ' higher'
-     3.6% █ ' at'</pre></div></div><p>看最后那个。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。<strong>它心里没有“我不知道”这个信号。</strong> 那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（<a href="../08_did_it_make_that_up/index.html">第 8 天</a>）。</p>
+     3.6% █ ' at'</pre></div></div><p>干活的是这四行：</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th>这一行</th>
+  <th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>tokenizer(text, return_tensors=&quot;pt&quot;)</code></td>
+  <td>文字变成编号，装成 PyTorch 要的样子（<code>torch</code>，所有计算都由这个库来做）</td>
+</tr>
+<tr>
+  <td><code>model(**inputs).logits[0, -1]</code></td>
+  <td>把模型跑一遍。文字的每一小段后面，它都给表里的每个 token 打一个分；<code>[0, -1]</code> 取的是我们唯一这段文字的最后一个位置</td>
+</tr>
+<tr>
+  <td><code>scores.softmax(dim=-1)</code></td>
+  <td>把分数变成可能性。今天最后，你会自己把这一步写出来</td>
+</tr>
+<tr>
+  <td><code>chances.topk(n)</code></td>
+  <td>最大的 n 个，以及它们在表里的位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。<strong>它心里没有“我不知道”这个信号。</strong> 那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（<a href="../08_did_it_make_that_up/index.html">第 8 天</a>）。</p>
 <h2>第 3 步 · 写作就是一遍又一遍地猜</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">steps</span><span class="p">):</span>
@@ -785,7 +875,7 @@ In 2031 the price of gold will be
         <span class="n">text</span> <span class="o">+=</span> <span class="n">token</span>
     <span class="k">return</span> <span class="n">text</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">write</span><span class="p">(</span><span class="s2">"A stock is"</span><span class="p">))</span></pre></div><div class=out><pre>A stock is expected to pay a dividend of $1.50 and</pre></div></div><p>每次都选最可能的，这叫 <span class="word" role="button" tabindex="0" data-w="temperature">温度</span> 0：同样的输入，每次都是同样的回答。温度调高，模型就开始掷骰子，不太可能的词也有机会：</p>
+<span class="nb">print</span><span class="p">(</span><span class="n">write</span><span class="p">(</span><span class="s2">"A stock is"</span><span class="p">))</span></pre></div><div class=out><pre>A stock is expected to pay a dividend of $1.50 and</pre></div></div><p>每次都选最可能的，这叫 <span class="word" role="button" tabindex="0" data-w="temperature">温度</span> 0：在你自己的电脑上，同样的输入每次都是同样的回答。温度调高，模型就开始掷骰子，不太可能的词也有机会：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">temperature</span><span class="p">,</span> <span class="n">tokens</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
     <span class="n">inputs</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">temperature</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -822,7 +912,7 @@ In 2031 the price of gold will be
         <span class="n">tools</span><span class="o">=</span><span class="n">TOOL_LIST</span><span class="p">,</span>
         <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>                                     <span class="c1"># 我们想看文字本身</span>
         <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>                         <span class="c1"># 结尾写上“现在该助手说话了”</span>
-        <span class="n">enable_thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="n">enable_thinking</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>                              <span class="c1"># 回答之前，不要先写一大段思考</span>
     <span class="p">)</span>
 
 <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">SYSTEM</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"What is NVDA trading at?"</span><span class="p">}]</span>
@@ -1072,7 +1162,7 @@ MSFT
 <li>温度 0，跑两次文字一模一样。这说明答案更可能是对的吗？</li>
 <li>客户往聊天里贴了 30 页内容。第一个字出来之前，要付出什么？</li>
 <li>升级以后，模型再也不调用工具了，客户在聊天里看见 <code>&lt;tool_call&gt;</code>。先查什么？</li>
-<li>同事把说明“稍微”改好了一点。你要问什么？</li>
+<li>“更新、更大、同一家公司。我只改了一行，测试全绿。”批准之前，你要问什么？</li>
 </ol>
 <details><summary>答案</summary>
 
@@ -1080,7 +1170,7 @@ MSFT
 <li>不说明。只说明它可以重复。错的话，就是次次都错。</li>
 <li>模型得先把它们全读一遍，而且每次调用都要读：一页大约一千个 token，也就是三万左右。</li>
 <li>查解析器。模型按另一种写法写了调用，没人认得。去看原始文字。</li>
-<li>“考试成绩怎么样？”每改一句话，都是一个新版本。</li>
+<li>“考试考了多少？”产品的测试用的是替身，换成什么模型都会是绿的。还要问：“它配套的解析器带上了吗？”改说明也一样，每改一句话，都是一个新版本。</li>
 </ol>
 </details>
 
@@ -1117,14 +1207,14 @@ MSFT
 
 <h2>同事的一个 PR，请你审</h2>
 <blockquote>
-<p><strong>Leo · 工程师</strong> 想合并：<strong>升级到新模型</strong></p>
-<p>更新、更大、同一家公司。只改一行，测试全过。</p>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>下单用温度 0</strong></p>
+<p>模型以后每次都选最可能的那个词。话会说得有点闷。而且它一旦错，每次都错得一模一样。</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-MODEL = "Qwen/Qwen3-0.6B"</span>
-<span class="new">+MODEL = "Qwen/Qwen3.5-0.8B"</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<div class="code diff"><pre><span class="gone">-out = model.generate(**inputs, max_new_tokens=120, do_sample=True, temperature=0.7)</span>
+<span class="new">+out = model.generate(**inputs, max_new_tokens=120, do_sample=False)</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>先别合。我们的测试用的是替身，关于真模型什么也没说：换一个只会作诗的模型，它们照样全过。考试考了多少？（十二道对四道，现在用的这个对十一道；配我们现在的解析器只对一道。）换模型的 PR，说明里要写上考试成绩，还要带上新模型配套的解析器。</p>
+<p><strong>批准。</strong> 这里要的就是闷：“买 10 股 NVDA”不能隔三差五变成另一张单。每次都错得一样，也是比较好的那种错：考试里看得见，能拿来研究、修好，再确认它没了。二十次才出一次的错，往往是客户先碰上。只是别指望回答会因此更<strong>对</strong>：温度 0 只让它可以重复，别的什么都不保证。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -1174,7 +1264,7 @@ const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"llm": {"en": ["language model (LLM)", "A program that reads text and writes the text that should follow. It has no account access and no memory of its own.", "This project uses Qwen3.5-4B, small enough for one ordinary GPU."], "zh": ["语言模型（LLM）", "读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。", "这个项目用的是 Qwen3.5-4B，一块普通显卡就能跑。"]}, "open-weight": {"en": ["open-weight model", "A model whose files anyone may download and run, instead of only calling it over the internet.", "Qwen3.5-4B, Gemma 4 and Muse Glimmer 1.5 are used here."], "zh": ["开放权重模型", "文件可以下载、自己就能跑的模型，不是只能隔着网络去调用。", "这里用了 Qwen3.5-4B、Gemma 4 和 Muse Glimmer 1.5。"]}, "parameter": {"en": ["parameter", "One of the numbers a model consists of. “4B” means about four billion.", "4.67 billion numbers of 2 bytes each: 8.7 GiB before anything happens."], "zh": ["参数", "模型就是由一大堆数字组成的，每个数字叫一个参数。“4B”就是约四十亿个。", "46.7 亿个数，每个 2 字节：什么都不干就要 8.7 GiB。"]}, "parser-tool-call": {"en": ["tool-call parser", "The part of the model server that turns the model's text into a proper tool call. Each model family writes its own format.", "With the wrong one, customers see `<tool_call>…` as text and nothing is drafted (day 19)."], "zh": ["工具调用解析器", "模型服务器里的一个部件，把模型写的文字转成正式的工具调用。每一家的模型写法都不一样。", "配错了，客户就会看到一段 `<tool_call>…` 的文字，单子一张也起草不出来（第 19 天）。"]}, "prompt": {"en": ["prompt", "All the text the model is given for one reply: the rules, the conversation so far and the tool results.", "One research question sends about 29,000 tokens of prompt, spread over six or so replies."], "zh": ["提示词（prompt）", "模型写一次回复之前看到的全部文字：规则、到目前为止的对话、工具返回的结果。", "一道研究题前后六次左右的回复，一共要送进去约 29,000 个 token。"]}, "system-prompt": {"en": ["system prompt", "The first part of the prompt, written by the developers: who the assistant is and what it may do.", "“You cannot place orders. A draft is sent only after the user confirms it.”"], "zh": ["系统提示词", "提示词最前面的一段，由开发者写：你是谁、能做什么、不能做什么。", "“You cannot place orders. A draft is sent only after the user confirms it.”"]}, "temperature": {"en": ["temperature", "How much chance goes into the model's choice of words. At 0 it always takes the most likely one.", "All measurements here use 0. Even so, about 2% of answers change when the same model is asked twice."], "zh": ["温度（temperature）", "模型选词时带多少随机。设成 0，就每次都选最可能的那个。", "这里的测量都用 0。就算这样，同一个模型问两遍，也有约 2% 的答案会变。"]}, "token": {"en": ["token", "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.", "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000."], "zh": ["token", "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。", "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。"]}, "vllm": {"en": ["vLLM", "An open-source server program that runs a language model and answers requests from many users at once.", "Except on day 3, every stored answer of a model came from a vLLM server."], "zh": ["vLLM", "一个开源的服务程序：把语言模型跑起来，同时应付很多用户的请求。", "除了第 3 天，教程里存下来的模型回答都来自 vLLM 服务器。"]}};
+<script>const WORDS={"llm": {"en": ["language model (LLM)", "A program that reads text and writes the text that should follow. It has no account access and no memory of its own.", "This project uses Qwen3.5-4B, small enough for one ordinary GPU."], "zh": ["语言模型（LLM）", "读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。", "这个项目用的是 Qwen3.5-4B，一块普通显卡就能跑。"]}, "open-weight": {"en": ["open-weight model", "A model whose files anyone may download and run, instead of only calling it over the internet.", "Qwen3.5-4B, Gemma 4 and Muse Glimmer 1.5 are used here."], "zh": ["开放权重模型", "文件可以下载、自己就能跑的模型，不是只能隔着网络去调用。", "这里用了 Qwen3.5-4B、Gemma 4 和 Muse Glimmer 1.5。"]}, "parameter": {"en": ["parameter", "One of the numbers a model consists of. “4B” means about four billion.", "4.67 billion numbers of 2 bytes each: 8.7 GiB before anything happens."], "zh": ["参数", "模型就是由一大堆数字组成的，每个数字叫一个参数。“4B”就是约四十亿个。", "46.7 亿个数，每个 2 字节：什么都不干就要 8.7 GiB。"]}, "parser-tool-call": {"en": ["tool-call parser", "The part of the model server that turns the model's text into a proper tool call. Each model family writes its own format.", "With the wrong one, customers see `<tool_call>…` as text and nothing is drafted (day 19)."], "zh": ["工具调用解析器", "模型服务器里的一个部件，把模型写的文字转成正式的工具调用。每一家的模型写法都不一样。", "配错了，客户就会看到一段 `<tool_call>…` 的文字，单子一张也起草不出来（第 19 天）。"]}, "prompt": {"en": ["prompt", "All the text the model is given for one reply: the rules, the conversation so far and the tool results.", "One research question sends about 29,000 tokens of prompt, spread over six or so replies."], "zh": ["提示词（prompt）", "模型写一次回复之前看到的全部文字：规则、到目前为止的对话、工具返回的结果。", "一道研究题前后六次左右的回复，一共要送进去约 29,000 个 token。"]}, "system-prompt": {"en": ["system prompt", "The first part of the prompt, written by the developers: who the assistant is and what it may do.", "“You cannot place orders. A draft is sent only after the user confirms it.”"], "zh": ["系统提示词", "提示词最前面的一段，由开发者写：你是谁、能做什么、不能做什么。", "“You cannot place orders. A draft is sent only after the user confirms it.”"]}, "temperature": {"en": ["temperature", "How much chance goes into the model's choice of words. At 0 it always takes the most likely one.", "All measurements here use 0. On a busy server even that does not repeat exactly: it calculates for many customers together, the rounding differs a little, and about 2% of the answers change when you ask twice."], "zh": ["温度（temperature）", "模型选词时带多少随机。设成 0，就每次都选最可能的那个。", "这里的测量都用 0。在繁忙的服务器上，连这样也不会完全重复：它把很多客户的请求放在一起算，舍入会差一点点，同样的问题问两遍，约 2% 的答案会变。"]}, "token": {"en": ["token", "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.", "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000."], "zh": ["token", "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。", "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。"]}, "vllm": {"en": ["vLLM", "An open-source server program that runs a language model and answers requests from many users at once.", "Except on day 3, every stored answer of a model came from a vLLM server."], "zh": ["vLLM", "一个开源的服务程序：把语言模型跑起来，同时应付很多用户的请求。", "除了第 3 天，教程里存下来的模型回答都来自 vLLM 服务器。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

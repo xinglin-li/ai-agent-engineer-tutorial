@@ -31,18 +31,22 @@ DAY = Day(
 
 Two models answered 100 hard research questions. Reading 200 long answers takes days, so a third model did the grading: an {{llm-judge}}. It says that the small model got 33% right and the large one 87%.
 
+(The small one is the trained model from {{#read_the_failures_first}}. There it had 117 of 177 right, but 93 of those 117 were questions that only ask for one reported figure. The 100 here are all of the hard kind.)
+
 You are asked to put these numbers into a report. But the judge is a model too. Has anyone ever checked **the judge**?
 
 There is only one way: a person reads some of the answers. That is slow work, so it matters which ones you read and what you do with the result.
 
 ## Step 1 · What is worth reading?
 
-Suppose you have time for 100 of 612 runs. Read at random, or pick the suspicious ones? Here the outcome of all 612 is known, so both ways can be compared. A program can see some warning signs without understanding anything:
+First a different question: how do you find mistakes quickly? Here are 612 runs of the small model from before its training, and you have time to read 100. Read at random, or pick the suspicious ones? The outcome of all 612 is known, so both ways can be compared. A program can see some warning signs without understanding anything:
 """,
             """
 ## 场景
 
 两个模型答了 100 道难的研究题。200 条长长的回答，读完要好几天，所以让第三个模型来判：一个{{llm-judge|模型评委}}。它说，小模型对了 33%，大模型对了 87%。
+
+（这个小模型就是{{#read_the_failures_first}}训练过的那个。那时它 177 道对了 117 道，可这 117 道里有 93 道只是问一个现成的数；这里的 100 道全是难的那种。）
 
 现在要你把这两个数写进报告。可评委自己也是个模型。有谁检查过**评委**吗？
 
@@ -50,7 +54,7 @@ Suppose you have time for 100 of 612 runs. Read at random, or pick the suspiciou
 
 ## 第 1 步 · 哪些值得读？
 
-假设 612 次运行里，你只有时间读 100 次。随机读，还是挑可疑的读？这 612 次的对错都已经知道，所以两种办法可以比。有些警报，程序不用看懂内容就能发现：
+先说另一件事：怎么尽快找到错误？这里有小模型训练之前的 612 次运行，你只有时间读 100 次。随机读，还是挑可疑的读？这 612 次的对错都已经知道，所以两种办法可以比。有些警报，程序不用看懂内容就能发现：
 """,
         ),
         code("""
@@ -93,16 +97,16 @@ But look at the last line. Among the quiet runs, which look perfectly normal, mo
 
 ## Step 2 · Label fifty answers
 
-Open **[label.html](label.html)** in your browser (double-click the file in today's folder). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.
+Open **[label.html](label.html)** in your browser (double-click the file `days/12_be_the_judge/label.html`). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.
 
 - Keys: **1** right, **2** wrong, **3** cannot tell. Your progress is saved in the browser.
 - One rule: *right* means that the final value **and** the conclusion are right. Rounding does not matter.
 - Write a few words when you choose “wrong”. You will need them.
-- At the end press “save labels.json” and put the file into this folder. (The notebook also looks in your Downloads.)
+- At the end press “save labels.json” and put the file into the same folder. (The notebook also looks in your Downloads.)
 
 Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.
 
-The fifty were not drawn at random. They are a {{stratified}}: about the same number from each of four groups, so that no group is missed.
+Step 1 was about finding mistakes. This time we want to check the judge, so the fifty were drawn in another way. They are a {{stratified}}: about the same number from each of four groups, so that no group is missed.
 """,
             """
 警报很管用：带着警报的，几乎都是错的。想收集失败的例子，就读它们。
@@ -111,16 +115,16 @@ The fifty were not drawn at random. They are a {{stratified}}: about the same nu
 
 ## 第 2 步 · 标 50 条
 
-用浏览器打开 **[label.html](label.html)**（在今天的文件夹里双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。
+用浏览器打开 **[label.html](label.html)**（文件在 `days/12_be_the_judge/label.html`，双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。
 
 - 按键：**1** 对，**2** 错，**3** 说不准。进度存在浏览器里。
 - 规则只有一条：最后的数值**和**结论都对，才算对。四舍五入的差别不管。
 - 判“错”的时候写几个字，后面要用。
-- 标完点“保存 labels.json”，把文件放进这个文件夹。（notebook 也会去“下载”文件夹里找。）
+- 标完点“保存 labels.json”，把文件也放进同一个文件夹。（notebook 也会去“下载”文件夹里找。）
 
 50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。
 
-这 50 条不是随机抽的，是{{stratified|分层抽样}}：四堆里各抽差不多的数量，免得哪一堆漏掉。
+第 1 步是为了找错。这一次是要查评委，所以这 50 条用的是另一种抽法，叫{{stratified|分层抽样}}：四堆里各抽差不多的数量，免得哪一堆漏掉。
 """,
         ),
         code("""
@@ -229,7 +233,7 @@ table(["«model|模型»", "«the judge said|评委判»", f"{me}: «right|对»
 """),
         md(
             """
-Look at the answers which the judge failed. Some of them are right. So the judge is too strict, and not equally strict with both models.
+Look at the answers which the judge failed. According to the labels, some of them are right. If that is so, the judge is too strict, and not equally strict with both models. (Whether it is so, you find out in step 5.)
 
 ## Step 4 · Correct the numbers
 
@@ -244,7 +248,7 @@ $$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.
 Two answers changed the result by 15 points, because they stand for a group of 64. That is also why the range is so wide.
 """,
             """
-看评委判错的那几堆，里面有些其实是对的。所以评委偏严，而且对两个模型严得不一样。
+看评委判错的那几堆。照标签来看，里面有些其实是对的。真是这样的话，评委就偏严，而且对两个模型严得不一样。（是不是真的这样，第 5 步见分晓。）
 
 ## 第 4 步 · 把数字改正过来
 
@@ -281,6 +285,8 @@ for model in ("small model", "large model"):
 """),
         md(
             """
+The two lines with `variance` and `error` say how far the number may be off. When a share p is measured on n labels, `p * (1 - p) / n` is the square of the usual miss. Take the root, multiply it by 1.96, and in 95 of 100 cases the miss is smaller than that. You need not remember the formula, only what stands in it: the number of answers that *you* have read.
+
 This idea has a name, *prediction-powered inference*: a cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one.
 
 **What goes into the report is the corrected number with its range.** The range depends on how many answers *you* read. The judge may grade ten thousand more; it will not get narrower.
@@ -290,6 +296,8 @@ This idea has a name, *prediction-powered inference*: a cheap grader for everyth
 They are the most valuable part of the whole exercise.
 """,
             """
+带 `variance` 和 `error` 的那两行，算的是这个数可能偏多远。用 n 条标签去量一个比例 p，通常会偏一点，偏的平方大约是 `p * (1 - p) / n`；开方，再乘 1.96，100 次里有 95 次偏不出这个范围。公式不用背，记住里面有什么就行：**你**读过的条数。
+
 这个想法有个名字，叫 prediction-powered inference：便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份。
 
 **写进报告的，是改正以后的数，带上区间。** 区间多宽，看**你**读了多少条。评委再多判一万条，它也不会变窄。
@@ -373,12 +381,14 @@ Twice the work makes the range narrower by about 30%. For half the width you nee
 1. Why were the 50 answers not simply drawn at random?
 2. “The judge agrees with people in 80% of cases.” What do you have to ask?
 3. The judge is too strict with the large model. Is the real difference between the two models larger or smaller than it says?
+4. “The model that answers can also be the judge. That saves us a server.” What do you say?
 
 <details><summary>Answers</summary>
 
 1. The large model has only 10 answers that the judge failed. In a random draw you might see two of them and could say nothing about that group.
 2. On which mixture of answers? If 95% are right, a judge that always says “right” reaches 95%. Ask for agreement on the passed ones and on the failed ones separately.
-3. It depends on both sides, so calculate it. If it wrongly fails more of the large model's answers, the difference is larger than it says; if it wrongly fails more of the small one's, smaller. With the stand-in labels both are lifted, the small one by 15 points and the large one by 8, so the gap shrinks from 54 points to 47.
+3. You cannot tell without calculating. Of the large model's failed answers a bigger part was right (5 of 8, against 2 of 9), but the small model has many more failed answers (64 against 10). With the stand-in labels the small one gains 15 points and the large one 8, so the gap shrinks from 54 points to 47.
+4. Nobody should mark their own homework. A model likes its own way of writing, and what it did not know while answering, it does not know while judging. A smaller judge from another family costs little. Whichever you take, first compare it with labels from people.
 
 </details>
 """,
@@ -390,12 +400,14 @@ Twice the work makes the range narrower by about 30%. For half the width you nee
 1. 这 50 条为什么不直接随机抽？
 2. “评委和人有 80% 的时候一致。”你得追问什么？
 3. 评委对大模型偏严。两个模型真正的差距，比它说的大还是小？
+4. “答题的模型自己也能当评委，省一台服务器。”你怎么说？
 
 <details><summary>答案</summary>
 
 1. 大模型被判错的只有 10 条。随机抽可能只碰到两条，这一堆就什么也说不了。
 2. 在什么样的样本上？要是 95% 的回答本来就对，一个永远说“对”的评委也有 95%。要分开问：它判对的里面有几成一致，它判错的里面有几成一致。
-3. 要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。用这里的替身标签来算，两边都往上提：小模型提了 15 个点，大模型提了 8 个点，差距从 54 个点缩到 47 个点。
+3. 不算不知道。大模型被判错的那些里，其实答对的占比更大（8 条里 5 条，小模型是 9 条里 2 条）；可是小模型被判错的条数多得多（64 条对 10 条）。用这里的替身标签来算，小模型提了 15 个点，大模型提了 8 个点，差距从 54 个点缩到 47 个点。
+4. 自己的作业不能自己批。模型偏爱自己的写法；答题时不知道的事，判分时照样不知道。换一个别家的小评委，花不了多少钱。不管用哪个，都得先和人标的结果对一遍。
 
 </details>
 """,
@@ -490,19 +502,21 @@ def kappa(yours, judges):
         ),
     ],
     review=Review(
-        title=("One model for both jobs", "一个模型干两份活"),
+        title=("Judge 400 answers a day, not all of them", "评委每天只评 400 条"),
         says=(
-            "The model that answers can also be the judge. That saves us a server.",
-            "答题的模型自己也能当评委，省一台服务器。",
+            "The judge costs nearly as much as the agent. Of about 5,000 answers a day it now reads 400, drawn at random.",
+            "评委花的钱快赶上 agent 了。每天大约 5,000 条回答，以后随机抽 400 条给它评。",
         ),
         diff="""
--judge = connect("a model from another family")
-+judge = connect(AGENT_MODEL)
+-for answer in answers_of_today:
++for answer in random.sample(answers_of_today, 400):
+     grade(answer)
 """,
         answer=(
-            "Nobody should mark their own homework. A model likes its own way of writing, and it has the same blind spots twice: what it did not know while answering, it does not know while judging. If the server costs too much, let us judge fewer answers, or take a smaller judge from another family. Whichever it is, it first has to be compared with labels from people, as we did today.",
-            "自己的作业不能自己批。模型偏爱自己的写法，而且盲区会重复两次：答题时不知道的，判分时照样不知道。嫌服务器贵，可以少判一些，或者换一个别家的小评委。不管用哪个，都得先像今天这样，和人标的结果对一遍。",
+            "To know a share, it matters how many answers are read, and hardly how many there are. With 400 drawn *at random*, chance moves the result by about 5 points at most, up or down. Over a week that makes 2,800, and less than 2 points: enough to see whether we are getting better or worse. Two remarks. The word that counts is *random*; the first 400 of a day would only be the early birds. And the checks that are plain code cost nothing, so they go on reading every answer, because a rare disaster is seldom in a sample.",
+            "想知道一个比例，要紧的是读了多少条，一共有多少条几乎没关系。**随机**抽 400 条，运气最多让结果上下差 5 个点左右；一个星期攒到 2,800 条，就不到 2 个点了，够看出我们是在变好还是变差。两点提醒：要紧的是“随机”，要是只取每天最早的 400 条，评到的就全是早起的客户；另外，纯代码做的检查不花钱，还是每一条都要过，因为罕见的大祸多半抽不到。",
         ),
+        approve=True,
     ),
     source=(
         "Questions and reference answers: NVIDIA Nemotron-RL-Agentic-Finance (OpenMDW 1.1), 100 held-out tasks. Answers of the fine-tuned Qwen3.5-4B and of Muse Glimmer 1.5 30B, graded by Gemma 4 31B on 2026-12-22. The 612 runs of step 1 are those of the untrained small model.",

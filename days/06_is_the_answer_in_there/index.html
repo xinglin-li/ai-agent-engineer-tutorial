@@ -120,31 +120,6 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tr>
 </tbody>
 </table></div>
-<h2>Python you will meet</h2>
-<p>New today: does one fit? do all?.</p>
-<details><summary>Open this when you get stuck: what each one does, with an example</summary>
-
-<div class="scroll"><table>
-<thead>
-<tr>
-  <th></th>
-  <th>What it does</th>
-  <th>Example</th>
-  <th>Gives</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td><strong>does one fit? do all?</strong></td>
-  <td><code>any(...)</code> is True when at least one is true, <code>all(...)</code> when every one is.</td>
-  <td><code>any(n &gt; 2 for n in [1, 2, 3]), all(n &gt; 2 for n in [1, 2, 3])</code></td>
-  <td><code>(True, False)</code></td>
-</tr>
-</tbody>
-</table></div>
-</details>
-
-<p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2>The situation</h2>
 <p>Customers do not only trade. They also ask: “How much did 3M spend on new equipment in 2018?” The answer stands in a <span class="word" role="button" tabindex="0" data-w="filing">filing</span>, an annual report of
 160 pages. A model cannot read all reports for every question, so the usual design is <span class="word" role="button" tabindex="0" data-w="rag">search first, then answer</span>.</p>
@@ -191,7 +166,7 @@ Net product sales $ 79,268 $ 94,665 $ 118,573</pre></div></div><p>Every characte
 stand on the next line. The label and the numbers have come apart by one line.</p>
 <p>A model that reads this can easily connect a label with the wrong row. The answer it writes will look perfectly normal.</p>
 <h2>Step 2 · Two ways to measure, and one of them is blind</h2>
-<p>The obvious test: how many of the page's words and numbers are still there? Let us do that for the 168 pages that hold the answers to <span class="word" role="button" tabindex="0" data-w="financebench">FinanceBench</span>'s questions.</p>
+<p>The obvious test: how many of the page's words and numbers are still there? To count that, somebody has to know what stands on the page. <span class="word" role="button" tabindex="0" data-w="financebench">FinanceBench</span> helps: with each answer it also holds the text of the page where the answer stands, 168 pages in all. Code compares each parser's text with that.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pypdf"</span><span class="p">,</span> <span class="s2">"pdfplumber"</span><span class="p">,</span> <span class="s2">"Docling"</span><span class="p">,</span> <span class="s2">"granite-docling 2B"</span><span class="p">,</span> <span class="s2">"PaddleOCR-VL 0.9B"</span><span class="p">]</span>
 <span class="c1"># 168 pages; for each program five numbers. Their names are printed first</span>
 <span class="n">pages</span> <span class="o">=</span> <span class="n">parsers</span><span class="p">[</span><span class="s2">"scores"</span><span class="p">]</span>
@@ -203,7 +178,7 @@ stand on the next line. The label and the numbers have come apart by one line.</
     <span class="n">kept</span> <span class="o">=</span> <span class="p">[</span><span class="n">page_scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">page_scores</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">]</span>  <span class="c1"># number 4 is "words kept"; counting starts at 0</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"parser"</span><span class="p">,</span> <span class="s2">"words still there"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>['rows', 'rows kept', 'values', 'values kept', 'words kept']
-pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>parser</th><th>words still there</th></tr></thead><tbody><tr><td>pypdf</td><td>99.7%</td></tr><tr><td>pdfplumber</td><td>99.7%</td></tr><tr><td>Docling</td><td>99.0%</td></tr><tr><td>granite-docling 2B</td><td>98.9%</td></tr><tr><td>PaddleOCR-VL 0.9B</td><td>98.3%</td></tr></tbody></table></div></div><p>By this measure the first two are almost perfect, and the three modern programs, which look at the page as a picture, are slightly worse. Now a second measure: is a label <strong>still on the same line</strong> as its numbers?</p>
+pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>parser</th><th>words still there</th></tr></thead><tbody><tr><td>pypdf</td><td>99.7%</td></tr><tr><td>pdfplumber</td><td>99.7%</td></tr><tr><td>Docling</td><td>99.0%</td></tr><tr><td>granite-docling 2B</td><td>98.9%</td></tr><tr><td>PaddleOCR-VL 0.9B</td><td>98.3%</td></tr></tbody></table></div></div><p>By this measure the first two are almost perfect, and the three modern programs, which look at the page as a picture, are slightly worse. Now a second measure: is a label <strong>still on the same line</strong> as its numbers? For each row of the tables, code looks for one line in the parser's text that holds the label and all of its numbers, in the right order.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
     <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">page_scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">page_scores</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">)</span>
@@ -211,7 +186,7 @@ pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>parser</th><th>words sti
     <span class="n">seconds</span> <span class="o">=</span> <span class="n">parsers</span><span class="p">[</span><span class="s2">"seconds per page"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">whole</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seconds</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 
-<span class="n">table</span><span class="p">([</span><span class="s2">"parser"</span><span class="p">,</span> <span class="s2">"table rows still whole"</span><span class="p">,</span> <span class="s2">"seconds per page"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>parser</th><th>table rows still whole</th><th>seconds per page</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>pypdf</td><td>63.7%</td><td>0.06</td></tr><tr><td></td><td>pdfplumber</td><td>96.1%</td><td>0.23</td></tr><tr><td><span class="dot good"></span></td><td>Docling</td><td>98.9%</td><td>1.41</td></tr><tr><td></td><td>granite-docling 2B</td><td>97.3%</td><td>1.89</td></tr><tr><td></td><td>PaddleOCR-VL 0.9B</td><td>96.4%</td><td>33.24</td></tr></tbody></table></div></div><p>The program that scored 99.7% on the first test keeps only 64% of the table rows. <strong>A measure can be correct and still blind to the thing you care about.</strong></p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"parser"</span><span class="p">,</span> <span class="s2">"table rows still whole"</span><span class="p">,</span> <span class="s2">"seconds per page"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>parser</th><th>table rows still whole</th><th>seconds per page</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>pypdf</td><td>63.7%</td><td>0.06</td></tr><tr><td></td><td>pdfplumber</td><td>96.1%</td><td>0.23</td></tr><tr><td><span class="dot good"></span></td><td>Docling</td><td>98.9%</td><td>1.41</td></tr><tr><td></td><td>granite-docling 2B</td><td>97.3%</td><td>1.89</td></tr><tr><td></td><td>PaddleOCR-VL 0.9B</td><td>96.4%</td><td>33.24</td></tr></tbody></table></div></div><p><code>pypdf</code> scored 99.7% on the first test, and it keeps only 64% of the table rows. <strong>A measure can be correct and still blind to the thing you care about.</strong></p>
 <p>Which one would you pick? <code>pdfplumber</code> keeps 96% for a quarter of a second per page, without a graphics card. Docling keeps 99% and needs six times as long. For reports that were made on a computer and never scanned,
 the cheap one is a good start. For scanned pages, where there is no text inside the file at all, only the programs that look at the picture work.</p>
 <h2>Step 3 · Now cut</h2>
@@ -364,6 +339,7 @@ overlap   0: 275 chunks, 327 / 358 sentences are whole somewhere</pre></div></di
 <li>Someone tells you: “Our search finds the right document 95% of the time, but the answers are poor.” What do you look at first?</li>
 <li>Cutting by page kept 100% of the answers. Name a kind of document where it would be a bad idea.</li>
 <li>One of the five programs read <code>1,244.5</code> as <code>1,246.5</code> on one page. Why is that worse than a row that falls apart?</li>
+<li>“Let us cut into pieces of 500 characters instead of 1,500. Small chunks are easier to find.” What do you ask?</li>
 </ol>
 <details><summary>Answers</summary>
 
@@ -373,6 +349,7 @@ overlap   0: 275 chunks, 327 / 358 sentences are whole somewhere</pre></div></di
 <li>A contract or a manual where one topic runs over several pages, or a web page without any pages at all.</li>
 <li>A row that fell apart looks odd, and you can notice it. A wrong digit looks exactly like a right one, and every later step trusts it. The only defence is to compare
 with a second source, for example with the figures the company files as data (<span class="word" role="button" tabindex="0" data-w="xbrl">XBRL</span>).</li>
+<li>How many answers are then still in one piece? The four numbers for AMD's quick ratio are spread over two chunks with 1,500 characters, and with 500 as well. And this one report becomes 1,374 chunks instead of 317. Easy to find is worth nothing when half of the answer is missing.</li>
 </ol>
 </details>
 
@@ -397,14 +374,14 @@ and in the text of pypdf: []</pre></div></div><details><summary>One solution</su
 
 <h2>A pull request to review</h2>
 <blockquote>
-<p><strong>Leo · engineer</strong> would like to merge: <strong>Smaller chunks</strong></p>
-<p>500 characters instead of 1,500. Small chunks are easier to find, everybody says so.</p>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>A parser that is six times slower</strong></p>
+<p>I know: 1.41 seconds for a page instead of 0.23. But 98.9% of the table rows stay whole. So far it was 96.1%.</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-chunks = chunk_fixed(report, size=1500, overlap=200)</span>
-<span class="new">+chunks = chunk_fixed(report, size=500, overlap=200)</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<div class="code diff"><pre><span class="gone">-pages = [read_with_pdfplumber(path) for path in reports]</span>
+<span class="new">+pages = [read_with_docling(path) for path in reports]     # needs a graphics card</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Easier to find, perhaps. But what is in them when they are found? The question about AMD's quick ratio needs four numbers from one table. With 1,500 characters they are spread over two chunks, with 500 they still are, and we would have 1,374 chunks for this report instead of 317. Cut by page, all four stand together. Please add “answer in one piece” for all 150 questions to the description, before and after.</p>
+<p><strong>Approve.</strong> It looks like a step back, but a report is read <em>once</em> and asked about for years. All 12,013 pages take almost five hours instead of 46 minutes: one night on a rented graphics card, and no customer waits for it. In return, almost three of four broken rows are whole again, and every broken row was a wrong number waiting for somebody. One request before you merge: put ten pages side by side. Docling keeps slightly fewer words (99.0% instead of 99.7%), and I would like to know which ones are missing.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -520,31 +497,6 @@ cutting by page fixed both, with no change to the search.</p>
 </tr>
 </tbody>
 </table></div>
-<h2>会用到的 Python 写法</h2>
-<p>今天新出现的：有没有一个？是不是全部？。</p>
-<details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
-
-<div class="scroll"><table>
-<thead>
-<tr>
-  <th></th>
-  <th>做什么</th>
-  <th>例子</th>
-  <th>得到</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td><strong>有没有一个？是不是全部？</strong></td>
-  <td><code>any(...)</code>：至少有一个成立就是 True。<code>all(...)</code>：每一个都成立才是 True。</td>
-  <td><code>any(n &gt; 2 for n in [1, 2, 3]), all(n &gt; 2 for n in [1, 2, 3])</code></td>
-  <td><code>(True, False)</code></td>
-</tr>
-</tbody>
-</table></div>
-</details>
-
-<p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2>场景</h2>
 <p>客户不只是来下单的，也会问：“3M 2018 年买新设备花了多少钱？”答案写在一份<span class="word" role="button" tabindex="0" data-w="filing">财报</span>里，年报有 160 页。不可能每个问题都让模型把所有年报读一遍，所以常见的做法是<span class="word" role="button" tabindex="0" data-w="rag">先搜，再答</span>。</p>
 <p>多数团队一上来就去改进搜索。可是读 PDF 的时候已经丢掉的字，再好的搜索也找不回来；一张表被切成了两半，搜索也没法完整地交还给你。所以在搜索之前，要先问一句：</p>
@@ -584,10 +536,10 @@ $ 79,268  $ 94,665  $ 118,573 Net service sales
 ===== pdfplumber
 Year Ended December 31,
 2015 2016 2017
-Net product sales $ 79,268 $ 94,665 $ 118,573</pre></div></div><p>两边一个字都没少。可是看第一个版本里的 <code>Net product sales</code> 跑哪去了：它挂在年份那一行的末尾，它的三个数却在下一行。项目名和数字错开了一行。</p>
+Net product sales $ 79,268 $ 94,665 $ 118,573</pre></div></div><p>两边一个字都没少。可是在第一个版本里，<code>Net product sales</code> 挂到了年份那一行的末尾，它的三个数却在下一行：项目名和数字错开了一行。</p>
 <p>模型读到这样的文字，很容易把项目名和别的一行数字配到一起。它写出来的答案，看上去完全正常。</p>
 <h2>第 2 步 · 两种量法，有一种看不见问题</h2>
-<p>最容易想到的办法：这一页的字和数，还剩多少？<span class="word" role="button" tabindex="0" data-w="financebench">FinanceBench</span> 那些考题的答案分布在 168 页上，就拿这些页来量。</p>
+<p>最容易想到的办法：这一页的字和数，还剩多少？要数这个，先得有人知道这一页本来写了什么。正好，<span class="word" role="button" tabindex="0" data-w="financebench">FinanceBench</span> 给每个答案都附上了它所在那一页的文字，一共 168 页。拿每个解析器读出来的去和它比，这件事代码就能做。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"pypdf"</span><span class="p">,</span> <span class="s2">"pdfplumber"</span><span class="p">,</span> <span class="s2">"Docling"</span><span class="p">,</span> <span class="s2">"granite-docling 2B"</span><span class="p">,</span> <span class="s2">"PaddleOCR-VL 0.9B"</span><span class="p">]</span>
 <span class="c1"># 168 页，每页每个程序五个数；先把五个数的名字打印出来</span>
 <span class="n">pages</span> <span class="o">=</span> <span class="n">parsers</span><span class="p">[</span><span class="s2">"scores"</span><span class="p">]</span>
@@ -599,7 +551,7 @@ Net product sales $ 79,268 $ 94,665 $ 118,573</pre></div></div><p>两边一个�
     <span class="n">kept</span> <span class="o">=</span> <span class="p">[</span><span class="n">page_scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">4</span><span class="p">]</span> <span class="k">for</span> <span class="n">page_scores</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">]</span>  <span class="c1"># 第 4 个是“还在的字”，从 0 开始数</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">)</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 <span class="n">table</span><span class="p">([</span><span class="s2">"解析器"</span><span class="p">,</span> <span class="s2">"字还在"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><pre>['rows', 'rows kept', 'values', 'values kept', 'words kept']
-pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>解析器</th><th>字还在</th></tr></thead><tbody><tr><td>pypdf</td><td>99.7%</td></tr><tr><td>pdfplumber</td><td>99.7%</td></tr><tr><td>Docling</td><td>99.0%</td></tr><tr><td>granite-docling 2B</td><td>98.9%</td></tr><tr><td>PaddleOCR-VL 0.9B</td><td>98.3%</td></tr></tbody></table></div></div><p>按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：项目名和它的几个数，<strong>还在不在同一行</strong>？</p>
+pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>解析器</th><th>字还在</th></tr></thead><tbody><tr><td>pypdf</td><td>99.7%</td></tr><tr><td>pdfplumber</td><td>99.7%</td></tr><tr><td>Docling</td><td>99.0%</td></tr><tr><td>granite-docling 2B</td><td>98.9%</td></tr><tr><td>PaddleOCR-VL 0.9B</td><td>98.3%</td></tr></tbody></table></div></div><p>按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：项目名和它的几个数，<strong>还在不在同一行</strong>？代码拿着表格的每一行，到读出来的文字里去找：有没有哪一行，把项目名和它的几个数按顺序都装下了。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
     <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">page_scores</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">page_scores</span> <span class="ow">in</span> <span class="n">pages</span><span class="p">)</span>
@@ -607,7 +559,7 @@ pypdf: [39, 39, 78, 78, 1.0]</pre><table><thead><tr><th>解析器</th><th>字还
     <span class="n">seconds</span> <span class="o">=</span> <span class="n">parsers</span><span class="p">[</span><span class="s2">"seconds per page"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">name</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">whole</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">seconds</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
 
-<span class="n">table</span><span class="p">([</span><span class="s2">"解析器"</span><span class="p">,</span> <span class="s2">"表格的行还完整"</span><span class="p">,</span> <span class="s2">"每页秒数"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>解析器</th><th>表格的行还完整</th><th>每页秒数</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>pypdf</td><td>63.7%</td><td>0.06</td></tr><tr><td></td><td>pdfplumber</td><td>96.1%</td><td>0.23</td></tr><tr><td><span class="dot good"></span></td><td>Docling</td><td>98.9%</td><td>1.41</td></tr><tr><td></td><td>granite-docling 2B</td><td>97.3%</td><td>1.89</td></tr><tr><td></td><td>PaddleOCR-VL 0.9B</td><td>96.4%</td><td>33.24</td></tr></tbody></table></div></div><p>第一种量法得了 99.7% 的程序，表格的行只有 64% 还完整。<strong>一个指标可以算得很对，却完全看不见你真正在意的事。</strong></p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"解析器"</span><span class="p">,</span> <span class="s2">"表格的行还完整"</span><span class="p">,</span> <span class="s2">"每页秒数"</span><span class="p">],</span> <span class="n">rows</span><span class="p">,</span> <span class="p">[</span><span class="s2">"bad"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"good"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">])</span></pre></div><div class=out><table><thead><tr><th></th><th>解析器</th><th>表格的行还完整</th><th>每页秒数</th></tr></thead><tbody><tr><td><span class="dot bad"></span></td><td>pypdf</td><td>63.7%</td><td>0.06</td></tr><tr><td></td><td>pdfplumber</td><td>96.1%</td><td>0.23</td></tr><tr><td><span class="dot good"></span></td><td>Docling</td><td>98.9%</td><td>1.41</td></tr><tr><td></td><td>granite-docling 2B</td><td>97.3%</td><td>1.89</td></tr><tr><td></td><td>PaddleOCR-VL 0.9B</td><td>96.4%</td><td>33.24</td></tr></tbody></table></div></div><p>按第一种量法，<code>pypdf</code> 得了 99.7%；可它读出来的表格，只有 64% 的行还完整。<strong>一个指标可以算得很对，却完全看不见你真正在意的事。</strong></p>
 <p>你会选哪个？<code>pdfplumber</code> 留住 96%，每页只要四分之一秒，不用显卡。Docling 留住 99%，时间要六倍。电脑直接生成的财报，先用便宜的就很好。扫描件不一样，文件里根本没有文字，只有会“看图”的程序才读得了。</p>
 <h2>第 3 步 · 切块</h2>
 <p>年报的文字太长，不能整份交给模型，要切成<span class="word" role="button" tabindex="0" data-w="chunk">小块</span>。常见的切法是固定长度：每 1,500 个字符一块，相邻两块重叠 200 个。拿 AMD 2022 年的年报来切：</p>
@@ -758,6 +710,7 @@ return chunks</pre></div></div><div class="scroll"><table>
 <li>有人说：“我们的搜索 95% 能找到对的文件，可是答案很差。”你先看哪里？</li>
 <li>一页一块保住了 100% 的答案。举一种不适合这么切的文件。</li>
 <li>五个程序里，有一个把某页的 <code>1,244.5</code> 读成了 <code>1,246.5</code>。为什么这比“一行被拆散”更糟？</li>
+<li>“切成 500 个字符一块吧，别用 1,500 了。小块更好搜。”你要问什么？</li>
 </ol>
 <details><summary>答案</summary>
 
@@ -766,6 +719,7 @@ return chunks</pre></div></div><div class="scroll"><table>
 <li>挑十道答得差的题，看交给模型的那段文字：答案在不在里面？是不是完整的一块？不在，毛病就出在搜索之前。</li>
 <li>合同、说明书这种一个话题连着好几页的；还有网页，本来就没有“页”。</li>
 <li>拆散的行看着别扭，能发现。错了一个数字，看上去和对的一模一样，后面每一步都会信它。唯一的办法是拿第二个来源去对，比如公司自己以数据形式提交的数（<span class="word" role="button" tabindex="0" data-w="xbrl">XBRL</span>）。</li>
+<li>那还有多少答案是完整的一块？AMD 速动比率要用的四个数，1,500 个字符一块时散在两块里，500 个一块照样散在两块里；而光是这一份年报，就从 317 块变成 1,374 块。好搜，可是答案只有半截，那就白搜了。</li>
 </ol>
 </details>
 
@@ -790,14 +744,14 @@ return chunks</pre></div></div><div class="scroll"><table>
 
 <h2>同事的一个 PR，请你审</h2>
 <blockquote>
-<p><strong>Leo · 工程师</strong> 想合并：<strong>块切小一点</strong></p>
-<p>从 1,500 个字符改成 500 个。小块更好搜，大家都这么说。</p>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>换一个慢六倍的解析器</strong></p>
+<p>我知道，它读一页要 1.41 秒，原来只要 0.23 秒。可是表格的行有 98.9% 保持完整，原来是 96.1%。</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-chunks = chunk_fixed(report, size=1500, overlap=200)</span>
-<span class="new">+chunks = chunk_fixed(report, size=500, overlap=200)</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<div class="code diff"><pre><span class="gone">-pages = [read_with_pdfplumber(path) for path in reports]</span>
+<span class="new">+pages = [read_with_docling(path) for path in reports]     # 要用显卡</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>更好搜，也许吧。可搜到了，里面有什么呢？AMD 速动比率那道题，要用到同一张表里的四个数。1,500 个字符一块，它们散在两块里；500 个一块，照样散在两块里，而这份年报的块数从 317 变成了 1,374。按页切，四个数都在一起。请在说明里补上：全部 150 道题，“答案完整落在一块里”的比例，改前改后各是多少。</p>
+<p><strong>批准。</strong> 看着像倒退，可是一份财报只要读<strong>一遍</strong>，之后会被问上好几年。全部 12,013 页，从 46 分钟变成将近五个小时：租一晚上显卡就行，没有哪位客户在等它。换来的是，原来断开的行，四条里有将近三条接上了；每一条断行，都是一个等着害人的错数。合并之前请再做一件事：挑十页，新旧两份对着看看。Docling 留住的字少一点点（99.0% 对 99.7%），我想知道少的是哪些。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>

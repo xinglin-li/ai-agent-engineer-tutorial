@@ -290,14 +290,14 @@ _add(
     "温度（temperature）",
     "How much chance goes into the model's choice of words. At 0 it always takes the most likely one.",
     "模型选词时带多少随机。设成 0，就每次都选最可能的那个。",
-    "All measurements here use 0. Even so, about 2% of answers change when the same model is asked twice.",
-    "这里的测量都用 0。就算这样，同一个模型问两遍，也有约 2% 的答案会变。",
+    "All measurements here use 0. On a busy server even that does not repeat exactly: it calculates for many customers together, the rounding differs a little, and about 2% of the answers change when you ask twice.",
+    "这里的测量都用 0。在繁忙的服务器上，连这样也不会完全重复：它把很多客户的请求放在一起算，舍入会差一点点，同样的问题问两遍，约 2% 的答案会变。",
 )
 _add(
     "scripted-model",
     "models",
     "scripted model",
-    "照剧本说话的模型",
+    "替身（照剧本说话的模型）",
     "A stand-in for the real model that says a fixed list of replies. Everything around it is the real code.",
     "真模型的替身，按写好的顺序说话。除了它，其余的都是真代码。",
     "It lets {{#one_conversation}} run on a laptop in a second.",
@@ -748,8 +748,8 @@ _add(
     "配对比较",
     "Both versions answer the same questions, and the difference is taken question by question.",
     "两个版本答同一批题，一题一题地相减。",
-    "91 questions better, 3 worse, 83 unchanged ({{#read_the_failures_first}}) says more than “62% against 12%”.",
-    "“91 题变好、3 题变差、83 题没变”（{{#read_the_failures_first}}），比“62% 对 12%”说明的问题多。",
+    "26 questions better, 6 worse, 118 unchanged ({{#finding_the_right_page}}) says more than “85% against 72%”.",
+    "“26 题变好、6 题变差、118 题没变”（{{#finding_the_right_page}}），比“85% 对 72%”说明的问题多。",
 )
 _add(
     "confidence-interval",
@@ -818,8 +818,8 @@ _add(
     "赢家诅咒",
     "The best of many tries is partly lucky, so its score drops when it meets new questions.",
     "从很多次尝试里挑最好的，里面总有运气的成分，换一批题就会掉分。",
-    "Best of 520 set-ups: 1.4 points of its score were luck.",
-    "520 种配置里的冠军，分数里有 1.4 个点是运气。",
+    "The best of 520 set-ups, chosen on half of the questions: 1.4 points of its score were luck. Chosen on 15 questions: 7 points.",
+    "从 520 种配置里挑冠军：拿一半的题来挑，分数里有 1.4 个点是运气；只拿 15 道题来挑，有 7 个点。",
 )
 _add(
     "pareto",
@@ -838,8 +838,8 @@ _add(
     "kappa（扣掉碰巧的一致率）",
     "Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.",
     "两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。",
-    "A judge that agreed with experts in 70% of cases had a kappa of only 0.39.",
-    "有个评委和专家 70% 判得一样，kappa 只有 0.39。",
+    "On {{#be_the_judge}} the judge and an answer key agree in 81% of cases, and the kappa is 0.60.",
+    "{{#be_the_judge}}里，评委和答案键有 81% 判得一样，kappa 是 0.60。",
 )
 _add(
     "stratified",
@@ -848,8 +848,8 @@ _add(
     "分层抽样",
     "Drawing a fixed number from each group, so that small groups are not missed.",
     "每一堆各抽几条，免得小的那堆抽不到。",
-    "13 answers the judge passed and 13 it failed, for each model.",
-    "每个模型，评委判对的抽 13 条，判错的也抽 13 条。",
+    "About 13 answers from each of four groups: called right or wrong by the judge, written by the small model or the large one.",
+    "分成四堆，每堆抽 13 条左右：评委判对的和判错的，小模型写的和大模型写的。",
 )
 _add(
     "ab-test",
@@ -1132,8 +1132,8 @@ _add(
     "回滚（rollback）",
     "Going back to the previous version.",
     "退回到上一个版本。",
-    "It repairs what the new version broke, and nothing else.",
-    "只能修好新版弄坏的东西，别的修不了。",
+    "It takes back what the new version broke, and everything good that came with it. Trouble with another cause stays.",
+    "新版弄坏的会恢复，新版带来的好处也一起没了。别的原因造成的毛病，还在。",
 )
 _add(
     "incident",

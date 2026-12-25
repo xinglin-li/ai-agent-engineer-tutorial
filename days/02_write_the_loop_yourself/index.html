@@ -126,7 +126,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: a part of a list or text, nothing there, what kind of thing is it?, handing a function over, from text to dictionary.</p>
+<p>New today: a part of a list or text, what a function knows about itself, handing a function over, from text to dictionary.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -146,16 +146,10 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>('trade', 40)</code></td>
 </tr>
 <tr>
-  <td><strong>nothing there</strong></td>
-  <td><code>None</code> stands for “no value”. Ask with <code>x is None</code> or <code>x is not None</code>. In an <code>if</code>, <code>None</code>, <code>0</code>, an empty text and an empty list all count as False.</td>
-  <td><code>{&quot;side&quot;: &quot;buy&quot;}.get(&quot;qty&quot;) is None, bool([])</code></td>
-  <td><code>(True, False)</code></td>
-</tr>
-<tr>
-  <td><strong>what kind of thing is it?</strong></td>
-  <td><code>isinstance(x, str)</code> is True when x is a text. Useful when a function may return a text or something else.</td>
-  <td><code>isinstance(&quot;AAPL&quot;, str), isinstance(10, str)</code></td>
-  <td><code>(True, False)</code></td>
+  <td><strong>what a function knows about itself</strong></td>
+  <td><code>f.__name__</code> is its name, <code>f.__doc__</code> the text in quotes under its first line, and <code>inspect.signature(f).parameters</code> the arguments it takes.</td>
+  <td><code>def double(x):<br>    &quot;&quot;&quot;Twice x.&quot;&quot;&quot;<br>    return 2 * x<br>print(double.<strong>name</strong>, &quot;-&quot;, double.<strong>doc</strong>)</code></td>
+  <td><code>double - Twice x.</code></td>
 </tr>
 <tr>
   <td><strong>handing a function over</strong></td>
@@ -512,7 +506,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="new">+        return "Error."</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Two things. The model can only correct itself when the message says what was wrong; after “Error.” it tries the same again. And <code>except Exception</code> swallows <em>our</em> mistakes as well: if the price service is down, we never hear of it, and the customer is told that there is no such stock. Keep the three messages, and let every other error reach the log.</p>
+<p><strong>Ask for changes.</strong> Two things. The model can only correct itself when the message says what was wrong; after “Error.” it tries the same again. And <code>except Exception</code> swallows <em>our</em> mistakes as well: if the price service is down, we never hear of it, and the customer is told that there is no such stock. Keep the three messages, and let every other error reach the log.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -604,7 +598,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td><code>draft_order({&quot;symbol&quot;: &quot;NVDA&quot;, &quot;side&quot;: &quot;buy&quot;, &quot;qty&quot;: 10})</code></td>
 </tr>
 <tr>
-  <td><span class="word" role="button" tabindex="0" data-w="scripted-model">照剧本说话的模型</span></td>
+  <td><span class="word" role="button" tabindex="0" data-w="scripted-model">替身（照剧本说话的模型）</span></td>
   <td>真模型的替身，按写好的顺序说话。除了它，其余的都是真代码。</td>
   <td>有了它，<a href="../01_one_conversation/index.html">第 1 天</a>在笔记本电脑上一秒就能跑完。</td>
 </tr>
@@ -631,7 +625,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：取一段、什么都没有、这是个什么东西？、把函数交给别人用、从文字到字典。</p>
+<p>今天新出现的：取一段、函数自己的名字和说明、把函数交给别人用、从文字到字典。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -651,16 +645,10 @@ the customer reads: I could not finish this. A person will get back to you.</pre
   <td><code>('trade', 40)</code></td>
 </tr>
 <tr>
-  <td><strong>什么都没有</strong></td>
-  <td><code>None</code> 表示“没有值”。问的时候写 <code>x is None</code> 或者 <code>x is not None</code>。放在 <code>if</code> 里，<code>None</code>、<code>0</code>、空字符串、空列表都算 False。</td>
-  <td><code>{&quot;side&quot;: &quot;buy&quot;}.get(&quot;qty&quot;) is None, bool([])</code></td>
-  <td><code>(True, False)</code></td>
-</tr>
-<tr>
-  <td><strong>这是个什么东西？</strong></td>
-  <td><code>isinstance(x, str)</code>：x 是一段文字就是 True。一个函数有时给文字、有时给别的，就用它来分。</td>
-  <td><code>isinstance(&quot;AAPL&quot;, str), isinstance(10, str)</code></td>
-  <td><code>(True, False)</code></td>
+  <td><strong>函数自己的名字和说明</strong></td>
+  <td><code>f.__name__</code> 是它的名字，<code>f.__doc__</code> 是第一行下面引号里的说明，<code>inspect.signature(f).parameters</code> 是它要的参数。</td>
+  <td><code>def double(x):<br>    &quot;&quot;&quot;Twice x.&quot;&quot;&quot;<br>    return 2 * x<br>print(double.<strong>name</strong>, &quot;-&quot;, double.<strong>doc</strong>)</code></td>
+  <td><code>double - Twice x.</code></td>
 </tr>
 <tr>
   <td><strong>把函数交给别人用</strong></td>
@@ -804,7 +792,7 @@ the customer reads: I could not finish this. A person will get back to you.</pre
     <span class="n">say</span><span class="p">(</span><span class="s2">"You hold 10 shares of NVDA. At $130.00 each they are worth $1,300.00."</span><span class="p">),</span>
 <span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">messages</span><span class="p">))</span></pre></div><div class=out><pre>{'role': 'assistant', 'content': '', 'tool_calls': [{'id': 'call-get_positions', 'name': 'get_positions', 'arguments': '{}'}]}</pre></div></div><h2>第 4 步 · 循环</h2>
-<p>来了，整个行业都在谈的东西，就是下面这几行：</p>
+<p>整个行业天天在谈的那个东西，其实就是下面这几行：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">run_agent</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">question</span><span class="p">,</span> <span class="n">max_steps</span><span class="o">=</span><span class="mi">8</span><span class="p">):</span>
     <span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">SYSTEM</span><span class="p">},</span> <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="n">question</span><span class="p">}]</span>
     <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">max_steps</span><span class="p">):</span>
@@ -1013,10 +1001,10 @@ the customer reads: I could not finish this. A person will get back to you.</pre
 <span class="gone">-    except KeyError as error:</span>
 <span class="gone">-        return f"Error: unknown symbol {error}. Known symbols: {', '.join(PRICES)}."</span>
 <span class="new">+    except Exception:</span>
-<span class="new">+        return "Error."</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<span class="new">+        return "Error."</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>两个问题。模型要能自己改正，报错得说清楚错在哪；只回一句“Error.”，它会原样再试一遍。还有，<code>except Exception</code> 会把<strong>我们自己的</strong>错也一起吞掉：报价服务挂了，我们毫不知情，客户却被告知没有这只股票。三条提示都留着，别的错误照样要进日志。</p>
+<p><strong>要求修改。</strong> 两个问题。模型要能自己改正，报错得说清楚错在哪；只回一句“Error.”，它会原样再试一遍。还有，<code>except Exception</code> 会把<strong>我们自己的</strong>错也一起吞掉：报价服务挂了，我们毫不知情，客户却被告知没有这只股票。三条提示都留着，别的错误照样要进日志。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -1061,7 +1049,7 @@ const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"agent": {"en": ["agent", "A program in which a language model chooses the next step: answer now, or call a tool, look at the result and go on.", "Asked “What do I hold?”, TradeAssist first calls `get_positions`, then answers from what comes back."], "zh": ["agent（智能体）", "一种程序：下一步做什么由语言模型来选。可以直接回答，也可以先调用一个工具，看了结果再继续。", "用户问“我有哪些持仓”，TradeAssist 先调用 `get_positions`，看到返回的结果再回答。"]}, "context-window": {"en": ["context window", "The most tokens a model can take in at once. A run that needs more stops with an error.", "Set to 32,768 tokens for research runs here."], "zh": ["上下文窗口", "模型一次最多能装下多少 token。超过了就报错，跑不下去。", "这里跑研究题时设成 32,768 个 token。"]}, "langgraph": {"en": ["LangGraph", "The open-source library this project uses to run such a graph, save its state after each step and pause it.", "`build_graph(model)` in `src/tradeassist/graph.py` returns one."], "zh": ["LangGraph", "这个项目用的开源库：按流程图运行程序，每一步之后存档，还能中途停下来等人。", "`src/tradeassist/graph.py` 里的 `build_graph(model)` 返回的就是它。"]}, "llm": {"en": ["language model (LLM)", "A program that reads text and writes the text that should follow. It has no account access and no memory of its own.", "This project uses Qwen3.5-4B, small enough for one ordinary GPU."], "zh": ["语言模型（LLM）", "读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。", "这个项目用的是 Qwen3.5-4B，一块普通显卡就能跑。"]}, "scripted-model": {"en": ["scripted model", "A stand-in for the real model that says a fixed list of replies. Everything around it is the real code.", "It lets day 1 run on a laptop in a second."], "zh": ["照剧本说话的模型", "真模型的替身，按写好的顺序说话。除了它，其余的都是真代码。", "有了它，第 1 天在笔记本电脑上一秒就能跑完。"]}, "step-limit": {"en": ["step limit", "The most model calls one question may use. It stops an agent that goes round in circles.", "24 steps for a research question."], "zh": ["步数上限", "一个问题最多让模型走几步。防止 agent 原地打转停不下来。", "一道研究题最多 24 步。"]}, "token": {"en": ["token", "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.", "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000."], "zh": ["token", "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。", "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。"]}, "tool": {"en": ["tool", "A function the model is allowed to ask for. The model writes the name and the arguments; ordinary code runs it.", "`get_quote(symbol)` returns a price. There is no `place_order` tool, so the model cannot buy anything."], "zh": ["工具（tool）", "允许模型使用的函数。模型写出名字和参数，真正去执行的是普通代码。", "`get_quote(symbol)` 返回股价。工具里没有 `place_order`，所以模型自己买不了任何东西。"]}, "tool-call": {"en": ["tool call", "One request from the model to run a tool, written in a fixed format that code can read.", "`draft_order({\"symbol\": \"NVDA\", \"side\": \"buy\", \"qty\": 10})`"], "zh": ["工具调用（tool call）", "模型提出的一次“请运行这个工具”，按固定格式写，代码才读得懂。", "`draft_order({\"symbol\": \"NVDA\", \"side\": \"buy\", \"qty\": 10})`"]}, "trace": {"en": ["trace", "The full record of what the system did for one message: every model call and tool call, in order, with times.", "“Buy 10 NVDA”: 1 model call, 1 tool call, a stop, then `execute`."], "zh": ["运行记录（trace）", "系统为一句话做了哪些事的完整记录：每次模型调用、工具调用，按顺序，带时间。", "“买 10 股 NVDA”：1 次模型调用，1 次工具调用，停下来，再跑 `execute`。"]}};
+<script>const WORDS={"agent": {"en": ["agent", "A program in which a language model chooses the next step: answer now, or call a tool, look at the result and go on.", "Asked “What do I hold?”, TradeAssist first calls `get_positions`, then answers from what comes back."], "zh": ["agent（智能体）", "一种程序：下一步做什么由语言模型来选。可以直接回答，也可以先调用一个工具，看了结果再继续。", "用户问“我有哪些持仓”，TradeAssist 先调用 `get_positions`，看到返回的结果再回答。"]}, "context-window": {"en": ["context window", "The most tokens a model can take in at once. A run that needs more stops with an error.", "Set to 32,768 tokens for research runs here."], "zh": ["上下文窗口", "模型一次最多能装下多少 token。超过了就报错，跑不下去。", "这里跑研究题时设成 32,768 个 token。"]}, "langgraph": {"en": ["LangGraph", "The open-source library this project uses to run such a graph, save its state after each step and pause it.", "`build_graph(model)` in `src/tradeassist/graph.py` returns one."], "zh": ["LangGraph", "这个项目用的开源库：按流程图运行程序，每一步之后存档，还能中途停下来等人。", "`src/tradeassist/graph.py` 里的 `build_graph(model)` 返回的就是它。"]}, "llm": {"en": ["language model (LLM)", "A program that reads text and writes the text that should follow. It has no account access and no memory of its own.", "This project uses Qwen3.5-4B, small enough for one ordinary GPU."], "zh": ["语言模型（LLM）", "读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。", "这个项目用的是 Qwen3.5-4B，一块普通显卡就能跑。"]}, "scripted-model": {"en": ["scripted model", "A stand-in for the real model that says a fixed list of replies. Everything around it is the real code.", "It lets day 1 run on a laptop in a second."], "zh": ["替身（照剧本说话的模型）", "真模型的替身，按写好的顺序说话。除了它，其余的都是真代码。", "有了它，第 1 天在笔记本电脑上一秒就能跑完。"]}, "step-limit": {"en": ["step limit", "The most model calls one question may use. It stops an agent that goes round in circles.", "24 steps for a research question."], "zh": ["步数上限", "一个问题最多让模型走几步。防止 agent 原地打转停不下来。", "一道研究题最多 24 步。"]}, "token": {"en": ["token", "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.", "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000."], "zh": ["token", "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。", "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。"]}, "tool": {"en": ["tool", "A function the model is allowed to ask for. The model writes the name and the arguments; ordinary code runs it.", "`get_quote(symbol)` returns a price. There is no `place_order` tool, so the model cannot buy anything."], "zh": ["工具（tool）", "允许模型使用的函数。模型写出名字和参数，真正去执行的是普通代码。", "`get_quote(symbol)` 返回股价。工具里没有 `place_order`，所以模型自己买不了任何东西。"]}, "tool-call": {"en": ["tool call", "One request from the model to run a tool, written in a fixed format that code can read.", "`draft_order({\"symbol\": \"NVDA\", \"side\": \"buy\", \"qty\": 10})`"], "zh": ["工具调用（tool call）", "模型提出的一次“请运行这个工具”，按固定格式写，代码才读得懂。", "`draft_order({\"symbol\": \"NVDA\", \"side\": \"buy\", \"qty\": 10})`"]}, "trace": {"en": ["trace", "The full record of what the system did for one message: every model call and tool call, in order, with times.", "“Buy 10 NVDA”: 1 model call, 1 tool call, a stop, then `execute`."], "zh": ["运行记录（trace）", "系统为一句话做了哪些事的完整记录：每次模型调用、工具调用，按顺序，带时间。", "“买 10 股 NVDA”：1 次模型调用，1 次工具调用，停下来，再跑 `execute`。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

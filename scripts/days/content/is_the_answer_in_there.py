@@ -119,16 +119,16 @@ A model that reads this can easily connect a label with the wrong row. The answe
 
 ## Step 2 · Two ways to measure, and one of them is blind
 
-The obvious test: how many of the page's words and numbers are still there? Let us do that for the 168 pages that hold the answers to {{financebench}}'s questions.
+The obvious test: how many of the page's words and numbers are still there? To count that, somebody has to know what stands on the page. {{financebench}} helps: with each answer it also holds the text of the page where the answer stands, 168 pages in all. Code compares each parser's text with that.
 """,
             """
-两边一个字都没少。可是看第一个版本里的 `Net product sales` 跑哪去了：它挂在年份那一行的末尾，它的三个数却在下一行。项目名和数字错开了一行。
+两边一个字都没少。可是在第一个版本里，`Net product sales` 挂到了年份那一行的末尾，它的三个数却在下一行：项目名和数字错开了一行。
 
 模型读到这样的文字，很容易把项目名和别的一行数字配到一起。它写出来的答案，看上去完全正常。
 
 ## 第 2 步 · 两种量法，有一种看不见问题
 
-最容易想到的办法：这一页的字和数，还剩多少？{{financebench}} 那些考题的答案分布在 168 页上，就拿这些页来量。
+最容易想到的办法：这一页的字和数，还剩多少？要数这个，先得有人知道这一页本来写了什么。正好，{{financebench}} 给每个答案都附上了它所在那一页的文字，一共 168 页。拿每个解析器读出来的去和它比，这件事代码就能做。
 """,
         ),
         code("""
@@ -145,10 +145,10 @@ table(["«parser|解析器»", "«words still there|字还在»"], rows)
 """),
         md(
             """
-By this measure the first two are almost perfect, and the three modern programs, which look at the page as a picture, are slightly worse. Now a second measure: is a label **still on the same line** as its numbers?
+By this measure the first two are almost perfect, and the three modern programs, which look at the page as a picture, are slightly worse. Now a second measure: is a label **still on the same line** as its numbers? For each row of the tables, code looks for one line in the parser's text that holds the label and all of its numbers, in the right order.
 """,
             """
-按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：项目名和它的几个数，**还在不在同一行**？
+按这个量法，前两个几乎满分，后面三个新程序（它们把整页当图片看）反而差一点。换第二种量法：项目名和它的几个数，**还在不在同一行**？代码拿着表格的每一行，到读出来的文字里去找：有没有哪一行，把项目名和它的几个数按顺序都装下了。
 """,
         ),
         code("""
@@ -163,7 +163,7 @@ table(["«parser|解析器»", "«table rows still whole|表格的行还完整»
 """),
         md(
             """
-The program that scored 99.7% on the first test keeps only 64% of the table rows. **A measure can be correct and still blind to the thing you care about.**
+`pypdf` scored 99.7% on the first test, and it keeps only 64% of the table rows. **A measure can be correct and still blind to the thing you care about.**
 
 Which one would you pick? `pdfplumber` keeps 96% for a quarter of a second per page, without a graphics card. Docling keeps 99% and needs six times as long. For reports that were made on a computer and never scanned,
 the cheap one is a good start. For scanned pages, where there is no text inside the file at all, only the programs that look at the picture work.
@@ -173,7 +173,7 @@ the cheap one is a good start. For scanned pages, where there is no text inside 
 The text of a report is far too long to hand over whole. It is cut into {{chunk|chunks}}. A common recipe is a fixed length: every 1,500 characters, with an overlap of 200. Take AMD's annual report for 2022:
 """,
             """
-第一种量法得了 99.7% 的程序，表格的行只有 64% 还完整。**一个指标可以算得很对，却完全看不见你真正在意的事。**
+按第一种量法，`pypdf` 得了 99.7%；可它读出来的表格，只有 64% 的行还完整。**一个指标可以算得很对，却完全看不见你真正在意的事。**
 
 你会选哪个？`pdfplumber` 留住 96%，每页只要四分之一秒，不用显卡。Docling 留住 99%，时间要六倍。电脑直接生成的财报，先用便宜的就很好。扫描件不一样，文件里根本没有文字，只有会“看图”的程序才读得了。
 
@@ -343,6 +343,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 2. Someone tells you: “Our search finds the right document 95% of the time, but the answers are poor.” What do you look at first?
 3. Cutting by page kept 100% of the answers. Name a kind of document where it would be a bad idea.
 4. One of the five programs read `1,244.5` as `1,246.5` on one page. Why is that worse than a row that falls apart?
+5. “Let us cut into pieces of 500 characters instead of 1,500. Small chunks are easier to find.” What do you ask?
 
 <details><summary>Answers</summary>
 
@@ -351,6 +352,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 3. A contract or a manual where one topic runs over several pages, or a web page without any pages at all.
 4. A row that fell apart looks odd, and you can notice it. A wrong digit looks exactly like a right one, and every later step trusts it. The only defence is to compare
    with a second source, for example with the figures the company files as data ({{xbrl}}).
+5. How many answers are then still in one piece? The four numbers for AMD's quick ratio are spread over two chunks with 1,500 characters, and with 500 as well. And this one report becomes 1,374 chunks instead of 317. Easy to find is worth nothing when half of the answer is missing.
 
 </details>
 """,
@@ -363,6 +365,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 2. 有人说：“我们的搜索 95% 能找到对的文件，可是答案很差。”你先看哪里？
 3. 一页一块保住了 100% 的答案。举一种不适合这么切的文件。
 4. 五个程序里，有一个把某页的 `1,244.5` 读成了 `1,246.5`。为什么这比“一行被拆散”更糟？
+5. “切成 500 个字符一块吧，别用 1,500 了。小块更好搜。”你要问什么？
 
 <details><summary>答案</summary>
 
@@ -370,6 +373,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 2. 挑十道答得差的题，看交给模型的那段文字：答案在不在里面？是不是完整的一块？不在，毛病就出在搜索之前。
 3. 合同、说明书这种一个话题连着好几页的；还有网页，本来就没有“页”。
 4. 拆散的行看着别扭，能发现。错了一个数字，看上去和对的一模一样，后面每一步都会信它。唯一的办法是拿第二个来源去对，比如公司自己以数据形式提交的数（{{xbrl}}）。
+5. 那还有多少答案是完整的一块？AMD 速动比率要用的四个数，1,500 个字符一块时散在两块里，500 个一块照样散在两块里；而光是这一份年报，就从 317 块变成 1,374 块。好搜，可是答案只有半截，那就白搜了。
 
 </details>
 """,
@@ -459,19 +463,20 @@ def figures_of(label, text):
         ),
     ],
     review=Review(
-        title=("Smaller chunks", "块切小一点"),
+        title=("A parser that is six times slower", "换一个慢六倍的解析器"),
         says=(
-            "500 characters instead of 1,500. Small chunks are easier to find, everybody says so.",
-            "从 1,500 个字符改成 500 个。小块更好搜，大家都这么说。",
+            "I know: 1.41 seconds for a page instead of 0.23. But 98.9% of the table rows stay whole. So far it was 96.1%.",
+            "我知道，它读一页要 1.41 秒，原来只要 0.23 秒。可是表格的行有 98.9% 保持完整，原来是 96.1%。",
         ),
         diff="""
--chunks = chunk_fixed(report, size=1500, overlap=200)
-+chunks = chunk_fixed(report, size=500, overlap=200)
+-pages = [read_with_pdfplumber(path) for path in reports]
++pages = [read_with_docling(path) for path in reports]     # «needs a graphics card|要用显卡»
 """,
         answer=(
-            "Easier to find, perhaps. But what is in them when they are found? The question about AMD's quick ratio needs four numbers from one table. With 1,500 characters they are spread over two chunks, with 500 they still are, and we would have 1,374 chunks for this report instead of 317. Cut by page, all four stand together. Please add “answer in one piece” for all 150 questions to the description, before and after.",
-            "更好搜，也许吧。可搜到了，里面有什么呢？AMD 速动比率那道题，要用到同一张表里的四个数。1,500 个字符一块，它们散在两块里；500 个一块，照样散在两块里，而这份年报的块数从 317 变成了 1,374。按页切，四个数都在一起。请在说明里补上：全部 150 道题，“答案完整落在一块里”的比例，改前改后各是多少。",
+            "It looks like a step back, but a report is read *once* and asked about for years. All 12,013 pages take almost five hours instead of 46 minutes: one night on a rented graphics card, and no customer waits for it. In return, almost three of four broken rows are whole again, and every broken row was a wrong number waiting for somebody. One request before you merge: put ten pages side by side. Docling keeps slightly fewer words (99.0% instead of 99.7%), and I would like to know which ones are missing.",
+            "看着像倒退，可是一份财报只要读**一遍**，之后会被问上好几年。全部 12,013 页，从 46 分钟变成将近五个小时：租一晚上显卡就行，没有哪位客户在等它。换来的是，原来断开的行，四条里有将近三条接上了；每一条断行，都是一个等着害人的错数。合并之前请再做一件事：挑十页，新旧两份对着看看。Docling 留住的字少一点点（99.0% 对 99.7%），我想知道少的是哪些。",
         ),
+        approve=True,
     ),
     source=(
         "FinanceBench (Patronus AI, CC BY-NC 4.0): 150 questions on 84 company reports, with the page that answers each. The five programs read the 168 answer pages on 2026-12-21; "

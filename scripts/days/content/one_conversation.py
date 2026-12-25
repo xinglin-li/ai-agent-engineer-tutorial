@@ -15,6 +15,7 @@ DAY = Day(
         "The code is the product's own. The broker, the customers and the prices are invented. The model is a stand-in that repeats what a real one said; step 6 shows a recording of the real one",
         "代码就是产品自己的代码。券商、客户、股价是编的。模型是一个替身，重复真模型说过的话；第 6 步有真模型的录像",
     ),
+    python=["none", "isinstance", "assert"],
     words=["agent", "llm", "token", "tool", "tool-call", "draft-order", "system-prompt", "graph", "interrupt", "checkpoint", "trace"],
     inbox=[
         Message(
@@ -151,6 +152,7 @@ arguments; our code runs the function and hands back the result.
 """,
         ),
         code("""
+# «turns a Python function into the description that a model gets|把一个 Python 函数变成给模型看的说明»
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
 from tradeassist.tools import ALL_TOOLS
@@ -182,15 +184,15 @@ Two things are missing from this table, both on purpose:
             """
 ## Step 3 · A question
 
-A real model needs a graphics card, so today a {{scripted-model|stand-in}} takes its place and says a fixed list of replies. They come
-from a recording of a real model that was sent the same three messages; it also looked up a price or two on the way, which is
-left out here. Everything else that runs below is the product itself.
+The model of the product needs a graphics card, so today a {{scripted-model|stand-in}} takes its place and says a fixed list of replies. They
+come from a recording of the real model, which was sent the same three messages; it also looked up a price or two on the way, and that is
+left out here. Everything else that runs below is the product itself. (On {{#a_real_model}} a small real model runs on your own computer.)
 """,
             """
 ## 第 3 步 · 客户问一个问题
 
-真模型要显卡才跑得动，所以今天用一个{{scripted-model|替身}}，按写好的顺序说话。这些话取自一次真模型的录像，客户说的是同样三句话；
-真模型中途还查了一两次价格，这里省掉了。除了它，下面跑的都是产品本身。
+产品用的模型要显卡才跑得动，所以今天用一个{{scripted-model|替身}}，按写好的顺序说话。这些话取自真模型的一次录像，客户说的是同样三句话；
+真模型中途还查了一两次价格，这里省掉了。除了它，下面跑的都是产品本身。（{{#a_real_model}}，会有一个小的真模型在你自己的电脑上跑起来。）
 """,
         ),
         code("""
@@ -396,13 +398,14 @@ told everything that is wrong at once.
 ## Step 6 · A recording of the real model
 
 In production every message leaves a {{trace}}: a record of each step with its time. This one was recorded with a real model on a
-graphics card. A simulated customer had typed “Get me 22 AAPL.”, was asked what they meant, and then wrote “I want to buy 22 AAPL.”
+graphics card. A simulated customer had typed “Get me 22 AAPL.”, was asked what they meant, and then wrote “I want to buy 22 AAPL.” The
+table shows everything that happened after this second message.
 """,
             """
 ## 第 6 步 · 真模型的录像
 
 在生产环境里，每句话都会留下一份{{trace|运行记录}}：每一步做了什么、花了多久。下面这份是真模型在显卡上跑的时候录的。
-一个模拟的客户先打了 “Get me 22 AAPL.”，助手反问了一句，他又写了 “I want to buy 22 AAPL.”
+一个模拟的客户先打了 “Get me 22 AAPL.”，助手反问了一句，客户又写了 “I want to buy 22 AAPL.” 表里是第二句话之后发生的全部事情。
 """,
         ),
         code("""
@@ -542,11 +545,11 @@ print(confirm(graph, alice, "chat-8", approved=True).reply)
         md(
             """
 A new message cancels the waiting draft first. Without that rule, two drafts would be open, and one tap could buy the wrong one.
-Now change the last `approved=True` to `False` and run the cell again.
+Now change the last `approved=True` to `False` and run the cell again: “Draft D-0002 cancelled. Nothing was sent.”
 """,
             """
 新消息会先把等着的那张草稿作废。没有这条规矩，就会有两张草稿同时开着，点一下，可能买错。
-再把最后一行的 `approved=True` 改成 `False`，重新运行看看。
+再把最后一行的 `approved=True` 改成 `False`，重新运行，会看到 “Draft D-0002 cancelled. Nothing was sent.”（草稿作废，什么都没发出去。）
 """,
         ),
         md(
@@ -699,8 +702,8 @@ Explain it to a friend before you read this:
 +    return {"messages": [ask], "draft": None}
 """,
         answer=(
-            "Please change this. The model is never told what the broker said, so it has to guess, and a friendly sentence about a purchase that was refused is much worse than a dry one that is true. Whether somebody's money has moved is a fact, and facts are written by code. If our sentence is too dry, let us make *that* nicer: “Done! You bought 10 NVDA at $130.00.”",
-            "请改一下。模型根本没拿到券商的结果，只能猜；单子明明被拒了，却亲亲热热地恭喜客户买成，比一句干巴巴的真话糟得多。钱动没动是事实，事实由代码来写。嫌话太干，就把代码里**那一句**写得亲切些：“办好了！以 130.00 美元买入 10 股 NVDA。”",
+            "The model is never told what the broker said, so it has to guess, and a friendly sentence about a purchase that was refused is much worse than a dry one that is true. Whether somebody's money has moved is a fact, and facts are written by code. If our sentence is too dry, let us make *that* nicer: “Done! You bought 10 NVDA at $130.00.”",
+            "模型根本没拿到券商的结果，只能猜；单子明明被拒了，却亲亲热热地恭喜客户买成，比一句干巴巴的真话糟得多。钱动没动是事实，事实由代码来写。嫌话太干，就把代码里**那一句**写得亲切些：“办好了！以 130.00 美元买入 10 股 NVDA。”",
         ),
     ),
     source=(

@@ -78,12 +78,12 @@ table(["«what the program sees|程序看得见的»", "«questions|几道题»"
 """),
         md(
             """
-The first sign is the best: with a figure from nowhere, asking the large model doubles the right answers. The red line is a surprise: where the small model handed in nothing at all, the large one had no right answer either. There it is better to tell the customer at once than to spend money.
+The first sign is the best: with a figure from nowhere, asking the large model doubles the right answers. The red line is a surprise: where the small model handed in no answer, the large one had no right answer either. There it is better to tell the customer at once than to spend money.
 
 What does it come to?
 """,
             """
-第一个信号最值钱：有来历不明的数，转给大模型，答对的翻一倍。红色那行让人意外：小模型一个字都没交的题，大模型也一道没答对。这种不如直接告诉客户找不到，别再花钱。
+第一个信号最值钱：有来历不明的数，转给大模型，答对的翻一倍。红色那行让人意外：小模型没交答案的题，大模型也一道没答对。这种不如直接告诉客户找不到，别再花钱。
 
 合起来算算账：
 """,
@@ -248,7 +248,7 @@ table(["", "«customers who got what they wanted|办成了事的客户»", "«dr
 """),
         md(
             """
-The second line is a disaster, and it is the 62% of part 2: those days ran with exactly this model. 91 people who had only asked a question were shown an order. In all its training examples every answer had been a tool call. It had never seen somebody simply being answered. **Its own exam had covered only research, and it had passed.**
+The second line is a disaster, and it is the 62% of part 2: those days ran with exactly this model. For 91 people who had only asked a question, it wrote a draft of an order. In all its training examples every answer had been a tool call. It had never seen somebody simply being answered. **Its own exam had covered only research, and it had passed.**
 
 So it was trained again, with product conversations mixed in, and the {{release-check}} now covers both jobs: at most 5 points worse than before, even at the bad end of the range in which the true change probably lies. Result: −0.3 points, range [−1.9, +1.4]. Passed.
 
@@ -297,7 +297,7 @@ for name in ("before training", "trained on both"):
             """
 “px” is short for *price*. The new version reads it as “buy”. Four conversations of 360, invisible in an average that moved by 0.3 points, and for those customers it is wrong every time. This is what looking at {{slice|slices}} is for.
 
-What was done in the end? Neither. The two jobs were kept apart: the server holds the original model once and lays the {{adapter}} over it only for research requests. Research keeps its gain, trading stays as it was.
+What was done in the end? Neither of the two trained versions replaced the old model: the first had forgotten how to answer a question, the second makes an order out of a question about a price. The two jobs were kept apart: the server holds the original model once and lays the {{adapter}} over it only for research requests. Research keeps its gain, trading stays as it was.
 
 ## In a real company
 
@@ -314,7 +314,7 @@ The provider's capacity is back, and the bill arrives. You want to pass on fewer
             """
 “px” 是 price（价格）的缩写，新版本把它当成了“买”。360 段对话里只有 4 段，平均分只动了 0.3 个点，根本看不出来；可对这几位客户来说，每次都是错的。按{{slice|切片}}去看，就是为了这个。
 
-最后怎么办的？两个都没采用。两份工作分开：服务器上只放一个原来的模型，只有研究类的请求才盖上{{adapter|适配器}}。研究保住了进步，下单和以前一样。
+最后怎么办的？两个训练过的版本，哪个都没有拿来顶替原来的模型：第一个忘了怎么回答问题，第二个会把问价格的变成一张单。两份工作分开：服务器上只放一个原来的模型，只有研究类的请求才盖上{{adapter|适配器}}。研究保住了进步，下单和以前一样。
 
 ## 真公司里是什么样
 
@@ -426,7 +426,7 @@ def ask(question, first, backup):
             """
 ## 明天站会上怎么说
 
-> 小模型先答，代码看到警报就转给大的，比如有个数哪个工具都没返回过。这样用不到一半的大模型 token，补上了一半的差距。我还演练了两次出事。容量只剩一半那天，对话反而**更快**，因为失败很快；马上切到备用，全都救回来了。另一次是升级以后，请求全部成功，客户看到的却是代码；几秒钟就能发现它的，是“回复里有工具调用的比例”。
+> 小模型先答，代码看到警报就转给大的，比如有个数哪个工具都没返回过。这样用不到一半的大模型 token，补上了一半的差距。我还演练了两次出事。容量只剩一半那天，对话反而**更快**，因为失败很快；马上切到备用，对话一段都没断。另一次是升级以后，请求全部成功，客户看到的却是代码；几秒钟就能发现它的，是“回复里有工具调用的比例”。
 > 每次上线前，我会列出以前次次都行、现在次次不行的问法。平均数会把它们藏起来。
 """,
         ),
@@ -447,7 +447,7 @@ def ask(question, first, backup):
             ),
         ),
         Card(
-            ("Response times improve during an outage. Why?", "停机的时候响应时间反而变好，为什么？"),
+            ("Response times improve during an outage. Why?", "出故障的时候，响应时间反而变好，为什么？"),
             ("Failing is fast. Watch the share of finished conversations first, and measure speed only on those.", "失败是很快的。先看“办完的比例”，速度只在办完的里面算。"),
         ),
         Card(

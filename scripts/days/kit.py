@@ -101,12 +101,13 @@ class Message:
 
 @dataclass(frozen=True)
 class Review:
-    """A pull request of a colleague. It looks harmless, and the reader decides whether it goes in."""
+    """A pull request of a colleague. The reader decides whether it goes in. Most of them must not; a few should, although they look odd."""
 
     title: Pair
     says: Pair  # what the author writes about it
     diff: str  # every line begins with a space, + or -; «English|中文» in comments
     answer: Pair  # the comment one would write
+    approve: bool = False
     author: str = "leo"
 
 
@@ -133,6 +134,7 @@ class Day:
     inbox: list[Message] = field(default_factory=list)
     cards: list[Card] = field(default_factory=list)
     notebooks: list[str] = field(default_factory=list)  # GPU notebooks that produced the data
+    python: list[str] = field(default_factory=list)  # notes the reader needs although no code cell shows the pattern, but a printed file does
     recorded: bool = False  # the results were recorded on another machine and are kept in recorded/<slug>.json
     needs: Pair = ("a laptop; no GPU, no account", "一台电脑；不用显卡，不用注册账号")
 
@@ -273,7 +275,7 @@ def new_patterns(day: Day, all_days: list[Day]) -> list[Note]:
 
     def used(d: Day) -> set[str]:
         source = "\n".join(c.text[0] + "\n" + c.solution for c in d.cells if c.kind == "code")
-        return {n.key for n in NOTES.values() if re.search(n.looks_like, source, flags=re.M)}
+        return {n.key for n in NOTES.values() if n.key in d.python or re.search(n.looks_like, source, flags=re.M)}
 
     earlier: set[str] = set()
     for d in all_days:
@@ -295,7 +297,12 @@ def python_rows(notes: list[Note], lang: str) -> list[str]:
 def python_table(notes: list[Note], lang: str) -> str:
     i = LANGS.index(lang)
     names = (", ".join(n.name_en for n in notes), "、".join(n.name_zh for n in notes))[i]
-    title = (f"## Python you will meet\n\nNew today: {names}.", f"## 会用到的 Python 写法\n\n今天新出现的：{names}。")[i]
+    stop = "" if names.endswith(("?", "？")) else (".", "。")[i]
+    if len(notes) > 9:  # a long list would only frighten a beginner
+        new = (f"{len(notes)} ways of writing things are new today. You need not learn them first.", f"今天有 {len(notes)} 种新写法，不用先学。")[i]
+    else:
+        new = (f"New today: {names}{stop}", f"今天新出现的：{names}{stop}")[i]
+    title = (f"## Python you will meet\n\n{new}", f"## 会用到的 Python 写法\n\n{new}")[i]
     summary = ("Open this when you get stuck: what each one does, with an example", "看不懂的时候点开：每一种做什么，配一个例子")[i]
     head = ("| | What it does | Example | Gives |", "| | 做什么 | 例子 | 得到 |")[i]
     more = ("Everything explained on earlier days: [Python notes](../../docs/python.md).", "前几天讲过的写法：[Python 小抄](../../docs/python.zh-CN.md)。")[i]
@@ -373,16 +380,17 @@ def pull_request(day: Day, lang: str) -> str:
     i, r = LANGS.index(lang), day.review
     head = ("## A pull request to review", "## 同事的一个 PR，请你审")[i]
     what = (
-        "A *pull request* is a change that a colleague would like to add to the product. Somebody else reads it first, and that is you. Lines with a minus go, lines with a plus come.",
-        "**PR**（pull request）就是同事想合进产品的一处改动，合进去之前要有另一个人读过，这个人就是你。带减号的行会被删掉，带加号的行是新加的。",
+        "A *pull request* is a change that a colleague would like to add to the product. Somebody else reads it first, and that is you. Lines with a minus go, lines with a plus come. From today there is one every day. Some are fine as they are. Where our answer names numbers, we really tried the change.",
+        "**PR**（pull request）就是同事想合进产品的一处改动，合进去之前要有另一个人读过，这个人就是你。带减号的行会被删掉，带加号的行是新加的。从今天起每天一个，有的其实没问题，可以直接批准。我们的回答里凡是写了数字的，都真的试过。",
     )[i]
     wants = ("would like to merge", "想合并")[i]
-    ask = ("Approve it, or ask for changes? Decide before you open the answer.", "批准，还是请他改？先自己决定，再打开答案。")[i]
+    ask = ("Approve it, or ask for changes? Decide before you open the answer.", "批准，还是要求修改？先自己决定，再打开答案。")[i]
     summary = ("What I would write", "我会这样回")[i]
     parts = [head, *([what] if day.number == 1 else [])]
     parts.append(f"> **{COLLEAGUES[r.author][i]}** {wants}{(': ', '：')[i]}**{r.title[i]}**\n>\n> {r.says[i]}")
     parts += [f"```diff\n{pick(r.diff, lang)}\n```", ask]
-    parts.append(f"<details><summary>{summary}</summary>\n\n{r.answer[i].strip()}\n\n</details>")
+    verdict = (("**Ask for changes.**", "**要求修改。**"), ("**Approve.**", "**批准。**"))[r.approve][i]
+    parts.append(f"<details><summary>{summary}</summary>\n\n{verdict} {r.answer[i].strip()}\n\n</details>")
     return "\n\n".join(parts)
 
 

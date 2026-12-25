@@ -216,7 +216,7 @@ def stages(name, true_rate, rng, old_rate=0.010, limit=0.005):
     \"\"\"«Let more and more customers in, and stop when the new version is clearly worse than allowed.|一步步放更多客户进来；一旦确定比允许的更差，就停。»\"\"\"
     print(name)
     for stage, n in (("«shadow|影子»", 2_000), ("5%", 3_000), ("50%", 30_000)):
-        a = rng.binomial(n, true_rate) / n                  # «share of bad answers, new version|坏回答的比例，新版»
+        a = rng.binomial(n, true_rate) / n                  # «share of wrong orders, new version|错单的比例，新版»
         b = rng.binomial(n, old_rate) / n
         error = math.sqrt(a * (1 - a) / n + b * (1 - b) / n)
         low, high = a - b - 1.96 * error, a - b + 1.96 * error
@@ -241,6 +241,8 @@ Version B is caught in the shadow, before a single customer meets it. Now look a
 ## Step 6 · One customer blocks the line
 
 Not all trouble comes from the model. Four requests can be answered at a time. The firm `northbrook` sends one every two seconds on average. In second 60 the firm `harbor` drops 100 at once.
+
+There are two ways to run the waiting line. The simple one: whoever came first is next. The fair one: whenever a place is free, look at which of the waiting firms has had the *least of our time so far*, and take a request of theirs. (A firm that comes back after a break starts level with the others. If being idle earned credit, it could push everybody aside.)
 """,
             """
 B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，**看上去**变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的**程度要不要紧**？
@@ -248,6 +250,8 @@ B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版
 ## 第 6 步 · 一位客户把队伍堵死了
 
 麻烦不全来自模型。同时只能回答四个请求。`northbrook` 这家平均每两秒来一个。第 60 秒，`harbor` 一口气塞进来 100 个。
+
+排队有两种排法。简单的：谁先到谁先来。公平的：每空出一个位置，就看在排队的几家里，**到目前为止谁占用我们的时间最少**，下一个就轮到它。（歇了一阵才回来的公司，从和别人一样多算起。要是闲着也能攒优先级，它一回来就能把别人全挤开。）
 """,
         ),
         code("""
@@ -416,7 +420,7 @@ def split_is_fair(a, b):
             ("What do you count in an A/B test?", "A/B 实验里，数什么？"),
             (
                 "What the coin was tossed for. If customers were assigned, count customers, not conversations. Counting conversations gave false alarms in 24% of experiments without any effect.",
-                "抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数，24% 毫无效果的实验都会误报。",
+                "抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数来算，毫无效果的实验里，也有 24% 会误报。",
             ),
         ),
         Card(
@@ -461,7 +465,7 @@ def split_is_fair(a, b):
 """,
         answer=(
             "Fourteen looks are fourteen chances to be fooled. I tried it on invented data in which nothing had changed: with one look at the end, 6% of the experiments raise a false alarm; stopping at the first significant morning, 17%. If we want to stop early, there are methods that make every look stricter (*sequential tests*). Until we have one: fix the end beforehand, and stop early only when the new version does harm.",
-            "看十四次，就有十四次上当的机会。我拿什么都没改的假数据试过：只在最后看一次，6% 的实验会误报；哪天早上一显著就停，误报变成 17%。真想提前停，有专门的办法，每多看一次，标准就更严一点（叫**序贯检验**）。在用上它之前：结束的日子事先定死，只有新版在造成损害的时候才提前停。",
+            "每多看一次，就多一次上当的机会，这里看了十四次。我拿什么都没改的假数据试过：只在最后看一次，6% 的实验会误报；哪天早上一显著就停，误报变成 17%。真想提前停，有专门的办法，每多看一次，标准就更严一点（叫**序贯检验**）。在用上它之前：结束的日子事先定死，只有新版在造成损害的时候才提前停。",
         ),
     ),
     source=(

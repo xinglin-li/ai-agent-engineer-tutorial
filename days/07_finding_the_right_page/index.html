@@ -131,7 +131,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">paired comparison</span></td>
   <td>Both versions answer the same questions, and the difference is taken question by question.</td>
-  <td>91 questions better, 3 worse, 83 unchanged (<a href="../11_read_the_failures_first/index.html">day 11</a>) says more than “62% against 12%”.</td>
+  <td>26 questions better, 6 worse, 118 unchanged (<a href="../07_finding_the_right_page/index.html">day 7</a>) says more than “85% against 72%”.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">tenant</span></td>
@@ -141,7 +141,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: a check that stops the program.</p>
+<p>New today: sorting by something, without duplicates, in the same order.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -155,10 +155,16 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </thead>
 <tbody>
 <tr>
-  <td><strong>a check that stops the program</strong></td>
-  <td><code>assert condition, message</code> does nothing when the condition holds, and stops with the message when it does not. Tests are made of such lines.</td>
-  <td><code>try:<br>    assert 1 &gt; 2, &quot;one is smaller&quot;<br>except AssertionError as error:<br>    print(error)</code></td>
-  <td><code>one is smaller</code></td>
+  <td><strong>sorting by something</strong></td>
+  <td><code>key=</code> is a function that says what to sort by: here, by the second part of each pair. <code>max</code> and <code>min</code> understand <code>key=</code> too.</td>
+  <td><code>sorted([(&quot;a&quot;, 3), (&quot;b&quot;, 1)], key=lambda r: r[1])</code></td>
+  <td><code>[('b', 1), ('a', 3)]</code></td>
+</tr>
+<tr>
+  <td><strong>without duplicates, in the same order</strong></td>
+  <td><code>dict.fromkeys(items)</code> makes a dictionary with the items as keys. A key exists only once and the order stays, so going through it gives each item once.</td>
+  <td><code>list(dict.fromkeys([&quot;p9&quot;, &quot;p2&quot;, &quot;p9&quot;]))</code></td>
+  <td><code>['p9', 'p2']</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -184,6 +190,7 @@ decides which five. If the right page is not among them, even the best model ans
 <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="n">question</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The three best pages for a question."""</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># "public" are the reports that every firm may see; more about that in step 7</span>
     <span class="k">for</span> <span class="n">chunk</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="s2">"public"</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
         <span class="n">begins</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())[</span><span class="mi">18</span><span class="p">:</span><span class="mi">130</span><span class="p">]</span>       <span class="c1"># on one line, without the words “Table of Contents”</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">chunk</span><span class="o">.</span><span class="n">page_start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">begins</span><span class="p">])</span>
@@ -300,7 +307,7 @@ the answer is in: 3M_2023Q2_10Q</pre><table><thead><tr><th>found in</th><th>scor
 by meaning   0.482
 merged       0.375</pre></div></div><p>The merged list is <strong>worse</strong> than search by meaning alone. RRF cannot see that one of its two lists is much weaker; both get an equal vote. The recipe is not wrong, but it was made for two searches that are about equally good.</p>
 <h2>Step 6 · Is a difference real?</h2>
-<p>0.375 against 0.482 looks clear. Smaller differences do not, so do it properly every time. Both ways answered the <em>same</em> questions, so subtract question by question: a <span class="word" role="button" tabindex="0" data-w="paired">paired comparison</span>.</p>
+<p>“Merged” 0.375 against “by meaning” 0.482: that looks clear. Smaller differences do not, so do it properly every time. Both ways answered the <em>same</em> questions, so subtract question by question: a <span class="word" role="button" tabindex="0" data-w="paired">paired comparison</span>.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 
 <span class="n">new</span><span class="p">,</span> <span class="n">old</span> <span class="o">=</span> <span class="n">hits</span><span class="p">(</span><span class="s2">"+ large reranker"</span><span class="p">),</span> <span class="n">hits</span><span class="p">(</span><span class="s2">"fine-tuned, right report"</span><span class="p">)</span>
@@ -315,7 +322,8 @@ merged       0.375</pre></div></div><p>The merged list is <strong>worse</strong>
     <span class="n">sample</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">differences</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>                <span class="c1"># the same question may be drawn twice</span>
     <span class="n">averages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">sample</span><span class="p">))</span>
 <span class="n">averages</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
-<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>                    <span class="c1"># 95% of the 2,000 averages lie between these two</span>
+<span class="c1"># 50 left out at each end: 95% of the 2,000 lie between these two</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"average difference: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% interval: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>better: 26   worse: 6   unchanged: 118
 average difference: +0.133   95% interval: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The <span class="word" role="button" tabindex="0" data-w="confidence-interval">interval</span>
 stays above zero: it is very unlikely that this gain was luck.</p>
@@ -475,7 +483,7 @@ the same requests sent straight to the search: 0</pre></div></div><p>Half of all
 <span class="new">+hits = [hit for hit in index.search(question, tenant=None, k=3) if hit.tenant in ("public", firm)]</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Nothing leaks this way, but the customers get less. Notes of the other firm take places among the best three, and after they are thrown away one or two are left. I tried it with the 64 requests of the incident: half of them got a single note and not one got three. The filter belongs inside the search. First leave out what this firm may not read, <em>then</em> take the best three.</p>
+<p><strong>Ask for changes.</strong> Nothing leaks this way, but the customers get less. Notes of the other firm take places among the best three, and after they are thrown away one or two are left. I tried it with the 64 requests of the incident: half of them got a single note and not one got three. The filter belongs inside the search. First leave out what this firm may not read, <em>then</em> take the best three.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -602,7 +610,7 @@ nothing on real ones.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="paired">配对比较</span></td>
   <td>两个版本答同一批题，一题一题地相减。</td>
-  <td>“91 题变好、3 题变差、83 题没变”（<a href="../11_read_the_failures_first/index.html">第 11 天</a>），比“62% 对 12%”说明的问题多。</td>
+  <td>“26 题变好、6 题变差、118 题没变”（<a href="../07_finding_the_right_page/index.html">第 7 天</a>），比“85% 对 72%”说明的问题多。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="tenant">租户（tenant）</span></td>
@@ -612,7 +620,7 @@ nothing on real ones.</p>
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：不对就停下的检查。</p>
+<p>今天新出现的：按某一样来排序、去掉重复，顺序不变。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -626,10 +634,16 @@ nothing on real ones.</p>
 </thead>
 <tbody>
 <tr>
-  <td><strong>不对就停下的检查</strong></td>
-  <td><code>assert 条件, 说明</code>：条件成立就什么也不做，不成立就停下来，把说明报出来。测试就是由这种行组成的。</td>
-  <td><code>try:<br>    assert 1 &gt; 2, &quot;one is smaller&quot;<br>except AssertionError as error:<br>    print(error)</code></td>
-  <td><code>one is smaller</code></td>
+  <td><strong>按某一样来排序</strong></td>
+  <td><code>key=</code> 后面是一个函数，说明按什么排：这里是按每一对的第二个。<code>max</code> 和 <code>min</code> 也能用 <code>key=</code>。</td>
+  <td><code>sorted([(&quot;a&quot;, 3), (&quot;b&quot;, 1)], key=lambda r: r[1])</code></td>
+  <td><code>[('b', 1), ('a', 3)]</code></td>
+</tr>
+<tr>
+  <td><strong>去掉重复，顺序不变</strong></td>
+  <td><code>dict.fromkeys(一堆)</code> 拿这些东西当键，做成一个字典。键不会重复，顺序也不变，所以再过一遍，每样就只出现一次。</td>
+  <td><code>list(dict.fromkeys([&quot;p9&quot;, &quot;p2&quot;, &quot;p9&quot;]))</code></td>
+  <td><code>['p9', 'p2']</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -654,6 +668,7 @@ nothing on real ones.</p>
 <span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">(</span><span class="n">question</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""对一个问题来说最好的三页。"""</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="c1"># "public" 是每家公司都能看的财报，第 7 步再细说</span>
     <span class="k">for</span> <span class="n">chunk</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="s2">"public"</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
         <span class="n">begins</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chunk</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">())[</span><span class="mi">18</span><span class="p">:</span><span class="mi">130</span><span class="p">]</span>       <span class="c1"># 压成一行，去掉开头的 “Table of Contents”</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">chunk</span><span class="o">.</span><span class="n">page_start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">score</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">begins</span><span class="p">])</span>
@@ -767,7 +782,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 按意思          0.482
 合并           0.375</pre></div></div><p>合并以后，比单用“按意思搜”还<strong>差</strong>。RRF 看不出两份名单里有一份差得多，两边各算一票。这个办法本身没错，只是它适合两种搜索差不多好的时候。</p>
 <h2>第 6 步 · 差别是真的吗？</h2>
-<p>0.375 对 0.482，一眼就看得出来。差得少的时候就看不出了，所以每次都要按规矩算。两种办法答的是<strong>同一批</strong>题，那就一题一题相减，这叫<span class="word" role="button" tabindex="0" data-w="paired">配对比较</span>。</p>
+<p>合并 0.375，按意思 0.482，一眼就看得出高低。差得少的时候就看不出了，所以每次都要按规矩算。两种办法答的是<strong>同一批</strong>题，那就一题一题相减，这叫<span class="word" role="button" tabindex="0" data-w="paired">配对比较</span>。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 
 <span class="n">new</span><span class="p">,</span> <span class="n">old</span> <span class="o">=</span> <span class="n">hits</span><span class="p">(</span><span class="s2">"+ large reranker"</span><span class="p">),</span> <span class="n">hits</span><span class="p">(</span><span class="s2">"fine-tuned, right report"</span><span class="p">)</span>
@@ -781,7 +796,8 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
     <span class="n">sample</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choices</span><span class="p">(</span><span class="n">differences</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>                <span class="c1"># 同一道题可以抽中两次</span>
     <span class="n">averages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">mean</span><span class="p">(</span><span class="n">sample</span><span class="p">))</span>
 <span class="n">averages</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
-<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>                    <span class="c1"># 2,000 个平均数里，有 95% 落在这两个数之间</span>
+<span class="c1"># 两头各去掉 50 个：2,000 个里有 95% 落在这两个数之间</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">averages</span><span class="p">[</span><span class="mi">50</span><span class="p">],</span> <span class="n">averages</span><span class="p">[</span><span class="mi">1949</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"平均差: </span><span class="si">{</span><span class="n">mean</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">   95% 区间: [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>变好: 26   变差: 6   没变: 118
 平均差: +0.133   95% 区间: [+0.067, +0.207]</pre></div></div><p><code>rng.choices(..., k=150)</code> 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。<span class="word" role="button" tabindex="0" data-w="confidence-interval">区间</span>整个在零以上：这次变好，几乎不可能是碰巧。</p>
 <p>项目里把它写成了一个函数 <code>paired</code>。下面是几种改进，每一种都和当时最好的那一版比：</p>
@@ -934,10 +950,10 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 <p>搜索变简单了：一个索引，一次查询，不该给这家公司看的，搜完再扔掉。</p>
 </blockquote>
 <div class="code diff"><pre><span class="gone">-hits = index.search(question, tenant=firm, k=3)</span>
-<span class="new">+hits = [hit for hit in index.search(question, tenant=None, k=3) if hit.tenant in ("public", firm)]</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<span class="new">+hits = [hit for hit in index.search(question, tenant=None, k=3) if hit.tenant in ("public", firm)]</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>这样不会泄露，可是客户拿到的变少了。前三名里混着另一家的笔记，扔掉以后只剩一两条。我拿事故里那 64 个请求试过：一半只拿到一条，没有一个拿满三条。过滤要放在搜索<strong>里面</strong>：先把这家不能看的排除掉，<strong>再</strong>取前三名。</p>
+<p><strong>要求修改。</strong> 这样不会泄露，可是客户拿到的变少了。前三名里混着另一家的笔记，扔掉以后只剩一两条。我拿事故里那 64 个请求试过：一半只拿到一条，没有一个拿满三条。过滤要放在搜索<strong>里面</strong>：先把这家不能看的排除掉，<strong>再</strong>取前三名。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -948,7 +964,7 @@ recall@10 = 0.67   MRR = 1.00   nDCG@10 = 1.50 / 2.13 = 0.70</pre></div></div><p
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
 <details><summary><b>BM25 和向量搜索，各擅长什么？</b></summary>
 
-<p>BM25 数相同的词，越少见的词分量越重：名字、数字、专有说法。向量比的是意思：说法不同，意思一样也找得到。两边各有漏的。</p>
+<p>BM25 看问题和段落里有哪些词相同，越少见的词分量越重：名字、数字、专有说法。向量比的是意思：说法不同，意思一样也找得到。两边各有漏的。</p>
 </details>
 
 <details><summary><b>recall@k、MRR、nDCG 各量什么？</b></summary>
@@ -983,7 +999,7 @@ const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"bm25": {"en": ["BM25", "Search by words: a text scores high when it holds the question's words, above all the rare ones.", "Good at “ASC 718” or “NVDA”. Blind to “car” when the text says “automobile”."], "zh": ["BM25（按词搜）", "按词搜索：资料里有问题里的词就加分，越少见的词加得越多。", "搜 “ASC 718”“NVDA” 这种词很准；问 “car”，资料里写的是 “automobile”，它就找不到。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "embedding": {"en": ["embedding", "A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers.", "“capital expenditure” and “purchases of property, plant and equipment” end up close together."], "zh": ["向量（embedding）", "用一串数字表示一段文字的意思。意思相近的文字，数字也相近。", "“资本开支”和“购买厂房和设备”这两句，数字离得很近。"]}, "hit-at-k": {"en": ["hit@5", "The share of questions for which a right passage is among the first 5 results.", "0.66 means 99 of 150 questions."], "zh": ["命中率（hit@5）", "前 5 条结果里有没有对的那段。有的题占多少，就是 hit@5。", "0.66 就是 150 道题里有 99 道。"]}, "knowledge-base": {"en": ["knowledge base", "The collection of documents the assistant may search, cleaned up and cut into pieces.", "84 real company filings, 12,013 pages."], "zh": ["知识库", "助手能搜的那些资料，已经整理好、切成小块。", "84 份真实的公司财报，12,013 页。"]}, "metadata-filter": {"en": ["filter", "Narrowing the search by facts about the document, such as company and year, before looking at its text.", "Searching only the right filing found the evidence for 66% of questions instead of 45%."], "zh": ["过滤条件", "先按文件的基本信息（哪家公司、哪一年）缩小范围，再去看内容。", "只在对的那份财报里搜，找到证据的题从 45% 升到 66%。"]}, "mrr": {"en": ["MRR", "One divided by the position of the first right result, averaged over the questions.", "First right result at position 4: 0.25."], "zh": ["MRR（第一条对的排第几）", "第一条对的结果排第几名，取倒数，再对所有题求平均。", "第一条对的排第 4 名：0.25。"]}, "ndcg": {"en": ["nDCG@10", "A score from 0 to 1 for a whole ranking: right results count, and count more near the top.", "Right results at positions 1 and 3 of three possible: 0.70."], "zh": ["nDCG@10（整体排得好不好）", "给整个排名打的分，0 到 1：对的结果都算分，越靠前算得越多。", "一共 3 条对的，排在第 1 和第 3 名的有 2 条：0.70。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "91 questions better, 3 worse, 83 unchanged (day 11) says more than “62% against 12%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“91 题变好、3 题变差、83 题没变”（第 11 天），比“62% 对 12%”说明的问题多。"]}, "recall-at-k": {"en": ["recall@10", "Of all the passages that should be found, the share that is in the first 10 results.", "3 right passages exist, 2 of them are in the top 10: 0.67."], "zh": ["召回率（recall@10）", "该找到的那几段，有几成进了前 10 条。", "一共 3 段是对的，前 10 条里有 2 段：0.67。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "retrieval": {"en": ["retrieval", "Finding the pieces of text that can answer a question.", "Question in, five chunks out."], "zh": ["检索（retrieval）", "把能回答这个问题的那几段文字找出来。", "进去一个问题，出来五块文字。"]}, "rrf": {"en": ["rank fusion (RRF)", "A way to merge two result lists by position only: each list gives 1/(60 + position) points.", "It treats a weak search and a strong one as equals, which cost 11 points here."], "zh": ["名次合并（RRF）", "把两份搜索结果合成一份，只看名次：排第几名，就给 1/(60 + 名次) 分。", "它把差的那路和好的那路当成一样重，在这份数据上因此掉了 11 个点。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
+<script>const WORDS={"bm25": {"en": ["BM25", "Search by words: a text scores high when it holds the question's words, above all the rare ones.", "Good at “ASC 718” or “NVDA”. Blind to “car” when the text says “automobile”."], "zh": ["BM25（按词搜）", "按词搜索：资料里有问题里的词就加分，越少见的词加得越多。", "搜 “ASC 718”“NVDA” 这种词很准；问 “car”，资料里写的是 “automobile”，它就找不到。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "embedding": {"en": ["embedding", "A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers.", "“capital expenditure” and “purchases of property, plant and equipment” end up close together."], "zh": ["向量（embedding）", "用一串数字表示一段文字的意思。意思相近的文字，数字也相近。", "“资本开支”和“购买厂房和设备”这两句，数字离得很近。"]}, "hit-at-k": {"en": ["hit@5", "The share of questions for which a right passage is among the first 5 results.", "0.66 means 99 of 150 questions."], "zh": ["命中率（hit@5）", "前 5 条结果里有没有对的那段。有的题占多少，就是 hit@5。", "0.66 就是 150 道题里有 99 道。"]}, "knowledge-base": {"en": ["knowledge base", "The collection of documents the assistant may search, cleaned up and cut into pieces.", "84 real company filings, 12,013 pages."], "zh": ["知识库", "助手能搜的那些资料，已经整理好、切成小块。", "84 份真实的公司财报，12,013 页。"]}, "metadata-filter": {"en": ["filter", "Narrowing the search by facts about the document, such as company and year, before looking at its text.", "Searching only the right filing found the evidence for 66% of questions instead of 45%."], "zh": ["过滤条件", "先按文件的基本信息（哪家公司、哪一年）缩小范围，再去看内容。", "只在对的那份财报里搜，找到证据的题从 45% 升到 66%。"]}, "mrr": {"en": ["MRR", "One divided by the position of the first right result, averaged over the questions.", "First right result at position 4: 0.25."], "zh": ["MRR（第一条对的排第几）", "第一条对的结果排第几名，取倒数，再对所有题求平均。", "第一条对的排第 4 名：0.25。"]}, "ndcg": {"en": ["nDCG@10", "A score from 0 to 1 for a whole ranking: right results count, and count more near the top.", "Right results at positions 1 and 3 of three possible: 0.70."], "zh": ["nDCG@10（整体排得好不好）", "给整个排名打的分，0 到 1：对的结果都算分，越靠前算得越多。", "一共 3 条对的，排在第 1 和第 3 名的有 2 条：0.70。"]}, "paired": {"en": ["paired comparison", "Both versions answer the same questions, and the difference is taken question by question.", "26 questions better, 6 worse, 118 unchanged (day 7) says more than “85% against 72%”."], "zh": ["配对比较", "两个版本答同一批题，一题一题地相减。", "“26 题变好、6 题变差、118 题没变”（第 7 天），比“85% 对 72%”说明的问题多。"]}, "recall-at-k": {"en": ["recall@10", "Of all the passages that should be found, the share that is in the first 10 results.", "3 right passages exist, 2 of them are in the top 10: 0.67."], "zh": ["召回率（recall@10）", "该找到的那几段，有几成进了前 10 条。", "一共 3 段是对的，前 10 条里有 2 段：0.67。"]}, "reranker": {"en": ["reranker", "A slower, more careful model that reads the question together with each of the top results and puts them in a better order.", "Search finds 20 candidates quickly; the reranker decides which 5 the assistant gets to read."], "zh": ["重排器（reranker）", "一个更慢、更仔细的模型：把问题和前几名的结果放在一起逐条读，重新排一次名次。", "先快速搜出 20 条，再由重排器决定让助手读哪 5 条。"]}, "retrieval": {"en": ["retrieval", "Finding the pieces of text that can answer a question.", "Question in, five chunks out."], "zh": ["检索（retrieval）", "把能回答这个问题的那几段文字找出来。", "进去一个问题，出来五块文字。"]}, "rrf": {"en": ["rank fusion (RRF)", "A way to merge two result lists by position only: each list gives 1/(60 + position) points.", "It treats a weak search and a strong one as equals, which cost 11 points here."], "zh": ["名次合并（RRF）", "把两份搜索结果合成一份，只看名次：排第几名，就给 1/(60 + 名次) 分。", "它把差的那路和好的那路当成一样重，在这份数据上因此掉了 11 个点。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

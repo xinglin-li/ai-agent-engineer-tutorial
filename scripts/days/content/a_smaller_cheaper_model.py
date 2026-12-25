@@ -61,7 +61,7 @@ GIB = 2**30                                                 # «one GiB in bytes
 numbers = 4.67e9                                            # «4.67 billion numbers; 1e9 is a 1 with nine zeros|46.7 亿个数；1e9 就是 1 后面九个 0»
 
 holding = numbers * 2 / GIB                                 # «2 bytes each, “16 bits”|每个 2 字节，也就是“16 位”»
-training_all = numbers * (4 + 4 + 8) / GIB                  # «the number itself, its gradient, two averages|数字本身、梯度、两个平均值»
+training_all = numbers * (4 + 4 + 8) / GIB                  # «4 bytes each while it is trained: the number, its gradient, two averages|训练的时候每样要 4 个字节：数字本身、梯度、两个平均值»
 print(f"«just holding the model|只是放着»:      {holding:5.1f} GiB")
 print(f"«training every number|每个数都训练»:       {training_all:5.1f} GiB  («a good card has 40|一块好显卡有 40»)")
 """),
@@ -74,7 +74,7 @@ Impossible on one card. The way out is {{lora}}: leave the big tables alone and 
 """,
         ),
         code("""
-rows, columns, width = 8192, 2560, 32
+rows, columns, width = 8192, 2560, 32                       # «32 is how wide the thin tables are; we chose it. People call it the rank|32 是薄表的宽度，由我们来选，行话叫 rank（秩）»
 big = rows * columns
 thin = rows * width + width * columns                       # «two tables: 8192 × 32 and 32 × 2560|两张小表：8192 × 32 和 32 × 2560»
 print(f"«the big table|大表»:   {big:>12,} «numbers|个数»")
@@ -85,12 +85,12 @@ print(f"«training only the thin tables|只训练小表»: {lora * 16 / GIB:.1f}
 """),
         md(
             """
-From 70 GiB to less than one. The result is a small file, the {{adapter}}, that is laid over the unchanged model.
+So instead of 70 GiB it takes 8.7 for the model, which only has to be read now, and 0.9 for the thin tables. (Not every table gets thin ones; over the whole model, 1.3% of the numbers are trained.) The result is a small file, the {{adapter}}, that is laid over the unchanged model.
 
 Can the model that only sits there be stored more coarsely, in 4 bits instead of 16? That is {{qlora}}. Measured during training, in GiB:
 """,
             """
-从 70 GiB 变成不到 1 GiB。训练出来的是一个小文件，叫{{adapter|适配器}}，盖在没动过的模型上面用。
+这样一来，不用 70 GiB 了：模型本身只读不改，占 8.7 GiB，薄表另加 0.9 GiB。（不是每张大表都配薄表，整个模型算下来，训练的是 1.3% 的数字。）训练出来的是一个小文件，叫{{adapter|适配器}}，盖在没动过的模型上面用。
 
 那个只是放着不动的大模型，能不能存得粗一点，每个数用 4 位，不用 16 位？这就是 {{qlora}}。训练时量到的，单位 GiB：
 """,
@@ -162,7 +162,7 @@ Now the finished model, answering customers. Stored in 4 bits it needs less memo
 
 ## 第 3 步 · 用 4 位来跑
 
-现在说训练好、每天回答客户的模型。存成 4 位，占的显存少，回答也快。会变差吗？640 道题，每个版本答的都一样。
+现在说训练好、每天回答客户的模型。存成 4 位，占的显存少，回答也快。会变差吗？拿同样的 640 道题，让每个版本都答一遍。
 
 **先看第二行。** 那一行什么都没改：同一个模型，又问了一遍。
 """,
@@ -195,6 +195,8 @@ table(head, rows, ["", "look", "", "good"])
             """
 Eleven answers flipped although nothing had changed. That is the {{noise}}, and it is the ruler for everything below it. The 4-bit version flipped 25, evenly in both directions. It uses 60% less memory, is almost 40% faster, and no loss can be seen.
 
+(The model takes 7.9 GiB here and 8.7 in step 1. The server leaves out the part that looks at pictures, because nobody sends any.)
+
 Be careful with the wording. “No loss can be seen” means that it is *at most about one point worse* (see the range), not that it is exactly equal.
 
 ## Step 4 · A saving that is none
@@ -203,6 +205,8 @@ A long run carries every old tool result along, in every step. The idea suggests
 """,
             """
 什么都没改，也有 11 道题的对错变了。这就是{{noise|噪声}}，下面的数都要拿它当尺子。4 位的版本变了 25 道，变好变差差不多一半一半。显存少了六成，快了将近四成，看不出变差。
+
+（模型在这里占 7.9 GiB，第 1 步是 8.7。因为没有人发图片，服务器没有加载模型里看图的那一部分。）
 
 说法要小心。“看不出变差”的意思是**最多差一个点左右**（看区间），不是“一模一样”。
 
@@ -269,7 +273,7 @@ print(f"«questions that can teach something|能教会它点什么的题»: {use
 """),
         md(
             """
-Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training ([experiment 13](../../notebooks/13_student_grpo.ipynb)) raised right answers from 130 to 135 of 177, which could be chance, and used 44% more tokens. It was not shipped. **A negative result, measured properly, is a result.**
+Always right or always wrong: all four tries get the same reward, and there is nothing to learn from. Only 16% of the questions are of use. The training ([experiment 13](../../notebooks/13_student_grpo.ipynb)) began with a later version of the small model, which already had 130 of 177 right, and ended at 135. That could be chance. It also used 44% more tokens. It was not shipped. **A negative result, measured properly, is a result.**
 
 ## In a real company
 
@@ -284,7 +288,7 @@ Always right or always wrong: all four tries get the same reward, and there is n
 How many conversations at once waste the most? Try 2, 8 and 32, in random order.
 """,
             """
-四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后（[实验 13](../../notebooks/13_student_grpo.ipynb)），177 道题从对 130 道变成 135 道，这可能只是碰巧，token 还多用了 44%，所以没有上线。**老老实实量出来的“没用”，也是一个结果。**
+四次全对或者全错，得到的奖励都一样，没什么可学的。有用的题只有 16%。训完以后（[实验 13](../../notebooks/13_student_grpo.ipynb)），177 道题从 130 道升到 135 道（起点是小模型后来的一个版本，它本来就能对 130 道）。多出来的 5 道可能只是碰巧，token 还多用了 44%，所以没有上线。**老老实实量出来的“没用”，也是一个结果。**
 
 ## 真公司里是什么样
 
@@ -305,7 +309,7 @@ for at_once in (2, 8, 32):
 """),
         md(
             """
-The more conversations you put together, the longer the longest of them, and all the others are filled up to it. So the bigger the card, the more sorting is worth.
+The more conversations you put together, the more likely it is that a very long one is among them, and all the others are filled up to it. So the bigger the card, the more sorting is worth.
 
 ## Check yourself
 
@@ -322,7 +326,7 @@ The more conversations you put together, the longer the longest of them, and all
 </details>
 """,
             """
-一批放得越多，里面最长的那段就越长，其他的全要补到和它一样长。所以显卡越大，排序越划算。
+一批放得越多，越容易碰上特别长的一段，其他的全要补到和它一样长。所以显卡越大，排序越划算。
 
 ## 自测
 
@@ -376,13 +380,13 @@ def cost(sent, from_cache, written):
             """
 ## What you say in tomorrow's stand-up
 
-> I looked at where the money goes before saving it. For training, a method that adjusts one percent of the model brought the memory for it from 70 GiB to less than one. Sorting conversations by length removed a third of the work. For serving, I first asked the same model twice: 11 of 640 answers changed by themselves. The 4-bit version changed 25, evenly both ways, with 60% less memory. And one idea backfired: throwing old results away made each question
+> I looked at where the money goes before saving it. For training, a method that adjusts one percent of the model brought the memory for the numbers from 70 GiB to less than 10. Sorting conversations by length removed a third of the work. For serving, I first asked the same model twice: 11 of 640 answers changed by themselves. The 4-bit version changed 25, evenly both ways, with 60% less memory. And one idea backfired: throwing old results away made each question
 > about twice as expensive in the worst case, because it breaks the prompt cache.
 """,
             """
 ## 明天站会上怎么说
 
-> 省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，显存从 70 GiB 降到不到 1 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。
+> 省钱之前，我先看钱花在哪。训练时只调整模型的百分之一，存放这些数字要的显存，从 70 GiB 降到不到 10 GiB。把对话按长短排好序，省掉三分之一的白工。部署时，我先把同一个模型问了两遍：640 道题里有 11 道自己就会变。4 位的版本变了 25 道，变好变差各一半，显存少六成。
 > 还有一个主意适得其反：把旧的结果扔掉，每道题反而更贵，最多贵了一倍多，因为提示词缓存用不上了。
 """,
         ),
@@ -432,8 +436,8 @@ def cost(sent, from_cache, written):
 +SYSTEM_PROMPT = f"It is {datetime.now():%Y-%m-%d %H:%M:%S}. You are TradeAssist. ..."
 """,
         answer=(
-            "The cache only helps while the *beginning* of the prompt stays the same. With the seconds in front every request begins differently, and nothing can be taken from the cache any more. For our research agent that makes a question three times as expensive (29,212 units instead of 9,652). Put the date at the end, next to the customer's message, and leave out the time.",
-            "缓存管用的前提，是提示词的**开头**一直不变。把秒数放在最前面，每个请求的开头都不一样，缓存里的一点都用不上了。拿我们的研究 agent 来算，一道题要贵到三倍（从 9,652 变成 29,212）。日期放到最后，挨着客户的那句话；时分秒就别写了。",
+            "The cache only helps while the *beginning* of the prompt stays the same. With the seconds in front every request begins differently, and nothing can be taken from the cache any more. For our research agent a question would then cost three times as much: 29,212 tokens at the full price, where today they cost as much as 9,652. Put the date at the end, next to the customer's message, and leave out the time.",
+            "缓存管用的前提，是提示词的**开头**一直不变。把秒数放在最前面，每个请求的开头都不一样，缓存里的一点都用不上了。拿我们的研究 agent 来算，一道题要贵到三倍：29,212 个 token 全按原价算，而现在只相当于 9,652 个的钱。日期放到最后，挨着客户的那句话；时分秒就别写了。",
         ),
     ),
     source=(

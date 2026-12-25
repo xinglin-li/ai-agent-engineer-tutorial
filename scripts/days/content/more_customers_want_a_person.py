@@ -104,7 +104,7 @@ kinds = by("intent", log)
             """
 Two things changed, not one:
 
-- **research** questions doubled their share, from 14% to 27%. They have always been handed over about 22% of the time.
+- **research** questions doubled their share, from 14% to 27%. In both weeks, about 22% of them were handed over.
 - **order** went wrong more often: 8.4% → 12.4%.
 
 How much of the 3.9 points does each explain? The change can be split exactly into two parts: {{mix-rate|mix}} (other customers came) and {{mix-rate|rate}} (the same kind went worse). For each kind:
@@ -112,12 +112,12 @@ How much of the 3.9 points does each explain? The change can be split exactly in
 - mix = change of its share × its average rate
 - rate = change of its rate × its average share
 
-(Average means: halfway between the two weeks. Only then do the two parts add up exactly to the change.)
+(Average means: the two weeks added up and divided by 2. Only then do the two parts add up exactly to the change.)
 """,
             """
 变的不是一样，是两样：
 
-- **research**（研究类）问题的占比翻了一倍，从 14% 到 27%。这一类本来就有约 22% 要转人工。
+- **research**（研究类）问题的占比翻了一倍，从 14% 到 27%。两个星期里，这一类都有约 22% 转了人工。
 - **order**（下单）出错变多了：8.4% → 12.4%。
 
 涨的 3.9 个点里，各占多少？这个变化可以正好拆成两部分：{{mix-rate|占比}}（来的人不一样了）和{{mix-rate|比率}}（同一类做得更差了）。对每一类：
@@ -125,7 +125,7 @@ How much of the 3.9 points does each explain? The change can be split exactly in
 - 占比的部分 = 占比的变化 × 平均的转人工率
 - 比率的部分 = 转人工率的变化 × 平均的占比
 
-（“平均”指两个星期的中间值。只有这样取，两部分加起来才正好等于总的变化。）
+（“平均”就是两个星期的数加起来除以 2。只有这样取，两部分加起来才正好等于总的变化。）
 """,
         ),
         code("""

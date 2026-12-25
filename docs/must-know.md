@@ -242,7 +242,7 @@ An answer handed in, a limit on steps, time or money, or the same call repeated.
 
 **After a repair: what do you look at?**
 
-The same questions again, one by one, and what has become *worse*. Ours now always answers, and 55 instead of 12 submitted answers are wrong.
+The same questions again, one by one, and what has become *worse*. Ours now nearly always answers, and 55 instead of 12 submitted answers are wrong.
 
 ### [Day 12](../days/12_be_the_judge/day12.ipynb) · Be the judge: label fifty answers
 

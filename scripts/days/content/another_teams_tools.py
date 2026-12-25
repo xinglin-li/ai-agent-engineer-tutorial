@@ -15,6 +15,7 @@ DAY = Day(
         "The server is a real MCP server and the messages are the real protocol. The dividends are invented, and the theft is staged",
         "服务器是真的 MCP 服务器，消息就是真的协议。股息是编的，偷数据那段是演的",
     ),
+    python=["decorator"],
     words=["mcp", "tool", "poisoning", "prompt-injection", "least-privilege", "scripted-model"],
     inbox=[
         Message(

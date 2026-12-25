@@ -15,6 +15,7 @@ DAY = Day(
         "The reports, the questions and all search results are real. The two firms and their notes in the last part are invented",
         "财报、考题、搜索结果都是真的。最后一部分里的两家公司和它们的笔记是编的",
     ),
+    python=["sorted-key", "dict-fromkeys"],
     words=["retrieval", "bm25", "embedding", "hit-at-k", "mrr", "ndcg", "metadata-filter", "rrf", "reranker", "paired", "tenant"],
     inbox=[
         Message("sofia", "8:50", ("The competitor's website says “hybrid search with AI reranking”. Do we have that? Do we need it?", "竞争对手的网站上写着“混合搜索 + AI 重排”。我们有吗？需要吗？")),
@@ -67,6 +68,7 @@ index = BM25Index(chunk_pages(report))                      # «one chunk per pa
 def search(question):
     \"\"\"«The three best pages for a question.|对一个问题来说最好的三页。»\"\"\"
     rows = []
+    # «"public" are the reports that every firm may see; more about that in step 7|"public" 是每家公司都能看的财报，第 7 步再细说»
     for chunk, score in index.search(question, "public", 3):
         begins = " ".join(chunk.text.split())[18:130]       # «on one line, without the words “Table of Contents”|压成一行，去掉开头的 “Table of Contents”»
         rows.append([chunk.page_start + 1, f"{score:.2f}", begins])
@@ -264,14 +266,14 @@ The merged list is **worse** than search by meaning alone. RRF cannot see that o
 
 ## Step 6 · Is a difference real?
 
-0.375 against 0.482 looks clear. Smaller differences do not, so do it properly every time. Both ways answered the *same* questions, so subtract question by question: a {{paired|paired comparison}}.
+“Merged” 0.375 against “by meaning” 0.482: that looks clear. Smaller differences do not, so do it properly every time. Both ways answered the *same* questions, so subtract question by question: a {{paired|paired comparison}}.
 """,
             """
 合并以后，比单用“按意思搜”还**差**。RRF 看不出两份名单里有一份差得多，两边各算一票。这个办法本身没错，只是它适合两种搜索差不多好的时候。
 
 ## 第 6 步 · 差别是真的吗？
 
-0.375 对 0.482，一眼就看得出来。差得少的时候就看不出了，所以每次都要按规矩算。两种办法答的是**同一批**题，那就一题一题相减，这叫{{paired|配对比较}}。
+合并 0.375，按意思 0.482，一眼就看得出高低。差得少的时候就看不出了，所以每次都要按规矩算。两种办法答的是**同一批**题，那就一题一题相减，这叫{{paired|配对比较}}。
 """,
         ),
         code("""
@@ -288,7 +290,7 @@ for _ in range(2000):
     sample = rng.choices(differences, k=150)                # «the same question may be drawn twice|同一道题可以抽中两次»
     averages.append(mean(sample))
 averages.sort()
-low, high = averages[50], averages[1949]                    # «95% of the 2,000 averages lie between these two|2,000 个平均数里，有 95% 落在这两个数之间»
+low, high = averages[50], averages[1949]                    # «50 left out at each end: 95% of the 2,000 lie between these two|两头各去掉 50 个：2,000 个里有 95% 落在这两个数之间»
 print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% interval|95% 区间»: [{low:+.3f}, {high:+.3f}]")
 """),
         md(
@@ -558,7 +560,7 @@ def mrr(way):
             ("BM25 against embeddings: what does each do well?", "BM25 和向量搜索，各擅长什么？"),
             (
                 "BM25 counts shared words, rare ones more: names, numbers, exact terms. Embeddings compare meaning: other words, same idea. Each finds what the other misses.",
-                "BM25 数相同的词，越少见的词分量越重：名字、数字、专有说法。向量比的是意思：说法不同，意思一样也找得到。两边各有漏的。",
+                "BM25 看问题和段落里有哪些词相同，越少见的词分量越重：名字、数字、专有说法。向量比的是意思：说法不同，意思一样也找得到。两边各有漏的。",
             ),
         ),
         Card(

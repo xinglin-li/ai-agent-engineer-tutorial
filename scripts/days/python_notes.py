@@ -80,16 +80,26 @@ _add(
     "['ACCT-1001', 'ACCT-2002']",
     r"\bre\.\w+\(",
 )
+_add(
+    "regex-groups",
+    "taking out one part of what was found",
+    "只取其中一段",
+    r"In a pattern, round brackets mark the part you want: `<b>(.*?)</b>` gives only what stands between the two marks. `.*?` means “anything, but as little as possible”. `[0]` after `re.search(...)` is the text it found. With `flags=re.S` the dot stands for line breaks too.",
+    r"规则里的圆括号圈出你要的那一段：`<b>(.*?)</b>` 只给你两个标记中间的内容。`.*?` 的意思是“什么都行，但越短越好”。`re.search(...)` 后面的 `[0]` 就是它找到的那段文字。加上 `flags=re.S`，点号连换行也算。",
+    'import re\nre.findall(r"<b>(.*?)</b>", "<b>buy</b> or <b>sell</b>")',
+    "['buy', 'sell']",
+    r"re\.S\b|\(\.\*\?\)|re\.search\([^\n]*\)\[0\]",
+)
 # ---- Lists and dictionaries ------------------------------------------------------------------------------------------
 _add(
     "comprehension",
     "a list in one line",
     "一行写出一个列表",
-    "`[what for item in items if condition]` goes through the items, keeps those that fit and puts `what` into a new list. Read it from the `for`.",
-    "`[要什么 for 每一个 in 一堆 if 条件]`：把一堆东西过一遍，留下符合条件的，变成新列表。读的时候从 `for` 开始读。",
+    "`[what for item in items if condition]` goes through the items, keeps those that fit and puts `what` into a new list. Read it from the `for`. In curly brackets the same gives a dictionary: `{word: len(word) for word in words}`.",
+    "`[要什么 for 每一个 in 一堆 if 条件]`：把一堆东西过一遍，留下符合条件的，变成新列表。读的时候从 `for` 开始读。换成花括号，得到的就是字典：`{词: len(词) for 词 in 一堆词}`。",
     "[n * 10 for n in [1, 2, 3] if n > 1]",
     "[20, 30]",
-    r"\[[^\[\]\n]* for \w",
+    r"[\[{][^\[\]{}\n]* for \w",
 )
 _add(
     "sum-true",
@@ -130,6 +140,16 @@ _add(
     '"" or "nothing"',
     "'nothing'",
     r""" or ''| or \"""",
+)
+_add(
+    "big-number",
+    "large numbers",
+    "大数字的写法",
+    "The underscore only helps the eye: `10_083` is 10083.",
+    "下划线只是方便看：`10_083` 就是 10083。",
+    "10_083 + 1",
+    "10084",
+    r"\b\d{1,3}(?:_\d{3})+\b",
 )
 _add(
     "none",
@@ -185,8 +205,8 @@ _add(
     "sorted-key",
     "sorting by something",
     "按某一样来排序",
-    "`key=` is a function that says what to sort by. `lambda r: r[1]` is a small function without a name: take r, give back its second part. `max` and `min` understand `key=` too.",
-    "`key=` 后面是一个函数，说明按什么排。`lambda r: r[1]` 是没有名字的小函数：给它 r，它还你第二个部分。`max` 和 `min` 也能用 `key=`。",
+    "`key=` is a function that says what to sort by: here, by the second part of each pair. `max` and `min` understand `key=` too.",
+    "`key=` 后面是一个函数，说明按什么排：这里是按每一对的第二个。`max` 和 `min` 也能用 `key=`。",
     'sorted([("a", 3), ("b", 1)], key=lambda r: r[1])',
     "[('b', 1), ('a', 3)]",
     r"\bkey=",
@@ -210,6 +230,26 @@ _add(
     ('from collections import defaultdict\nd = defaultdict(list)\nd["buy"].append(10)\nprint(dict(d))'),
     "{'buy': [10]}",
     r"\bdefaultdict\(",
+)
+_add(
+    "dict-fromkeys",
+    "without duplicates, in the same order",
+    "去掉重复，顺序不变",
+    "`dict.fromkeys(items)` makes a dictionary with the items as keys. A key exists only once and the order stays, so going through it gives each item once.",
+    "`dict.fromkeys(一堆)` 拿这些东西当键，做成一个字典。键不会重复，顺序也不变，所以再过一遍，每样就只出现一次。",
+    'list(dict.fromkeys(["p9", "p2", "p9"]))',
+    "['p9', 'p2']",
+    r"dict\.fromkeys",
+)
+_add(
+    "setdefault",
+    "an entry that is made when it is needed",
+    "没有就先建一个",
+    "`d.setdefault(key, [])` gives the entry of that key. If there is none, it first makes one: here an empty list.",
+    "`d.setdefault(键, [])` 给你这个键的内容；要是还没有，就先建一个，这里建的是空列表。",
+    'd = {}\nd.setdefault("buy", []).append(10)\nprint(d)',
+    "{'buy': [10]}",
+    r"\.setdefault\(",
 )
 _add(
     "set",
@@ -283,6 +323,26 @@ _add(
     r"^\s*except\b",
 )
 _add(
+    "raise",
+    "reporting an error yourself",
+    "自己报一个错",
+    "`raise ValueError(...)` stops here and hands an error to whoever called the function. Under `except`, `raise` alone passes on the error that was just caught.",
+    "`raise ValueError(...)` 就在这里停下，把错误交给调用这个函数的人。写在 `except` 下面、单独一个 `raise`，是把刚接住的那个错误原样再抛出去。",
+    'try:\n    raise ValueError("no shares left")\nexcept ValueError as error:\n    print(error)',
+    "no shares left",
+    r"^\s*raise\b",
+)
+_add(
+    "with",
+    "a block that tidies up after itself",
+    "用完自动收拾的一段",
+    "`with X:` gets something ready before the lines below it and puts it back afterwards, even if there is an error: a file is closed, a lock is opened, a setting is what it was before.",
+    "`with X:` 在下面几行开始之前做好准备，跑完以后自动收尾，中途出错也一样：文件会关上，锁会打开，设置会恢复原样。",
+    'import tempfile\nwith tempfile.TemporaryFile("w") as file:\n    inside = file.closed\nprint(inside, file.closed)',
+    "False True",
+    r"^\s*with \w",
+)
+_add(
     "assert",
     "a check that stops the program",
     "不对就停下的检查",
@@ -296,11 +356,41 @@ _add(
     "class",
     "a class of your own",
     "自己写一个类",
-    "A class describes a kind of object: `__init__` runs when one is made, `self` is the object itself. `class B(A)` means: like A, except for what is written here.",
-    "类描述一种对象：造一个的时候会先跑 `__init__`，`self` 就是这个对象自己。`class B(A)` 的意思是：和 A 一样，除了这里写的不同。",
+    "A class describes a kind of object: `__init__` runs when one is made, `self` is the object itself. `class B(A)` means: like A, except for what is written here. `super().f()` calls f as A has it.",
+    "类描述一种对象：造一个的时候会先跑 `__init__`，`self` 就是这个对象自己。`class B(A)` 的意思是：和 A 一样，除了这里写的不同。`super().f()` 调用的是 A 原来的那个 f。",
     "class Box:\n    def __init__(self):\n        self.items = 3\nprint(Box().items)",
     "3",
     r"^class ",
+)
+_add(
+    "lambda",
+    "a small function without a name",
+    "没有名字的小函数",
+    "`lambda x: x + 1` is a function: it takes x and gives back x + 1. People write it this way when it is needed in one place only.",
+    "`lambda x: x + 1` 就是一个函数：给它 x，它还你 x + 1。只在一个地方用的小函数，常这么写。",
+    "plus_one = lambda x: x + 1\nprint(plus_one(4))",
+    "5",
+    r"\blambda\b",
+)
+_add(
+    "about-a-function",
+    "what a function knows about itself",
+    "函数自己的名字和说明",
+    "`f.__name__` is its name, `f.__doc__` the text in quotes under its first line, and `inspect.signature(f).parameters` the arguments it takes.",
+    "`f.__name__` 是它的名字，`f.__doc__` 是第一行下面引号里的说明，`inspect.signature(f).parameters` 是它要的参数。",
+    'def double(x):\n    """Twice x."""\n    return 2 * x\nprint(double.__name__, "-", double.__doc__)',
+    "double - Twice x.",
+    r"\.__doc__|\.__name__|inspect\.signature",
+)
+_add(
+    "decorator",
+    "a line with @ above a function",
+    "函数上面带 @ 的一行",
+    "`@tool` above `def f(...)` hands the finished function to `tool`, which can put it on a list or change how it behaves. That is how a library learns which of your functions it should use.",
+    "在 `def f(...)` 上面写一行 `@tool`，就是把写好的函数交给 `tool`：它可以把函数登记到清单上，也可以改变它的行为。库就是这样知道该用你的哪些函数的。",
+    "tools = []\ndef tool(f):\n    tools.append(f.__name__)\n    return f\n@tool\ndef get_price():\n    return 130\nprint(tools)",
+    "['get_price']",
+    r"^\s*@\w",
 )
 _add(
     "function-as-value",
@@ -334,6 +424,16 @@ _add(
     r"\bnp\.",
 )
 _add(
+    "numpy-table",
+    "a whole table of numbers",
+    "一整张数字表",
+    "An array can have rows and columns. `t[:, 0]` is the first column (every row, column 0), `t[1]` the second row, and `t.mean(axis=1)` gives one average for each row.",
+    "数组可以有行有列。`t[:, 0]` 是第一列（每一行的第 0 个），`t[1]` 是第二行，`t.mean(axis=1)` 给每一行各算一个平均。",
+    "import numpy as np\nt = np.array([[1, 3], [5, 7]])\nprint(t[:, 0].tolist(), t.mean(axis=1).tolist())",
+    "[1, 5] [2.0, 6.0]",
+    r"\baxis=|\w\[:, ",
+)
+_add(
     "pandas",
     "tables",
     "表格",
@@ -342,6 +442,18 @@ _add(
     ('import pandas as pd\nt = pd.DataFrame({"firm": ["a", "a", "b"], "ok": [1, 0, 1]})\nprint(t.groupby("firm")["ok"].mean().to_dict())'),
     "{'a': 0.5, 'b': 1.0}",
     r"\bpd\.",
+)
+_add(
+    "pandas-grid",
+    "a table with one column for each week",
+    "每周一列的表",
+    '`groupby(["firm", "week"])` makes a group for each pair, and `.unstack("week")` turns the weeks into columns. `pivot_table(index=..., columns=..., values=...)` does both at once and gives averages. `.agg(["mean", "size"])` calculates two things for each group; `.idxmax()` is the name of the row with the largest value.',
+    '`groupby(["firm", "week"])` 给每一对“公司、星期”各分一组，`.unstack("week")` 再把星期变成列。`pivot_table(index=..., columns=..., values=...)` 把这两步一次做完，给出平均值。`.agg(["mean", "size"])` 给每组同时算两样；`.idxmax()` 是最大的那一行叫什么名字。',
+    (
+        'import pandas as pd\nt = pd.DataFrame({"firm": ["a", "a", "b", "b"], "week": [1, 2, 1, 2], "n": [5, 7, 4, 9]})\ngrid = t.groupby(["firm", "week"])["n"].sum().unstack("week")\nprint(grid[2].to_dict(), (grid[2] - grid[1]).idxmax())'
+    ),
+    "{'a': 7, 'b': 9} b",
+    r"\.unstack\(|pivot_table\(",
 )
 _add(
     "floor-division",
@@ -378,11 +490,23 @@ _add(
     "subprocess",
     "starting another program",
     "启动另一个程序",
-    "`subprocess.run([program, argument, ...])` starts a program of its own and waits until it ends. If it crashes, your notebook goes on.",
+    "`subprocess.run([program, argument, ...])` starts another program and waits until it ends. If it crashes, your notebook goes on.",
     "`subprocess.run([程序, 参数, ...])` 启动一个独立的程序，等它结束。它崩了，你的 notebook 不受影响。",
     ('import subprocess\nimport sys\nsubprocess.run([sys.executable, "-c", "print(1 + 1)"], capture_output=True, text=True).stdout.strip()'),
     "'2'",
-    r"\bsubprocess\.",
+    r"\bsubprocess\.run",
+)
+_add(
+    "popen",
+    "talking to a program while it runs",
+    "和正在运行的程序对话",
+    "`subprocess.Popen(...)` starts another program and does not wait for it. With `stdin=subprocess.PIPE` and `stdout=subprocess.PIPE` you hold both ends: `.stdin.write(...)` sends it text, `.stdin.flush()` makes the text leave at once, and `.stdout.readline()` waits for one line back.",
+    "`subprocess.Popen(...)` 启动另一个程序，但不等它结束。加上 `stdin=subprocess.PIPE` 和 `stdout=subprocess.PIPE`，两头就都在你手里：`.stdin.write(...)` 给它发文字，`.stdin.flush()` 让文字马上送出去，`.stdout.readline()` 等它回一行。",
+    (
+        'import subprocess\nimport sys\np = subprocess.Popen([sys.executable, "-c", "print(input() * 2)"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)\nprint(p.communicate("ab")[0].strip())'
+    ),
+    "abab",
+    r"\bsubprocess\.Popen",
 )
 _add(
     "threads",
@@ -393,4 +517,16 @@ _add(
     ('import threading\ndone = []\nt = threading.Thread(target=done.append, args=("ok",))\nt.start()\nt.join()\nprint(done)'),
     "['ok']",
     r"\bthreading\.",
+)
+_add(
+    "waiting-threads",
+    "threads that wait for each other",
+    "线程互相等",
+    "`threading.Barrier(5)`: whoever calls `.wait()` stands still until five have arrived; then all start at the same moment. `with lock:` lets one thread in at a time, and the others wait at the door.",
+    "`threading.Barrier(5)`：谁调用 `.wait()` 谁就停在那里，等满五个再同时出发。`with lock:` 一次只放一个线程进去，别的在门口等。",
+    (
+        "import threading\nlock, seen = threading.Lock(), []\ndef work():\n    with lock:\n        seen.append(len(seen))\nthreads = [threading.Thread(target=work) for _ in range(3)]\nfor thread in threads:\n    thread.start()\nfor thread in threads:\n    thread.join()\nprint(seen)"
+    ),
+    "[0, 1, 2]",
+    r"Barrier\(|\b_?lock\b:|\bLock\(",
 )

@@ -197,7 +197,7 @@ Here it is, the thing the whole industry is talking about:
             """
 ## 第 4 步 · 循环
 
-来了，整个行业都在谈的东西，就是下面这几行：
+整个行业天天在谈的那个东西，其实就是下面这几行：
 """,
         ),
         code("""

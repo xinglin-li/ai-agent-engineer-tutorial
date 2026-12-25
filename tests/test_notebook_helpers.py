@@ -56,6 +56,12 @@ def test_excerpt_shows_the_part_of_a_file_between_two_markers() -> None:
     assert "\n    answer = " in text  # indented as if the function stood alone
 
 
+def test_excerpt_also_reads_a_file_that_is_not_a_module(tmp_path: Path) -> None:
+    script = tmp_path / "worker.py"
+    script.write_text("import os\n\ndef main():\n    def step():\n        return 1\n\n    run(step)\n", encoding="utf-8")
+    assert excerpt(script, "def step", "run(") == "def step():\n    return 1"
+
+
 def test_excerpt_fails_loudly_when_the_code_has_moved() -> None:
     from tradeassist import graph
 

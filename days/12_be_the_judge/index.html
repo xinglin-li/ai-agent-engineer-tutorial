@@ -106,12 +106,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="stratified">stratified sample</span></td>
   <td>Drawing a fixed number from each group, so that small groups are not missed.</td>
-  <td>13 answers the judge passed and 13 it failed, for each model.</td>
+  <td>About 13 answers from each of four groups: called right or wrong by the judge, written by the small model or the large one.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="agreement-kappa">kappa</span></td>
   <td>Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.</td>
-  <td>A judge that agreed with experts in 70% of cases had a kappa of only 0.39.</td>
+  <td>On <a href="../12_be_the_judge/index.html">day 12</a> the judge and an answer key agree in 81% of cases, and the kappa is 0.60.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="confidence-interval">95% interval</span></td>
@@ -122,10 +122,11 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </table></div>
 <h2>The situation</h2>
 <p>Two models answered 100 hard research questions. Reading 200 long answers takes days, so a third model did the grading: an <span class="word" role="button" tabindex="0" data-w="llm-judge">LLM judge</span>. It says that the small model got 33% right and the large one 87%.</p>
+<p>(The small one is the trained model from <a href="../11_read_the_failures_first/index.html">day 11</a>. There it had 117 of 177 right, but 93 of those 117 were questions that only ask for one reported figure. The 100 here are all of the hard kind.)</p>
 <p>You are asked to put these numbers into a report. But the judge is a model too. Has anyone ever checked <strong>the judge</strong>?</p>
 <p>There is only one way: a person reads some of the answers. That is slow work, so it matters which ones you read and what you do with the result.</p>
 <h2>Step 1 · What is worth reading?</h2>
-<p>Suppose you have time for 100 of 612 runs. Read at random, or pick the suspicious ones? Here the outcome of all 612 is known, so both ways can be compared. A program can see some warning signs without understanding anything:</p>
+<p>First a different question: how do you find mistakes quickly? Here are 612 runs of the small model from before its training, and you have time to read 100. Read at random, or pick the suspicious ones? The outcome of all 612 is known, so both ways can be compared. A program can see some warning signs without understanding anything:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 
 <span class="n">signals</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"run_signals.json.gz"</span><span class="p">)</span>
@@ -159,15 +160,15 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 [True, 1, 1, 2, False]</pre><table><thead><tr><th></th><th>warning sign</th><th>runs</th><th>wrong</th></tr></thead><tbody><tr><td></td><td>never submitted</td><td>288</td><td>100%</td></tr><tr><td></td><td>the same call three times</td><td>167</td><td>98%</td></tr><tr><td></td><td>three nearly empty results</td><td>130</td><td>88%</td></tr><tr><td></td><td>15 steps or more</td><td>329</td><td>95%</td></tr><tr><td><span class="dot look"></span></td><td>no warning at all</td><td>214</td><td>54%</td></tr></tbody></table></div></div><p>The signs work: nearly every run with one of them is wrong. If you want to collect failures, read those.</p>
 <p>But look at the last line. Among the quiet runs, which look perfectly normal, more than half are wrong too. <strong>Those are the ones a customer would believe.</strong> So split your time: one part for the suspicious, one part drawn at random from the quiet ones.</p>
 <h2>Step 2 · Label fifty answers</h2>
-<p>Open <strong><a href="label.html">label.html</a></strong> in your browser (double-click the file in today's folder). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.</p>
+<p>Open <strong><a href="label.html">label.html</a></strong> in your browser (double-click the file <code>days/12_be_the_judge/label.html</code>). It shows a question, a reference answer and the answer to check. It does not tell you which model wrote it or what the judge said, so that you are not influenced.</p>
 <ul>
 <li>Keys: <strong>1</strong> right, <strong>2</strong> wrong, <strong>3</strong> cannot tell. Your progress is saved in the browser.</li>
 <li>One rule: <em>right</em> means that the final value <strong>and</strong> the conclusion are right. Rounding does not matter.</li>
 <li>Write a few words when you choose “wrong”. You will need them.</li>
-<li>At the end press “save labels.json” and put the file into this folder. (The notebook also looks in your Downloads.)</li>
+<li>At the end press “save labels.json” and put the file into the same folder. (The notebook also looks in your Downloads.)</li>
 </ul>
 <p>Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.</p>
-<p>The fifty were not drawn at random. They are a <span class="word" role="button" tabindex="0" data-w="stratified">stratified sample</span>: about the same number from each of four groups, so that no group is missed.</p>
+<p>Step 1 was about finding mistakes. This time we want to check the judge, so the fifty were drawn in another way. They are a <span class="word" role="button" tabindex="0" data-w="stratified">stratified sample</span>: about the same number from each of four groups, so that no group is missed.</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">sample</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"answers_to_label.json"</span><span class="p">)</span>
 
 <span class="c1"># (model, what the judge said) -&gt; how many answers there are</span>
@@ -240,7 +241,7 @@ agreement: 81%   kappa: 0.60</pre></div></div><p><span class="word" role="button
 <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">verdict</span> <span class="ow">in</span> <span class="n">size</span><span class="p">:</span>
     <span class="n">yours</span> <span class="o">=</span> <span class="n">group</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">verdict</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">model_name</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="n">verdict_name</span><span class="p">[</span><span class="n">verdict</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"the judge said"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">me</span><span class="si">}</span><span class="s2">: right"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>model</th><th>the judge said</th><th>answer key: right</th></tr></thead><tbody><tr><td>small</td><td>right</td><td>9 / 9</td></tr><tr><td>small</td><td>wrong</td><td>2 / 9</td></tr><tr><td>large</td><td>right</td><td>10 / 10</td></tr><tr><td>large</td><td>wrong</td><td>5 / 8</td></tr></tbody></table></div></div><p>Look at the answers which the judge failed. Some of them are right. So the judge is too strict, and not equally strict with both models.</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"the judge said"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">me</span><span class="si">}</span><span class="s2">: right"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>model</th><th>the judge said</th><th>answer key: right</th></tr></thead><tbody><tr><td>small</td><td>right</td><td>9 / 9</td></tr><tr><td>small</td><td>wrong</td><td>2 / 9</td></tr><tr><td>large</td><td>right</td><td>10 / 10</td></tr><tr><td>large</td><td>wrong</td><td>5 / 8</td></tr></tbody></table></div></div><p>Look at the answers which the judge failed. According to the labels, some of them are right. If that is so, the judge is too strict, and not equally strict with both models. (Whether it is so, you find out in step 5.)</p>
 <h2>Step 4 · Correct the numbers</h2>
 <p>Now the useful part. The judge has graded <strong>all</strong> answers, cheaply. You have graded a few, carefully. Put together:</p>
 <p>$$\text{share right} = \sum_{\text{verdict}} (\text{share of answers with this verdict}) \times (\text{how often you call them right})$$</p>
@@ -266,7 +267,8 @@ agreement: 81%   kappa: 0.60</pre></div></div><p><span class="word" role="button
     <span class="n">alone</span> <span class="o">=</span> <span class="n">size</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
     <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">value</span> <span class="o">-</span> <span class="n">error</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">value</span> <span class="o">+</span> <span class="n">error</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model_name</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="si">}</span><span class="s2">: judge alone </span><span class="si">{</span><span class="n">alone</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   corrected </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>small: judge alone 33%   corrected 48% [27%, 68%]
-large: judge alone 87%   corrected 95% [79%, 100%]</pre></div></div><p>This idea has a name, <em>prediction-powered inference</em>: a cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one.</p>
+large: judge alone 87%   corrected 95% [79%, 100%]</pre></div></div><p>The two lines with <code>variance</code> and <code>error</code> say how far the number may be off. When a share p is measured on n labels, <code>p * (1 - p) / n</code> is the square of the usual miss. Take the root, multiply it by 1.96, and in 95 of 100 cases the miss is smaller than that. You need not remember the formula, only what stands in it: the number of answers that <em>you</em> have read.</p>
+<p>This idea has a name, <em>prediction-powered inference</em>: a cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one.</p>
 <p><strong>What goes into the report is the corrected number with its range.</strong> The range depends on how many answers <em>you</em> read. The judge may grade ten thousand more; it will not get narrower.</p>
 <h2>Step 5 · Read every disagreement</h2>
 <p>They are the most valuable part of the whole exercise.</p>
@@ -354,13 +356,15 @@ labels × 4: ± 10 points</pre></div></div><p>Twice the work makes the range nar
 <li>Why were the 50 answers not simply drawn at random?</li>
 <li>“The judge agrees with people in 80% of cases.” What do you have to ask?</li>
 <li>The judge is too strict with the large model. Is the real difference between the two models larger or smaller than it says?</li>
+<li>“The model that answers can also be the judge. That saves us a server.” What do you say?</li>
 </ol>
 <details><summary>Answers</summary>
 
 <ol>
 <li>The large model has only 10 answers that the judge failed. In a random draw you might see two of them and could say nothing about that group.</li>
 <li>On which mixture of answers? If 95% are right, a judge that always says “right” reaches 95%. Ask for agreement on the passed ones and on the failed ones separately.</li>
-<li>It depends on both sides, so calculate it. If it wrongly fails more of the large model's answers, the difference is larger than it says; if it wrongly fails more of the small one's, smaller. With the stand-in labels both are lifted, the small one by 15 points and the large one by 8, so the gap shrinks from 54 points to 47.</li>
+<li>You cannot tell without calculating. Of the large model's failed answers a bigger part was right (5 of 8, against 2 of 9), but the small model has many more failed answers (64 against 10). With the stand-in labels the small one gains 15 points and the large one 8, so the gap shrinks from 54 points to 47.</li>
+<li>Nobody should mark their own homework. A model likes its own way of writing, and what it did not know while answering, it does not know while judging. A smaller judge from another family costs little. Whichever you take, first compare it with labels from people.</li>
 </ol>
 </details>
 
@@ -395,14 +399,15 @@ the lazy judge agrees in 90% of cases, and his kappa is 0.0</pre></div></div><de
 
 <h2>A pull request to review</h2>
 <blockquote>
-<p><strong>Leo · engineer</strong> would like to merge: <strong>One model for both jobs</strong></p>
-<p>The model that answers can also be the judge. That saves us a server.</p>
+<p><strong>Leo · engineer</strong> would like to merge: <strong>Judge 400 answers a day, not all of them</strong></p>
+<p>The judge costs nearly as much as the agent. Of about 5,000 answers a day it now reads 400, drawn at random.</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-judge = connect("a model from another family")</span>
-<span class="new">+judge = connect(AGENT_MODEL)</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
+<div class="code diff"><pre><span class="gone">-for answer in answers_of_today:</span>
+<span class="new">+for answer in random.sample(answers_of_today, 400):</span>
+     grade(answer)</pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Nobody should mark their own homework. A model likes its own way of writing, and it has the same blind spots twice: what it did not know while answering, it does not know while judging. If the server costs too much, let us judge fewer answers, or take a smaller judge from another family. Whichever it is, it first has to be compared with labels from people, as we did today.</p>
+<p><strong>Approve.</strong> To know a share, it matters how many answers are read, and hardly how many there are. With 400 drawn <em>at random</em>, chance moves the result by about 5 points at most, up or down. Over a week that makes 2,800, and less than 2 points: enough to see whether we are getting better or worse. Two remarks. The word that counts is <em>random</em>; the first 400 of a day would only be the early birds. And the checks that are plain code cost nothing, so they go on reading every answer, because a rare disaster is seldom in a sample.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -503,12 +508,12 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="stratified">分层抽样</span></td>
   <td>每一堆各抽几条，免得小的那堆抽不到。</td>
-  <td>每个模型，评委判对的抽 13 条，判错的也抽 13 条。</td>
+  <td>分成四堆，每堆抽 13 条左右：评委判对的和判错的，小模型写的和大模型写的。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="agreement-kappa">kappa（扣掉碰巧的一致率）</span></td>
   <td>两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。</td>
-  <td>有个评委和专家 70% 判得一样，kappa 只有 0.39。</td>
+  <td><a href="../12_be_the_judge/index.html">第 12 天</a>里，评委和答案键有 81% 判得一样，kappa 是 0.60。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="confidence-interval">95% 区间</span></td>
@@ -519,10 +524,11 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 </table></div>
 <h2>场景</h2>
 <p>两个模型答了 100 道难的研究题。200 条长长的回答，读完要好几天，所以让第三个模型来判：一个<span class="word" role="button" tabindex="0" data-w="llm-judge">模型评委</span>。它说，小模型对了 33%，大模型对了 87%。</p>
+<p>（这个小模型就是<a href="../11_read_the_failures_first/index.html">第 11 天</a>训练过的那个。那时它 177 道对了 117 道，可这 117 道里有 93 道只是问一个现成的数；这里的 100 道全是难的那种。）</p>
 <p>现在要你把这两个数写进报告。可评委自己也是个模型。有谁检查过<strong>评委</strong>吗？</p>
 <p>办法只有一个：人来读一部分。这活很慢，所以读哪些、读完怎么用，都很要紧。</p>
 <h2>第 1 步 · 哪些值得读？</h2>
-<p>假设 612 次运行里，你只有时间读 100 次。随机读，还是挑可疑的读？这 612 次的对错都已经知道，所以两种办法可以比。有些警报，程序不用看懂内容就能发现：</p>
+<p>先说另一件事：怎么尽快找到错误？这里有小模型训练之前的 612 次运行，你只有时间读 100 次。随机读，还是挑可疑的读？这 612 次的对错都已经知道，所以两种办法可以比。有些警报，程序不用看懂内容就能发现：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 
 <span class="n">signals</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"run_signals.json.gz"</span><span class="p">)</span>
@@ -556,15 +562,15 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 [True, 1, 1, 2, False]</pre><table><thead><tr><th></th><th>警报</th><th>次数</th><th>其中答错</th></tr></thead><tbody><tr><td></td><td>没交答案</td><td>288</td><td>100%</td></tr><tr><td></td><td>同一个调用发了三次</td><td>167</td><td>98%</td></tr><tr><td></td><td>三次几乎是空的结果</td><td>130</td><td>88%</td></tr><tr><td></td><td>走了 15 步以上</td><td>329</td><td>95%</td></tr><tr><td><span class="dot look"></span></td><td>什么警报都没有</td><td>214</td><td>54%</td></tr></tbody></table></div></div><p>警报很管用：带着警报的，几乎都是错的。想收集失败的例子，就读它们。</p>
 <p>可是看最后一行。那些看上去一切正常的，也有一半以上是错的。<strong>客户会相信的，正是这些。</strong> 所以时间要分两份：一份给可疑的，一份从安静的里面随机抽。</p>
 <h2>第 2 步 · 标 50 条</h2>
-<p>用浏览器打开 <strong><a href="label.html">label.html</a></strong>（在今天的文件夹里双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。</p>
+<p>用浏览器打开 <strong><a href="label.html">label.html</a></strong>（文件在 <code>days/12_be_the_judge/label.html</code>，双击就行）。页面上有问题、参考答案、要你判的回答。它不说是哪个模型写的，也不说评委怎么判，免得影响你。</p>
 <ul>
 <li>按键：<strong>1</strong> 对，<strong>2</strong> 错，<strong>3</strong> 说不准。进度存在浏览器里。</li>
 <li>规则只有一条：最后的数值<strong>和</strong>结论都对，才算对。四舍五入的差别不管。</li>
 <li>判“错”的时候写几个字，后面要用。</li>
-<li>标完点“保存 labels.json”，把文件放进这个文件夹。（notebook 也会去“下载”文件夹里找。）</li>
+<li>标完点“保存 labels.json”，把文件也放进同一个文件夹。（notebook 也会去“下载”文件夹里找。）</li>
 </ul>
 <p>50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。</p>
-<p>这 50 条不是随机抽的，是<span class="word" role="button" tabindex="0" data-w="stratified">分层抽样</span>：四堆里各抽差不多的数量，免得哪一堆漏掉。</p>
+<p>第 1 步是为了找错。这一次是要查评委，所以这 50 条用的是另一种抽法，叫<span class="word" role="button" tabindex="0" data-w="stratified">分层抽样</span>：四堆里各抽差不多的数量，免得哪一堆漏掉。</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">sample</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"answers_to_label.json"</span><span class="p">)</span>
 
 <span class="n">size</span> <span class="o">=</span> <span class="p">{}</span>                                                   <span class="c1"># （模型，评委怎么判）-&gt; 一共有几个回答</span>
@@ -634,7 +640,7 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
 <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">verdict</span> <span class="ow">in</span> <span class="n">size</span><span class="p">:</span>
     <span class="n">yours</span> <span class="o">=</span> <span class="n">group</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">verdict</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">model_name</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="n">verdict_name</span><span class="p">[</span><span class="n">verdict</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span><span class="si">}</span><span class="s2"> / </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">yours</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span>
-<span class="n">table</span><span class="p">([</span><span class="s2">"模型"</span><span class="p">,</span> <span class="s2">"评委判"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">me</span><span class="si">}</span><span class="s2">: 对"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>模型</th><th>评委判</th><th>答案键: 对</th></tr></thead><tbody><tr><td>小</td><td>对</td><td>9 / 9</td></tr><tr><td>小</td><td>错</td><td>2 / 9</td></tr><tr><td>大</td><td>对</td><td>10 / 10</td></tr><tr><td>大</td><td>错</td><td>5 / 8</td></tr></tbody></table></div></div><p>看评委判错的那几堆，里面有些其实是对的。所以评委偏严，而且对两个模型严得不一样。</p>
+<span class="n">table</span><span class="p">([</span><span class="s2">"模型"</span><span class="p">,</span> <span class="s2">"评委判"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">me</span><span class="si">}</span><span class="s2">: 对"</span><span class="p">],</span> <span class="n">rows</span><span class="p">)</span></pre></div><div class=out><table><thead><tr><th>模型</th><th>评委判</th><th>答案键: 对</th></tr></thead><tbody><tr><td>小</td><td>对</td><td>9 / 9</td></tr><tr><td>小</td><td>错</td><td>2 / 9</td></tr><tr><td>大</td><td>对</td><td>10 / 10</td></tr><tr><td>大</td><td>错</td><td>5 / 8</td></tr></tbody></table></div></div><p>看评委判错的那几堆。照标签来看，里面有些其实是对的。真是这样的话，评委就偏严，而且对两个模型严得不一样。（是不是真的这样，第 5 步见分晓。）</p>
 <h2>第 4 步 · 把数字改正过来</h2>
 <p>真正有用的在这里。评委便宜，<strong>全部</strong>回答都判过了。你仔细，但只判了一小部分。两样合在一起：</p>
 <p>$$\text{share right} = \sum_{\text{verdict}} (\text{share of answers with this verdict}) \times (\text{how often you call them right})$$</p>
@@ -659,7 +665,8 @@ I also read each disagreement. Sometimes the judge was wrong, sometimes the refe
     <span class="n">alone</span> <span class="o">=</span> <span class="n">size</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span> <span class="o">/</span> <span class="n">total</span>
     <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">value</span> <span class="o">-</span> <span class="n">error</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">value</span> <span class="o">+</span> <span class="n">error</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">model_name</span><span class="p">[</span><span class="n">model</span><span class="p">]</span><span class="si">}</span><span class="s2">: 只听评委 </span><span class="si">{</span><span class="n">alone</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">   改正以后 </span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></pre></div><div class=out><pre>小: 只听评委 33%   改正以后 48% [27%, 68%]
-大: 只听评委 87%   改正以后 95% [79%, 100%]</pre></div></div><p>这个想法有个名字，叫 prediction-powered inference：便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份。</p>
+大: 只听评委 87%   改正以后 95% [79%, 100%]</pre></div></div><p>带 <code>variance</code> 和 <code>error</code> 的那两行，算的是这个数可能偏多远。用 n 条标签去量一个比例 p，通常会偏一点，偏的平方大约是 <code>p * (1 - p) / n</code>；开方，再乘 1.96，100 次里有 95 次偏不出这个范围。公式不用背，记住里面有什么就行：<strong>你</strong>读过的条数。</p>
+<p>这个想法有个名字，叫 prediction-powered inference：便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份。</p>
 <p><strong>写进报告的，是改正以后的数，带上区间。</strong> 区间多宽，看<strong>你</strong>读了多少条。评委再多判一万条，它也不会变窄。</p>
 <h2>第 5 步 · 把每条不一致都读一遍</h2>
 <p>整个练习里，最值钱的就是这一步。</p>
@@ -747,13 +754,15 @@ L47 - Calculate the ratio of 'For' votes to 'Against' votes for the advisory app
 <li>这 50 条为什么不直接随机抽？</li>
 <li>“评委和人有 80% 的时候一致。”你得追问什么？</li>
 <li>评委对大模型偏严。两个模型真正的差距，比它说的大还是小？</li>
+<li>“答题的模型自己也能当评委，省一台服务器。”你怎么说？</li>
 </ol>
 <details><summary>答案</summary>
 
 <ol>
 <li>大模型被判错的只有 10 条。随机抽可能只碰到两条，这一堆就什么也说不了。</li>
 <li>在什么样的样本上？要是 95% 的回答本来就对，一个永远说“对”的评委也有 95%。要分开问：它判对的里面有几成一致，它判错的里面有几成一致。</li>
-<li>要看两边，得算。它冤枉大模型更多，真正的差距就比它说的大；冤枉小模型更多，就比它说的小。用这里的替身标签来算，两边都往上提：小模型提了 15 个点，大模型提了 8 个点，差距从 54 个点缩到 47 个点。</li>
+<li>不算不知道。大模型被判错的那些里，其实答对的占比更大（8 条里 5 条，小模型是 9 条里 2 条）；可是小模型被判错的条数多得多（64 条对 10 条）。用这里的替身标签来算，小模型提了 15 个点，大模型提了 8 个点，差距从 54 个点缩到 47 个点。</li>
+<li>自己的作业不能自己批。模型偏爱自己的写法；答题时不知道的事，判分时照样不知道。换一个别家的小评委，花不了多少钱。不管用哪个，都得先和人标的结果对一遍。</li>
 </ol>
 </details>
 
@@ -788,14 +797,15 @@ L47 - Calculate the ratio of 'For' votes to 'Against' votes for the advisory app
 
 <h2>同事的一个 PR，请你审</h2>
 <blockquote>
-<p><strong>Leo · 工程师</strong> 想合并：<strong>一个模型干两份活</strong></p>
-<p>答题的模型自己也能当评委，省一台服务器。</p>
+<p><strong>Leo · 工程师</strong> 想合并：<strong>评委每天只评 400 条</strong></p>
+<p>评委花的钱快赶上 agent 了。每天大约 5,000 条回答，以后随机抽 400 条给它评。</p>
 </blockquote>
-<div class="code diff"><pre><span class="gone">-judge = connect("a model from another family")</span>
-<span class="new">+judge = connect(AGENT_MODEL)</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<div class="code diff"><pre><span class="gone">-for answer in answers_of_today:</span>
+<span class="new">+for answer in random.sample(answers_of_today, 400):</span>
+     grade(answer)</pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>自己的作业不能自己批。模型偏爱自己的写法，而且盲区会重复两次：答题时不知道的，判分时照样不知道。嫌服务器贵，可以少判一些，或者换一个别家的小评委。不管用哪个，都得先像今天这样，和人标的结果对一遍。</p>
+<p><strong>批准。</strong> 想知道一个比例，要紧的是读了多少条，一共有多少条几乎没关系。<strong>随机</strong>抽 400 条，运气最多让结果上下差 5 个点左右；一个星期攒到 2,800 条，就不到 2 个点了，够看出我们是在变好还是变差。两点提醒：要紧的是“随机”，要是只取每天最早的 400 条，评到的就全是早起的客户；另外，纯代码做的检查不花钱，还是每一条都要过，因为罕见的大祸多半抽不到。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -841,7 +851,7 @@ const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"agreement-kappa": {"en": ["kappa", "Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.", "A judge that agreed with experts in 70% of cases had a kappa of only 0.39."], "zh": ["kappa（扣掉碰巧的一致率）", "两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。", "有个评委和专家 70% 判得一样，kappa 只有 0.39。"]}, "answer-key": {"en": ["answer key", "The final values that must appear in a right answer, listed so that code can check them.", "`[15.34%]`. Before the key existed, code demanded every bold number of the reference and failed right answers."], "zh": ["答案键", "一个对的回答里必须出现的最终数值，列成清单，好让代码来查。", "`[15.34%]`。没有它的时候，代码要求参考答案里加粗的数全都出现，把对的也判错了。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "label": {"en": ["label", "A judgement written down by a person: this answer is right, this one is wrong.", "Fifty labels are enough to find out which way a judge leans."], "zh": ["标签（label）", "人写下的判断：这条对，这条错。", "有 50 条，就能看出评委偏向哪一边。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "reference-answer": {"en": ["reference answer", "The answer the test set says is right.", "Some reference answers are wrong too; you will meet that in day 12."], "zh": ["参考答案", "考题自带的、被当成正确的答案。", "参考答案也有错的，第 12 天会碰到。"]}, "stratified": {"en": ["stratified sample", "Drawing a fixed number from each group, so that small groups are not missed.", "13 answers the judge passed and 13 it failed, for each model."], "zh": ["分层抽样", "每一堆各抽几条，免得小的那堆抽不到。", "每个模型，评委判对的抽 13 条，判错的也抽 13 条。"]}};
+<script>const WORDS={"agreement-kappa": {"en": ["kappa", "Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.", "On day 12 the judge and an answer key agree in 81% of cases, and the kappa is 0.60."], "zh": ["kappa（扣掉碰巧的一致率）", "两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。", "第 12 天里，评委和答案键有 81% 判得一样，kappa 是 0.60。"]}, "answer-key": {"en": ["answer key", "The final values that must appear in a right answer, listed so that code can check them.", "`[15.34%]`. Before the key existed, code demanded every bold number of the reference and failed right answers."], "zh": ["答案键", "一个对的回答里必须出现的最终数值，列成清单，好让代码来查。", "`[15.34%]`。没有它的时候，代码要求参考答案里加粗的数全都出现，把对的也判错了。"]}, "confidence-interval": {"en": ["95% interval", "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.", "+4.5 points [−1.1, +10.2]: probably better, not proven."], "zh": ["95% 区间", "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。", "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。"]}, "label": {"en": ["label", "A judgement written down by a person: this answer is right, this one is wrong.", "Fifty labels are enough to find out which way a judge leans."], "zh": ["标签（label）", "人写下的判断：这条对，这条错。", "有 50 条，就能看出评委偏向哪一边。"]}, "llm-judge": {"en": ["LLM judge", "A second model that reads a question, a reference answer and a given answer, and says right or wrong.", "It is cheap and tireless, and it makes mistakes of its own. Day 12 and day 13 check it."], "zh": ["模型评委（LLM judge）", "另一个模型：读问题、参考答案和要判的回答，说对还是错。", "它便宜、不会累，可也会判错。第 12 天、第 13 天就是来检查它的。"]}, "reference-answer": {"en": ["reference answer", "The answer the test set says is right.", "Some reference answers are wrong too; you will meet that in day 12."], "zh": ["参考答案", "考题自带的、被当成正确的答案。", "参考答案也有错的，第 12 天会碰到。"]}, "stratified": {"en": ["stratified sample", "Drawing a fixed number from each group, so that small groups are not missed.", "About 13 answers from each of four groups: called right or wrong by the judge, written by the small model or the large one."], "zh": ["分层抽样", "每一堆各抽几条，免得小的那堆抽不到。", "分成四堆，每堆抽 13 条左右：评委判对的和判错的，小模型写的和大模型写的。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

@@ -15,6 +15,7 @@ DAY = Day(
         "The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited",
         "客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改",
     ),
+    python=["any-all"],
     words=["session", "signal", "ground-truth", "proxy-metric", "hand-off", "position"],
     inbox=[
         Message(
@@ -128,7 +129,7 @@ The market opens at 9:30, so the first row is only half an hour long, and it is 
 would be too small every morning. (120 of these conversations, spread over the day, were sent to the model.)
 """,
             """
-9:30 才开盘，所以第一行只有半个小时，却是全天最挤的。按平均每小时的量准备服务器，每天早上都不够用。（从这些对话里均匀抽了 120 段，真的送去给模型回答。）
+9:30 才开盘，所以第一行（9 点）只有半个小时，却是全天最挤的。按平均每小时的量准备服务器，每天早上都不够用。（从这些对话里均匀抽了 120 段，真的送去给模型回答。）
 """,
         ),
         md(
@@ -198,13 +199,13 @@ print(excerpt(runner, "def _observed(", "CLARIFY"))
 """),
         md(
             """
-For an order: confirmed, and not corrected. For a question: the customer did not ask again, click thumbs down, ask for a person or
+For an order: confirmed, and not corrected. (`ORDER_KINDS` are buy, sell and cancel. To the dashboard all three look the same, a draft on the screen; so a customer who changes their mind counts as a failure.) For a question: the customer did not ask again, click thumbs down, ask for a person or
 give up. That is a sensible {{proxy-metric}}. Many teams use something like it.
 
 And this is the rule the simulator uses, because it can look behind the scenes:
 """,
             """
-下单类：确认了，而且没改过。提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的{{proxy-metric}}，很多团队用的就是差不多的规则。
+下单类：确认了，而且没改过。（`ORDER_KINDS` 包括买、卖和撤单。看板看不出这三样的区别，它只知道屏幕上有一张草稿；所以客户自己改了主意，也算成失败。）提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的{{proxy-metric}}，很多团队用的就是差不多的规则。
 
 模拟器看得到幕后，它用的是这条：
 """,

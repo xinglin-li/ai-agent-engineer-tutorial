@@ -115,12 +115,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="rollback">rollback</span></td>
   <td>Going back to the previous version.</td>
-  <td>It repairs what the new version broke, and nothing else.</td>
+  <td>It takes back what the new version broke, and everything good that came with it. Trouble with another cause stays.</td>
 </tr>
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: tables.</p>
+<p>New today: tables, a table with one column for each week.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -138,6 +138,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>log[&quot;firm&quot;]</code> is a column, <code>log[log[&quot;firm&quot;] == &quot;harbor&quot;]</code> keeps some rows, and <code>log.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean()</code> calculates the average for each firm.</td>
   <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]})<br>print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
   <td><code>{'a': 0.5, 'b': 1.0}</code></td>
+</tr>
+<tr>
+  <td><strong>a table with one column for each week</strong></td>
+  <td><code>groupby([&quot;firm&quot;, &quot;week&quot;])</code> makes a group for each pair, and <code>.unstack(&quot;week&quot;)</code> turns the weeks into columns. <code>pivot_table(index=..., columns=..., values=...)</code> does both at once and gives averages. <code>.agg([&quot;mean&quot;, &quot;size&quot;])</code> calculates two things for each group; <code>.idxmax()</code> is the name of the row with the largest value.</td>
+  <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;], &quot;week&quot;: [1, 2, 1, 2], &quot;n&quot;: [5, 7, 4, 9]})<br>grid = t.groupby([&quot;firm&quot;, &quot;week&quot;])[&quot;n&quot;].sum().unstack(&quot;week&quot;)<br>print(grid[2].to_dict(), (grid[2] - grid[1]).idxmax())</code></td>
+  <td><code>{'a': 7, 'b': 9} b</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -241,7 +247,7 @@ week 2: 1,407 / 12,000 = 11.7%</pre></div></div><p>From 7.8% to 11.7%. That is r
 </table>
 </div></div></div><p>Two things changed, not one:</p>
 <ul>
-<li><strong>research</strong> questions doubled their share, from 14% to 27%. They have always been handed over about 22% of the time.</li>
+<li><strong>research</strong> questions doubled their share, from 14% to 27%. In both weeks, about 22% of them were handed over.</li>
 <li><strong>order</strong> went wrong more often: 8.4% → 12.4%.</li>
 </ul>
 <p>How much of the 3.9 points does each explain? The change can be split exactly into two parts: <span class="word" role="button" tabindex="0" data-w="mix-rate">mix</span> (other customers came) and <span class="word" role="button" tabindex="0" data-w="mix-rate">rate</span> (the same kind went worse). For each kind:</p>
@@ -249,7 +255,7 @@ week 2: 1,407 / 12,000 = 11.7%</pre></div></div><p>From 7.8% to 11.7%. That is r
 <li>mix = change of its share × its average rate</li>
 <li>rate = change of its rate × its average share</li>
 </ul>
-<p>(Average means: halfway between the two weeks. Only then do the two parts add up exactly to the change.)</p>
+<p>(Average means: the two weeks added up and divided by 2. Only then do the two parts add up exactly to the change.)</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Take the change apart: other customers came (mix), or the same kind went worse (rate)."""</span>
     <span class="n">share_1</span><span class="p">,</span> <span class="n">share_2</span><span class="p">,</span> <span class="n">rate_1</span><span class="p">,</span> <span class="n">rate_2</span> <span class="o">=</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
@@ -441,7 +447,7 @@ from rate: +3.89</pre></div></div><p>Now everything seems to be “rate”. The 
 <span class="new">+ALARM_AT = 0.15</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>With this line nobody would have noticed: the total only rose to 11.7%, while nearly half of harbor's orders ended with a person. A higher line does not make things calmer, it makes us blind. The alarm is annoying because it asks the wrong question. Let us watch each firm and each kind of request by itself, with a minimum number of cases, and wake somebody only for those.</p>
+<p><strong>Ask for changes.</strong> With this line nobody would have noticed: the total only rose to 11.7%, while nearly half of harbor's orders ended with a person. A higher line does not make things calmer, it makes us blind. The alarm is annoying because it asks the wrong question. Let us watch each firm and each kind of request by itself, with a minimum number of cases, and wake somebody only for those.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -550,12 +556,12 @@ Since then we have an alarm for each firm.</p>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="rollback">回滚（rollback）</span></td>
   <td>退回到上一个版本。</td>
-  <td>只能修好新版弄坏的东西，别的修不了。</td>
+  <td>新版弄坏的会恢复，新版带来的好处也一起没了。别的原因造成的毛病，还在。</td>
 </tr>
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：表格。</p>
+<p>今天新出现的：表格、每周一列的表。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -573,6 +579,12 @@ Since then we have an alarm for each firm.</p>
   <td><code>log[&quot;firm&quot;]</code> 是一列，<code>log[log[&quot;firm&quot;] == &quot;harbor&quot;]</code> 只留某些行，<code>log.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean()</code> 给每家公司各算一个平均。</td>
   <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;], &quot;ok&quot;: [1, 0, 1]})<br>print(t.groupby(&quot;firm&quot;)[&quot;ok&quot;].mean().to_dict())</code></td>
   <td><code>{'a': 0.5, 'b': 1.0}</code></td>
+</tr>
+<tr>
+  <td><strong>每周一列的表</strong></td>
+  <td><code>groupby([&quot;firm&quot;, &quot;week&quot;])</code> 给每一对“公司、星期”各分一组，<code>.unstack(&quot;week&quot;)</code> 再把星期变成列。<code>pivot_table(index=..., columns=..., values=...)</code> 把这两步一次做完，给出平均值。<code>.agg([&quot;mean&quot;, &quot;size&quot;])</code> 给每组同时算两样；<code>.idxmax()</code> 是最大的那一行叫什么名字。</td>
+  <td><code>import pandas as pd<br>t = pd.DataFrame({&quot;firm&quot;: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;], &quot;week&quot;: [1, 2, 1, 2], &quot;n&quot;: [5, 7, 4, 9]})<br>grid = t.groupby([&quot;firm&quot;, &quot;week&quot;])[&quot;n&quot;].sum().unstack(&quot;week&quot;)<br>print(grid[2].to_dict(), (grid[2] - grid[1]).idxmax())</code></td>
+  <td><code>{'a': 7, 'b': 9} b</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -676,7 +688,7 @@ Since then we have an alarm for each firm.</p>
 </table>
 </div></div></div><p>变的不是一样，是两样：</p>
 <ul>
-<li><strong>research</strong>（研究类）问题的占比翻了一倍，从 14% 到 27%。这一类本来就有约 22% 要转人工。</li>
+<li><strong>research</strong>（研究类）问题的占比翻了一倍，从 14% 到 27%。两个星期里，这一类都有约 22% 转了人工。</li>
 <li><strong>order</strong>（下单）出错变多了：8.4% → 12.4%。</li>
 </ul>
 <p>涨的 3.9 个点里，各占多少？这个变化可以正好拆成两部分：<span class="word" role="button" tabindex="0" data-w="mix-rate">占比</span>（来的人不一样了）和<span class="word" role="button" tabindex="0" data-w="mix-rate">比率</span>（同一类做得更差了）。对每一类：</p>
@@ -684,7 +696,7 @@ Since then we have an alarm for each firm.</p>
 <li>占比的部分 = 占比的变化 × 平均的转人工率</li>
 <li>比率的部分 = 转人工率的变化 × 平均的占比</li>
 </ul>
-<p>（“平均”指两个星期的中间值。只有这样取，两部分加起来才正好等于总的变化。）</p>
+<p>（“平均”就是两个星期的数加起来除以 2。只有这样取，两部分加起来才正好等于总的变化。）</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""把变化拆开：来的人不一样了（占比），还是同一类做得更差了（比率）。"""</span>
     <span class="n">share_1</span><span class="p">,</span> <span class="n">share_2</span><span class="p">,</span> <span class="n">rate_1</span><span class="p">,</span> <span class="n">rate_2</span> <span class="o">=</span> <span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">table</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
@@ -873,10 +885,10 @@ no answer after three tries                    9
 <p>转人工的报警响得太勤。我把线从 10% 提到了 15%。</p>
 </blockquote>
 <div class="code diff"><pre><span class="gone">-ALARM_AT = 0.10          # 转人工的比例，所有公司加在一起</span>
-<span class="new">+ALARM_AT = 0.15</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<span class="new">+ALARM_AT = 0.15</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>按这条线，这次谁都不会发现：总数只涨到 11.7%，而 harbor 的下单有将近一半转给了人工。线提高了，不会更太平，只会看不见。它烦人，是因为问错了问题。应该一家公司一家公司、一类请求一类请求地看，再规定最少要有多少次才算数，只为这些叫醒人。</p>
+<p><strong>要求修改。</strong> 按这条线，这次谁都不会发现：总数只涨到 11.7%，而 harbor 的下单有将近一半转给了人工。线提高了，不会更太平，只会看不见。它烦人，是因为问错了问题。应该一家公司一家公司、一类请求一类请求地看，再规定最少要有多少次才算数，只为这些叫醒人。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -921,7 +933,7 @@ const paint=()=>{const y=!!done()[f.dataset.slug];f.classList.toggle('yes',y);f.
 f.onclick=()=>{const d=done();d[f.dataset.slug]?delete d[f.dataset.slug]:d[f.dataset.slug]=1;try{localStorage.setItem('done',JSON.stringify(d))}catch(e){}paint()};paint();
 </script>
 </main>
-<script>const WORDS={"hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 10 天、第 13 天、第 18 天，就是三次事故。"]}, "mix-rate": {"en": ["mix and rate", "Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate).", "Of a 3.9-point rise, 2.6 were mix and 1.3 were rate."], "zh": ["占比和比率", "总的百分比会变，有两种原因：来的人不一样了（占比），或者同一类人的结果变差了（比率）。", "涨的 3.9 个点里，2.6 个来自占比，1.3 个来自比率。"]}, "rollback": {"en": ["rollback", "Going back to the previous version.", "It repairs what the new version broke, and nothing else."], "zh": ["回滚（rollback）", "退回到上一个版本。", "只能修好新版弄坏的东西，别的修不了。"]}, "slice": {"en": ["slice", "A part of the cases looked at by itself: one tenant, one kind of request, one way of asking.", "The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4 (day 19)."], "zh": ["切片（slice）", "单独拿出来看的一小部分：某一家客户、某一类请求、某一种问法。", "总分只差 0.3 个点；“px 股票代码”这种问法，从四次全对变成四次全错（第 19 天）。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
+<script>const WORDS={"hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "incident": {"en": ["incident", "Something is wrong for real customers, and someone has to find out what.", "Day 10, day 13 and day 18 are three of them."], "zh": ["事故（incident）", "真实客户那边出了问题，得有人去查清楚是什么。", "第 10 天、第 13 天、第 18 天，就是三次事故。"]}, "mix-rate": {"en": ["mix and rate", "Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate).", "Of a 3.9-point rise, 2.6 were mix and 1.3 were rate."], "zh": ["占比和比率", "总的百分比会变，有两种原因：来的人不一样了（占比），或者同一类人的结果变差了（比率）。", "涨的 3.9 个点里，2.6 个来自占比，1.3 个来自比率。"]}, "rollback": {"en": ["rollback", "Going back to the previous version.", "It takes back what the new version broke, and everything good that came with it. Trouble with another cause stays."], "zh": ["回滚（rollback）", "退回到上一个版本。", "新版弄坏的会恢复，新版带来的好处也一起没了。别的原因造成的毛病，还在。"]}, "slice": {"en": ["slice", "A part of the cases looked at by itself: one tenant, one kind of request, one way of asking.", "The total fell by 0.3 points; the wording “px TICKER” fell from 4 of 4 to 0 of 4 (day 19)."], "zh": ["切片（slice）", "单独拿出来看的一小部分：某一家客户、某一类请求、某一种问法。", "总分只差 0.3 个点；“px 股票代码”这种问法，从四次全对变成四次全错（第 19 天）。"]}, "tenant": {"en": ["tenant", "One company among several that share the same running system. Each must see only its own customers and documents.", "`northbrook` is a broker for private customers, `harbor` is an advisory firm. Both are invented."], "zh": ["租户（tenant）", "共用同一套系统的几家公司，每一家叫一个租户。各家只能看到自己的客户和资料。", "`northbrook` 是给散户用的券商，`harbor` 是投资顾问公司。两家都是虚构的。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

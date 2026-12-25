@@ -64,8 +64,8 @@ def table(head: Sequence[str], rows: Sequence[Sequence[Any]], colors: Sequence[s
 
 
 def excerpt(code: Any, start: str, stop: str | None = None) -> str:
-    """The part of a module's or function's source from the line with `start` up to the line with `stop`."""
-    lines = inspect.getsource(code).splitlines()
+    """The part of a module's, a function's or a file's source from the line with `start` up to the line with `stop`."""
+    lines = (code.read_text(encoding="utf-8") if isinstance(code, Path) else inspect.getsource(code)).splitlines()
     first = next((i for i, line in enumerate(lines) if start in line), None)
     if first is None:
         raise ValueError(f"{start!r} is not in the source any more")

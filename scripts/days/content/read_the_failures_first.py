@@ -123,14 +123,14 @@ show(stuck["steps"][begin - 1:begin + 7])
             """
 The model wants to read in a document. The tool answers: *“the prompt must name a stored document as {{!key}}”*. The model tries again with the same words. The same message comes back. And again, until the steps are used up.
 
-Read the message once more, as if you knew nothing. Which names are allowed? What would a correct call look like? It does not say. You know what `{{!key}}` means, because you wrote it. The model does not.
+Read the message once more, as if you knew nothing. Which names are allowed? What would a correct call look like? It does not say. You know it, because you wrote the tool: each saved document has a short name, its *key*, and to read in it the prompt must contain that key in double curly brackets. The model can only guess.
 
 Is that really the cause? There is a nice piece of evidence. In another run a *different* error happened to list the names. Look at what the model does right after it:
 """,
             """
 模型想在一份文件里查东西。工具回答：*“the prompt must name a stored document as {{!key}}”*（提示里必须以 {{!key}} 的形式写出一份已存文件的名字）。模型用同样的话又试了一次，还是同一条报错。再试，再错，直到步数用完。
 
-再读一遍这条报错，假装自己什么都不知道。能用的名字有哪些？正确的写法长什么样？它没说。`{{!key}}` 是什么意思，你知道，因为是你写的。模型不知道。
+再读一遍这条报错，假装自己什么都不知道。能用的名字有哪些？正确的写法长什么样？它没说。你知道，因为工具是你写的：每份存下来的文件都有一个短名字，叫 key；想在哪份里查，就得把它的 key 用双花括号括起来，写进提示里。模型只能靠猜。
 
 真的是因为这个吗？有个很好的证据。在另一次运行里，碰巧出来了**另一条**报错，它把名字列了出来。看看模型紧接着做了什么：
 """,
@@ -197,7 +197,7 @@ print("«and the right value was in the last message|最后那句话里其实有
 
 (One caution: an {{answer-key}} in code found the right value somewhere in those messages. A few may be there by accident.)
 
-So far nobody has touched the model. We have found three faults, and all three are in the code around it, the {{harness}}:
+So far nobody has touched the model. Everything we have found is in the code around it, the {{harness}}:
 
 | What we saw | Repair |
 |---|---|
@@ -296,7 +296,7 @@ Had we trained first, the model would have learned to live with a bad error mess
 
 ## Step 5 · What is left?
 
-The third column has a new problem: **55 submitted answers are wrong**, against 12 at the start. The model now always finishes. When it does not know, it hands in something anyway. {{^did_it_make_that_up}} and {{#be_the_judge}} are about that.
+The third column has a new problem: **55 submitted answers are wrong**, against 12 at the start. The trained model nearly always finishes. When it does not know, it hands in something anyway. {{^did_it_make_that_up}} and {{#be_the_judge}} are about that.
 
 That is normal. You remove the largest cause, and the next one becomes visible. Then you read again.
 
@@ -316,7 +316,7 @@ That is normal. You remove the largest cause, and the next one becomes visible. 
 
 ## 第 5 步 · 还剩什么？
 
-第三列冒出了一个新问题：**交上来又错的有 55 条**，一开始只有 12 条。模型现在每次都会做完，不知道的时候也照样交一个。{{#did_it_make_that_up}}和{{#be_the_judge}}讲的就是这个。
+第三列冒出了一个新问题：**交上来又错的有 55 条**，一开始只有 12 条。训练过的模型几乎每次都会做完，不知道的时候也照样交一个。{{#did_it_make_that_up}}和{{#be_the_judge}}讲的就是这个。
 
 这很正常。去掉了最大的原因，下一个才露出来，然后接着读。
 
@@ -469,8 +469,8 @@ def longest_streak(run):
         Card(
             ("After a repair: what do you look at?", "修完以后看什么？"),
             (
-                "The same questions again, one by one, and what has become *worse*. Ours now always answers, and 55 instead of 12 submitted answers are wrong.",
-                "同一批题再比一遍，尤其看**变差**的。我们的现在每次都会作答，交上来又错的，从 12 条变成 55 条。",
+                "The same questions again, one by one, and what has become *worse*. Ours now nearly always answers, and 55 instead of 12 submitted answers are wrong.",
+                "同一批题再比一遍，尤其看**变差**的。我们这个模型现在几乎每次都交答案，交上来又错的，从 12 条变成了 55 条。",
             ),
         ),
     ],
@@ -485,13 +485,14 @@ def longest_streak(run):
 +MAX_STEPS = 60
 """,
         answer=(
-            "I looked at how those 80 end. In 62 of them the last five calls are one and the same, because the error message does not say what to do instead. With 60 steps they would make that call forty times. That is a longer bill and not an answer. Repair the message first; then let us count again how many still run out.",
-            "我看了这 80 次是怎么收尾的：有 62 次，最后五个调用一模一样，因为报错没说该怎么办。给它 60 步，它就把同一个调用发上四十遍。账单变长了，答案还是没有。先把报错改好，再数一数还有多少次步数不够。",
+            "I looked at how those 80 end. In 62 of them the last five calls are one and the same, because the error message does not say what to do instead. With 60 steps they would only go on repeating it. That is a longer bill and not an answer. Repair the message first; then let us count again how many still run out.",
+            "我看了这 80 次是怎么收尾的：有 62 次，最后五个调用一模一样，因为报错没说该怎么办。给它 60 步，它也只会接着重复。账单变长了，答案还是没有。先把报错改好，再数一数还有多少次步数不够。",
         ),
     ),
     source=(
         "The questions: 77 from NVIDIA's Nemotron-RL-Agentic-Finance (OpenMDW 1.1) and 100 built from XBRL data. Runs of 2026-12-21 and 12-22 on a rented graphics card. Long tool results were cut to 170 characters. “Right” means that an answer key in code and a judge model agreed.",
         "题目：77 道来自 NVIDIA 的 Nemotron-RL-Agentic-Finance（OpenMDW 1.1），100 道是用 XBRL 数据出的。2026-12-21 和 12-22 在租来的显卡上跑的。工具返回的长文字截到了 170 个字符。“答对”是指代码里的答案键和评委模型都说对。",
     ),
+    python=["raise"],
     notebooks=["06_research_baseline", "10_student_sft", "14_answer_keys"],
 )

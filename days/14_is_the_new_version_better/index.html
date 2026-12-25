@@ -245,7 +245,7 @@ half a point more frequent than before.</p>
 <span class="w">    </span><span class="sd">"""Let more and more customers in, and stop when the new version is clearly worse than allowed."""</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"shadow"</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"5%"</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"50%"</span><span class="p">,</span> <span class="mi">30_000</span><span class="p">)):</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># share of bad answers, new version</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># share of wrong orders, new version</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">old_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
         <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
         <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
@@ -269,6 +269,7 @@ version B, in truth 1.5 points worse
    shadow  3.05% / 0.80%   [+1.40, +3.10] points   STOP</pre></div></div><p>Version B is caught in the shadow, before a single customer meets it. Now look at version A at 5%: the range lies entirely above zero, so it <em>seems</em> to be worse, by chance. Whoever stops at “significantly worse” throws away good versions, especially when looking every day. The rule asks instead: is it worse <strong>by an amount that matters</strong>?</p>
 <h2>Step 6 · One customer blocks the line</h2>
 <p>Not all trouble comes from the model. Four requests can be answered at a time. The firm <code>northbrook</code> sends one every two seconds on average. In second 60 the firm <code>harbor</code> drops 100 at once.</p>
+<p>There are two ways to run the waiting line. The simple one: whoever came first is next. The fair one: whenever a place is free, look at which of the waiting firms has had the <em>least of our time so far</em>, and take a request of theirs. (A firm that comes back after a break starts level with the others. If being idle earned credit, it could push everybody aside.)</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Four requests can be worked on at a time. Returns how long each request had to wait, for both firms."""</span>
     <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
@@ -390,7 +391,7 @@ version B, in truth 1.5 points worse
      report(result)</pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>Fourteen looks are fourteen chances to be fooled. I tried it on invented data in which nothing had changed: with one look at the end, 6% of the experiments raise a false alarm; stopping at the first significant morning, 17%. If we want to stop early, there are methods that make every look stricter (<em>sequential tests</em>). Until we have one: fix the end beforehand, and stop early only when the new version does harm.</p>
+<p><strong>Ask for changes.</strong> Fourteen looks are fourteen chances to be fooled. I tried it on invented data in which nothing had changed: with one look at the end, 6% of the experiments raise a false alarm; stopping at the first significant morning, 17%. If we want to stop early, there are methods that make every look stricter (<em>sequential tests</em>). Until we have one: fix the end beforehand, and stop early only when the new version does harm.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -621,7 +622,7 @@ an amount that matters.</p>
 <span class="w">    </span><span class="sd">"""一步步放更多客户进来；一旦确定比允许的更差，就停。"""</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">stage</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"影子"</span><span class="p">,</span> <span class="mi">2_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"5%"</span><span class="p">,</span> <span class="mi">3_000</span><span class="p">),</span> <span class="p">(</span><span class="s2">"50%"</span><span class="p">,</span> <span class="mi">30_000</span><span class="p">)):</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># 坏回答的比例，新版</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">true_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>                  <span class="c1"># 错单的比例，新版</span>
         <span class="n">b</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">binomial</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">old_rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
         <span class="n">error</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="o">+</span> <span class="n">b</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
         <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">-</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span><span class="p">,</span> <span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="o">+</span> <span class="mf">1.96</span> <span class="o">*</span> <span class="n">error</span>
@@ -645,6 +646,7 @@ B 版，其实差 1.5 个点
    影子      3.05% / 0.80%   [+1.40, +3.10] 个点   停</pre></div></div><p>B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，<strong>看上去</strong>变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的<strong>程度要不要紧</strong>？</p>
 <h2>第 6 步 · 一位客户把队伍堵死了</h2>
 <p>麻烦不全来自模型。同时只能回答四个请求。<code>northbrook</code> 这家平均每两秒来一个。第 60 秒，<code>harbor</code> 一口气塞进来 100 个。</p>
+<p>排队有两种排法。简单的：谁先到谁先来。公平的：每空出一个位置，就看在排队的几家里，<strong>到目前为止谁占用我们的时间最少</strong>，下一个就轮到它。（歇了一阵才回来的公司，从和别人一样多算起。要是闲着也能攒优先级，它一回来就能把别人全挤开。）</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="k">def</span><span class="w"> </span><span class="nf">waiting_times</span><span class="p">(</span><span class="n">fair</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""同时能处理四个请求。返回两家公司每个请求各等了多久。"""</span>
     <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
@@ -761,10 +763,10 @@ B 版，其实差 1.5 个点
 </blockquote>
 <div class="code diff"><pre><span class="gone">-if day == 14:</span>
 <span class="new">+if result.is_significant:                 # 每天早上看一次</span>
-     report(result)</pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+     report(result)</pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>看十四次，就有十四次上当的机会。我拿什么都没改的假数据试过：只在最后看一次，6% 的实验会误报；哪天早上一显著就停，误报变成 17%。真想提前停，有专门的办法，每多看一次，标准就更严一点（叫<strong>序贯检验</strong>）。在用上它之前：结束的日子事先定死，只有新版在造成损害的时候才提前停。</p>
+<p><strong>要求修改。</strong> 每多看一次，就多一次上当的机会，这里看了十四次。我拿什么都没改的假数据试过：只在最后看一次，6% 的实验会误报；哪天早上一显著就停，误报变成 17%。真想提前停，有专门的办法，每多看一次，标准就更严一点（叫<strong>序贯检验</strong>）。在用上它之前：结束的日子事先定死，只有新版在造成损害的时候才提前停。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>
@@ -775,7 +777,7 @@ B 版，其实差 1.5 个点
 <p>先别点开，自己说一遍，再看答案。二十天的卡片都在 <a href="../cards.html">cards.html</a>。</p>
 <details><summary><b>A/B 实验里，数什么？</b></summary>
 
-<p>抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数，24% 毫无效果的实验都会误报。</p>
+<p>抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数来算，毫无效果的实验里，也有 24% 会误报。</p>
 </details>
 
 <details><summary><b>什么是分组比例不对（SRM）？</b></summary>

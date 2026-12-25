@@ -202,7 +202,7 @@ The money was right, and the *information* was wrong. That is just as bad.
 
 ## Step 3 · A long job is killed
 
-A research task takes eight steps, and each costs money. The machine disappears during step 6. How much has to be paid for twice? It depends on when progress is saved. [`worker.py`](worker.py) in this folder does such a job. It is killed for real:
+A research task takes eight steps, and each costs money. The machine disappears during step 6. How much has to be paid for twice? It depends on when progress is saved. [`worker.py`](worker.py) in this folder does such a job. This is its heart:
 """,
             """
 还是只有 10 股，因为券商发现这张草稿已经用掉了。可是看 Alice 收到的话：**“Order not placed”（没有下单）**。她明明有了 10 股，却被告知没买成。她会怎么做？再买一次，用一张新的草稿，这时候什么检查都拦不住。
@@ -211,14 +211,29 @@ A research task takes eight steps, and each costs money. The machine disappears 
 
 ## 第 3 步 · 一个长任务被杀掉
 
-一个研究任务要走八步，每步都花钱。跑到第 6 步，机器没了。有多少要重新花钱？看进度是什么时候存的。这个文件夹里的 [`worker.py`](worker.py) 就是这样一个任务，这次是真的把它杀掉：
+一个研究任务要走八步，每步都花钱。跑到第 6 步，机器没了。有多少要重新花钱？看进度是什么时候存的。这个文件夹里的 [`worker.py`](worker.py) 就是这样一个任务。它的核心是这几行：
+""",
+        ),
+        code("""
+from tradeassist.notebook import excerpt, table
+
+print(excerpt(Path("worker.py"), "def step(", "me = "))
+"""),
+        md(
+            """
+One step that goes round eight times; the progress goes into a file. Each step also writes a line into `paid.txt`: that is the bill. And in step 6 the process is simply gone, without a word.
+
+There are three moments at which such a job can save. Each is now started, killed for real, and started again:
+""",
+            """
+只有一步，转八圈，进度存在一个文件里。每一步还往 `paid.txt` 里写一行，那就是账单。跑到第 6 步，进程说没就没，一句话都不留。
+
+这样的任务，有三种时候可以存进度。下面每一种都启动一次、真的杀掉、再重新启动：
 """,
         ),
         code("""
 import subprocess
 import sys
-
-from tradeassist.notebook import table
 
 modes = {
     "exit": "«save when the whole job is done|整个做完才存»",
@@ -304,7 +319,6 @@ Minus 40,000 dollars. Each of the five looked at a balance that was still correc
         ),
         code("""
 from tradeassist.broker import Broker
-from tradeassist.notebook import excerpt
 
 print(excerpt(Broker.execute, "def execute", "elif reasons"))
 """),
@@ -324,7 +338,7 @@ Use `sync` in `worker.py`, but let the process die in step 1 instead of 6: open 
 
 <details><summary>What you will see</summary>
 
-All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. *When* you save begins to matter only once there is progress to lose. Try 8 as well: “save when the whole job is done” then pays for seven steps twice.
+All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. *When* you save begins to matter only once there is progress to lose. Now let it die in step 8: “save when the whole job is done” then pays for seven steps twice.
 
 </details>
 
@@ -357,7 +371,7 @@ All three lines look the same: “starting after step 0”, 8 steps paid, none o
 
 <details><summary>会看到什么</summary>
 
-三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。**什么时候存档**，要到手里有进度可丢时才要紧。再试试 8：“整个做完才存”那种，有七步要付两遍钱。
+三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。**什么时候存档**，要到手里有进度可丢时才要紧。再让它死在第 8 步试试：“整个做完才存”那种，有七步要付两遍钱。
 
 </details>
 

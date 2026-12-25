@@ -116,7 +116,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: several things at the same time.</p>
+<p>New today: starting another program, several things at the same time, threads that wait for each other.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -130,10 +130,22 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </thead>
 <tbody>
 <tr>
+  <td><strong>starting another program</strong></td>
+  <td><code>subprocess.run([program, argument, ...])</code> starts another program and waits until it ends. If it crashes, your notebook goes on.</td>
+  <td><code>import subprocess<br>import sys<br>subprocess.run([sys.executable, &quot;-c&quot;, &quot;print(1 + 1)&quot;], capture_output=True, text=True).stdout.strip()</code></td>
+  <td><code>'2'</code></td>
+</tr>
+<tr>
   <td><strong>several things at the same time</strong></td>
   <td>A thread runs a function beside the rest of the program. <code>start()</code> sets it going, <code>join()</code> waits until it is done.</td>
   <td><code>import threading<br>done = []<br>t = threading.Thread(target=done.append, args=(&quot;ok&quot;,))<br>t.start()<br>t.join()<br>print(done)</code></td>
   <td><code>['ok']</code></td>
+</tr>
+<tr>
+  <td><strong>threads that wait for each other</strong></td>
+  <td><code>threading.Barrier(5)</code>: whoever calls <code>.wait()</code> stands still until five have arrived; then all start at the same moment. <code>with lock:</code> lets one thread in at a time, and the others wait at the door.</td>
+  <td><code>import threading<br>lock, seen = threading.Lock(), []<br>def work():<br>    with lock:<br>        seen.append(len(seen))<br>threads = [threading.Thread(target=work) for _ in range(3)]<br>for thread in threads:<br>    thread.start()<br>for thread in threads:<br>    thread.join()<br>print(seen)</code></td>
+  <td><code>[0, 1, 2]</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -256,11 +268,25 @@ bought 10    -&gt; 20 shares</pre></div></div><p>Everything depends on where the
   Alice reads: Order not placed: draft is filled.</pre></div></div><p>Only ten shares again, because the broker noticed that the draft was used up. But read what Alice is told: <strong>“Order not placed”</strong>. She owns ten shares and is told that she does not. What will she do? She buys again, with a new draft, and no check in the world will stop that.</p>
 <p>The money was right, and the <em>information</em> was wrong. That is just as bad.</p>
 <h2>Step 3 · A long job is killed</h2>
-<p>A research task takes eight steps, and each costs money. The machine disappears during step 6. How much has to be paid for twice? It depends on when progress is saved. <a href="worker.py"><code>worker.py</code></a> in this folder does such a job. It is killed for real:</p>
+<p>A research task takes eight steps, and each costs money. The machine disappears during step 6. How much has to be paid for twice? It depends on when progress is saved. <a href="worker.py"><code>worker.py</code></a> in this folder does such a job. This is its heart:</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">table</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"worker.py"</span><span class="p">),</span> <span class="s2">"def step("</span><span class="p">,</span> <span class="s2">"me = "</span><span class="p">))</span></pre></div><div class=out><pre>def step(state: Progress) -&gt; Progress:
+    number = state["done"] + 1
+    if number == 6 and die:
+        os._exit(1)  # no error message, no tidying up: the process is simply gone
+    with open(folder / "paid.txt", "a") as bill:
+        bill.write(f"{number}\n")  # this step has cost money now, whatever happens next
+    return {"done": number}
+
+graph = StateGraph(Progress)
+graph.add_node("step", step)
+graph.add_edge(START, "step")
+graph.add_conditional_edges("step", lambda state: END if state["done"] == 8 else "step")
+job = graph.compile(checkpointer=SqliteSaver(sqlite3.connect(folder / "progress.db", check_same_thread=False)))</pre></div></div><p>One step that goes round eight times; the progress goes into a file. Each step also writes a line into <code>paid.txt</code>: that is the bill. And in step 6 the process is simply gone, without a word.</p>
+<p>There are three moments at which such a job can save. Each is now started, killed for real, and started again:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">table</span>
 
 <span class="n">modes</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"exit"</span><span class="p">:</span> <span class="s2">"save when the whole job is done"</span><span class="p">,</span>
@@ -318,7 +344,6 @@ bought 10    -&gt; 20 shares</pre></div></div><p>Everything depends on where the
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">bought</span><span class="si">}</span><span class="s2"> / 5 orders went through, cash </span><span class="si">{</span><span class="n">cash</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>look, then buy: 5 / 5 orders went through, cash -40,000
 look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></div></div><p>Minus 40,000 dollars. Each of the five looked at a balance that was still correct, and wrong a moment later. This is a <span class="word" role="button" tabindex="0" data-w="race-condition">race condition</span>. The repair: checking and buying happen in <strong>one step that only one caller can enter at a time</strong>. It is the first line of the broker's <code>execute</code>:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.broker</span><span class="w"> </span><span class="kn">import</span> <span class="n">Broker</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">Broker</span><span class="o">.</span><span class="n">execute</span><span class="p">,</span> <span class="s2">"def execute"</span><span class="p">,</span> <span class="s2">"elif reasons"</span><span class="p">))</span></pre></div><div class=out><pre>def execute(self, account_id: str, draft_id: str, idempotency_key: str) -&gt; OrderResult:
     """Run the pre-trade checks and fill at the current quote. Same key, same result."""
@@ -354,7 +379,7 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
 <p>Use <code>sync</code> in <code>worker.py</code>, but let the process die in step 1 instead of 6: open the file in this folder and change <code>number == 6</code>. What is in the file after the crash? Predict it, then run the cell of step 3 again.</p>
 <details><summary>What you will see</summary>
 
-<p>All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. <em>When</em> you save begins to matter only once there is progress to lose. Try 8 as well: “save when the whole job is done” then pays for seven steps twice.</p>
+<p>All three lines look the same: “starting after step 0”, 8 steps paid, none of them twice. When the process died nothing had been paid for yet, so there was nothing to lose. <em>When</em> you save begins to matter only once there is progress to lose. Now let it die in step 8: “save when the whole job is done” then pays for seven steps twice.</p>
 </details>
 
 <h2>Check yourself</h2>
@@ -419,7 +444,7 @@ look and buy in one locked step: 1 / 5 orders went through, cash 12,000</pre></d
      )</pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>A new number for every <em>attempt</em> is the one thing this key must never be. If the process dies after the purchase, this step runs again, makes up another number, and the broker takes it for another order. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.</p>
+<p><strong>Ask for changes.</strong> A new number for every <em>attempt</em> is the one thing this key must never be. If the process dies after the purchase, this step runs again, makes up another number, and the broker takes it for another order. The same decision of the customer needs the same number, also after ten crashes. The tests are green because none of them kills the process. Please add the one from step 2; it will turn red.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -529,7 +554,7 @@ too, but she was told that nothing had been bought, and she would have bought ag
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：几件事同时做。</p>
+<p>今天新出现的：启动另一个程序、几件事同时做、线程互相等。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -543,10 +568,22 @@ too, but she was told that nothing had been bought, and she would have bought ag
 </thead>
 <tbody>
 <tr>
+  <td><strong>启动另一个程序</strong></td>
+  <td><code>subprocess.run([程序, 参数, ...])</code> 启动一个独立的程序，等它结束。它崩了，你的 notebook 不受影响。</td>
+  <td><code>import subprocess<br>import sys<br>subprocess.run([sys.executable, &quot;-c&quot;, &quot;print(1 + 1)&quot;], capture_output=True, text=True).stdout.strip()</code></td>
+  <td><code>'2'</code></td>
+</tr>
+<tr>
   <td><strong>几件事同时做</strong></td>
   <td>线程让一个函数和程序的其他部分同时跑。<code>start()</code> 让它开始，<code>join()</code> 等它做完。</td>
   <td><code>import threading<br>done = []<br>t = threading.Thread(target=done.append, args=(&quot;ok&quot;,))<br>t.start()<br>t.join()<br>print(done)</code></td>
   <td><code>['ok']</code></td>
+</tr>
+<tr>
+  <td><strong>线程互相等</strong></td>
+  <td><code>threading.Barrier(5)</code>：谁调用 <code>.wait()</code> 谁就停在那里，等满五个再同时出发。<code>with lock:</code> 一次只放一个线程进去，别的在门口等。</td>
+  <td><code>import threading<br>lock, seen = threading.Lock(), []<br>def work():<br>    with lock:<br>        seen.append(len(seen))<br>threads = [threading.Thread(target=work) for _ in range(3)]<br>for thread in threads:<br>    thread.start()<br>for thread in threads:<br>    thread.join()<br>print(seen)</code></td>
+  <td><code>[0, 1, 2]</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -667,11 +704,25 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
   Alice 看到: Order not placed: draft is filled.</pre></div></div><p>还是只有 10 股，因为券商发现这张草稿已经用掉了。可是看 Alice 收到的话：<strong>“Order not placed”（没有下单）</strong>。她明明有了 10 股，却被告知没买成。她会怎么做？再买一次，用一张新的草稿，这时候什么检查都拦不住。</p>
 <p>钱没错，<strong>话</strong>错了。一样糟。</p>
 <h2>第 3 步 · 一个长任务被杀掉</h2>
-<p>一个研究任务要走八步，每步都花钱。跑到第 6 步，机器没了。有多少要重新花钱？看进度是什么时候存的。这个文件夹里的 <a href="worker.py"><code>worker.py</code></a> 就是这样一个任务，这次是真的把它杀掉：</p>
+<p>一个研究任务要走八步，每步都花钱。跑到第 6 步，机器没了。有多少要重新花钱？看进度是什么时候存的。这个文件夹里的 <a href="worker.py"><code>worker.py</code></a> 就是这样一个任务。它的核心是这几行：</p>
+<div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">table</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"worker.py"</span><span class="p">),</span> <span class="s2">"def step("</span><span class="p">,</span> <span class="s2">"me = "</span><span class="p">))</span></pre></div><div class=out><pre>def step(state: Progress) -&gt; Progress:
+    number = state["done"] + 1
+    if number == 6 and die:
+        os._exit(1)  # no error message, no tidying up: the process is simply gone
+    with open(folder / "paid.txt", "a") as bill:
+        bill.write(f"{number}\n")  # this step has cost money now, whatever happens next
+    return {"done": number}
+
+graph = StateGraph(Progress)
+graph.add_node("step", step)
+graph.add_edge(START, "step")
+graph.add_conditional_edges("step", lambda state: END if state["done"] == 8 else "step")
+job = graph.compile(checkpointer=SqliteSaver(sqlite3.connect(folder / "progress.db", check_same_thread=False)))</pre></div></div><p>只有一步，转八圈，进度存在一个文件里。每一步还往 <code>paid.txt</code> 里写一行，那就是账单。跑到第 6 步，进程说没就没，一句话都不留。</p>
+<p>这样的任务，有三种时候可以存进度。下面每一种都启动一次、真的杀掉、再重新启动：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">table</span>
 
 <span class="n">modes</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"exit"</span><span class="p">:</span> <span class="s2">"整个做完才存"</span><span class="p">,</span>
@@ -729,7 +780,6 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">bought</span><span class="si">}</span><span class="s2"> / 5 张成交，现金 </span><span class="si">{</span><span class="n">cash</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></pre></div><div class=out><pre>先看，再买: 5 / 5 张成交，现金 -40,000
 看和买，锁在同一步里: 1 / 5 张成交，现金 12,000</pre></div></div><p>负 40,000 美元。五个人看到的余额，看的时候都还对，过一会儿就错了。这叫<span class="word" role="button" tabindex="0" data-w="race-condition">竞态</span>：几个人抢着用同一份信息，等用到的时候，它已经过时了。修法是：检查和买入放进<strong>同一步，一次只准进一个人</strong>。就是券商 <code>execute</code> 里的第一行：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.broker</span><span class="w"> </span><span class="kn">import</span> <span class="n">Broker</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">Broker</span><span class="o">.</span><span class="n">execute</span><span class="p">,</span> <span class="s2">"def execute"</span><span class="p">,</span> <span class="s2">"elif reasons"</span><span class="p">))</span></pre></div><div class=out><pre>def execute(self, account_id: str, draft_id: str, idempotency_key: str) -&gt; OrderResult:
     """Run the pre-trade checks and fill at the current quote. Same key, same result."""
@@ -765,7 +815,7 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
 <p>在 <code>worker.py</code> 里，用 <code>sync</code>，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 <code>number == 6</code> 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。</p>
 <details><summary>会看到什么</summary>
 
-<p>三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。<strong>什么时候存档</strong>，要到手里有进度可丢时才要紧。再试试 8：“整个做完才存”那种，有七步要付两遍钱。</p>
+<p>三行全都一样：“starting after step 0”（也就是从头来），付了 8 步的钱，没有一步付两遍。进程死的时候还一步都没花钱，所以没什么可丢的。<strong>什么时候存档</strong>，要到手里有进度可丢时才要紧。再让它死在第 8 步试试：“整个做完才存”那种，有七步要付两遍钱。</p>
 </details>
 
 <h2>自测</h2>
@@ -827,10 +877,10 @@ bought 10    -&gt; 20 股</pre></div></div><p>关键全在这个编号从哪来�
          draft["draft_id"],
 <span class="gone">-        idempotency_key=f"{thread_id}:{draft['draft_id']}",</span>
 <span class="new">+        idempotency_key=str(uuid.uuid4()),</span>
-     )</pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+     )</pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p><strong>每次尝试</strong>都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号，券商就当成另一张单。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。</p>
+<p><strong>要求修改。</strong> <strong>每次尝试</strong>都换一个新编号，恰恰是这个编号最不能做的事。券商买完以后进程死了，这一步会重跑，又编出一个新号，券商就当成另一张单。客户的同一个决定，编号必须一样，崩溃十次也一样。测试是绿的，因为没有哪个测试会把进程杀掉。请把第 2 步那个加进去，它会变红。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>

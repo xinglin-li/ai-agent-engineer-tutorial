@@ -45,6 +45,17 @@ uv run --group days jupyter lab days/01_one_conversation/day01.zh-CN.ipynb
 
 第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。
 
+**在国内下载慢？** 先让 uv 走清华的镜像，再运行上面的命令：
+
+```
+# Windows PowerShell
+$env:UV_DEFAULT_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
+# macOS、Linux
+export UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+`uv.lock` 会跟着变，不用管。第 3 天要从 Hugging Face 下载模型，连不上的话，用同样的办法先设好 `HF_ENDPOINT=https://hf-mirror.com`，这是一个社区维护的镜像。
+
 ## 这一个月
 
 第一周按顺序来，后面的挑感兴趣的学。
@@ -109,7 +120,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 4. **代码**，一小步一小步来，每一步下面就是结果。
 5. **真公司里是什么样。** 不是教程的时候，有哪些不同。
 6. **轮到你了。** 先改一处，再自己写一段。有个小检查会告诉你写对没有，参考答案折叠在下面。
-7. **同事的一个 PR。** 他想合进来一处看着人畜无害的改动。批准，还是请他改？
+7. **同事的一个 PR。** 同事想合进来一处改动。有的确实没问题，有的只是看着没问题。批准，还是要求修改？
 8. **明天站会上怎么说。** 几句话说不清楚，就是还没弄懂。
 9. **必背。** 每天三到六张卡片，[全部卡片](docs/must-know.zh-CN.md)在一页上。
 
@@ -162,7 +173,7 @@ agent 是什么做的，一个真的产品怎么搭起来。
 | [`docs/`](docs) | [它是怎么工作的](docs/how-it-works.zh-CN.md) · [必背卡片](docs/must-know.zh-CN.md) · [名词表](docs/glossary.zh-CN.md) · [Python 小抄](docs/python.zh-CN.md) · [模型是怎么选的](docs/model-selection.md) · [做完了什么，还没做什么](docs/ROADMAP.zh-CN.md) |
 | [`src/tradeassist/`](src/tradeassist) | 产品本身：对话流程、工具、券商、搜索、记忆、防护，还有模拟的客户 |
 | [`notebooks/`](notebooks/README.zh-CN.md) | 23 个大实验，带着结果 |
-| [`tests/`](tests) | 三百多个测试；`uv run pytest` 几分钟跑完，不需要模型 |
+| [`tests/`](tests) | 四百五十多个测试；`uv run pytest` 两分钟左右跑完，不需要模型 |
 
 发现错误，或者有哪句话要读两遍才懂？请[告诉我们](CONTRIBUTING.md)。在这里，这两种都算 bug。
 

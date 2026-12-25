@@ -116,7 +116,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2>Python you will meet</h2>
-<p>New today: counting how often each occurs, chance that can be repeated, whole parts and what is left.</p>
+<p>New today: counting how often each occurs, does one fit? do all?, chance that can be repeated, whole parts and what is left.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -134,6 +134,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>Counter(items)</code> is a dictionary from item to count. An item that never occurs gives 0, not an error.</td>
   <td><code>from collections import Counter<br>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
   <td><code>2</code></td>
+</tr>
+<tr>
+  <td><strong>does one fit? do all?</strong></td>
+  <td><code>any(...)</code> is True when at least one is true, <code>all(...)</code> when every one is.</td>
+  <td><code>any(n &gt; 2 for n in [1, 2, 3]), all(n &gt; 2 for n in [1, 2, 3])</code></td>
+  <td><code>(True, False)</code></td>
 </tr>
 <tr>
   <td><strong>chance that can be repeated</strong></td>
@@ -263,7 +269,7 @@ bought. For the customer it went fine. The dashboard counts it as a loss.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
         return signals["confirmed"] and not signals["edited"]
-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>For an order: confirmed, and not corrected. For a question: the customer did not ask again, click thumbs down, ask for a person or
+    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>For an order: confirmed, and not corrected. (<code>ORDER_KINDS</code> are buy, sell and cancel. To the dashboard all three look the same, a draft on the screen; so a customer who changes their mind counts as a failure.) For a question: the customer did not ask again, click thumbs down, ask for a person or
 give up. That is a sensible <span class="word" role="button" tabindex="0" data-w="proxy-metric">proxy metric</span>. Many teams use something like it.</p>
 <p>And this is the rule the simulator uses, because it can look behind the scenes:</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
@@ -419,7 +425,7 @@ imagine; reading real conversations finds the others.</li>
 <span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <details><summary>What I would write</summary>
 
-<p>The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.</p>
+<p><strong>Ask for changes.</strong> The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.</p>
 </details>
 
 <h2>What you say in tomorrow's stand-up</h2>
@@ -526,7 +532,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tbody>
 </table></div>
 <h2>会用到的 Python 写法</h2>
-<p>今天新出现的：数每样各有几个、能重来的随机、整除和余数。</p>
+<p>今天新出现的：数每样各有几个、有没有一个？是不是全部？、能重来的随机、整除和余数。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -544,6 +550,12 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td><code>Counter(一堆)</code> 是一个字典：每样东西 → 出现了几次。没出现过的给 0，不会报错。</td>
   <td><code>from collections import Counter<br>Counter([&quot;buy&quot;, &quot;sell&quot;, &quot;buy&quot;])[&quot;buy&quot;]</code></td>
   <td><code>2</code></td>
+</tr>
+<tr>
+  <td><strong>有没有一个？是不是全部？</strong></td>
+  <td><code>any(...)</code>：至少有一个成立就是 True。<code>all(...)</code>：每一个都成立才是 True。</td>
+  <td><code>any(n &gt; 2 for n in [1, 2, 3]), all(n &gt; 2 for n in [1, 2, 3])</code></td>
+  <td><code>(True, False)</code></td>
 </tr>
 <tr>
   <td><strong>能重来的随机</strong></td>
@@ -631,7 +643,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 13:00  ██████████████████████████ 26
 14:00  ███████████████████████████ 27
 15:00  ████████████████████████████████████████████ 44
-这一天的对话: 242</pre></div></div><p>9:30 才开盘，所以第一行只有半个小时，却是全天最挤的。按平均每小时的量准备服务器，每天早上都不够用。（从这些对话里均匀抽了 120 段，真的送去给模型回答。）</p>
+这一天的对话: 242</pre></div></div><p>9:30 才开盘，所以第一行（9 点）只有半个小时，却是全天最挤的。按平均每小时的量准备服务器，每天早上都不够用。（从这些对话里均匀抽了 120 段，真的送去给模型回答。）</p>
 <h2>第 2 步 · 一段对话的两面</h2>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="n">day</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="s2">"day_of_traffic.jsonl.gz"</span><span class="p">)</span>                       <span class="c1"># 一个列表，120 个字典，一段对话一个</span>
 
@@ -666,7 +678,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
         return signals["confirmed"] and not signals["edited"]
-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>下单类：确认了，而且没改过。提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的<span class="word" role="button" tabindex="0" data-w="proxy-metric">替代指标</span>，很多团队用的就是差不多的规则。</p>
+    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>下单类：确认了，而且没改过。（<code>ORDER_KINDS</code> 包括买、卖和撤单。看板看不出这三样的区别，它只知道屏幕上有一张草稿；所以客户自己改了主意，也算成失败。）提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的<span class="word" role="button" tabindex="0" data-w="proxy-metric">替代指标</span>，很多团队用的就是差不多的规则。</p>
 <p>模拟器看得到幕后，它用的是这条：</p>
 <div class="cell"><div class="code"><button data-t="copy">copy</button><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
     if intent.kind == "cancel":
@@ -812,10 +824,10 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="gone">-    if kind in ORDER_KINDS:</span>
 <span class="gone">-        return signals["confirmed"] and not signals["edited"]</span>
 <span class="gone">-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</span>
-<span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>批准，还是请他改？先自己决定，再打开答案。</p>
+<span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <details><summary>我会这样回</summary>
 
-<p>数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。</p>
+<p><strong>要求修改。</strong> 数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。</p>
 </details>
 
 <h2>明天站会上怎么说</h2>

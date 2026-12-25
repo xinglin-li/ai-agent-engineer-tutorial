@@ -109,7 +109,7 @@ Attacks, crashes, alarms, outages: what the job is like once customers are there
 4. **The code**, in small steps, with the result under each.
 5. **In a real company.** What is different when it is not a tutorial.
 6. **Your turn.** Change something; then write a piece yourself. A check tells you whether it is right, and a solution is folded away below.
-7. **A pull request to review.** A colleague would like to merge something that looks harmless. Approve it, or ask for changes?
+7. **A pull request to review.** A colleague would like to merge something. Some of it is fine, and some only looks harmless. Approve it, or ask for changes?
 8. **What you say in tomorrow's stand-up.** If you cannot say it in a few sentences, you have not understood it yet.
 9. **Know by heart.** Three to six cards for each day. [All of them](docs/must-know.md) on one page.
 
@@ -162,7 +162,7 @@ You will find these out yourself. If you only have a minute:
 | [`docs/`](docs) | [how it works](docs/how-it-works.md) · [cards](docs/must-know.md) · [glossary](docs/glossary.md) · [Python notes](docs/python.md) · [how the models were chosen](docs/model-selection.md) · [what is done and what is not](docs/ROADMAP.md) |
 | [`src/tradeassist/`](src/tradeassist) | the product: conversation flow, tools, broker, search, memory, guards, and the simulated customers |
 | [`notebooks/`](notebooks/README.md) | the 23 large experiments, with their results |
-| [`tests/`](tests) | more than 300 tests; `uv run pytest` needs a few minutes and no model |
+| [`tests/`](tests) | more than 450 tests; `uv run pytest` takes about two minutes and needs no model |
 
 Found a mistake, or a sentence that you had to read twice? [Tell us](CONTRIBUTING.md). Both count as bugs here.
 

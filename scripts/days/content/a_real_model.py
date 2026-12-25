@@ -43,7 +43,7 @@ DAY = Day(
 
 You have used language models through a chat window. Behind it there is a file with numbers and a program that calculates with them. Today you open the lid.
 
-The model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) from April 2025: about 600 million {{parameter|numbers}}, free to download and use ({{open-weight}}). TradeAssist uses a relative with more than 4 billion. The largest models have a thousand times as many as this one.
+The model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) from April 2025: about 600 million {{parameter|numbers}}, free to download and use ({{open-weight}}). TradeAssist uses a relative with more than 4 billion. The largest open models have about a trillion, more than a thousand times as many as this one.
 
 To run today's cells, start Jupyter with the packages for the model:
 
@@ -58,7 +58,7 @@ The first cell downloads 1.5 GB, once.
 
 你平时都是隔着聊天窗口用语言模型。窗口后面，其实就是一个装满数字的文件，和一个拿这些数字做计算的程序。今天把盖子打开看看。
 
-这个模型叫 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)，2025 年 4 月发布，大约有 6 亿个{{parameter|数字}}，谁都可以免费下载使用（{{open-weight|开源权重}}）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的那些模型，还要再大一千倍。
+这个模型叫 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)，2025 年 4 月发布，大约有 6 亿个{{parameter|数字}}，谁都可以免费下载使用（{{open-weight|开放权重}}）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的开放模型大约有一万亿个，是今天这个的一千多倍。
 
 想自己跑今天的格子，启动 Jupyter 时把模型要的包也带上：
 
@@ -135,12 +135,30 @@ for text in ("The stock ticker of Apple is", "The capital of France is", "In 203
 """),
         md(
             """
-Look at the last one. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **It has no inner sign for “I do not know”.** Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
+The four lines that do the work:
+
+| Line | What it does |
+|---|---|
+| `tokenizer(text, return_tensors="pt")` | the text becomes numbers, packed the way PyTorch wants them (`torch`, the library that does all the calculating) |
+| `model(**inputs).logits[0, -1]` | runs the model once. After each piece of the text it has a score for every token in its list; `[0, -1]` takes our only text and its last position |
+| `scores.softmax(dim=-1)` | turns the scores into chances. At the end of the day you write this one yourself |
+| `chances.topk(n)` | the n largest, and where they stand in the list |
+
+Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **It has no inner sign for “I do not know”.** Every wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
 
 ## Step 3 · Writing is guessing, again and again
 """,
             """
-看最后那个。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**它心里没有“我不知道”这个信号。**那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
+干活的是这四行：
+
+| 这一行 | 做什么 |
+|---|---|
+| `tokenizer(text, return_tensors="pt")` | 文字变成编号，装成 PyTorch 要的样子（`torch`，所有计算都由这个库来做） |
+| `model(**inputs).logits[0, -1]` | 把模型跑一遍。文字的每一小段后面，它都给表里的每个 token 打一个分；`[0, -1]` 取的是我们唯一这段文字的最后一个位置 |
+| `scores.softmax(dim=-1)` | 把分数变成可能性。今天最后，你会自己把这一步写出来 |
+| `chances.topk(n)` | 最大的 n 个，以及它们在表里的位置 |
+
+再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**它心里没有“我不知道”这个信号。**那些听着很对的错答案，都是从这里来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
 
 ## 第 3 步 · 写作就是一遍又一遍地猜
 """,
@@ -156,10 +174,10 @@ print(write("A stock is"))
 """),
         md(
             """
-Always taking the most likely token is called {{temperature}} 0. The same text gives the same answer every time. With a higher temperature the model rolls dice, and unlikely tokens get a turn as well:
+Always taking the most likely token is called {{temperature}} 0. On your own computer, the same text then gives the same answer every time. With a higher temperature the model rolls dice, and unlikely tokens get a turn as well:
 """,
             """
-每次都选最可能的，这叫 {{temperature|温度}} 0：同样的输入，每次都是同样的回答。温度调高，模型就开始掷骰子，不太可能的词也有机会：
+每次都选最可能的，这叫 {{temperature|温度}} 0：在你自己的电脑上，同样的输入每次都是同样的回答。温度调高，模型就开始掷骰子，不太可能的词也有机会：
 """,
         ),
         code("""
@@ -210,7 +228,7 @@ def as_text(messages):
         tools=TOOL_LIST,
         tokenize=False,                                     # «we want to see the text|我们想看文字本身»
         add_generation_prompt=True,                         # «end with “now the assistant speaks”|结尾写上“现在该助手说话了”»
-        enable_thinking=False,
+        enable_thinking=False,                              # «no long thinking aloud before the answer|回答之前，不要先写一大段思考»
     )
 
 messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "What is NVDA trading at?"}]
@@ -511,14 +529,14 @@ Did you guess right? Nobody can. That is why every change is a new version, and 
 1. Two runs at temperature 0 give the same text. Does that make the answer more likely to be true?
 2. A customer pastes 30 pages into the chat. What does that cost before the first word appears?
 3. After an upgrade your model never calls a tool any more, and customers see `<tool_call>` in the chat. What do you check first?
-4. A colleague improved the instruction “a little”. What do you ask?
+4. “Newer, bigger, same makers. I changed one line, and all tests are green.” What do you ask before you approve?
 
 <details><summary>Answers</summary>
 
 1. No. It makes it repeatable. A wrong answer is then wrong every time.
 2. The model has to read all of it first, on every call: about a thousand tokens a page, so some 30,000 tokens.
 3. The parser. The model is writing its calls in a form that nobody reads. Look at the raw text.
-4. “How did it do in the exam?” Every changed sentence is a new version.
+4. “How did it do in the exam?” The tests of our product run with a stand-in for the model, so they would be green with any model. And: “Is the parser that belongs to it in there?” The same goes for a changed instruction. Every sentence is a new version.
 
 </details>
 """,
@@ -532,14 +550,14 @@ Did you guess right? Nobody can. That is why every change is a new version, and 
 1. 温度 0，跑两次文字一模一样。这说明答案更可能是对的吗？
 2. 客户往聊天里贴了 30 页内容。第一个字出来之前，要付出什么？
 3. 升级以后，模型再也不调用工具了，客户在聊天里看见 `<tool_call>`。先查什么？
-4. 同事把说明“稍微”改好了一点。你要问什么？
+4. “更新、更大、同一家公司。我只改了一行，测试全绿。”批准之前，你要问什么？
 
 <details><summary>答案</summary>
 
 1. 不说明。只说明它可以重复。错的话，就是次次都错。
 2. 模型得先把它们全读一遍，而且每次调用都要读：一页大约一千个 token，也就是三万左右。
 3. 查解析器。模型按另一种写法写了调用，没人认得。去看原始文字。
-4. “考试成绩怎么样？”每改一句话，都是一个新版本。
+4. “考试考了多少？”产品的测试用的是替身，换成什么模型都会是绿的。还要问：“它配套的解析器带上了吗？”改说明也一样，每改一句话，都是一个新版本。
 
 </details>
 """,
@@ -640,19 +658,20 @@ def chances(scores, temperature):
         ),
     ],
     review=Review(
-        title=("Upgrade to the newer model", "升级到新模型"),
+        title=("Temperature 0 for orders", "下单用温度 0"),
         says=(
-            "Newer, bigger, same makers. One line. All tests pass.",
-            "更新、更大、同一家公司。只改一行，测试全过。",
+            "The model now always takes the most likely word. Its answers get a little boring. And when it is wrong, it is wrong in the same way every time.",
+            "模型以后每次都选最可能的那个词。话会说得有点闷。而且它一旦错，每次都错得一模一样。",
         ),
         diff="""
--MODEL = "Qwen/Qwen3-0.6B"
-+MODEL = "Qwen/Qwen3.5-0.8B"
+-out = model.generate(**inputs, max_new_tokens=120, do_sample=True, temperature=0.7)
++out = model.generate(**inputs, max_new_tokens=120, do_sample=False)
 """,
         answer=(
-            "Not yet. Our tests run with a stand-in, so they say nothing about a real model; they would also pass with one that only speaks in rhymes. How did it do in the exam? (Four of twelve, against eleven for the one we have, and only one with our present parser.) A pull request that changes the model needs the exam result in its description, and the parser that belongs to the new model.",
-            "先别合。我们的测试用的是替身，关于真模型什么也没说：换一个只会作诗的模型，它们照样全过。考试考了多少？（十二道对四道，现在用的这个对十一道；配我们现在的解析器只对一道。）换模型的 PR，说明里要写上考试成绩，还要带上新模型配套的解析器。",
+            "Boring is what we want here: “buy 10 NVDA” must not turn into another order once in a while. And a mistake that comes back in the same way every time is the better kind of mistake. It shows up in the exam, we can look at it, repair it, and see that it is gone. One that happens in one case of twenty is found by a customer. Only do not expect the answers to become *truer*. Temperature 0 makes them repeatable, nothing more.",
+            "这里要的就是闷：“买 10 股 NVDA”不能隔三差五变成另一张单。每次都错得一样，也是比较好的那种错：考试里看得见，能拿来研究、修好，再确认它没了。二十次才出一次的错，往往是客户先碰上。只是别指望回答会因此更**对**：温度 0 只让它可以重复，别的什么都不保证。",
         ),
+        approve=True,
     ),
     source=(
         "Recorded on 2026-12-24 on a Google Colab machine with two processor cores and no graphics card: Qwen3-0.6B and Qwen3.5-0.8B (both Apache 2.0), transformers 5.27.1, temperature 0, without thinking. The maker describes Qwen3.5-0.8B as meant for prototypes, fine-tuning and research; the exam above says nothing about its larger relatives.",
