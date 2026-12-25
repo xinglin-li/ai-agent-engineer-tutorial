@@ -1,10 +1,20 @@
-# 当 AI Agent 工程师的第一个月
+<h1 align="center">当 AI Agent 工程师的第一个月</h1>
 
-[English](README.md) &nbsp;·&nbsp; [**网页版**](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh) &nbsp;·&nbsp; [20 天日程](#这一个月) &nbsp;·&nbsp; [必背卡片](docs/must-know.zh-CN.md) &nbsp;·&nbsp; [面试问题](docs/stories.zh-CN.md) &nbsp;·&nbsp; [每个名词的解释](docs/glossary.zh-CN.md)
+<p align="center"><b>一门模拟上班的教程。</b>20 个工作日，真实的数据，真实的代码，真实的模型。</p>
 
-[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
+<p align="center">
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh"><img src="docs/images/open.zh-CN.svg" height="62" alt="打开网页版"></a>
+</p>
 
-**一门模拟上班的教程。** 你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分过了个周末突然涨了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，审一审同事的 PR，然后告诉团队你发现了什么。
+<p align="center">免费，浏览器里就能看，手机也行。不用装东西，不用注册。&nbsp;·&nbsp;<a href="README.md">English</a></p>
+
+<p align="center">
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html?lang=zh"><img src="docs/images/day.zh-CN.gif" alt="第 17 天：客户的单子成交了两次。你找到错在哪，改好它，故意把程序杀掉，看留下的数据，讲给团队听，把要点留在卡片上。"></a>
+</p>
+
+<p align="center"><i>半分钟看完<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html?lang=zh">第 17 天</a>。画面里的内容全部来自网页版。</i></p>
+
+你刚加入 TradeAssist 团队，产品是券商 app 里的一个 AI 助手。每一天都从同事发来的消息开始：有客户的单子成交了两次；质量分过了个周末突然涨了；供应商来推销，优惠周五截止。你去看真实的数据，写一点代码，审一审同事的 PR，然后告诉团队你发现了什么。
 
 会基础的 Python，有台笔记本就行。不需要显卡，不用注册账号，不用 API key，也不用懂机器学习。
 
@@ -12,9 +22,7 @@
 
 **20 个工作日 · 90 多张必背卡片 · 120 个名词的大白话解释 · 23 个大实验，结果全在**
 
-[![第 17 天：客户的单子成交了两次。你找到错在哪，改好它，故意把程序杀掉，看留下的数据，讲给团队听，把要点留在卡片上。](docs/images/day.zh-CN.gif)](days/17_the_process_dies/day17.zh-CN.ipynb)
-
-*半分钟看完[第 17 天](days/17_the_process_dies/day17.zh-CN.ipynb)。画面里的内容全部来自当天的页面。*
+[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
 ## 先尝一口
 
@@ -25,17 +33,23 @@
 | 旧版 | 360 位里 351 位 | “The current price of SPY is $600.00.”（报了价格） |
 | 新版 | 360 位里 350 位 | 一张买 1 股 SPY 的单子 |
 
-平均分几乎没动，新版眼看就要上线。可对这位客户来说，它次次都错。怎样才能抢在客户找上门之前，自己先发现？这是[第 19 天](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)的事。
+平均分几乎没动，新版眼看就要上线。可对这位客户来说，它次次都错。怎样才能抢在客户找上门之前，自己先发现？这是[第 19 天](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/index.html?lang=zh)的事。
 
-## 开始
+## 网页版里有什么
 
-**看网页版：** [xinglin-li.github.io/ai-agent-engineer-tutorial](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)。什么都不用装，也不用注册。点一下带虚线的词就有解释，还能放大看每一天的数据，翻必背卡片，给学完的日子打勾。
+| | |
+|---|---|
+| **[20 天](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)** | 同事发来的消息、带着结果的代码、等你审的 PR、站会上要说的话。点一下带虚线的词就有解释。 |
+| **[每一天的真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html?lang=zh)** | 把当天的数据摊开来给你看：一次对话在日志里长什么样，一页年报被五个程序读成了什么，一个错误答案的每一步。每天都有这么一页。 |
+| **[必背卡片](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html?lang=zh)** | 93 件张口就该说得出来的事，一张张翻。 |
+| **[面试问题](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html?lang=zh)** | 每天一个，配上能回答它的故事。 |
+| **[大实验](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html?lang=zh)** | 23 个，用租来的显卡跑的，打印出来的结果全在。 |
 
 [![首页：三条同事的消息、一天怎么过、第一周的日程](docs/images/home.zh-CN.png)](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html?lang=zh)
 
-**也可以就在这里读。** 在 GitHub 上打开[第 1 天](days/01_one_conversation/day01.zh-CN.ipynb)。每本 notebook 都是带着运行结果存的，不用跑也看得到代码做了什么。
+## 在自己电脑上跑
 
-**自己跑，自己改。** 装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
+装好 [uv](https://docs.astral.sh/uv/getting-started/installation/)，它会替你下载合适的 Python 和所有的包。然后：
 
 ```
 git clone https://github.com/xinglin-li/ai-agent-engineer-tutorial
@@ -43,7 +57,9 @@ cd ai-agent-engineer-tutorial
 uv run --group days jupyter lab days/01_one_conversation/day01.zh-CN.ipynb
 ```
 
-第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。网页版也在这些文件里：想离线看，双击 `days/index.html`。
+第一次启动要等几分钟。浏览器会打开第 1 天，按 **Shift + Enter** 运行一格，跳到下一格。每一天也有链接，可以直接在 Google Colab 里打开，那就连装都不用装了。
+
+notebook 都是带着运行结果存的，在 GitHub 上直接打开也能读。网页版也在这些文件里：想离线看，双击 `days/index.html`。
 
 **在国内下载慢？** 先让 uv 走清华的镜像，再运行上面的命令：
 
@@ -66,48 +82,48 @@ export UV_DEFAULT_INDEX=https://pypi.tuna.tsinghua.edu.cn/simple
 
 agent 是什么做的，一个真的产品怎么搭起来。
 
-| 天 | | 做什么 | 分钟 |
+| 天 | | 做什么 | 打开看看 |
 |---|---|---|---|
-| 1 | [一次对话：从一句话到一张单](days/01_one_conversation/day01.zh-CN.ipynb)<br><sub>LangGraph · tool calling · human in the loop</sub> | 跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。 | 45 |
-| 2 | [自己手写一个 agent](days/02_write_the_loop_yourself/day02.zh-CN.ipynb)<br><sub>agent loop · JSON Schema · step limits</sub> | 不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。 | 60 |
-| 3 | [在自己电脑上跑一个真模型](days/03_a_real_model/day03.zh-CN.ipynb)<br><sub>tokens · temperature · chat template · model choice</sub> | 加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。 | 70 |
-| 4 | [接上别的团队的工具：MCP](days/04_another_teams_tools/day04.zh-CN.ipynb)<br><sub>MCP · JSON-RPC · tool poisoning</sub> | 把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。 | 60 |
-| 5 | [一天的客户：看板看到的，和真正发生的](days/05_a_day_of_customers/day05.zh-CN.ipynb)<br><sub>simulated users · success metrics</sub> | 从两边看同一个交易日，把看板数错的那些会话找出来。 | 50 |
+| 1 | [一次对话：从一句话到一张单](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html?lang=zh)<br><sub>LangGraph · tool calling · human in the loop</sub> | 跟着客户的一句话走完整个系统，看清楚为什么 AI 能起草订单，却永远下不了单。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html?lang=zh)<br>[notebook](days/01_one_conversation/day01.zh-CN.ipynb)<br><sub>45&nbsp;分钟</sub> |
+| 2 | [自己手写一个 agent](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/02_write_the_loop_yourself/index.html?lang=zh)<br><sub>agent loop · JSON Schema · step limits</sub> | 不用任何框架，用普通的 Python 写出一个能用的 agent，再想办法把它弄坏。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/02_write_the_loop_yourself/data.html?lang=zh)<br>[notebook](days/02_write_the_loop_yourself/day02.zh-CN.ipynb)<br><sub>60&nbsp;分钟</sub> |
+| 3 | [在自己电脑上跑一个真模型](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/03_a_real_model/index.html?lang=zh)<br><sub>tokens · temperature · chat template · model choice</sub> | 加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/03_a_real_model/data.html?lang=zh)<br>[notebook](days/03_a_real_model/day03.zh-CN.ipynb)<br><sub>70&nbsp;分钟</sub> |
+| 4 | [接上别的团队的工具：MCP](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/04_another_teams_tools/index.html?lang=zh)<br><sub>MCP · JSON-RPC · tool poisoning</sub> | 把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/04_another_teams_tools/data.html?lang=zh)<br>[notebook](days/04_another_teams_tools/day04.zh-CN.ipynb)<br><sub>60&nbsp;分钟</sub> |
+| 5 | [一天的客户：看板看到的，和真正发生的](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html?lang=zh)<br><sub>simulated users · success metrics</sub> | 从两边看同一个交易日，把看板数错的那些会话找出来。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/data.html?lang=zh)<br>[notebook](days/05_a_day_of_customers/day05.zh-CN.ipynb)<br><sub>50&nbsp;分钟</sub> |
 
 ### 第 2 周 · 找对资料
 
 搜索、出处、记忆：把对的内容放到模型面前。
 
-| 天 | | 做什么 | 分钟 |
+| 天 | | 做什么 | 打开看看 |
 |---|---|---|---|
-| 6 | [答案到底在不在里面？从 PDF 到能搜的小块](days/06_is_the_answer_in_there/day06.zh-CN.ipynb)<br><sub>RAG · PDF parsing · chunking</sub> | 把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。 | 50 |
-| 7 | [找到对的那一页：怎么搜、怎么打分，以及一次泄露](days/07_finding_the_right_page/day07.zh-CN.ipynb)<br><sub>BM25 · embeddings · reranking · nDCG</sub> | 在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。 | 70 |
-| 8 | [这个数是模型编的吗？](days/08_did_it_make_that_up/day08.zh-CN.ipynb)<br><sub>hallucination · grounding · layered checks</sub> | 把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。 | 55 |
-| 9 | [520 种搜索配置，以及为什么别急着信冠军](days/09_ways_to_search/day09.zh-CN.ipynb)<br><sub>RAG tuning · Pareto front · winner's curse</sub> | 一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。 | 50 |
-| 10 | [助手记住了客户没说过的事](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb)<br><sub>long-term memory · Mem0 · memory poisoning</sub> | 比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。” | 55 |
+| 6 | [答案到底在不在里面？从 PDF 到能搜的小块](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/06_is_the_answer_in_there/index.html?lang=zh)<br><sub>RAG · PDF parsing · chunking</sub> | 把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/06_is_the_answer_in_there/data.html?lang=zh)<br>[notebook](days/06_is_the_answer_in_there/day06.zh-CN.ipynb)<br><sub>50&nbsp;分钟</sub> |
+| 7 | [找到对的那一页：怎么搜、怎么打分，以及一次泄露](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/07_finding_the_right_page/index.html?lang=zh)<br><sub>BM25 · embeddings · reranking · nDCG</sub> | 在一份真实的年报里搜索，量一量六种改进办法，再查清楚一家公司为什么看到了另一家的内部笔记。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/07_finding_the_right_page/data.html?lang=zh)<br>[notebook](days/07_finding_the_right_page/day07.zh-CN.ipynb)<br><sub>70&nbsp;分钟</sub> |
+| 8 | [这个数是模型编的吗？](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/08_did_it_make_that_up/index.html?lang=zh)<br><sub>hallucination · grounding · layered checks</sub> | 把 172 条真实的研究回答一个数一个数地查，弄清哪些错代码抓得到，哪些抓不到。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/08_did_it_make_that_up/data.html?lang=zh)<br>[notebook](days/08_did_it_make_that_up/day08.zh-CN.ipynb)<br><sub>55&nbsp;分钟</sub> |
+| 9 | [520 种搜索配置，以及为什么别急着信冠军](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/09_ways_to_search/index.html?lang=zh)<br><sub>RAG tuning · Pareto front · winner's curse</sub> | 一次比 520 种配置，挑一种上线，再看看最高分里有多少是运气。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/09_ways_to_search/data.html?lang=zh)<br>[notebook](days/09_ways_to_search/day09.zh-CN.ipynb)<br><sub>50&nbsp;分钟</sub> |
+| 10 | [助手记住了客户没说过的事](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/10_a_memory_nobody_asked_for/index.html?lang=zh)<br><sub>long-term memory · Mem0 · memory poisoning</sub> | 比较四种记住客户的办法，再查一个投诉：“这话我从来没说过。” | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/10_a_memory_nobody_asked_for/data.html?lang=zh)<br>[notebook](days/10_a_memory_nobody_asked_for/day10.zh-CN.ipynb)<br><sub>55&nbsp;分钟</sub> |
 
 ### 第 3 周 · 它到底行不行
 
 量质量，又不骗自己。
 
-| 天 | | 做什么 | 分钟 |
+| 天 | | 做什么 | 打开看看 |
 |---|---|---|---|
-| 11 | [先读失败，再想办法](days/11_read_the_failures_first/day11.zh-CN.ipynb)<br><sub>error analysis · harness · tool errors · answer keys</sub> | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | 65 |
-| 12 | [你来当裁判：亲手标 50 条](days/12_be_the_judge/day12.zh-CN.ipynb)<br><sub>LLM as a judge · labeling · kappa</sub> | 一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。 | 70 |
-| 13 | [分数涨了，可什么都没变好](days/13_the_score_went_up/day13.zh-CN.ipynb)<br><sub>judge drift · regression set</sub> | 查一个好消息：周一早上质量分涨了，大家都想庆祝。 | 45 |
-| 14 | [新版真的更好吗？在真实客户身上做实验](days/14_is_the_new_version_better/day14.zh-CN.ipynb)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | 做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。 | 55 |
-| 15 | [更便宜，又不变差](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb)<br><sub>LoRA · quantization · prompt caching · GRPO</sub> | 弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。 | 55 |
+| 11 | [先读失败，再想办法](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/11_read_the_failures_first/index.html?lang=zh)<br><sub>error analysis · harness · tool errors · answer keys</sub> | 一个模型 177 道题只对 21 道。先查清楚为什么，再去想怎么让模型变强。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/11_read_the_failures_first/data.html?lang=zh)<br>[notebook](days/11_read_the_failures_first/day11.zh-CN.ipynb)<br><sub>65&nbsp;分钟</sub> |
+| 12 | [你来当裁判：亲手标 50 条](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/index.html?lang=zh)<br><sub>LLM as a judge · labeling · kappa</sub> | 一个模型给另外两个模型打了分。你亲手判其中 50 条，看看它的分数能信几成。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/data.html?lang=zh)<br>[notebook](days/12_be_the_judge/day12.zh-CN.ipynb)<br><sub>70&nbsp;分钟</sub> |
+| 13 | [分数涨了，可什么都没变好](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/13_the_score_went_up/index.html?lang=zh)<br><sub>judge drift · regression set</sub> | 查一个好消息：周一早上质量分涨了，大家都想庆祝。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/13_the_score_went_up/data.html?lang=zh)<br>[notebook](days/13_the_score_went_up/day13.zh-CN.ipynb)<br><sub>45&nbsp;分钟</sub> |
+| 14 | [新版真的更好吗？在真实客户身上做实验](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/14_is_the_new_version_better/index.html?lang=zh)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | 做一个真实结果已知的实验，看看哪些读法会“发现”根本不存在的效果。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/14_is_the_new_version_better/data.html?lang=zh)<br>[notebook](days/14_is_the_new_version_better/day14.zh-CN.ipynb)<br><sub>55&nbsp;分钟</sub> |
+| 15 | [更便宜，又不变差](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/15_a_smaller_cheaper_model/index.html?lang=zh)<br><sub>LoRA · quantization · prompt caching · GRPO</sub> | 弄清楚一个训练过的模型到底花多少钱，再检验三种省钱的办法。其中一种，反而更贵。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/15_a_smaller_cheaper_model/data.html?lang=zh)<br>[notebook](days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb)<br><sub>55&nbsp;分钟</sub> |
 
 ### 第 4 周 · 线上别出事
 
 攻击、崩溃、报警、停机：有了客户以后，这份工作是什么样。
 
-| 天 | | 做什么 | 分钟 |
+| 天 | | 做什么 | 打开看看 |
 |---|---|---|---|
-| 16 | [有人在文件里藏了指令](days/16_instructions_in_a_filing/day16.zh-CN.ipynb)<br><sub>prompt injection · guardrails · least privilege</sub> | 假设模型已经被彻底骗了，看看还有什么能保护客户。 | 55 |
-| 17 | [下单下到一半，程序死了](days/17_the_process_dies/day17.zh-CN.ipynb)<br><sub>durable execution · idempotency · race conditions</sub> | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | 50 |
-| 18 | [转人工的客户变多了](days/18_more_customers_want_a_person/day18.zh-CN.ipynb)<br><sub>monitoring · incident analysis · rollback</sub> | 报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。 | 50 |
-| 19 | [模型厂商出事的一天，和一次看着没问题的上线](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)<br><sub>cascades · rate limits · failover · release checks</sub> | 跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。 | 60 |
+| 16 | [有人在文件里藏了指令](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/16_instructions_in_a_filing/index.html?lang=zh)<br><sub>prompt injection · guardrails · least privilege</sub> | 假设模型已经被彻底骗了，看看还有什么能保护客户。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/16_instructions_in_a_filing/data.html?lang=zh)<br>[notebook](days/16_instructions_in_a_filing/day16.zh-CN.ipynb)<br><sub>55&nbsp;分钟</sub> |
+| 17 | [下单下到一半，程序死了](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html?lang=zh)<br><sub>durable execution · idempotency · race conditions</sub> | 在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/data.html?lang=zh)<br>[notebook](days/17_the_process_dies/day17.zh-CN.ipynb)<br><sub>50&nbsp;分钟</sub> |
+| 18 | [转人工的客户变多了](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/18_more_customers_want_a_person/index.html?lang=zh)<br><sub>monitoring · incident analysis · rollback</sub> | 报警响了，客服主管要求全部回滚。在谁动手之前，先查清楚到底发生了什么。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/18_more_customers_want_a_person/data.html?lang=zh)<br>[notebook](days/18_more_customers_want_a_person/day18.zh-CN.ipynb)<br><sub>50&nbsp;分钟</sub> |
+| 19 | [模型厂商出事的一天，和一次看着没问题的上线](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/index.html?lang=zh)<br><sub>cascades · rate limits · failover · release checks</sub> | 跑模型的人迟早会碰上的三件事：账单、故障，和一个丢了东西却没人发现的新版本。 | [真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/data.html?lang=zh)<br>[notebook](days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb)<br><sub>60&nbsp;分钟</sub> |
 | 20 | 一个 agent，还是好几个？ | 正在写 | |
 
 <!-- /days -->

@@ -105,12 +105,13 @@ def screenshot(page: Any) -> Image.Image:
 
 
 def home(browser: Browser, site: str, lang: str) -> None:
-    """The upper part of the start page, without the menu."""
+    """The start page down to the end of the first week, without the menu."""
     page = browser.new_page(viewport={"width": 1200, "height": 905}, device_scale_factor=1.5)
     page.goto(f"{site}/index.html?lang={lang}")
     page.wait_for_timeout(500)
-    picture = screenshot(page)
-    picture = picture.crop((0, 87, picture.width, picture.height))
+    top, end = page.evaluate("[document.querySelector('header'), document.querySelector('.week .days')].map(e => e.getBoundingClientRect().bottom + scrollY)")
+    shot = page.screenshot(full_page=True, clip={"x": 0, "y": top, "width": 1200, "height": end - top + 24})
+    picture = Image.open(io.BytesIO(shot)).convert("RGB")
     used = ImageChops.difference(picture, Image.new("RGB", picture.size, "white")).getbbox()
     assert used
     picture = picture.crop((max(0, used[0] - 24), max(0, used[1] - 24), min(picture.width, used[2] + 24), min(picture.height, used[3] + 24)))

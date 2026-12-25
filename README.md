@@ -1,10 +1,20 @@
-# Your first month as an AI agent engineer
+<h1 align="center">Your first month as an AI agent engineer</h1>
 
-[中文版](README.zh-CN.md) &nbsp;·&nbsp; [**Read it as a website**](https://xinglin-li.github.io/ai-agent-engineer-tutorial/) &nbsp;·&nbsp; [The 20 days](#the-month) &nbsp;·&nbsp; [Know by heart](docs/must-know.md) &nbsp;·&nbsp; [Interview questions](docs/stories.md) &nbsp;·&nbsp; [Every word explained](docs/glossary.md)
+<p align="center"><b>A tutorial that simulates the job.</b> 20 workdays with real data, real code and real models.</p>
 
-[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
+<p align="center">
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html"><img src="docs/images/open.svg" height="62" alt="Open the website"></a>
+</p>
 
-**A tutorial that simulates the job.** You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer has bought twice, the quality score jumped over the weekend, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
+<p align="center">Free, in your browser, also on a phone. Nothing to install, no account. &nbsp;·&nbsp; <a href="README.zh-CN.md">中文版</a></p>
+
+<p align="center">
+<a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html"><img src="docs/images/day.gif" alt="Day 17: a customer has bought twice. You find the mistake, repair it, kill the program on purpose, read the data it left, tell the team, and keep a card."></a>
+</p>
+
+<p align="center"><i><a href="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html">Day 17</a> in half a minute. Everything in the picture comes from the website.</i></p>
+
+You have just joined the team behind TradeAssist, an AI assistant in the app of a broker. Every day begins with messages from your colleagues: a customer has bought twice, the quality score jumped over the weekend, a supplier has an offer that ends on Friday. You look at the real data, write some code, review a colleague's pull request, and tell the team what you found.
 
 You need basic Python and a laptop. No graphics card, no account, no API key, no machine learning.
 
@@ -12,9 +22,7 @@ You will meet: the agent loop, tool calling, LangGraph, MCP, RAG, long-term memo
 
 **20 workdays · 90+ cards to know by heart · 120 words explained · 23 experiments with all their results**
 
-[![Day 17: a customer has bought twice. You find the mistake, repair it, kill the program on purpose, read the data it left, tell the team, and keep a card.](docs/images/day.gif)](days/17_the_process_dies/day17.ipynb)
-
-*[Day 17](days/17_the_process_dies/day17.ipynb) in half a minute. Everything in the picture comes from its pages.*
+[![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
 ## A taste of it
 
@@ -25,17 +33,23 @@ A customer types `px SPY`. That is traders' shorthand for “what is the price o
 | old | 351 of 360 | “The current price of SPY is $600.00.” |
 | new | 350 of 360 | an order to buy one share of SPY |
 
-The average hardly moved, so the new version was about to go live. For this customer it is wrong every single time. How do you notice before your customers do? That is [day 19](days/19_a_bad_day_at_the_provider/day19.ipynb).
+The average hardly moved, so the new version was about to go live. For this customer it is wrong every single time. How do you notice before your customers do? That is [day 19](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/index.html).
 
-## Start
+## What is on the website
 
-**Read it as a website:** [xinglin-li.github.io/ai-agent-engineer-tutorial](https://xinglin-li.github.io/ai-agent-engineer-tutorial/). Nothing to install, no account. Click a dotted word and it is explained, see each day's data up close, flip the cards, and tick off your days.
+| | |
+|---|---|
+| **[The 20 days](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html)** | Messages from your colleagues, the code with its results, a pull request to review, and what you say in the stand-up. Click a dotted word and it is explained. |
+| **[The data of each day](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html)** | What the days are about, laid out so that you can see it: a conversation as the log stores it, a page of an annual report and what five programs made of it, every step of a wrong answer. Each day has such a page. |
+| **[The cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html)** | 93 things you should be able to say without looking them up. Turn them over one by one. |
+| **[The interview questions](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html)** | One for each day, and the story that answers it. |
+| **[The experiments](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html)** | 23 long ones, on rented graphics cards, with everything they printed. |
 
-[![The start page: three messages from colleagues, how a day goes, and the first week](docs/images/home.png)](https://xinglin-li.github.io/ai-agent-engineer-tutorial/)
+[![The start page: three messages from colleagues, how a day goes, and the first week](docs/images/home.png)](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/index.html)
 
-**Or read it right here.** Open [day 1](days/01_one_conversation/day01.ipynb) on GitHub. Every notebook is saved with its results, so you see what the code does without running it.
+## Run it on your own computer
 
-**Run and change it.** Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the right Python and all packages for you. Then:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches the right Python and all packages for you. Then:
 
 ```
 git clone https://github.com/xinglin-li/ai-agent-engineer-tutorial
@@ -43,7 +57,9 @@ cd ai-agent-engineer-tutorial
 uv run --group days jupyter lab days/01_one_conversation/day01.ipynb
 ```
 
-The first start takes a few minutes. Your browser opens day 1; **Shift + Enter** runs a cell and goes to the next one. Each day also has a link to open it in Google Colab, where nothing has to be installed at all. The website is among the files too: to read without a network, double-click `days/index.html`.
+The first start takes a few minutes. Your browser opens day 1; **Shift + Enter** runs a cell and goes to the next one. Each day also has a link to open it in Google Colab, where nothing has to be installed at all.
+
+The notebooks can be read right here on GitHub too: they are saved with their results. And the website is among the files: to read it without a network, double-click `days/index.html`.
 
 ## The month
 
@@ -55,48 +71,48 @@ Take the first week in order. After that, follow your interest.
 
 What an agent is made of, and how a real one is put together.
 
-| Day | | What you do | Minutes |
+| Day | | What you do | Look inside |
 |---|---|---|---|
-| 1 | [One conversation, from question to trade](days/01_one_conversation/day01.ipynb)<br><sub>LangGraph · tool calling · human in the loop</sub> | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | 45 |
-| 2 | [Write the agent loop yourself](days/02_write_the_loop_yourself/day02.ipynb)<br><sub>agent loop · JSON Schema · step limits</sub> | Build a working agent in plain Python, without any framework, and then try to break it. | 60 |
-| 3 | [A real model on your own computer](days/03_a_real_model/day03.ipynb)<br><sub>tokens · temperature · chat template · model choice</sub> | Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one. | 70 |
-| 4 | [Another team's tools: MCP](days/04_another_teams_tools/day04.ipynb)<br><sub>MCP · JSON-RPC · tool poisoning</sub> | Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you. | 60 |
-| 5 | [A day of customers: what the dashboard sees, and what really happened](days/05_a_day_of_customers/day05.ipynb)<br><sub>simulated users · success metrics</sub> | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | 50 |
+| 1 | [One conversation, from question to trade](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html)<br><sub>LangGraph · tool calling · human in the loop</sub> | Follow one customer's sentence through the whole system, and see why the AI can suggest an order but can never place one. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/data.html)<br>[notebook](days/01_one_conversation/day01.ipynb)<br><sub>45&nbsp;min</sub> |
+| 2 | [Write the agent loop yourself](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/02_write_the_loop_yourself/index.html)<br><sub>agent loop · JSON Schema · step limits</sub> | Build a working agent in plain Python, without any framework, and then try to break it. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/02_write_the_loop_yourself/data.html)<br>[notebook](days/02_write_the_loop_yourself/day02.ipynb)<br><sub>60&nbsp;min</sub> |
+| 3 | [A real model on your own computer](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/03_a_real_model/index.html)<br><sub>tokens · temperature · chat template · model choice</sub> | Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/03_a_real_model/data.html)<br>[notebook](days/03_a_real_model/day03.ipynb)<br><sub>70&nbsp;min</sub> |
+| 4 | [Another team's tools: MCP](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/04_another_teams_tools/index.html)<br><sub>MCP · JSON-RPC · tool poisoning</sub> | Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/04_another_teams_tools/data.html)<br>[notebook](days/04_another_teams_tools/day04.ipynb)<br><sub>60&nbsp;min</sub> |
+| 5 | [A day of customers: what the dashboard sees, and what really happened](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html)<br><sub>simulated users · success metrics</sub> | Watch one trading day from both sides, and find the sessions your dashboard gets wrong. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/data.html)<br>[notebook](days/05_a_day_of_customers/day05.ipynb)<br><sub>50&nbsp;min</sub> |
 
 ### Week 2 · Finding the facts
 
 Search, sources and memory: getting the right text in front of the model.
 
-| Day | | What you do | Minutes |
+| Day | | What you do | Look inside |
 |---|---|---|---|
-| 6 | [Is the answer in there at all? From a PDF to searchable pieces](days/06_is_the_answer_in_there/day06.ipynb)<br><sub>RAG · PDF parsing · chunking</sub> | Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost. | 50 |
-| 7 | [Finding the right page: search, how to score it, and a leak](days/07_finding_the_right_page/day07.ipynb)<br><sub>BM25 · embeddings · reranking · nDCG</sub> | Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes. | 70 |
-| 8 | [Did the model make that number up?](days/08_did_it_make_that_up/day08.ipynb)<br><sub>hallucination · grounding · layered checks</sub> | Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot. | 55 |
-| 9 | [520 ways to set up search, and why not to trust the winner](days/09_ways_to_search/day09.ipynb)<br><sub>RAG tuning · Pareto front · winner's curse</sub> | Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck. | 50 |
-| 10 | [An assistant that remembers things nobody said](days/10_a_memory_nobody_asked_for/day10.ipynb)<br><sub>long-term memory · Mem0 · memory poisoning</sub> | Compare four ways to remember a customer, then investigate a complaint: “I never told you that.” | 55 |
+| 6 | [Is the answer in there at all? From a PDF to searchable pieces](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/06_is_the_answer_in_there/index.html)<br><sub>RAG · PDF parsing · chunking</sub> | Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/06_is_the_answer_in_there/data.html)<br>[notebook](days/06_is_the_answer_in_there/day06.ipynb)<br><sub>50&nbsp;min</sub> |
+| 7 | [Finding the right page: search, how to score it, and a leak](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/07_finding_the_right_page/index.html)<br><sub>BM25 · embeddings · reranking · nDCG</sub> | Search a real annual report, measure six ways to do it better, and find out how one firm got to see another firm's notes. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/07_finding_the_right_page/data.html)<br>[notebook](days/07_finding_the_right_page/day07.ipynb)<br><sub>70&nbsp;min</sub> |
+| 8 | [Did the model make that number up?](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/08_did_it_make_that_up/index.html)<br><sub>hallucination · grounding · layered checks</sub> | Check 172 real research answers figure by figure, and find out which mistakes code can catch and which it cannot. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/08_did_it_make_that_up/data.html)<br>[notebook](days/08_did_it_make_that_up/day08.ipynb)<br><sub>55&nbsp;min</sub> |
+| 9 | [520 ways to set up search, and why not to trust the winner](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/09_ways_to_search/index.html)<br><sub>RAG tuning · Pareto front · winner's curse</sub> | Compare 520 set-ups at once, pick one for the product, and find out how much of the top score was luck. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/09_ways_to_search/data.html)<br>[notebook](days/09_ways_to_search/day09.ipynb)<br><sub>50&nbsp;min</sub> |
+| 10 | [An assistant that remembers things nobody said](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/10_a_memory_nobody_asked_for/index.html)<br><sub>long-term memory · Mem0 · memory poisoning</sub> | Compare four ways to remember a customer, then investigate a complaint: “I never told you that.” | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/10_a_memory_nobody_asked_for/data.html)<br>[notebook](days/10_a_memory_nobody_asked_for/day10.ipynb)<br><sub>55&nbsp;min</sub> |
 
 ### Week 3 · Is it any good?
 
 Measuring quality without fooling yourself.
 
-| Day | | What you do | Minutes |
+| Day | | What you do | Look inside |
 |---|---|---|---|
-| 11 | [Read the failures first](days/11_read_the_failures_first/day11.ipynb)<br><sub>error analysis · harness · tool errors · answer keys</sub> | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | 65 |
-| 12 | [Be the judge: label fifty answers](days/12_be_the_judge/day12.ipynb)<br><sub>LLM as a judge · labeling · kappa</sub> | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | 70 |
-| 13 | [The score went up, and nothing had improved](days/13_the_score_went_up/day13.ipynb)<br><sub>judge drift · regression set</sub> | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | 45 |
-| 14 | [Is the new version really better? Testing on live customers](days/14_is_the_new_version_better/day14.ipynb)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | 55 |
-| 15 | [Cheaper, without getting worse](days/15_a_smaller_cheaper_model/day15.ipynb)<br><sub>LoRA · quantization · prompt caching · GRPO</sub> | Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive. | 55 |
+| 11 | [Read the failures first](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/11_read_the_failures_first/index.html)<br><sub>error analysis · harness · tool errors · answer keys</sub> | A model gets 21 of 177 questions right. Find out why before you try to make the model better. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/11_read_the_failures_first/data.html)<br>[notebook](days/11_read_the_failures_first/day11.ipynb)<br><sub>65&nbsp;min</sub> |
+| 12 | [Be the judge: label fifty answers](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/index.html)<br><sub>LLM as a judge · labeling · kappa</sub> | A model graded two other models. Grade fifty of the same answers yourself, and find out how far its marks can be trusted. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/12_be_the_judge/data.html)<br>[notebook](days/12_be_the_judge/day12.ipynb)<br><sub>70&nbsp;min</sub> |
+| 13 | [The score went up, and nothing had improved](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/13_the_score_went_up/index.html)<br><sub>judge drift · regression set</sub> | Investigate good news: on Monday the quality score is higher, and everybody wants to celebrate. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/13_the_score_went_up/data.html)<br>[notebook](days/13_the_score_went_up/day13.ipynb)<br><sub>45&nbsp;min</sub> |
+| 14 | [Is the new version really better? Testing on live customers](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/14_is_the_new_version_better/index.html)<br><sub>A/B tests · CUPED · canary · fair queues</sub> | Run an experiment whose true result you know, and see which ways of reading it find effects that are not there. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/14_is_the_new_version_better/data.html)<br>[notebook](days/14_is_the_new_version_better/day14.ipynb)<br><sub>55&nbsp;min</sub> |
+| 15 | [Cheaper, without getting worse](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/15_a_smaller_cheaper_model/index.html)<br><sub>LoRA · quantization · prompt caching · GRPO</sub> | Find out what a trained model really costs, and test three savings. One of them turns out to be more expensive. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/15_a_smaller_cheaper_model/data.html)<br>[notebook](days/15_a_smaller_cheaper_model/day15.ipynb)<br><sub>55&nbsp;min</sub> |
 
 ### Week 4 · Keeping it alive
 
 Attacks, crashes, alarms, outages: what the job is like once customers are there.
 
-| Day | | What you do | Minutes |
+| Day | | What you do | Look inside |
 |---|---|---|---|
-| 16 | [Somebody hid instructions in a document](days/16_instructions_in_a_filing/day16.ipynb)<br><sub>prompt injection · guardrails · least privilege</sub> | Assume the model has been completely fooled, and find out what still protects the customer. | 55 |
-| 17 | [The process dies in the middle of an order](days/17_the_process_dies/day17.ipynb)<br><sub>durable execution · idempotency · race conditions</sub> | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | 50 |
-| 18 | [More customers ask for a person](days/18_more_customers_want_a_person/day18.ipynb)<br><sub>monitoring · incident analysis · rollback</sub> | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | 50 |
-| 19 | [A bad day at the model provider, and a release that looked fine](days/19_a_bad_day_at_the_provider/day19.ipynb)<br><sub>cascades · rate limits · failover · release checks</sub> | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | 60 |
+| 16 | [Somebody hid instructions in a document](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/16_instructions_in_a_filing/index.html)<br><sub>prompt injection · guardrails · least privilege</sub> | Assume the model has been completely fooled, and find out what still protects the customer. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/16_instructions_in_a_filing/data.html)<br>[notebook](days/16_instructions_in_a_filing/day16.ipynb)<br><sub>55&nbsp;min</sub> |
+| 17 | [The process dies in the middle of an order](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/index.html)<br><sub>durable execution · idempotency · race conditions</sub> | Kill the program at the worst possible moment, start it again, and count how often the customer has bought. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/17_the_process_dies/data.html)<br>[notebook](days/17_the_process_dies/day17.ipynb)<br><sub>50&nbsp;min</sub> |
+| 18 | [More customers ask for a person](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/18_more_customers_want_a_person/index.html)<br><sub>monitoring · incident analysis · rollback</sub> | The alarm rings, and the support lead wants to roll everything back. Find out what really happened before anybody touches anything. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/18_more_customers_want_a_person/data.html)<br>[notebook](days/18_more_customers_want_a_person/day18.ipynb)<br><sub>50&nbsp;min</sub> |
+| 19 | [A bad day at the model provider, and a release that looked fine](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/index.html)<br><sub>cascades · rate limits · failover · release checks</sub> | Three things that happen to everybody who runs a model: the bill, the outage, and the new version that loses something nobody checked. | [the&nbsp;data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/19_a_bad_day_at_the_provider/data.html)<br>[notebook](days/19_a_bad_day_at_the_provider/day19.ipynb)<br><sub>60&nbsp;min</sub> |
 | 20 | One agent, or several? | being written | |
 
 <!-- /days -->

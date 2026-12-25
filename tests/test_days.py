@@ -173,9 +173,22 @@ def test_the_lists_in_docs_are_up_to_date(lang: str) -> None:
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_the_readme_lists_every_day(lang: str) -> None:
+    """Each with its three doors: the web page, the data up close, and the notebook."""
     readme = (ROOT / ("README.md" if lang == "en" else "README.zh-CN.md")).read_text(encoding="utf-8")
     for day in DAYS:
-        assert f"| {day.number} | [{day.title[LANGS.index(lang)]}](days/{day.folder.name}/{kit.file_name(day.slug, lang)})" in readme
+        row = next(line for line in readme.splitlines() if line.startswith(f"| {day.number} | "))
+        folder = day.folder.name
+        assert f"[{day.title[LANGS.index(lang)]}]({kit.site(f'{folder}/index.html', lang)})" in row
+        assert f"]({kit.site(f'{folder}/data.html', lang)})" in row
+        assert f"](days/{folder}/{kit.file_name(day.slug, lang)})" in row
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_readme_begins_with_a_button_that_opens_the_website(lang: str) -> None:
+    readme = (ROOT / ("README.md" if lang == "en" else "README.zh-CN.md")).read_text(encoding="utf-8")
+    top = readme.split("\n## ")[0]
+    picture = "docs/images/open.svg" if lang == "en" else "docs/images/open.zh-CN.svg"
+    assert f'<a href="{kit.site("index.html", lang)}"><img src="{picture}"' in top[:900]
 
 
 def test_every_sample_file_is_described_with_the_days_that_use_it() -> None:

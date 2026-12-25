@@ -34,6 +34,7 @@ from kit import (  # noqa: E402
     python_markdown,
     run,
     save,
+    site,
     stories_markdown,
 )
 
@@ -61,6 +62,14 @@ def build_notebook(number: int, lang: str) -> str:
     return f"{day.folder.name}/{path.name}: {len(nb.cells)} cells, {time.time() - began:.0f} s, {path.stat().st_size // 1024} KB"
 
 
+def _day_row(d: Day, lang: str) -> str:
+    """The day with its three doors: the web page, the data up close, and the notebook."""
+    i, folder = LANGS.index(lang), d.folder.name
+    page, data, notebook = site(f"{folder}/index.html", lang), site(f"{folder}/data.html", lang), f"days/{folder}/{file_name(d.slug, lang)}"
+    doors = (f"[the&nbsp;data]({data})<br>[notebook]({notebook})<br><sub>{d.minutes}&nbsp;min</sub>", f"[真实数据]({data})<br>[notebook]({notebook})<br><sub>{d.minutes}&nbsp;分钟</sub>")[i]
+    return f"| {d.number} | [{d.title[i]}]({page})<br><sub>{d.topics}</sub> | {d.goal[i]} | {doors} |"
+
+
 def day_table(lang: str) -> None:
     """Writes the table of days into README.md and README.zh-CN.md, between the two markers."""
     i = LANGS.index(lang)
@@ -69,8 +78,8 @@ def day_table(lang: str) -> None:
     parts = []
     for week, (name, about, slugs) in enumerate(WEEKS, 1):
         parts.append((f"### Week {week} · {name[0]}\n\n{about[0]}\n", f"### 第 {week} 周 · {name[1]}\n\n{about[1]}\n")[i])
-        parts.append(("| Day | | What you do | Minutes |", "| 天 | | 做什么 | 分钟 |")[i] + "\n|---|---|---|---|")
-        parts += [f"| {d.number} | [{d.title[i]}](days/{d.folder.name}/{file_name(d.slug, lang)})<br><sub>{d.topics}</sub> | {d.goal[i]} | {d.minutes} |" for d in all_days() if d.slug in slugs]
+        parts.append(("| Day | | What you do | Look inside |", "| 天 | | 做什么 | 打开看看 |")[i] + "\n|---|---|---|---|")
+        parts += [_day_row(d, lang) for d in all_days() if d.slug in slugs]
         written = {d.slug for d in all_days()}
         parts += [f"| {number(slug)} | {PLANNED[slug][i]} | {('being written', '正在写')[i]} | |" for slug in slugs if slug not in written]
         parts.append("")
