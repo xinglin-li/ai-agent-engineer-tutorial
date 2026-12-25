@@ -17,13 +17,17 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 
 from tradeassist.rag.dense import FakeEmbedder
 from tradeassist.research.datasets import ResearchTask
+from tradeassist.research.edgar import FilingRef
+from tradeassist.research.filing_parse import ParsedFiling, Section
 from tradeassist.research.store import CorpusStore
 from tradeassist.research.team import (
+    NoCompany,
     Team,
     TeamRecord,
     ask_planned,
     ask_single,
     ask_supervisor,
+    brief,
     most_agreed,
     run_arm,
     saved_lookups,
@@ -98,7 +102,13 @@ def _finding(ticker: str) -> AIMessage:
 
 @pytest.fixture
 def ctx(tmp_path: Path) -> ResearchContext:
-    CorpusStore(tmp_path / "corpus.duckdb").con.close()
+    corpus = CorpusStore(tmp_path / "corpus.duckdb")
+    for ticker in MARGIN:
+        ref = FilingRef(
+            ticker, ticker, "10-K", f"a-{ticker}", date(2025, 2, 1), date(2024, 12, 31), "", f"https://sec/{ticker}"
+        )
+        corpus.add_filing(ref, ParsedFiling("Net margin.", [Section("7", "Item 7", 0, 11)], []))
+    corpus.con.close()
     store = CorpusStore(tmp_path / "corpus.duckdb", read_only=True)
     return ResearchContext("t", date(2025, 4, 7), store, FakeEmbedder(8), budget=Budget(40))
 
@@ -148,8 +158,8 @@ def test_an_unusable_plan_falls_back_to_the_single_agent(ctx: ResearchContext) -
     assert ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION).final == "ok"
 
 
-def test_a_researcher_is_told_whose_figure_it_is_and_what_the_user_asked(ctx: ResearchContext) -> None:
-    # In our first test run the planner named the company beside the request and not in it. The code passed on only the
+def test_a_researcher_is_told_whose_figure_it_is(ctx: ResearchContext) -> None:
+    # In our first trial the planner named the company beside the request and not in it. The code passed on only the
     # request, and four researchers for four companies all came back with the figures of a fifth one.
     asked = []
 
@@ -163,10 +173,25 @@ def test_a_researcher_is_told_whose_figure_it_is_and_what_the_user_asked(ctx: Re
         return _say(_call("submit_final_result", final_result="x"))
 
     ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION)
-    assert sorted(text.splitlines()[0] for text in asked) == [
-        f"Your part: {t}: The current ratio for the most recent fiscal year" for t in ("AAA", "BBB")
-    ]
-    assert all(QUESTION in text for text in asked)
+    first, second = sorted(asked)
+    assert first.startswith("AAA: The current ratio") and second.startswith("BBB: The current ratio")
+    # In the second trial everybody got the whole question, and then everybody looked up every company.
+    assert "BBB" not in first and "AAA" not in second
+
+
+def test_the_company_is_the_one_the_user_wrote_whatever_else_the_request_says(ctx: ResearchContext) -> None:
+    # "CB" became "CB (Coinbase)" on the way to a researcher. CB is Chubb.
+    text = brief(ctx, QUESTION, "Find AAA's (Triple Rockets) net margin")
+    assert "Company: AAA, as the user wrote it" in text and "BBB" not in text
+    alone = brief(ctx, "What was the net margin of AAA?", "Find the net margin")  # there is only one it can mean
+    assert "Company: AAA" in alone
+    unknown = "What was the net margin of the oldest bank in town?"
+    assert unknown in brief(ctx, unknown, "Find the net margin")  # nothing to go by but the user's own words
+
+
+def test_a_request_that_names_no_company_is_sent_back(ctx: ResearchContext) -> None:
+    with pytest.raises(NoCompany, match="AAA, BBB"):
+        brief(ctx, QUESTION, "Find the net margin for the latest fiscal year")
 
 
 def test_an_answer_in_plain_words_counts_for_everybody(ctx: ResearchContext) -> None:
@@ -252,12 +277,25 @@ def test_the_supervisor_model_hands_out_the_work_itself(ctx: ResearchContext) ->
 
 
 @needs_deepagents
+def test_the_supervisor_is_asked_which_company_before_anybody_starts(ctx: ResearchContext) -> None:
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        assert role == "supervisor"  # no researcher is sent out
+        if messages[-1].type != "tool":
+            return _say(_call("task", description="Find the net margin", subagent_type="researcher"))
+        assert "AAA, BBB" in str(messages[-1].content)
+        return _say(_call("submit_final_result", final_result="ok"))
+
+    result = ask_supervisor(Team(ByRole(reply=reply)), ctx, QUESTION)
+    assert result.final == "ok" and result.lookups == [] and result.calls == 2
+
+
+@needs_deepagents
 def test_a_lookup_that_failed_tells_the_supervisor_something_it_can_use(ctx: ResearchContext) -> None:
     seen = []
 
     def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
         if role == "single":
-            assert QUESTION in str(messages[1].content)  # the researcher sees the user's own words too
+            assert "Company: AAA" in str(messages[1].content)
             return _say(_call("calculate", expression=f"{len(messages)}+1"))
         if messages[-1].type != "tool":
             return _say(_call("task", description="Net margin of AAA", subagent_type="researcher"))

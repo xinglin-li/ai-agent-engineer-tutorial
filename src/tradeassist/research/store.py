@@ -304,6 +304,10 @@ class CorpusStore:
             self.con.unregister("new_facts")
         return len(rows)
 
+    def tickers(self) -> list[str]:
+        """Every company that has a filing here."""
+        return sorted(t for (t,) in self.con.execute("SELECT DISTINCT ticker FROM filings").fetchall())
+
     def filings(
         self,
         ticker: str | None = None,

@@ -7,15 +7,18 @@
 - `ask_supervisor`: the model decides at every turn what to hand out, through the `task` tool of deepagents. A researcher is
   the research agent itself and answers in words.
 
-A researcher sees its own request, the user's question and its own tool results, so no context carries every filing. What
-that costs is the hand-off: a figure can be asked for wrongly, found wrongly, or lost when the answer is written.
-`where_it_went_wrong` tells these apart for questions with a known answer per company.
+A researcher sees its own request and its own tool results, so no context carries every filing. What that costs is the
+hand-off: a figure can be asked for wrongly, found wrongly, or lost when the answer is written. `where_it_went_wrong`
+tells these apart for questions with a known answer per company.
 
-Five rules around the models come from reading the failures of a first test run, and hold for one agent and for teams:
-a request carries the user's own words (four researchers once came back with the figures of a company nobody had asked
-for); an answer in plain words counts when the reminder to submit it was ignored; whoever has one call left is told to
-hand in what it has; the last calls of a budget are kept for whoever writes the answer; and a lookup that stopped says
-what it had tried, because "did not finish" made a supervisor ask the same thing until the budget was gone.
+What a researcher is told (`brief`) took three attempts. The bare request: the company stood in another field, and four
+researchers for four companies came back with the figures of a fifth one. The whole question of the user: everybody
+looked up every company. Now code adds the company, spelled as the user wrote it, and nothing about the others.
+
+Four more rules come from reading the failures of the trials, and hold for one agent and for teams alike: an answer in
+plain words counts when the reminder to submit it was ignored; whoever has one call left is told to hand in what it has;
+the last calls of a budget are kept for whoever writes the answer; and a lookup that stopped says what it had tried,
+because "did not finish" made a supervisor ask the same thing until the budget was gone.
 """
 
 from __future__ import annotations
@@ -76,12 +79,12 @@ LAST_CALL = (
     "This is your last step. Call submit_final_result now with the best answer you have, and say what is missing."
 )
 LAST_FINDING = "This is your last step. Call submit_finding now with what you have found, and say what is missing."
-REQUEST = """Your part: {part}
+BRIEF = """{part}
 
-It belongs to this question of the user, which you can use to check names, definitions and dates:
-{question}
-
-Work only on your part; colleagues do the rest. Give every figure exactly as filed, with all its digits."""
+{company}
+Give every figure exactly as filed, with all its digits."""
+COMPANY = "Company: {tickers}, as the user wrote it. If the text above names another company, that name is wrong."
+WHOLE_QUESTION = "It belongs to this question of the user: {question}\nWork only on your part; colleagues do the rest."
 
 WRITER_PROMPT = """You write the final answer to a financial question from the findings of your researchers.
 Answer as if the current date is {as_of}. Use only their findings and add no figures of your own; calculate does arithmetic
@@ -263,14 +266,48 @@ def make_plan(team: Team, ctx: ResearchContext, question: str) -> tuple[list[Ask
     return asks, ResearchResult(text, 0, 1, error, None, [], used, said, sent, sent)
 
 
+class NoCompany(ValueError):
+    """A request that does not say which of the user's companies it is for."""
+
+
+def _named(ctx: ResearchContext, text: str) -> list[str]:
+    """The companies of our collection that a text names by ticker. One-letter tickers count only as "(NYSE:T)"."""
+    words = re.findall(r"(?<![A-Za-z])[A-Z][A-Z.\-]*[A-Z](?![A-Za-z])", text)
+    listed = re.findall(r"\((?:NYSE|NASDAQ)[^:)]*:\s*([A-Z.\-]+)\)", text)
+    known = set(ctx.store.tickers())
+    return list(dict.fromkeys(w for w in (*words, *listed) if w in known))
+
+
+def brief(ctx: ResearchContext, question: str, request: str, subject: str = "") -> str:
+    """What a researcher is told: its part, and the company as the user wrote it. The user's other companies stay out,
+    because whoever sees them looks them up as well."""
+    part = f"{subject}: {request}" if subject else request
+    asked = _named(ctx, question)
+    if not asked:  # nothing to compare with: the user's own words have to do
+        return BRIEF.format(part=part, company=WHOLE_QUESTION.format(question=question))
+    mine = asked if len(asked) == 1 else [t for t in _named(ctx, part) if t in asked]
+    if not mine:
+        raise NoCompany(
+            f"This request does not say which company it is for. The user asked about {', '.join(asked)}. "
+            "Name one of them in the request, spelled in the same way."
+        )
+    return BRIEF.format(part=part, company=COMPANY.format(tickers=", ".join(mine)))
+
+
 def look_up(
     team: Team, ctx: ResearchContext, request: str, question: str, subject: str = "", fields: bool = True
 ) -> Lookup:
-    """One researcher on one request. With `fields` it hands over figures as fields; without, it answers in words."""
+    """One researcher on one request. With `fields` it hands over figures as fields; without, it answers in words, and a
+    request without a company goes back to whoever sent it (`NoCompany`)."""
     began = time.monotonic()
     graph, prompt = (team.researcher, RESEARCHER_PROMPT) if fields else (team.single, SYSTEM_PROMPT)
-    part = f"{subject}: {request}" if subject else request
-    message = REQUEST.format(part=part, question=question)
+    try:
+        message = brief(ctx, question, request, subject)
+    except NoCompany:
+        if not fields:
+            raise
+        part = f"{subject}: {request}"  # a plan is made once, so nobody can be asked again
+        message = BRIEF.format(part=part, company=WHOLE_QUESTION.format(question=question))
     run = run_task(graph, replace(ctx, keep_back=KEPT_BACK), message, team.lookup_steps, prompt)
     found: dict[str, Any] = {"answer": run.final or run.text or "", "figures": []}
     if fields and run.final:
@@ -372,7 +409,10 @@ def ask_supervisor(team: Team, ctx: ResearchContext, question: str) -> TeamResul
     lookups: list[Lookup] = []
 
     def researcher(state: dict[str, Any]) -> dict[str, Any]:
-        found = look_up(team, ctx, str(state["messages"][-1].content), question, fields=False)
+        try:
+            found = look_up(team, ctx, str(state["messages"][-1].content), question, fields=False)
+        except NoCompany as err:
+            return {"messages": [AIMessage(str(err))]}
         lookups.append(found)
         return {"messages": [AIMessage(found.answer or _unfinished(found))]}
 
