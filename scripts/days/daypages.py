@@ -19,6 +19,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
 
 from browser import NOT_HERE, SKIP, WEB, plan
+from decisions import STOPS
 from glossary import TERMS
 from kit import COLLEAGUES, DAYS, LANGS, REPO, ROOT, SITE, STORIES, WEEKS, Day, Pair, file_name, folder_name, link_terms, mark, refs, story
 from pagekit import ABOUT, LENS, NEAR, Section, bi, esc, look, peek, shared, shell
@@ -41,7 +42,7 @@ DAY_STYLE = """<style>
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)} .toc li{margin:0} .toc a{display:block;padding:5px 8px 5px 13px;margin-left:-1px;border-left:2px solid transparent;color:var(--soft);text-decoration:none} .toc a:hover{color:var(--ink)} .toc a.on{color:var(--ink);border-color:var(--blue)} .toc a.data{color:var(--blue);font-weight:600}
 .facts{color:var(--soft)} .hint{border-left:2px solid var(--edge);padding:2px 0 2px 16px;color:var(--soft)} .hint.here{display:none} .runs .hint.here{display:block} .runs .hint.away{display:none}
 .decide .said{color:var(--soft)} .decide button{margin:6px 10px 6px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px} .decide button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .decide details{max-width:800px}
-.choose{border:1px solid var(--edge);border-radius:12px;padding:16px 22px 18px;margin:26px 0;max-width:800px} .choose small{color:var(--soft);font-weight:600} .choose>p{margin:4px 0 12px;font-size:17px} .choose button{margin:4px 10px 4px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;text-align:left}
+.choose{scroll-margin-top:80px;border:1px solid var(--edge);border-radius:12px;padding:16px 22px 18px;margin:26px 0;max-width:800px} .choose small{color:var(--soft);font-weight:600} .choose>p{margin:4px 0 12px;font-size:17px} .choose button{margin:4px 10px 4px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;text-align:left}
 .choose button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .choose .then{border-left:2px solid var(--edge);padding:2px 0 2px 16px;margin:14px 0 0} .choose .then.mine{border-color:var(--blue)} .choose .after{color:var(--soft);margin:14px 0 0;font-size:15px} .choose .rest{padding:3px 12px;font-size:14px}
 .finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line)} .finish .yes{border-color:var(--good);color:var(--good)} .next{border:1px solid var(--edge);border-radius:12px;padding:18px 24px 22px;max-width:800px} .next h3{margin:2px 0;font-size:19px;color:var(--ink)} .next p{margin:4px 0 16px} .next small{color:var(--soft)}
 @media(max-width:1080px){.read{display:block} .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 20px} .toc summary{padding:0;cursor:pointer;color:var(--blue);font-weight:400;list-style:revert} .toc ol{margin-top:6px}}
@@ -140,11 +141,12 @@ def _mathml(tex: str) -> str:
         elif tex.startswith(r"\text", at):
             words, at = group(at + 5)
             out.append(f"<mtext>{html.escape(words)}</mtext>")
-        elif tex[at] == "_":
-            low, at = group(at + 1)
+        elif tex[at] in "_^":
+            up = tex[at] == "^"
+            small, at = group(at + 1)
             base = out.pop()
-            tag = "munder" if "∑" in base else "msub"
-            out.append(f"<{tag}>{base}<mrow>{_mathml(low)}</mrow></{tag}>")
+            tag = "msup" if up else "munder" if "∑" in base else "msub"
+            out.append(f"<{tag}>{base}<mrow>{_mathml(small)}</mrow></{tag}>")
         else:
             m = re.compile(r"\\([a-z]+|.)|([\d.]+)|([a-zA-Z])|(.)").match(tex, at)
             assert m
@@ -247,7 +249,7 @@ def _choices(day: Day, key: str, lang: str) -> str:
         ("你来定", "我们也是这么做的。", "我们做的不一样。", "选别的会怎样？"),
     )[i]
     return (
-        f'<div class="choose" data-key="{key}" data-ours="{ours}"><small>{head}</small>{say(decision.question[i])}<div>{buttons}</div>{then}'
+        f'<div class="choose" id="decide-{key}-{lang}" data-key="{key}" data-ours="{ours}"><small>{head}</small>{say(decision.question[i])}<div>{buttons}</div>{then}'
         f'<p class="after" hidden><span data-same="true">{same}</span><span data-same="false">{other}</span> <button class="rest">{more}</button></p></div>'
     )
 
@@ -332,6 +334,7 @@ HOME = """<style>
 .day .topics{line-height:1.45;margin-bottom:12px} .day .foot{margin-top:auto;display:flex;justify-content:space-between;gap:8px;font-size:14px} .day .foot a{position:relative;z-index:1;text-decoration:none} .day .foot a:hover{text-decoration:underline} .day .foot svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px} .day.yes{border-color:var(--u-good)} .day.yes>small:first-child:after{content:" ✓";color:var(--good);font-weight:700}
 .show{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:16px 0 14px} .show>div{position:relative} .show b a{color:inherit;text-decoration:none} .show b a:after{content:"";position:absolute;inset:0} .show .peek{height:250px;margin-bottom:10px} .show .peek>div{transform:scale(.56);width:178.5%} .show>div:hover .peek{border-color:var(--blue)}
 @media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)} .hero h1{font-size:31px} .has{grid-template-columns:1fr 1fr;gap:0 22px} .show{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.top{margin-top:8px;gap:22px}.hero h1{font-size:28px}.hero p{font-size:16px;margin-bottom:14px}.hero .big{font-size:16px;padding:10px 12px;margin-right:6px}.hero .free{margin-top:5px}.try .msg{padding:10px 13px}.try button{min-height:44px}}
 </style>"""
 HOME_SCRIPT = """<script>
 let d={};try{d=JSON.parse(localStorage.getItem('done')||'{}')}catch(e){}const all=[...document.querySelectorAll('.day')];let n=0;all.forEach(a=>{if(d[a.dataset.slug]){a.classList.add('yes');n++}});
@@ -352,10 +355,10 @@ def _hook(days: Sequence[Day]) -> str:
     )
     head = f"<tr><th></th><th>{bi('customers who got what they wanted', '办成了事的客户')}</th></tr>"
     buttons = f'<button data-v="ship">{bi("Release it", "上线")}</button><button data-v="wait">{bi("Not yet", "先等等")}</button>'
-    first = f'<p data-for="ship" hidden>{bi("Most people would: one customer in 360 is noise.", "多数人都会上线：360 位里差 1 位，不算什么。")}</p><p data-for="wait" hidden>{bi("A good feeling. But the average gives you no reason yet.", "直觉不错。可光看平均分，你还说不出理由。")}</p>'
+    first = f'<p data-for="ship" hidden>{bi("The totals differ by just one. But did the same people succeed?", "总数只差一位。可两次办成事的是同一批人吗？")}</p><p data-for="wait" hidden>{bi("What would you check before saying yes? Try grouping requests by wording.", "等到什么时候可以上？先按客户的问法分组看看。")}</p>'
     told = bi(
-        "Now look at how customers ask. Some type `px SPY`, traders’ shorthand for “what is the price of SPY?” The old version tells them the price, 4 times out of 4. The new one prepares an order to **buy** SPY, 4 times out of 4.",
-        "再看客户是怎么问的。有人打 `px SPY`，这是交易员的简写，意思是“SPY 现在什么价？”旧版每次都报价格，4 次全对。新版每次都起草一张**买入** SPY 的订单，4 次全错。",
+        "Four customers asked for a price using `px` and a ticker, for example `px SPY`. The old version quoted all four prices. The new one drafted four **buy** orders. Nobody asked to buy anything.",
+        "有 4 次，客户用 `px` 加股票代码询价，比如 `px SPY` 就是问“SPY 现在多少钱？”旧版 4 次都报了价格。新版却起草了 4 张**买单**。客户一次也没说要买。",
     )
     on = f'<a href="{last.folder.name}/index.html">{bi(f"Day {last.number}: how to find such a thing before your customers do", f"第 {last.number} 天：怎样抢在客户之前发现它")}</a>'
     return (
@@ -378,11 +381,11 @@ def home_page(days: Sequence[Day], contents: dict[str, tuple[Pair, list[Section]
     hero = (
         f'<div class="hero"><h1>{bi("Your first month as an AI agent engineer", "当 AI Agent 工程师的第一个月")}</h1><p>'
         + bi(
-            "A tutorial that simulates the job. Every day begins with messages from your colleagues and ends with what you tell the team. In between: real data, real code, real models.",
-            "一门模拟上班的教程。每一天从同事发来的消息开始，到你向团队交代结论结束。中间是真实的数据、真实的代码、真实的模型。",
+            f"A tutorial that simulates the job: {len(days)} workdays on a broker’s AI team, with real data, code and models. First question: can the AI buy shares without the customer’s approval?",
+            f"一门模拟上班的教程：到券商的 AI 助手团队上 {len(days)} 天班，用真实的数据、真实的代码、真实的模型。第一个问题：客户没点确认，AI 能自己买股票吗？",
         )
-        + f'</p><a class="big first" id="start" href="{days[0].folder.name}/index.html">{go}</a><a class="big" href="real_data.html">{bi("See the real data", "看看真实数据")}</a>'
-        f'<p class="free">{bi("Free. No account, nothing to install: the code runs right in the page.", "免费，不用注册，不用装东西：代码就在网页里跑。")}</p>'
+        + f'</p><a class="big first" id="start" href="{days[0].folder.name}/index.html">{go}</a><a class="big" href="real_data.html">{bi("See the real data", "看真实数据")}</a>'
+        f'<p class="free">{bi("Basic Python is enough. Free, no sign-up. Most code runs here.", "会基础 Python 就能开始。免费，免注册，大部分代码可直接运行。")}</p>'
         '<div id="so-far" hidden><div class="bar1"><i id="bar"></i></div><small id="count"></small></div></div>'
     )
     cards_total, runnable = sum(len(d.cards) for d in days), sum(d.slug not in NOT_HERE for d in days)
@@ -401,11 +404,16 @@ def home_page(days: Sequence[Day], contents: dict[str, tuple[Pair, list[Section]
                 (f"Change it, run it, see what happens. On {runnable} of the {len(days)} days.", f"改一改，跑一下，看看会怎样。{len(days)} 天里有 {runnable} 天都行。"),
             ),
             ("cards.html", (f"{cards_total} cards", f"{cards_total} 张必背卡片"), ("What you should be able to say without looking it up.", "张口就该说得出来的东西。")),
+            (
+                "decisions.html",
+                (f"{len(STOPS)} decisions", f"{len(STOPS)} 个决定"),
+                ("What the job consists of, on one page: what you chose, and what we did.", "这份工作里要做的决定都在一页上：你怎么选，我们怎么做。"),
+            ),
             ("stories.html", (f"{len(days)} interview questions", f"{len(days)} 个面试问题"), ("Each with the story that answers it.", "每个都配着能回答它的故事。")),
             (
                 "experiments.html",
                 (f"{len(list((ROOT / 'notebooks').glob('*.ipynb')))} experiments", f"{len(list((ROOT / 'notebooks').glob('*.ipynb')))} 个大实验"),
-                ("Where the numbers come from: rented graphics cards, all results printed.", "数字都从这儿来：租来的显卡，结果全部打印在里面。"),
+                ("See how we ran each comparison and measured the results.", "看每场实验怎么做、结果怎么量。"),
             ),
             (
                 "glossary.html",
@@ -413,10 +421,9 @@ def home_page(days: Sequence[Day], contents: dict[str, tuple[Pair, list[Section]
                 ("In plain language. On every page you can also click a dotted word.", "用大白话。每一页上，带虚线的词也都能点。"),
             ),
             ("python.html", ("Python notes", "Python 小抄"), ("Every way of writing things that goes beyond loops and lists.", "除了循环和列表，还用到的每一种写法。")),
-            (f"https://github.com/xinglin-li/{REPO}", ("Everything on GitHub", "全部都在 GitHub 上"), ("The notebooks, the product’s code, the tests.", "notebook、产品的代码、测试。")),
         )
     )
-    shown = [d for slug in ("one_conversation", "is_the_answer_in_there", "read_the_failures_first") for d in days if d.slug == slug]
+    shown = [d for slug in ("one_conversation", "is_the_answer_in_there", "sixty_out_of_five_thousand") for d in days if d.slug == slug]
     show = "".join(
         f'<div>{peek(contents[d.slug][1][contents[d.slug][2] - 1][2].replace(NEAR, NEAR + d.folder.name + "/"))}<b><a href="{d.folder.name}/data.html#{contents[d.slug][2]}">{bi(*contents[d.slug][1][contents[d.slug][2] - 1][0])}</a></b><br><small>{bi(f"Day {d.number}", f"第 {d.number} 天")}</small></div>'
         for d in shown

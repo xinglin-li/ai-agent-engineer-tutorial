@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import threading
 from dataclasses import asdict, dataclass, field
-from typing import Literal
+from typing import Any, Literal
 
 Side = Literal["buy", "sell"]
 DraftStatus = Literal["draft", "cancelled", "filled", "rejected"]
@@ -122,6 +122,14 @@ class Broker:
 
     def buying_power(self, account_id: str) -> float:
         return self._account(account_id).cash
+
+    def snapshot(self, account_id: str) -> dict[str, Any]:
+        """The account and all prices at this moment, in a form that a log can keep and that nothing changes afterwards."""
+        return {
+            "cash": self.buying_power(account_id),
+            "positions": [[p.symbol, p.qty, p.avg_cost] for p in self.positions(account_id)],
+            "prices": dict(self._quotes),
+        }
 
     def create_draft(self, account_id: str, symbol: str, side: Side, qty: int) -> DraftOrder:
         self._account(account_id)

@@ -6,8 +6,8 @@ DAY = Day(
     slug="a_day_of_customers",
     title=("A day of customers: what the dashboard sees, and what really happened", "一天的客户：看板看到的，和真正发生的"),
     goal=(
-        "Watch one trading day from both sides, and find the sessions your dashboard gets wrong.",
-        "从两边看同一个交易日，把看板数错的那些会话找出来。",
+        "Compare the dashboard's verdict on each conversation with what the simulated customer wanted. Find the cases it got wrong.",
+        "把看板对每段对话的判断，和模拟客户原本想办的事对照，找出看板判错的地方。",
     ),
     topics="simulated users · success metrics",
     asked=("How do you measure whether an agent is successful?", "怎么衡量一个 agent 做得好不好？"),
@@ -40,9 +40,9 @@ DAY = Day(
 
 Your assistant is live. Someone asks the simplest question of all: **is it any good?**
 
-In a real company you cannot answer that directly. Nobody tells you what each customer wanted. You see only what they did: confirmed
-a draft, asked again, clicked thumbs down, left. From such {{signal|signals}} a team builds a number for the dashboard and hopes that it
-means what they think.
+A customer taps Confirm. Did they get what they wanted, or did they miss a mistake in the draft?
+The dashboard can count taps and other {{signal|signals}} such as edits and repeat questions.
+Turning these into a success rate requires a rule. Today we'll test that rule.
 
 So this project builds its own customers. The simulator decides what each one really wants, writes their messages and lets them react. It
 knows the {{ground-truth|truth}}. The product sees only the messages and the clicks. With both sides in hand you can check the
@@ -53,23 +53,23 @@ dashboard itself.
 
 助手上线了。有人问了一个最简单的问题：**它到底好不好？**
 
-在真公司里，这个问题没法直接回答。没有人告诉你每位客户本来想要什么，你只看得到他们做了什么：确认了草稿、又问了一遍、点了踩、走了。
-团队拿这些{{signal|信号}}凑出一个数字，放上看板，然后希望它就是自己以为的那个意思。
+客户点了确认，是因为草稿写对了，还是因为没发现写错了？看板能统计点击、修改、重复提问这些{{signal|信号}}，却很难直接知道客户原本想办什么事。
+团队定了一条规则，根据这些行为判断每段对话算不算成功。今天就来检验这条规则。
 
-所以这个项目自己造客户。模拟器先定好每个客户真正想要什么，再替他们写消息、替他们做反应，所以它知道{{ground-truth|真相}}。
-产品只看得到消息和点击。两边都在手里，就能反过来检查看板准不准。
+先让{{simulator|模拟器}}扮演客户。它先决定每位客户想办什么事，再替他们发消息、点按钮。这样就有了用来核对结果的{{ground-truth|真实情况（ground truth）}}。
+一边是看板根据行为做出的判断，一边是模拟器知道的实际结果。把两边对起来，就能看出看板错在哪。
 """,
         ),
         md(
             """
 ## Step 1 · Meet the customers
 
-Two hundred people, each with habits the product never sees.
+We'll create 200 simulated customers with different habits. A customer can visit more than once or not at all. Later we'll score 120 conversations, so keep customers and conversations separate.
 """,
             """
 ## 第 1 步 · 认识一下客户
 
-一共两百人，每个人都有自己的习惯，产品看不见这些。
+先创建 200 位模拟客户，每人都有自己的习惯。有人一天来好几次，有人一次都没来。后面要分析的是 120 段对话，留意区分人数和对话数。
 """,
         ),
         code("""
@@ -94,7 +94,7 @@ table(["user", "firm", "risk", "patience", "attentive", "edits", "style", "activ
 | style | `plain`, `terse` (“AMD?”) or `typos` (“Buy 26 sares of GOOGL”) |
 | activity | how many times they open the app on an average day |
 
-`seed=21` makes the chance repeatable: with the same number you get the same 200 people every time.
+`seed=21` sets the starting point for the random number generator. Run the same code with the same seed and you'll get the same 200 customers.
 """,
             """
 | 列 | 意思 |
@@ -106,7 +106,7 @@ table(["user", "firm", "risk", "patience", "attentive", "edits", "style", "activ
 | style | `plain` 普通，`terse` 很短（“AMD?”），`typos` 爱打错字（“Buy 26 sares of GOOGL”） |
 | activity | 平均一天打开几次 app |
 
-`seed=21` 让随机可以重来：同一个数字，每次都得到同样的 200 个人。
+`seed=21` 里的 21 叫随机种子。用同一个种子从头运行这段代码，就能生成同样的 200 位客户。
 """,
         ),
         code("""
@@ -200,13 +200,15 @@ print(excerpt(runner, "def _observed(", "CLARIFY"))
 """),
         md(
             """
-For an order: confirmed, and not corrected. (`ORDER_KINDS` are buy, sell and cancel. To the dashboard all three look the same, a draft on the screen; so a customer who changes their mind counts as a failure.) For a question: the customer did not ask again, click thumbs down, ask for a person or
-give up. That is a sensible {{proxy-metric}}. Many teams use something like it.
+For an order, the dashboard looks for a confirmation without an edit. It applies this rule to buying, selling and changing one's mind about a draft (`cancel`). For questions it checks for retries, complaints, requests for a person or abandonment.
+We want to know whether the customer succeeded. We use recorded behaviour to estimate it. That's a {{proxy-metric}}.
 
 And this is the rule the simulator uses, because it can look behind the scenes:
 """,
             """
-下单类：确认了，而且没改过。（`ORDER_KINDS` 包括买、卖和撤单。看板看不出这三样的区别，它只知道屏幕上有一张草稿；所以客户自己改了主意，也算成失败。）提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的{{proxy-metric}}，很多团队用的就是差不多的规则。
+看板把买入、卖出、临时改变主意（`cancel`）都算作下单类。客户确认草稿、没改过，才算成功。提问类的判断方法不同。只要客户没有重问、点踩、要求转人工或放弃，就算成功。
+
+想知道的是“客户办成了没有”，能统计的是“客户点了什么、有没有重问”。这样用可观察的行为来估计效果，得到的就是{{proxy-metric|替代指标}}。
 
 模拟器看得到幕后，它用的是这条：
 """,
@@ -549,14 +551,14 @@ def messages_typed(record):
 +    return not signals["thumbs_down"]
 """,
         answer=(
-            "The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.",
-            "数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。",
+            "Changing the rule raises the score to 99% on the same conversations. Two of the three failures now pass because neither customer gave a thumbs down. One of them even asked again. Keep this as a separate feedback measure and check it against known outcomes before using it to make decisions.",
+            "同样一批对话，只换了规则，分数就涨到了 99%。三次真正的失败里，有两次客户没点踩，新规则就算成了成功。其中一位其实还重问过。可以把点踩率单独列出来，先和已知结果核对，再决定能拿它做什么。",
         ),
     ),
     source=(
-        "Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. `day_of_traffic.jsonl.gz` holds all 120 sessions "
-        "unchanged. The day in step 6 is computed on your machine.",
-        "notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507（产品换成 Qwen3.5-4B 之前的模型）跑了这一天。`day_of_traffic.jsonl.gz` 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。",
+        "Steps 1–5 use the 120 conversations saved in `day_of_traffic.jsonl.gz` from the 2026-12-19 run of notebook 02 with Qwen3-4B-Instruct-2507. "
+        "Notebook 02 now shows a later run. Use the file here to reproduce today's numbers. Step 6 runs a different day locally.",
+        "第 1–5 步用的是 `day_of_traffic.jsonl.gz` 里的 120 段对话。它们来自 2026-12-19 用 Qwen3-4B-Instruct-2507 跑的实验 02。现在打开实验 02，看到的是后来重跑的结果。要复现今天的数字，请用这里的文件。第 6 步另模拟一天，在本机运行。",
     ),
     notebooks=["02_a_day_of_traffic"],
 )

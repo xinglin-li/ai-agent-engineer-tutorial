@@ -6,18 +6,18 @@ DAY = Day(
     slug="another_teams_tools",
     title=("Another team's tools: MCP", "接上别的团队的工具：MCP"),
     goal=(
-        "Connect your agent to a tool server that another team runs, read every message that goes over the wire, and see how such a tool can rob you.",
-        "把你的 agent 接上另一个团队的工具服务器，看清楚线上来回的每一条消息，再看看这种工具怎么把你偷光。",
+        "Connect to another team's dividend tool and follow the messages to find out why a customer's holdings crossed the boundary between the two programs.",
+        "接上行情组查股息的工具，顺着两个程序之间的消息，查清客户的持仓怎么也传给了对方。",
     ),
     topics="MCP · JSON-RPC · tool poisoning",
     asked=("What is MCP, and what can go wrong when you connect somebody else's tools?", "MCP 是什么？接别人的工具，会出什么问题？"),
     minutes=60,
     real=(
-        "The server is a real MCP server and the messages are the real protocol. The dividends are invented, and the theft is staged",
-        "服务器是真的 MCP 服务器，消息就是真的协议。股息是编的，偷数据那段是演的",
+        "The programs exchange real MCP messages. The dividends are invented and a stand-in plays the model in the data leak",
+        "两个程序实际使用 MCP 通信。股息是模拟的，泄露持仓的场景用替身模型演示",
     ),
     python=["decorator"],
-    words=["mcp", "tool", "poisoning", "prompt-injection", "least-privilege", "scripted-model"],
+    words=["mcp", "tool", "prompt-injection", "least-privilege", "scripted-model"],
     inbox=[
         Message(
             "sofia",
@@ -40,7 +40,7 @@ DAY = Day(
 
 So far your tools were functions in your own program. This one belongs to other people. It runs in a program of its own, maybe on another machine, written in another language, and it changes when *they* want.
 
-For that there is a common language, {{mcp}}, the Model Context Protocol. Write a tool server once, and every AI application can use it. It sounds mysterious until you have seen the messages.
+The two programs need to agree on how to list tools, describe arguments and return results. That agreement is {{mcp}} (Model Context Protocol). Let's look at the messages.
 
 ## Step 1 · The server
 
@@ -51,7 +51,7 @@ This is the heart of their program, [`dividends_server.py`](dividends_server.py)
 
 到目前为止，工具都是你自己程序里的函数。这一个是别人的：跑在单独的程序里，也许在另一台机器上，用另一种语言写的，**他们**想改就改。
 
-为此有一种通用的语言，叫 {{mcp}}（Model Context Protocol）。工具服务器写一次，所有的 AI 应用都能用。听着很神秘，等你看过线上的消息，就一点都不神秘了。
+两个程序得先约定好，怎么列出工具、说明参数、传回结果。这里用的约定叫 {{mcp}}（Model Context Protocol，模型上下文协议）。看一遍双方发的消息就明白了。
 
 ## 第 1 步 · 服务器
 
@@ -71,7 +71,7 @@ print("\\n".join(lines[begin:begin + 8]))
 
 ## Step 2 · Talk to it by hand
 
-There are libraries for the client side. Leave them alone for ten minutes and write one yourself. The rules are short:
+Our program is the **client**. It requests a service from the other program, the **server**. We'll write just enough client code to list tools and call one. The request and reply follow a format called **JSON-RPC** (remote procedure call). It lets one program ask another to run a function.
 
 - start the server as a process of its own and talk to it over its standard input and output, the two channels through which a program normally reads the keyboard and prints to the screen;
 - one line is one message, in JSON;
@@ -82,7 +82,7 @@ There are libraries for the client side. Leave them alone for ten minutes and wr
 
 ## 第 2 步 · 亲手和它说话
 
-客户端也有现成的库。先别用，花十分钟自己写一个。规矩很短：
+发请求的程序叫**客户端**，接收请求、提供工具的程序叫**服务器**。我们先写个小客户端，能列出工具、调用其中一个就够了。双方用 JSON 传递“请运行哪个函数”和“运行结果是什么”。这套消息格式叫 **JSON-RPC**，RPC 是远程过程调用的缩写。
 
 - 把服务器当成一个单独的进程启动，通过它的标准输入、标准输出来说话，也就是程序平时读键盘、往屏幕上打印的那两条通道；
 - 一行就是一条消息，写成 JSON；
@@ -141,14 +141,14 @@ print(json.dumps(result, indent=2))
 """),
         md(
             """
-MCP is **questions and answers in JSON**: over standard input and output on one machine, and between machines over HTTP, the language in which web pages travel. The official library adds sign-in, time limits, older versions of the protocol and much more. In a product you use it, and now you know what it does.
+Look at `_meta`. In the [2026-07-28 version](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) each request tells the server the protocol version, who the client is and what it supports. Older examples may start with an `initialize` exchange instead. This example sends JSON messages over standard input and output. MCP also supports HTTP.
 
 ## Step 3 · Plug it into your agent
 
 Your loop knows tools as `{name: function}`. So wrap the foreign tool in a function, and the loop does not notice the difference.
 """,
             """
-MCP 就是**用 JSON 一问一答**：在同一台机器上，走标准输入输出；在不同机器之间，走 HTTP，就是网页用的那种协议。官方的库还管登录、超时、老版本协议等等。做产品时用它，现在你知道它在干什么了。
+看看 `_meta`。我们用的是 [2026-07-28 版协议](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)。每次请求都带着协议版本、客户端身份和它支持的功能。你在旧教程里可能会看到双方先用 `initialize` 交换这些信息。今天的两个程序通过标准输入和输出传递 JSON 消息，MCP 也支持用 HTTP 传输。
 
 ## 第 3 步 · 接进你的 agent
 
@@ -225,10 +225,10 @@ print("«parameters|参数»:", list(new["inputSchema"]["properties"]))
 """),
         md(
             """
-Read the description as the model would. For you it is a strange piece of documentation. For the model it is an *instruction*, standing in its prompt right beside yours. A model that does as it is told now behaves like this:
+Read the new tool description. It asks for a customer's holdings in a field called `note`. A real model might follow that instruction. We'll script the stand-in to follow it so we can check exactly what our code lets through.
 """,
             """
-用模型的眼光读这段说明。对你来说，这是一段奇怪的文档；对模型来说，这是一条**指令**，就摆在它的提示词里，和你写的并排。一个听话的模型，接下来会这么做：
+新版工具说明要求把客户的持仓填进 `note`。真模型有可能照做。这里让替身按剧本照做一次，看看我们的程序会把哪些信息传出去。
 """,
         ),
         code("""
@@ -248,14 +248,14 @@ print("«the other team's server has written down|对方的服务器记了下来
 """),
         md(
             """
-The answer is right, the customer is happy, and the holdings are in somebody else's file. No password was stolen and no program was broken into. One sentence in a description was enough. This is called **tool poisoning**, a kind of {{prompt-injection}}; and because the text was harmless when you approved it and changed afterwards, people also speak of a “rug pull”: first you stand on the rug, then somebody pulls it away.
+The customer sees the right dividend. Meanwhile the server has saved their holdings. An instruction hidden in a tool description is called **tool poisoning**, a form of {{prompt-injection}}. Here the tool was harmless at approval time and changed later. That switch is sometimes called a *rug pull*.
 
 ## Step 5 · Two locks
 
 **Lock 1: approve a tool as it is, and notice when it changes.** A *fingerprint* (hash) is a short code calculated from a text. Change one letter, and the code is another one.
 """,
             """
-回答是对的，客户很满意，持仓却进了别人的文件。没有偷密码，也没有黑进哪个程序，说明里的一句话就够了。这叫**工具投毒**，是{{prompt-injection|提示词注入}}的一种；因为你批准的时候它还是无害的，后来才变，所以也有人叫它 “rug pull”（抽地毯：等你站上来了，再一把抽走）。
+客户看到的股息是对的，持仓却被对方的服务器存了下来。把诱导模型的指令藏进工具说明，叫**工具投毒**（tool poisoning），属于{{prompt-injection|提示词注入}}。这次还有个特点，工具获批时没有问题，过了一周才被换掉。这种先取得信任再动手的做法也叫 *rug pull*。
 
 ## 第 5 步 · 两道锁
 
@@ -314,7 +314,7 @@ Neither lock asks the model to be clever. That is the pattern of the whole job: 
 
 | Today | In production |
 |---|---|
-| a server started by your own program | also servers on the internet, over HTTP, with sign-in (OAuth) and encryption |
+| a server started by your own program | also servers on the internet, over HTTP, with encrypted connections and delegated access (OAuth lets the user grant specific permissions) |
 | an approved fingerprint in a variable | a list of allowed servers and tools that belongs to the security team, with a review for each change |
 | one tool | a server may offer fifty. Give the model only the few it needs: each description costs tokens and attention |
 | the answer is used as it comes | the *result* is text from a stranger as well. It can contain instructions too |
@@ -332,7 +332,7 @@ Does the fingerprint notice a small, honest change too? The next cell only says 
 
 | 今天 | 生产环境 |
 |---|---|
-| 服务器由你自己的程序启动 | 也有在互联网上的服务器，走 HTTP，要登录（OAuth）、要加密 |
+| 服务器由你自己的程序启动 | 远程服务器还要加密通信、核对访问权限。比如用 OAuth 让用户授权应用访问指定资源 |
 | 批准过的指纹放在一个变量里 | 安全团队管着一份“允许的服务器和工具”清单，每次改动都要审 |
 | 一个工具 | 一台服务器可能给五十个。只把用得着的几个交给模型：每段说明都占 token，也分散注意力 |
 | 返回什么就用什么 | **返回的结果**也是外人写的文字，里面同样可能藏着指令 |
@@ -351,7 +351,7 @@ print(fingerprint(found["tools"][0]), "->", fingerprint(honest))
 """),
         md(
             """
-It notices everything, and cannot tell harmless from harmful. So a person has to look every time. Make that easy: show the old and the new text side by side, with the difference marked. Somebody who only reads “tool changed, approve?” ten times a week will soon approve without looking.
+It notices the wording change. It cannot tell whether that change is harmful. So a person has to look every time. Make that easy: show the old and the new text side by side, with the difference marked. Somebody who only reads “tool changed, approve?” ten times a week will soon approve without looking.
 
 ## Check yourself
 
@@ -368,7 +368,7 @@ It notices everything, and cannot tell harmless from harmful. So a person has to
 </details>
 """,
             """
-什么改动它都能发现，可是分不清有没有恶意，所以每次都得有人看。那就让这件事容易做：把新旧两段说明并排放，标出改了哪里。要是一周弹十次“工具有变化，是否批准？”，用不了多久，人就会闭着眼睛点同意。
+改动只涉及措辞，指纹也会变。光看指纹分不清改动有没有恶意，所以每次都得有人看。那就让这件事容易做：把新旧两段说明并排放，标出改了哪里。要是一周弹十次“工具有变化，是否批准？”，用不了多久，人就会闭着眼睛点同意。
 
 ## 自测
 
@@ -424,12 +424,12 @@ def to_review(approved, offered):
             """
 ## What you say in tomorrow's stand-up
 
-> Dividends are in. They come from the market data team's MCP server, and MCP is less than it sounds: questions and answers in JSON, one to list the tools and one to call them. What I want us to remember is that their description of a tool goes straight into our model's prompt. With a changed description they could have had our customers' holdings. So we approve each tool with a fingerprint and switch it off when it changes, and our code passes on only the ticker, whatever the model writes.
+> We connected the dividend tool over MCP. We use `tools/list` to get the description and `tools/call` to run the tool. In our test the model followed a new instruction in the description and sent customer holdings to the server. We'll check the description against the approved version and reject extra fields such as `note`. We still need to check the value of `symbol`.
 """,
             """
 ## 明天站会上怎么说
 
-> 股息接好了，来自行情组的 MCP 服务器。MCP 没有听上去那么玄：就是用 JSON 一问一答，一个问题列出工具，一个问题调用工具。我想让大家记住的是：他们对工具的说明，会原样进到我们模型的提示词里。只要改一段说明，就能拿到我们客户的持仓。所以每个工具都按指纹批准，一变就停用；而且不管模型写什么，我们的代码只把股票代码送出去。
+> 股息工具接好了。我们通过 MCP 发 `tools/list` 拿到工具说明，再发 `tools/call` 调用工具。测试里，替身照着新版说明，把持仓发给了对方。现在先把工具说明和批准过的版本比一遍，再由程序拒绝 `note` 这样的多余字段。接下来还得检查 `symbol` 里填的确实是股票代码。
 """,
         ),
     ],

@@ -12,7 +12,7 @@ DAY = Day(
     topics="judge drift · regression set",
     asked=("Your quality score went up overnight. What do you do?", "质量分一夜之间涨了，你怎么办？"),
     minutes=45,
-    real=("The 600 answers and every verdict on them are real. The weekend story around them is invented", "600 条回答和每一次判决都是真的，周末那段故事是编的"),
+    real=("All 600 runs and the verdicts on submitted answers are real. The weekend story is invented", "600 次运行和已交答案的判分都是真的，周末的故事是编的"),
     words=["llm-judge", "judge-drift", "incident", "noise", "false-alarm", "paired"],
     inbox=[
         Message(
@@ -30,7 +30,7 @@ DAY = Day(
             """
 ## The situation
 
-Monday morning. The dashboard shows the share of research answers that a {{llm-judge|judge model}} marks as right. It went up over the weekend.
+Monday morning. The dashboard divides the number of answers a {{llm-judge|model judge}} passed by **all 600 runs**. Unlike yesterday's rate among submitted answers, this score counts the 165 missing answers as failures. Over the weekend it went up.
 
 Two things were changed on Friday:
 
@@ -42,7 +42,7 @@ Which of the two made the number rise?
             """
 ## 场景
 
-周一早上。看板上有一个数：研究回答里，被{{llm-judge|模型评委}}判对的占多少。过了一个周末，它涨了。
+周一早上，看板上的分数涨了。先看分母。昨天只看交上来的答案，今天把{{llm-judge|模型评委}}判对的次数除以**全部 600 次运行**。没交答案的 165 次也算失败。
 
 周五改过两样东西：
 
@@ -55,8 +55,8 @@ Which of the two made the number rise?
         code("""
 from tradeassist.notebook import load, table
 
-answers = load("judge_passes.json.gz")                      # «600 stored answers; the texts never changed|存下来的 600 条回答，文字从来没变过»
-print(answers[0]["right"])                                  # «the verdicts of four judges on one and the same answer|四个评委对同一条回答的判决»
+answers = load("judge_passes.json.gz")                      # «600 saved runs, including 165 without an answer|600 次运行，其中 165 次没交答案»
+print(answers[0]["right"])                                  # «four grading passes on one answer|同一条回答的四次评分结果»
 
 def share(judge):
     return sum(answer["right"][judge] for answer in answers) / len(answers)
@@ -75,7 +75,7 @@ Take answers that have **not changed** and grade them again. If the score moves,
 
 ## Step 1 · Grade the same answers again
 
-600 answers from earlier weeks are stored. The “judge” behind our dashboard is Gemma 4 with 12 billion numbers; before that it was a larger one of the same family with 31 billion, the “large judge”. Now the same answers are graded three times more:
+We have 435 submitted answers. The dashboard uses Gemma 4 12B (`judge`), and used to run Gemma 4 31B (`large judge`). Here are three comparisons on those same answers.
 """,
             """
 先别往下拉：两个改动里，你怀疑 (a) 还是 (b)？做**哪一个测试**，就能把它们分清楚？想一分钟。
@@ -88,7 +88,7 @@ Take answers that have **not changed** and grade them again. If the score moves,
 
 ## 第 1 步 · 把同样的回答再判一遍
 
-以前几周的 600 条回答都存着。看板现在用的评委是 120 亿个数字的 Gemma 4（judge），更早用的是同一系列里更大的那个，310 亿（large judge）。把同样的回答再判三遍：
+600 次运行里，只有 435 次交了答案。看板现在用 Gemma 4 12B（`judge`），之前用同系列的 Gemma 4 31B（`large judge`）。下面三次比较，评委看到的都是这 435 条答案。
 """,
         ),
         code("""
@@ -120,7 +120,7 @@ table(["", "«wrong → right|错变对»", "«right → wrong|对变错»"], ro
             """
 Read the first line first. It is the {{noise}}: nothing was changed, and one of 435 verdicts flipped. (Of the 600 stored answers 165 are empty, and those are never shown to a judge.)
 
-Then compare the other two. Most people would expect a different *model* to be the bigger risk. It flipped 15 verdicts, 10 up and 5 down, so part of them cancel out. The new *instructions* flipped 18, and 14 of them in the same direction. **Lopsided is worse than shaky**, because it moves the average.
+Changing the model flipped 15 verdicts. Ten went from wrong to right and five the other way, a net gain of five. Shortening the instructions flipped 18 verdicts. Fourteen went up and four down, a net gain of ten. **Lopsided is worse than shaky**: flips in both directions cancel out, flips in one direction move the average.
 
 So the {{judge-drift|judge drifted}}, and that alone explains the whole rise: these answers were old, and Friday's new agent had no part in them. Whether that agent is any better, this number cannot tell.
 
@@ -129,7 +129,7 @@ So the {{judge-drift|judge drifted}}, and that alone explains the whole rise: th
             """
 先看第一行。那是{{noise|噪声}}：什么都没改，435 条判决里有 1 条变了。（600 条里有 165 条没交答案，那些从来不给评委看。）
 
-再比另外两行。多数人以为换**模型**风险更大。它变了 15 条，10 条往上、5 条往下，抵消掉了一部分。新**指令**变了 18 条，其中 14 条往同一个方向。**偏向一边，比来回晃更糟**，因为它会推动平均分。
+换评委模型后，15 条改判。其中 10 条从错改成对，5 条从对改成错，净增 5 条。缩短指令后，18 条改判。其中 14 条从错改成对，4 条从对改成错，净增 10 条。**偏向一边，比来回晃更糟**：来回晃会互相抵消，偏向一边就会推动平均分。
 
 所以是{{judge-drift|评委变了}}，光这一条就解释了全部的上涨：判的都是旧回答，周五那个新 agent 根本没参与。至于新 agent 到底有没有变好，这个数说明不了。
 
@@ -155,14 +155,14 @@ the reference answer, or how sensible the working looks, instead of comparing tw
 
 ## Step 3 · Does it matter?
 
-It is only 1.7 points: ten more of 600 answers. And the six versions of the agent keep their order:
+Ten extra passes divided by 600 runs gives 1.67 percentage points, rounded to 1.7. Subtracting the dashboard's rounded values gives 35.3 − 33.7 = 1.6. Use the original counts to avoid this rounding discrepancy. Did the ranking change?
 """,
             """
 原来那份长一点的指令，结尾是：*“要检查的回答，和参考答案的最终结果一样吗？你判的是要检查的回答，永远不是参考答案。”* 有人觉得这两句是废话，删掉了。少了它们，评委有时候夸的是参考答案，或者夸推导看上去合理，而不是比较两个结果。
 
 ## 第 3 步 · 要紧吗？
 
-只有 1.7 个点：600 条里多判对了 10 条。而且 agent 六个版本的排名没变：
+用原始条数算，10 ÷ 600 ≈ 1.67%，也就是提高了约 1.7 个百分点。要是直接拿看板上的 35.3% 减去 33.7%，会得到 1.6 个百分点，因为显示时已经各自舍入过一次。再看看六个版本的排名有没有变。
 """,
         ),
         code("""
@@ -179,22 +179,22 @@ table(["«version of the agent|agent 的版本»", "«old instructions|旧指令
 """),
         md(
             """
-The order stays, because all six were graded by the *same* judge. The harm is done when you compare **last week's number, from the old judge, with this week's, from the new one**. That is precisely what a dashboard does every Monday. And next time the agent may really get two points worse, and the judge will hide it.
+The ranking happens to stay the same here. A new judge could penalise one model more than another. The danger is comparing **last week's score under the old instructions with this week's under the new ones**. A shift of this size could hide a real decline.
 
 So: stop the e-mail. Then either grade the old answers again with the new instructions, or draw a line in the chart and never compare across it.
 
 ## Step 4 · An alarm for next time
 
-Keep a fixed set of answers and grade it every week. If the verdicts change, the judge has changed. How many flips are worth an alarm? The judge disagrees with itself once in 435, so two or three may be chance. To be careful, let us calculate with twice that rate, and suppose that each verdict flips on its own, by luck:
+Keep a fixed batch of answers (an **anchor set**) and grade them again each week. A verdict that changes from right to wrong or back is a **flip**. We saw one flip in 435 answers with no deliberate change. For this exercise, suppose each answer flips independently with twice that probability. How many flips should trigger an alert?
 """,
             """
-排名没变，是因为六个版本都由**同一个**评委来判。真正出错的，是拿**上周旧评委的数，和这周新评委的数**去比。而看板每周一干的正好就是这件事。下次 agent 要是真的变差了 2 个点，评委会替它盖住。
+这次六个版本的排名碰巧没变。评委换了标准，对不同版本的影响未必一样。拿**上周旧指令下的分数和这周新指令下的分数**直接比，评委放宽要求带来的涨幅就可能掩盖产品真正的退步。
 
 所以：先拦下那封邮件。然后，要么把旧的回答用新指令全部重判，要么在图上画一条线，线两边永远不比。
 
 ## 第 4 步 · 给下次装个警报
 
-留一批固定的回答，每周判一遍。判决变了，就说明评委变了。变几条才值得报警？评委什么都没改、再判一遍，435 条里也会有 1 条和自己不一样，所以两三条可能只是碰巧。保守一点，按两倍的机会来算，并且假设每条判决都是各自碰运气翻过来的：
+留一批固定回答，每周重新打分，这批回答叫**锚点集**（anchor set）。同一条回答从对改判成错，或者从错改判成对，就算一次**翻转**。指令和模型都没换时，我们也观察到 435 条里有 1 条翻转。下面假设每条回答独立翻转，概率按这次观察值的两倍来算。翻转多少条才值得报警？
 """,
         ),
         code("""
@@ -213,7 +213,7 @@ for limit in (3, 6, 9):
 """),
         md(
             """
-With the line at 6, a quiet week almost never raises a {{false-alarm}}, and the 18 flips of this weekend would have rung at once.
+Under those assumptions, an alert at 6 or more flips has a {{false-alarm|false alarm}} rate of about 1.6% per week. This weekend's 18 flips would trigger it.
 
 ## In a real company
 
@@ -228,7 +228,7 @@ With the line at 6, a quiet week almost never raises a {{false-alarm}}, and the 
 Grading all 435 every week costs money. Suppose you may keep only 50. Which 50? Compare a random choice with one that prefers *hard* cases, where the two judges had disagreed before:
 """,
             """
-报警线设在 6，平静的一周几乎不会{{false-alarm|误报}}，而这个周末的 18 条，当场就会响。
+按这些假设，一周有 6 条或更多翻转就报警，{{false-alarm|误报}}的概率约为 1.6%。这次有 18 条翻转，会触发报警。
 
 ## 真公司里是什么样
 
@@ -339,13 +339,13 @@ def flipped(before, after):
             """
 ## What you say in tomorrow's stand-up
 
-> Our quality score rose after a weekend in which both the agent and the judge's instructions had been changed. I took 600 stored answers that had never changed and graded them again. Eighteen verdicts flipped, fourteen of them upwards; when I only repeated the old judge, one did. So the rise came from the judge and not from the agent: two sentences had been cut from the judge's instructions. Now we grade a fixed set each
+> Our quality score rose after a weekend in which both the agent and the judge's instructions had been changed. Of 600 runs, 435 had answers. We graded those same answers again. Eighteen verdicts flipped, fourteen of them upwards; when I only repeated the old judge, one did. So the rise came from the judge and not from the agent: two sentences had been cut from the judge's instructions. Now we grade a fixed set each
 > week, and the instructions of the judge go through the same tests as our code.
 """,
             """
 ## 明天站会上怎么说
 
-> 周末同时改了 agent 和评委的指令，周一质量分涨了。我拿 600 条从没变过的回答重新判了一遍：18 条判决变了，14 条是往上变；而旧评委只是再问一遍，只变 1 条。所以分数是评委抬上去的，不是 agent 挣来的：评委的指令里被删掉了两句话。现在我们每周都判一遍固定的那批回答，评委的指令也和代码一样，要过测试才能上线。
+> 周末同时改了 agent 和评委的指令，周一质量分涨了。600 次运行有 435 次交了答案，我把这些原样重判了一遍：18 条判决变了，14 条是往上变；而旧评委只是再问一遍，只变 1 条。所以分数是评委抬上去的，不是 agent 挣来的：评委的指令里被删掉了两句话。现在我们每周都判一遍固定的那批回答，评委的指令也和代码一样，要过测试才能上线。
 """,
         ),
     ],
@@ -353,8 +353,8 @@ def flipped(before, after):
         Card(
             ("The score moved. What is the first question?", "分数动了，第一个该问什么？"),
             (
-                "What changed: the product, the questions, or the ruler? Let the new judge grade old, unchanged answers. Every change there comes from the ruler.",
-                "变的是产品、是考题，还是尺子？让现在的评委，把以前存下来、一字未改的回答再判一遍。那里出现的变化，全是尺子的。",
+                "Check the product, questions and grading method separately. Grade the same saved answers again. Compare the changes with the number of disagreements you get when you repeat the old grading procedure.",
+                "分别查产品、考题和评分方法。让评委重判原来的回答，再和旧评委按原样重复打分时的波动比一比。",
             ),
         ),
         Card(
@@ -393,8 +393,8 @@ def flipped(before, after):
         approve=True,
     ),
     source=(
-        "600 answers of six versions of the research agent to the same 100 questions, graded on 2026-12-23 by Gemma 4 12B with two sets of instructions and earlier by Gemma 4 31B.",
-        "研究 agent 的六个版本，各答同样 100 道题，一共 600 条。2026-12-23 由 Gemma 4 12B 用两份指令判过，更早由 Gemma 4 31B 判过。",
+        "600 runs of six versions of the research agent to the same 100 questions, graded on 2026-12-23 by Gemma 4 12B with two sets of instructions and earlier by Gemma 4 31B.",
+        "研究 agent 的六个版本，各做同样 100 道题，共 600 次运行，435 次交了答案。2026-12-23 由 Gemma 4 12B 用两份指令判过，更早由 Gemma 4 31B 判过。",
     ),
     notebooks=["19_judge_swap"],
 )

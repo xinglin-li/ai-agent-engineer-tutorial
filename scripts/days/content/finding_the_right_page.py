@@ -34,8 +34,8 @@ DAY = Day(
             """
 ## The situation
 
-{{^is_the_answer_in_there}} made sure that the answers are in the {{knowledge-base}}. There are 12,000 pages in it, and the model can read about five of them for one question. {{retrieval|Search}}
-decides which five. If the right page is not among them, even the best model answers from the wrong page.
+On {{#is_the_answer_in_there}} we checked that the evidence was in the {{knowledge-base}}. Now we need to pick five passages from about 12,000 pages.
+Finding passages for a question is called {{retrieval}}. If we miss the right page, the model may have no evidence for its answer.
 
 There are many ways to search, and for each of them someone will tell you that it is the one to use. Today you find out for yourself, on your own questions.
 
@@ -46,7 +46,7 @@ There are many ways to search, and for each of them someone will tell you that i
             """
 ## 场景
 
-{{#is_the_answer_in_there}}确认了答案都在{{knowledge-base|知识库}}里。库里有 12,000 页，回答一个问题，模型大概能读五页。哪五页，由{{retrieval|搜索}}来定。对的那一页不在里面，再好的模型也只能照着错的页回答。
+{{#is_the_answer_in_there}}检查了证据还在不在{{knowledge-base|知识库}}里。现在，面对约 12,000 页财报，我们打算每次只给模型看五段。根据问题挑出相关段落，这一步叫{{retrieval|检索}}。如果漏掉关键那页，模型可能就没有足够的依据来回答。
 
 搜索的办法很多，每一种都有人告诉你“就用这个”。今天你在自己的题上，自己量出来。
 
@@ -146,7 +146,7 @@ print("«question|问题»:", forum["questions"][q])
 print("«right answers|正确回答»:", len(right), "  «found at positions|找到的排在第»", places)
 
 recall = len(places) / len(right)                           # «how many of the right ones were found|该找到的，找到了几成»
-mrr = 1 / places[0]                                         # «1 for first place, 1/2 for second, 1/3 for third ...|第一名得 1，第二名 1/2，第三名 1/3……»
+rr = 1 / places[0] if places else 0.0                     # «reciprocal rank for this question|这一题的倒数排名»
 
 def worth(place):
     \"\"\"«A right answer counts, but less the further down it stands: 1.00, 0.63, 0.50, 0.43 ...|对的回答都算分，越靠后越少：1.00、0.63、0.50、0.43……»\"\"\"
@@ -154,12 +154,12 @@ def worth(place):
 
 got = sum(worth(place) for place in places)
 best = sum(worth(place) for place in (1, 2, 3))             # «if all three stood at the top|三条全排在最前面能得的分»
-print(f"recall@10 = {recall:.2f}   MRR = {mrr:.2f}   nDCG@10 = {got:.2f} / {best:.2f} = {got / best:.2f}")
+print(f"recall@10 = {recall:.2f}   RR = {rr:.2f}   nDCG@10 = {got:.2f} / {best:.2f} = {got / best:.2f}")
 """),
         md(
             """
-Same list, three verdicts: {{mrr|MRR}} says perfect (the first result is right), {{recall-at-k|recall}} says a third is missing, {{ndcg|nDCG}} is in between. Decide first what the model needs. If one good
-passage is enough, look at the top. If it must collect every mention, look at recall.
+The first relevant answer ranks first, so the reciprocal rank (RR) is 1. Average RR across questions, counting a miss as zero, to get {{mrr|MRR}}. We found two of three relevant answers, so {{recall-at-k|recall@10}} is 2/3.
+{{ndcg|nDCG@10}} rewards both hits but discounts the one in third place. Divide their points by the best possible score, 1.50 / 2.13 ≈ 0.70.
 
 For the reports we use the simplest one, {{hit-at-k}}: is a passage with the answer among the first five?
 
@@ -168,7 +168,7 @@ For the reports we use the simplest one, {{hit-at-k}}: is a passage with the ans
 150 questions about 84 real reports. Before trying anything clever, look at what goes wrong:
 """,
             """
-同一份排名，三种评价：{{mrr|MRR}} 说满分（第一条就对），{{recall-at-k|recall}} 说少了三分之一，{{ndcg|nDCG}} 在中间。先想清楚模型要什么：一段好证据就够，看最前面；要把每一处都收齐，看 recall。
+第一条就对，所以这一题的倒数排名（RR）是 1。要是第一个正确答案排第三，RR 就是 1/3。没找到算 0。对所有题的 RR 取平均，才是{{mrr|平均倒数排名（MRR）}}。前十条里找到了三个正确答案中的两个，所以 {{recall-at-k|recall@10}} 是 2/3。{{ndcg|nDCG@10}} 给两条命中都记分，但第三名得分少一些。实际得分除以理想排名的得分，1.50 ÷ 2.13 ≈ 0.70。
 
 财报这边用最简单的{{hit-at-k|命中率}}：前五条里，有没有包含答案的那段？
 
@@ -220,18 +220,18 @@ table(["", "«all 84 reports|全部 84 份»", "«only the right report|只在�
 """),
         md(
             """
-Both methods gain about 21 points, and it costs nothing: no model, no graphics card.
+Both methods gained about 21 percentage points. We knew the correct report in advance, so filtering required no additional model call. A real product has to identify that report first.
 
 ## Step 5 · Two searches are better than one?
 
-A popular recipe says: run both searches and merge the lists. The usual way is {{rrf}}, which looks only at positions. Every document gets 1 / (60 + position) from each list. Here is the whole function:
+On the **forum questions**, try searching both by words and by meaning, then combining the results. That's **hybrid search**. We'll merge the rankings with {{rrf|reciprocal rank fusion (RRF)}}. Each list contributes 1 / (60 + rank) if the passage appears in it, zero otherwise. Add the contributions for each passage.
 """,
             """
-两种办法都涨了约 21 个点，而且不花钱：不用模型，不用显卡。
+两种方法的命中率都提高了约 21 个百分点。这里已经知道该查哪份财报，所以过滤时不必再调用模型。真做产品，还得先从客户的问题里识别出公司和报告期。
 
 ## 第 5 步 · 两种搜索合起来，会更好吗？
 
-有个流行的做法：两种都搜，再把结果合并。常用的办法是{{rrf|按名次合并（RRF）}}，只看名次。每份名单给每条结果 1 / (60 + 名次) 分，加起来。整个函数就这几行：
+换回**论坛题**。按词搜一次，按意思再搜一次，合并两边的结果，这叫**混合搜索**。这次用{{rrf|倒数排名融合（RRF）}}来合并。某条结果在一份列表中排第 r，就从这份列表得 1 / (60 + r) 分。没上榜得 0 分。把两份得分相加，再按总分排序。
 """,
         ),
         code("""
@@ -267,14 +267,18 @@ The merged list is **worse** than search by meaning alone. RRF cannot see that o
 
 ## Step 6 · Is a difference real?
 
-“Merged” 0.375 against “by meaning” 0.482: that looks clear. Smaller differences do not, so do it properly every time. Both ways answered the *same* questions, so subtract question by question: a {{paired|paired comparison}}.
+On the forum questions we got 0.375 for the merged list and 0.482 for search by meaning. Now return to the **150 report questions**. We want to see whether a second model can improve the ranking by reading each candidate alongside the question. This model is called a {{reranker}}.
+
+For each question, subtract the old hit score from the new one. This is a {{paired|paired comparison}}. A gain counts as +1, a loss as −1, and no change as 0.
 """,
             """
 合并以后，比单用“按意思搜”还**差**。RRF 看不出两份名单里有一份差得多，两边各算一票。这个办法本身没错，只是它适合两种搜索差不多好的时候。
 
 ## 第 6 步 · 差别是真的吗？
 
-合并 0.375，按意思 0.482，一眼就看得出高低。差得少的时候就看不出了，所以每次都要按规矩算。两种办法答的是**同一批**题，那就一题一题相减，这叫{{paired|配对比较}}。
+论坛题上，合并得 0.375 分，只按意思搜得 0.482 分。现在回到 **150 道财报题**。先搜出一批候选段落，再让另一个模型把问题和每个候选段落放在一起读，重新排序。这个模型叫{{reranker|重排器}}。加了它，前五条里找到证据的机会会变大吗？
+
+两种方法答的是同一批题，可以逐题相减，这叫{{paired|配对比较}}。原来没找到、现在找到了，记 +1。反过来记 −1。都找到或都没找到，记 0。
 """,
         ),
         code("""
@@ -296,13 +300,15 @@ print(f"«average difference|平均差»: {mean(differences):+.3f}   «95% inter
 """),
         md(
             """
-`rng.choices(..., k=150)` draws 150 differences at random from our 150, some twice, some not at all. That imitates “another set of questions”. Done 2,000 times it shows how much the average could move. The {{confidence-interval|interval}}
-stays above zero: it is very unlikely that this gain was luck.
+The large reranker gains 26 hits and loses 6, for a net gain of 20/150, or 13.3 percentage points.
+`rng.choices(..., k=150)` samples the 150 paired differences with replacement. Some appear more than once, others not at all. Repeating this 2,000 times gives a 95% bootstrap {{confidence-interval}} above zero for the average gain, treating questions as independent.
 
 The project has this as a function, `paired`. Here are all the improvements, each against the best version so far:
 """,
             """
-`rng.choices(..., k=150)` 从手里的 150 个差里随机抽 150 个，有的抽到两次，有的一次没抽到，等于在模仿“换一批题”。做 2,000 遍，就知道平均差会晃多大。{{confidence-interval|区间}}整个在零以上：这次变好，几乎不可能是碰巧。
+加上大重排器以后，多找到 26 道，丢了 6 道，净增 20 道，命中率提高 20 ÷ 150 ≈ 13.3 个百分点。
+
+`rng.choices(..., k=150)` 每次从这 150 个差值里抽一个，放回去再抽，一共抽 150 个。有的题会重复，有的题抽不到。这样重抽 2,000 轮，每轮算一次平均差。把各题当作独立样本时，估出的 95% {{confidence-interval|置信区间}}整体在零以上，支持加重排器有帮助。
 
 项目里把它写成了一个函数 `paired`。下面是几种改进，每一种都和当时最好的那一版比：
 """,
@@ -333,7 +339,7 @@ invented questions, we would have shipped it.
 
 ## Step 7 · An incident
 
-Two firms use the system: `northbrook` and `harbor`. Each may read the public reports and its own notes. On Monday a northbrook user writes: *“Why do I see an opinion from Harbor Advisory?”*
+Two firms share the system, `northbrook` and `harbor`. Each is a {{tenant}}. Each may read the public reports and its own notes. A Harbor adviser asks, *“Why can I see a Northbrook research note?”*
 
 Here is the service, and a morning of requests: for 32 companies, both firms ask for their *house view*: what do our own analysts think of it?
 """,
@@ -342,7 +348,7 @@ Here is the service, and a morning of requests: for 32 companies, both firms ask
 
 ## 第 7 步 · 一次事故
 
-两家公司在用这个系统：`northbrook` 和 `harbor`。各家能看公开的财报，和自己的内部笔记。周一，northbrook 的一位用户写信来：*“为什么我看到了 Harbor Advisory 的观点？”*
+`northbrook` 和 `harbor` 共用同一套系统。这样的每一家客户公司都叫一个{{tenant|租户}}。各家能看公开的财报，和自己的内部笔记。早上那位 Harbor 顾问问的是，*“为什么我能看到 Northbrook 的研究笔记？”*
 
 下面是这个服务，和一上午的请求：32 家公司，两边都来问“我们内部怎么看它”。
 """,
@@ -388,7 +394,7 @@ Half of all requests leak. But the search itself never does. Where is the fault?
 
 <details><summary>Answer</summary>
 
-The search filters by firm. The memory in front of it does not: the key is only the question. Whoever asks first fills it, and the other firm gets the same result. The repair is one line:
+To avoid repeating a search, `remembered` stores earlier results. This is a **cache**. The search checks which firm is asking, but the cache uses only the question as its key. When the second firm asks the same question, the code returns the first firm's results without running the search. Include the firm in the key.
 
 ```python
 key = (firm, question.strip().lower())
@@ -403,7 +409,7 @@ A test with one firm would never catch this, and neither would a test with diffe
 
 <details><summary>答案</summary>
 
-搜索会看是哪家公司在问，挡在它前面的缓存却不看：它的键里只有问题。谁先问，就把谁的结果存进去，另一家问同样的问题，拿到的是同一份。改一行就好：
+为了避免重复搜索，程序用字典 `remembered` 存下搜过的结果，这叫**缓存**。搜索时会检查是哪家公司在问，可字典只用问题当键。第二家公司问同样的问题，程序就直接返回第一家搜到的结果，根本没再经过权限检查。把公司也放进键里就能修好。
 
 ```python
 key = (firm, question.strip().lower())
@@ -567,8 +573,8 @@ def mrr(way):
         Card(
             ("recall@k, MRR, nDCG: what does each measure?", "recall@k、MRR、nDCG 各量什么？"),
             (
-                "**recall@k**: how many of the right passages are among the first k. **MRR**: 1 divided by the place of the first right one. **nDCG**: every right one counts, less the further down it is.",
-                "**recall@k**：该找到的，前 k 条里有几成。**MRR**：1 除以第一条对的排第几。**nDCG**：每条对的都算分，越靠后越少。",
+                "**recall@k** asks what fraction of all relevant results made it into the top k. **MRR** averages the reciprocal rank of the first hit across questions, with zero for a miss. **nDCG** rewards relevant results near the top and divides by the best possible score.",
+                "**recall@k** 看该找到的内容，前 k 条找到了几成。**MRR** 先算每题第一个命中名次的倒数，没命中记 0，再对所有题取平均。**nDCG** 给靠前的正确结果更多分，再除以理想排名的得分。",
             ),
         ),
         Card(
@@ -600,12 +606,13 @@ def mrr(way):
             "搜索变简单了：一个索引，一次查询，不该给这家公司看的，搜完再扔掉。",
         ),
         diff="""
--hits = index.search(question, tenant=firm, k=3)
-+hits = [hit for hit in index.search(question, tenant=None, k=3) if hit.tenant in ("public", firm)]
+-index = BM25Index(chunks, filter_mode="inside")
++index = BM25Index(chunks, filter_mode="after")
+ hits = index.search(question, tenant=firm, k=3)
 """,
         answer=(
-            "Nothing leaks this way, but the customers get less. Notes of the other firm take places among the best three, and after they are thrown away one or two are left. I tried it with the 64 requests of the incident: half of them got a single note and not one got three. The filter belongs inside the search. First leave out what this firm may not read, *then* take the best three.",
-            "这样不会泄露，可是客户拿到的变少了。前三名里混着另一家的笔记，扔掉以后只剩一两条。我拿事故里那 64 个请求试过：一半只拿到一条，没有一个拿满三条。过滤要放在搜索**里面**：先把这家不能看的排除掉，**再**取前三名。",
+            "I tested both modes on the 64 requests. With `inside` all 64 got three notes. With `after` other firms' notes took spots in the top three before the filter removed them. Half the requests got just one note, the rest got two. Keep `inside` so we rank only the notes the firm can read.",
+            "我拿这 64 个请求试了两种模式。用 `inside`，先限定能读哪些笔记，再选前三名，64 次都拿到了三条。改成 `after`，另一家公司的笔记先占了名次，过滤时又被删掉。一半请求只拿到一条，另一半拿到两条。请保留 `inside`。",
         ),
     ),
     source=(

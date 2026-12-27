@@ -415,14 +415,19 @@ class CorpusStore:
         limit: int = 6,
         first_reported: bool = True,
         instant: bool = False,
+        reports_first: bool = True,
     ) -> list[Fact]:
         """The concept's value per period filed by `as_of`, newest period first.
 
         first_reported=True gives what was first filed for each period; False gives the latest filing's value
         (a later report's comparative, restated if it changed). instant=True gives balance-sheet values
-        (a date, no start); otherwise annual or quarterly durations.
+        (a date, no start); otherwise annual or quarterly durations. A proxy statement counts only where no report has
+        the figure: it repeats those of the annual report, and not always with their "in millions" (FedEx's of August
+        2026 forgets it). reports_first=False goes by the date alone.
         """
         order = "filed, accession" if first_reported else "filed DESC, accession DESC"
+        if reports_first:
+            order = f"form LIKE '%14A', {order}"
         sql = (
             "SELECT ticker, concept, unit, value, period_start, period_end, fy, fp, form, filed, accession FROM ("
             f" SELECT *, row_number() OVER (PARTITION BY period_start, period_end, unit ORDER BY {order}) AS rn"

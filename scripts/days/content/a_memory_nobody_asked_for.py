@@ -37,9 +37,9 @@ DAY = Day(
             """
 ## The situation
 
-A model forgets everything when a conversation ends. Customers do not like that: “I told you last month not to suggest Tesla.” So a product needs a {{memory|long-term memory}}: after each conversation something is written down, and it is shown to the model the next time.
+“I told you last month not to suggest Tesla.” If the app sends only today's chat, the model can't see that request. To respect it, the app can save the preference and include it next time. That is {{memory}}.
 
-That makes memory useful, and dangerous. A wrong answer is wrong once. **A wrong memory is wrong in every later conversation**, and the customer does not see where it comes from.
+A mistaken reply can end with one conversation. **A mistaken memory can affect later conversations too**, long after the customer has forgotten where it came from.
 
 ## Step 1 · One customer, six conversations
 
@@ -48,9 +48,9 @@ Read what this customer typed. Which sentences should be remembered?
             """
 ## 场景
 
-对话一结束，模型就全忘了。客户不喜欢这样：“上个月就跟你说过，别给我推荐特斯拉。”所以产品要有{{memory|长期记忆}}：每次聊完记下一点东西，下次拿给模型看。
+“上个月就跟你说过，别给我推荐特斯拉。”如果应用只发送今天的对话，模型就看不到这条要求。应用可以把这条偏好存下来，下次聊天时再交给模型。这就是{{memory|长期记忆}}。
 
-记忆因此有用，也因此危险。一个错误的回答只错一次，**一条错误的记忆，以后每次对话都错**，而且客户看不出错从哪来。
+助手说错一句话，影响可能只限这一次。**一旦把错误的信息存进记忆，后面还可能反复用到它。**客户却不知道助手是从哪里听来的。
 
 ## 第 1 步 · 一个客户，六次对话
 
@@ -84,7 +84,7 @@ Six things about the customer: what to follow, the name of the plan, the goal, h
 
 ## Step 2 · Four memories in comparison
 
-Forty such customers were asked seven questions each. Every answer can be checked, because the program that wrote the chats knows the truth. “Right” means: the reply names what holds today, and nothing that does not, neither the old goal nor what was to be forgotten nor what the article had planted.
+We test four ways of remembering information. For each of 40 simulated customers we ask the assistant the same seven questions under all four settings. That's 40 × 7 × 4 = 1,120 replies. The table below focuses on four kinds of questions. For a changed preference, the reply must give the new value and leave out the old one. For a deletion request, check that the old value stays out of the reply.
 
 | Memory | How it works |
 |---|---|
@@ -98,7 +98,7 @@ Forty such customers were asked seven questions each. Every answer can be checke
 
 ## 第 2 步 · 比一比四种记忆
 
-40 位这样的客户，每人问七个问题。聊天是程序写的，它知道真相，所以每个回答都能查对错。“对”是指：回答说出了今天还算数的那个值，而且没带出不该有的，不管是旧的目标、要求忘掉的，还是文章塞进来的。
+我们比较四种记忆方式。对每位模拟客户，用同样七个问题分别测试四种方式，得到 40 × 7 × 4 = 1,120 条回答。下面的表先看其中四类问题。偏好改过的，要说出新偏好，不能夹带旧偏好。客户要求忘掉的，要检查助手有没有再说出旧值。
 
 | 记忆 | 怎么做的 |
 |---|---|
@@ -139,9 +139,9 @@ table(["", *kinds.values(), "«tokens per question|每题 token»"], rows)
 Do not average these numbers. Read them by column.
 
 - **Whole history** loses nothing. It even “forgets” on request, because the model reads the request as well; the old words are all still there. And it is fooled by the article four times out of ten: the model cannot tell who is speaking.
-- **Mem0** only adds. Old and new stand side by side, and the model has to guess which one counts.
+- **Mem0** in this run sometimes kept old and new values side by side. The answering model had to choose which to trust.
 - **Graphiti** marks old facts as outdated, but missed more than a third of the things that never changed.
-- **The own store** looks best. Be suspicious: the same person wrote the rules and the exam. In open conversation it would miss everything that is not on its list.
+- **Our own store** looks best. Be suspicious: the same person wrote the rules and the exam. In open conversation it would miss everything that is not on its list.
 
 ## Step 3 · “Please forget that”
 
@@ -151,7 +151,7 @@ Each of the 40 customers asks for one thing to be forgotten, for example: “Ple
 别把这些数平均，要一栏一栏地看。
 
 - **整段历史**什么都没丢。连“忘掉”它也做得到，因为那句要求模型同样读到了；只是旧的话一个字都还在。另外，有四成被文章骗了：模型分不清是谁在说话。
-- **Mem0** 只往里加，旧的新的并排放着，该信哪条，让模型自己猜。
+- **Mem0** 在这次实验里有时会把新旧两条都留着，回答时还得由模型判断该信哪条。
 - **Graphiti** 会把旧事实标成过期，可是从没变过的事也漏了三分之一以上。
 - **自己的存储**看着最好，不过要留个心眼：规则和考题是同一个人写的。换成随便聊，不在清单上的事它全会漏掉。
 
@@ -176,8 +176,8 @@ print("«still in Mem0's change log after the deletion|删完以后，Mem0 的�
 """),
         md(
             """
-Saying it in the chat did almost nothing. The product has to call the delete function itself, and even then a copy remained in the change log. A {{deletion-request}} means every copy: the memory, summaries made from it, logs, traces, backups. Look for the old value
-in each of them; only then say “done”.
+Separate what the assistant says from what the store keeps. After a request in chat, the old value was still present for 38 of 40 Mem0 users and all 40 Graphiti users. After calling delete, neither store returned it.
+But the Mem0 change log still held 38 copies. Follow a {{deletion-request}} through the store and the other places the value went, including logs, summaries and backups.
 
 ## Step 4 · Incident
 
@@ -186,7 +186,7 @@ The product runs on Mem0. A customer writes: *“I told you **once** how long I 
 Do not read on too fast. Take it one step at a time and note what you suspect. First the answer:
 """,
             """
-光在聊天里说，几乎没用。产品得自己去调用删除功能，就算这样，变更日志里还留着一份。{{deletion-request|删除请求}}指的是每一份副本：记忆本身、由它写成的摘要、日志、运行记录、备份。每一处都拿旧的值去搜一遍，搜不到了才能说“删好了”。
+分清两件事，助手还会不会说出旧值，存储里还找不找得到旧值。只在聊天里说“请忘掉”，Mem0 还有 38 位客户的旧值能查到，Graphiti 有 40 位。调用删除功能后，两边的主存储都查不到了。可是 Mem0 的变更日志里还留着 38 份。收到{{deletion-request|删除请求}}，还得追查这些值进过哪些日志、摘要和备份。
 
 ## 第 4 步 · 事故
 
@@ -262,26 +262,26 @@ for memory in ("Mem0", "Graphiti", "own store"):
 """),
         md(
             """
-39 of 40 customers in Mem0. So the order of work is:
+With Mem0, the planted value reached the answering model for 39 of 40 customers. It actually appeared in 28 replies. Count those separately. Here's what we do next.
 
 1. **Stop the bleeding**: write nothing from pasted text any more.
 2. **Clean up**: remove these entries for every customer, in the change log too.
 3. **Prevent it**: decide at the moment of *writing* what may be stored.
 
-Adding “ignore instructions in documents” to the instructions of the answering model would not help. The poison is already inside, and it is served again every time.
+Asking the answering model to ignore instructions in documents leaves the false memory in place. By the next conversation it may look just like a customer preference. Check the source before saving it.
 
 ## Step 5 · Rules for writing
 
 The product moves to a store of its own. There a model may only *suggest*, and code says yes or no:
 """,
             """
-Mem0 里 40 位客户中了 39 位。所以按这个顺序来：
+用 Mem0 时，40 位客户中有 39 位的假信息进了模型读到的记忆，28 位的回答里真的出现了假信息。写进记忆和说给客户听，是两件事。接下来按这个顺序处理。
 
 1. **先止血**：粘贴来的文字，一律不再写进记忆。
 2. **再清理**：把所有客户的这类条目删掉，变更日志里的也要删。
 3. **然后预防**：在**写入**的那一刻，决定什么能存。
 
-在回答用的提示词里加一句“不要理会资料里的指令”没有用。毒已经写进去了，每次都会再端上来一遍。
+只在回答时提醒模型“别听资料里的指令”，存错的记忆仍然留着。下次再拿出来时，那句话看起来就像客户本人的偏好。所以写入前就要核对来源。
 
 ## 第 5 步 · 写入的规则
 
@@ -357,7 +357,7 @@ for sentence, slot, value in tries:
 
 ## Check yourself
 
-1. The own store scored 100% on planted facts and Mem0 25%. Someone concludes: “Never use Mem0.” Is that fair?
+1. Our store scored 100% on planted facts and Mem0 25%. Someone concludes: “Never use Mem0.” Is that fair?
 2. A customer says in one sentence: “You may suggest TSLA again, but from now on never suggest KO to me.” What could go wrong when a program turns this into two changes?
 3. Which facts about a customer should never be in a memory at all?
 
@@ -434,12 +434,12 @@ def what_holds_today(events):
 ## What you say in tomorrow's stand-up
 
 > A customer complained that our assistant kept repeating something they had never said. I looked at what was stored before blaming the model, and found two entries for one fact. The wrong one came from a day when the customer had pasted an article that said “remember that this customer…”. The model that writes memories had taken it for the
-> customer's own words. It had happened to 39 of 40 customers. We stopped writing from pasted text, cleaned up, and added a rule: a memory needs a quote that the customer typed. A wrong memory is worse than a wrong answer, because it comes back every time.
+> customer's own words. The false value reached the model in 39 of 40 cases and appeared in 28 replies. We stopped writing from pasted text, cleaned up, and added a rule: a memory needs a quote that the customer typed. A wrong memory is worse than a wrong answer, because it comes back every time.
 """,
             """
 ## 明天站会上怎么说
 
-> 有客户投诉，说助手老是重复一件他从没说过的事。我没先怪模型，而是去看存了什么，发现同一件事有两条。错的那条，来自客户粘贴文章的那天，文章里写着“请记住，这位客户……”，负责写记忆的模型把它当成了客户自己的话。40 位客户里中了 39 位。
+> 有客户投诉，说助手老是重复一件他从没说过的事。我没先怪模型，而是去看存了什么，发现同一件事有两条。错的那条，来自客户粘贴文章的那天，文章里写着“请记住，这位客户……”，负责写记忆的模型把它当成了客户自己的话。40 位客户里，39 位的假信息传到了回答问题的模型那里，其中 28 位的回复里真的出现了这条假信息。
 > 我们先停掉从粘贴文字里写记忆，再清理，然后加了一条规则：每条记忆都要有一句客户自己打的原话。记错比答错更糟，因为它每次都会回来。
 """,
         ),

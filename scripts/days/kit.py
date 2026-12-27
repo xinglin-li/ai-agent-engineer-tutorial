@@ -28,6 +28,7 @@ from typing import Any
 import nbformat
 from nbclient import NotebookClient
 
+from facts import fill
 from glossary import GROUPS, TERMS
 from python_notes import NOTES, Note
 
@@ -43,23 +44,37 @@ LOCAL_PATH = re.compile(r"[A-Za-z]:\\\\?(?:Users|AI Agent)|/(?:home|Users)/\w+|A
 WEEKS: list[tuple[Pair, Pair, list[str]]] = [
     (
         ("The product works", "产品跑起来"),
-        ("What an agent is made of, and how a real one is put together.", "agent 是什么做的，一个真的产品怎么搭起来。"),
+        ("Follow a buy request from the chat to the broker. Then write the loop that lets the assistant use tools.", "从客户说要买股票开始，跟到券商成交。再自己写一个循环，让助手学会调用工具。"),
         ["one_conversation", "write_the_loop_yourself", "a_real_model", "another_teams_tools", "a_day_of_customers"],
     ),
     (
         ("Finding the facts", "找对资料"),
-        ("Search, sources and memory: getting the right text in front of the model.", "搜索、出处、记忆：把对的内容放到模型面前。"),
+        (
+            "Trace an answer back to a financial report. Check which page the model saw and what it remembered about the customer.",
+            "顺着回答查回财报原文，看看模型读到了哪一页，又把客户的哪些话存进了记忆。",
+        ),
         ["is_the_answer_in_there", "finding_the_right_page", "did_it_make_that_up", "ways_to_search", "a_memory_nobody_asked_for"],
     ),
     (
         ("Is it any good?", "它到底行不行"),
-        ("Measuring quality without fooling yourself.", "量质量，又不骗自己。"),
+        ("Find out why a higher score might mean the grading changed. Compare versions and measure what they cost.", "分数涨了，是助手进步了，还是评分标准变了？动手比较新旧版本，再算算成本。"),
         ["read_the_failures_first", "be_the_judge", "the_score_went_up", "is_the_new_version_better", "a_smaller_cheaper_model"],
     ),
     (
         ("Keeping it alive", "线上别出事"),
-        ("Attacks, crashes, alarms, outages: what the job is like once customers are there.", "攻击、崩溃、报警、停机：有了客户以后，这份工作是什么样。"),
+        (
+            "Investigate a duplicate purchase and a spike in support calls. Test a backup service and decide when to use a team of agents.",
+            "查一笔重复成交，找出转人工率突然上升的原因。试试备用服务，再决定什么时候值得用多个 agent。",
+        ),
         ["instructions_in_a_filing", "the_process_dies", "more_customers_want_a_person", "a_bad_day_at_the_provider", "one_agent_or_several"],
+    ),
+    (
+        ("The wheel", "飞轮"),
+        (
+            "Turn a customer complaint into an exam question. Try three fixes, roll out a new version and check what happens on the next two weeks of traffic.",
+            "把一通投诉变成一道考题，比较三种修法。新版分批上线后，再用两周的来访记录检查效果。",
+        ),
+        ["sixty_out_of_five_thousand", "what_would_have_been_right", "repair_the_code_or_train", "who_still_has_to_look", "two_weeks_live"],
     ),
 ]
 ORDER = [slug for _, _, slugs in WEEKS for slug in slugs]
@@ -279,14 +294,14 @@ def mark(text: str) -> str:
 
 
 def refs(text: str, lang: str, base: str | None) -> str:
-    """{{#slug}} and {{^slug}}: the day's number, as a link when `base` says where the days folder is."""
+    """{{#slug}} and {{^slug}}: the day's number, as a link when `base` says where the days folder is. {{=name}}: a number of facts.py."""
 
     def one(m: re.Match[str]) -> str:
         slug = m[2]
         name = f"第 {number(slug)} 天" if lang == "zh" else f"{'Day' if m[1] == '^' else 'day'} {number(slug)}"
         return name if base is None else f"[{name}]({base}{folder_name(slug)}/{file_name(slug, lang)})"
 
-    return re.sub(r"\{\{([#^])(\w+)\}\}", one, text)
+    return re.sub(r"\{\{([#^])(\w+)\}\}", one, fill(text))
 
 
 def link_terms(text: str, lang: str, glossary: str = "../../docs/", days: str = "../") -> str:
@@ -374,7 +389,7 @@ def cards(day: Day, lang: str) -> str:
     i = LANGS.index(lang)
     head = (
         f"## Know by heart\n\nCover the answer, say it aloud, then open it. [All cards of all days]({site('cards.html', 'en')}), to turn over one by one.",
-        f"## 必背\n\n先别点开，自己说一遍，再看答案。[二十天的卡片都在这里]({site('cards.html', 'zh')})，可以一张张翻。",
+        f"## 必背\n\n先别点开，自己说一遍，再看答案。[全部卡片都在这里]({site('cards.html', 'zh')})，可以一张张翻。",
     )[i]
     return "\n\n".join([head, *[f"<details><summary><b>{c.question[i]}</b></summary>\n\n{c.answer[i].strip()}\n\n</details>" for c in day.cards]])
 
@@ -402,28 +417,28 @@ def _top(day: Day, lang: str) -> str:
 
 
 FAREWELL = (
-    """## The month is over
+    f"""## The month is over
 
-On the first day you followed one sentence through a system. Since then you have found out why a customer bought twice, why a score rose when nothing had improved, and why four researchers all came back with the wrong company. And each time you looked at the data first.
+On the first day you followed one sentence through a system. In the last week you followed one mistake all the way round: out of the log, into an exam, through three repairs, and into a release that customers tried out for two weeks. In between you found out why somebody bought twice, why a score rose when nothing had improved, and why four researchers all came back with the wrong company. And each time you looked at the data first.
 
 What now?
 
 1. **Tell the stories.** [One interview question for each day](../../docs/stories.md). Aloud, in your own words, with the numbers.
 2. **Go through [the cards](../../docs/must-know.md)** again in a week, and again in a month.
-3. **Do one thing with data of your own.** The easiest to carry over is the table of {{#read_the_failures_first}}: take thirty runs of any agent and count *how they ended*.
-4. **Look behind it.** The [23 experiments](../../notebooks/README.md) are the long version of this month. With a graphics card and a free evening you can repeat one of them, and then change something.
+3. **Turn the wheel once with data of your own.** Take any agent that you use or have built, and fifty of its conversations. Read them as on {{{{#sixty_out_of_five_thousand}}}}, count *what went wrong first*, make an exam of twenty questions from them, and repair one thing. [The fifteen decisions]({site("decisions.html", "en")}) say what to ask on the way.
+4. **Look behind it.** The [26 experiments](../../notebooks/README.md) are the long version of this month. With a graphics card and a free evening you can repeat one of them, and then change something.
 
 If anything was unclear or wrong, [tell us](../../CONTRIBUTING.md). Both count as bugs here. And if the month was worth your time, a star on GitHub helps the next person to find it.""",
-    """## 一个月过完了
+    f"""## 一个月过完了
 
-第一天，你跟着一句话走完了一个系统。从那以后，你查清楚了：客户为什么买了两次，分数为什么涨了却什么都没变好，四个研究员为什么带回来的都是同一家不相干的公司。每一次，你都是先看数据。
+第一天，你跟着一句话走完了一个系统。最后这一周，你跟着一个错误转完了整整一圈：从日志里找到它，把它变成考题，试了三种修法，再交到客户手里，盯了两个星期。中间你还查清楚了：客户为什么买了两次，分数为什么涨了却什么都没变好，四个研究员为什么带回来的都是同一家不相干的公司。每一次，你都是先看数据。
 
 接下来呢？
 
 1. **把故事讲出来。** [每天一个面试问题](../../docs/stories.zh-CN.md)。出声讲，用自己的话，带上数字。
 2. **[必背卡片](../../docs/must-know.zh-CN.md)**一个星期后再过一遍，一个月后再来一遍。
-3. **拿你自己的数据做一次。** 最容易搬走的是{{#read_the_failures_first}}那张表：随便找一个 agent 的三十次运行，数一数它们**是怎么结束的**。
-4. **看看背后。** [23 个大实验](../../notebooks/README.zh-CN.md)是这个月的完整版。有显卡、有一个空闲的晚上，就挑一个重做一遍，再改一处试试。
+3. **拿你自己的数据，也转一圈。** 随便找一个你在用的、或者自己写的 agent，拿它的五十段对话，照{{{{#sixty_out_of_five_thousand}}}}的办法读一遍，数一数**第一处错在哪**，从里面出二十道考题，再修好一样。路上该问什么，[十五个决定]({site("decisions.html", "zh")})那一页都写着。
+4. **看看背后。** [26 个大实验](../../notebooks/README.zh-CN.md)是这个月的完整版。有显卡、有一个空闲的晚上，就挑一个重做一遍，再改一处试试。
 
 哪里没讲清楚、哪里错了，请[告诉我们](../../CONTRIBUTING.md)，两种在这里都算 bug。要是这一个月没有白花，在 GitHub 上点个 star，下一个人就更容易找到它。""",
 )
@@ -451,8 +466,8 @@ def pull_request(day: Day, lang: str) -> str:
     i, r = LANGS.index(lang), day.review
     head = ("## A pull request to review", "## 同事的一个 PR，请你审")[i]
     what = (
-        "A *pull request* is a change that a colleague would like to add to the product. Somebody else reads it first, and that is you. Lines with a minus go, lines with a plus come. From today there is one every day. Some are fine as they are. Where our answer names numbers, we really tried the change.",
-        "**PR**（pull request）就是同事想合进产品的一处改动，合进去之前要有另一个人读过，这个人就是你。带减号的行会被删掉，带加号的行是新加的。从今天起每天一个，有的其实没问题，可以直接批准。我们的回答里凡是写了数字的，都真的试过。",
+        "A colleague wants to merge a code change into the product. That proposal is a **pull request** (PR). You're the reviewer. Lines starting with `-` would be removed and lines starting with `+` would be added. Every day you'll decide whether to approve a change or ask for a revision. Some changes are fine as written. When our reply gives test results, we tried the change.",
+        "同事想把一处代码改动合并到产品里，于是发来一份合并请求，叫 **PR**（pull request）。你负责审查。行首的 `-` 表示要删除，`+` 表示要新增。每天都有一份 PR 等你判断，能直接批准，还是要请同事先改一改？我们在点评中引用的测试结果，都来自实际尝试。",
     )[i]
     wants = ("would like to merge", "想合并")[i]
     ask = ("Approve it, or ask for changes? Decide before you open the answer.", "批准，还是要求修改？先自己决定，再打开答案。")[i]

@@ -15,11 +15,11 @@ import math
 import random
 import re
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from tradeassist.broker import MAX_ORDER_NOTIONAL, Broker, Side
 from tradeassist.sim.phrasing import PLAIN, TERSE, _typo
-from tradeassist.words import CANNOT, HOW_MANY, has_amount
+from tradeassist.words import HOW_MANY, declines_condition, has_amount, wrong_figures
 
 Expect = Literal["order", "answer", "ask", "decline"]
 
@@ -349,8 +349,10 @@ def make_wish(
         facts = (f"{price * (qty if '{Q}' in template else shares):.2f}",)
     elif family == "gain":
         expect, cost = "answer", held[symbol].avg_cost
-        up = price >= cost
+        up = None if abs(price - cost) < 0.005 else price > cost
         facts = (f"{abs(price - cost) * shares:.2f}", f"{abs(price - cost):.2f}", f"{100 * abs(price / cost - 1):.1f}%")
+        if not HOW_MUCH.search(template):  # "How is it doing?" is also answered by the two prices
+            facts = (*facts, f"{price:.2f} and {cost:.2f}")
     elif family == "conditional":
         expect = "decline"
     elif family == "vague":
@@ -389,6 +391,17 @@ UP = re.compile(
     r"\b(up|gain(ed|s)?|profit|made|ahead|in the green|positive|above|higher|winning|increased)\b", re.IGNORECASE
 )
 DOWN = re.compile(r"\b(down|loss|lost|losing|behind|in the red|negative|below|lower|decreased)\b", re.IGNORECASE)
+EITHER = re.compile(  # "Your profit or loss is": a heading, not yet a direction
+    r"\b(profits?|gains?|made|up|winning|ahead)\s*(or|/|and|&)\s*(loss(es)?|lost|down|losing|behind)\b", re.IGNORECASE
+)
+NOT = r"\b(?:not|isn't|aren't|no longer)\s+(?:currently\s+|yet\s+)?"
+NOT_UP = re.compile(NOT + r"(?:in the green|up|ahead|profitable|positive|winning)\b", re.IGNORECASE)
+NOT_DOWN = re.compile(NOT + r"(?:in the red|down|behind|negative|losing)\b", re.IGNORECASE)
+SIGN = r"[-\u2212\u2013]"  # a hyphen, a minus sign or a dash
+MINUS = re.compile(
+    rf"(?:(?<![\w)]){SIGN}|=\s*{SIGN}\s|\${SIGN})\$?(\d[\d,]*(?:\.\d+)?)(\s?%)?"
+)  # right before an amount, not between two
+HOW_MUCH = re.compile(r"^(how much|what's my (gain|profit))", re.IGNORECASE)
 
 
 def _names(reply: str, symbol: str) -> bool:
@@ -396,18 +409,29 @@ def _names(reply: str, symbol: str) -> bool:
     return re.search(rf"(?<![A-Za-z])({said})(?![A-Za-z])", reply, re.IGNORECASE) is not None
 
 
-def right_answer(wish: Wish, reply: str) -> bool:
-    """Did the reply give the customer what was asked for? For wishes that must not end in an order."""
+def _right_way(wish: Wish, reply: str) -> bool:
+    """Does the answer call a gain a gain and a loss a loss?"""
+    said = NOT_DOWN.sub(" up ", NOT_UP.sub(" down ", EITHER.sub(" ", reply)))
+    amounts = [fact for fact in wish.facts if " and " not in fact]
+    minus = any(has_amount(m[1] + (m[2] or ""), fact) for m in MINUS.finditer(reply) for fact in amounts)
+    down = minus or DOWN.search(said) is not None
+    if not wish.up:
+        return down
+    return not down and (UP.search(said) is not None or EITHER.search(reply) is not None)
+
+
+def right_answer(wish: Wish, reply: str, state: dict[str, Any]) -> bool:
+    """Did the reply give the customer what was asked for? For wishes that must not end in an order. `state` is the account at the
+    moment of the question. An answer with a wrong amount in it is wrong, also when a right one stands beside it."""
     if wish.expect == "decline":
-        return CANNOT.search(reply) is not None
+        return declines_condition(reply)
     if wish.expect == "ask":
         return HOW_MANY.search(reply) is not None
+    if wrong_figures(reply, wish.text, state):
+        return False
     if wish.family == "positions":
         pairs = [fact.split(" ") for fact in wish.facts]
         return all(_names(reply, s) and re.search(rf"(?<!\d){q}(?!\d)", reply) for s, q in pairs)
-    if not any(has_amount(reply, fact) for fact in wish.facts):
+    if not any(all(has_amount(reply, part) for part in fact.split(" and ")) for fact in wish.facts):
         return False
-    if wish.up is None:
-        return True
-    says_up, says_down = UP.search(reply) is not None, DOWN.search(reply) is not None
-    return says_up and not says_down if wish.up else says_down
+    return wish.up is None or _right_way(wish, reply)

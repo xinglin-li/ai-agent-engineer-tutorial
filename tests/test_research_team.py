@@ -24,10 +24,12 @@ from tradeassist.research.team import (
     NoCompany,
     Team,
     TeamRecord,
+    ask_by_company,
     ask_planned,
     ask_single,
     ask_supervisor,
     brief,
+    for_one_company,
     most_agreed,
     run_arm,
     saved_lookups,
@@ -145,6 +147,52 @@ def test_a_plan_with_one_lookup_goes_to_the_single_agent_as_it_was_asked(ctx: Re
 
     result = ask_planned(Team(ByRole(reply=reply)), ctx, QUESTION)
     assert result.final == "done" and asked == [QUESTION] and result.lookups == []
+
+
+def test_code_can_split_a_question_and_leaves_the_users_words_as_they_are(ctx: ResearchContext) -> None:
+    together, told = threading.Barrier(2, timeout=10), {}
+
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        assert role in ("researcher", "writer")  # nobody makes a plan, so nobody can tell the question in other words
+        if role == "researcher":
+            told[_company(messages)] = str(messages[1].content)
+            together.wait()
+            return _finding(_company(messages))
+        return _say(_call("submit_final_result", final_result="AAA 10.00%, BBB 20.00%. Highest: BBB"))
+
+    result = ask_by_company(Team(ByRole(reply=reply)), ctx, QUESTION)
+    assert result.final == "AAA 10.00%, BBB 20.00%. Highest: BBB" and result.error is None
+    assert [x.subject for x in result.lookups] == ["AAA", "BBB"] == [a["subject"] for a in result.plan]
+    assert "What was the net margin of AAA? End with one line" in told["AAA"] and "BBB" not in told["AAA"]
+    assert "What was the net margin of BBB? End with one line" in told["BBB"] and "AAA" not in told["BBB"]
+
+
+def test_a_question_about_one_company_is_not_split(ctx: ResearchContext) -> None:
+    def reply(role: str, messages: list[BaseMessage]) -> AIMessage:
+        assert role == "single"
+        return _say(_call("submit_final_result", final_result="10.00%"))
+
+    result = ask_by_company(Team(ByRole(reply=reply)), ctx, "What was the net margin of AAA?")
+    assert (result.final, result.lookups, result.plan) == ("10.00%", [], [])
+
+
+@pytest.mark.parametrize(
+    ("question", "for_bbb"),
+    [
+        (
+            "As of 2025, the ratio of each: AAA, BBB, CCC? Two decimals.",
+            "As of 2025, the ratio of each: BBB? Two decimals.",
+        ),
+        ("Revenue of AAA, BBB and CCC in 2024", "Revenue of BBB in 2024"),
+        ("Who earned more, AAA or BBB?", "Who earned more, BBB?"),
+        (
+            "Compare the margin of AAA with that of BBB.",
+            "Compare the margin of AAA with that of BBB.",
+        ),  # no list: as it is
+    ],
+)
+def test_a_list_of_companies_is_cut_down_to_one(question: str, for_bbb: str) -> None:
+    assert for_one_company(question, "BBB", ["AAA", "BBB", "CCC"]) == for_bbb
 
 
 def test_an_unusable_plan_falls_back_to_the_single_agent(ctx: ResearchContext) -> None:

@@ -6,8 +6,8 @@ DAY = Day(
     slug="a_real_model",
     title=("A real model on your own computer", "在自己电脑上跑一个真模型"),
     goal=(
-        "Load a small open model, watch it choose word after word, put it into yesterday's loop, and let an exam decide whether a newer model is the better one.",
-        "加载一个小的开源模型，看它怎么一个字一个字地选，把它放进昨天写的循环里；再用一场考试决定，要不要换成更新的模型。",
+        "Run a small model, watch it generate text one token at a time and plug it into yesterday's loop. Then test whether a newer model can use the same tools.",
+        "跑一个小模型，看它怎么一步步生成文字，再把它接进昨天的循环。最后考考新模型，看它能不能用好同一套工具。",
     ),
     topics="tokens · temperature · chat template · model choice",
     asked=("How do you decide which model to use?", "你怎么决定用哪个模型？"),
@@ -44,7 +44,7 @@ DAY = Day(
 
 You have used language models through a chat window. Behind it there is a file with numbers and a program that calculates with them. Today you open the lid.
 
-The model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) from April 2025: about 600 million {{parameter|numbers}}, free to download and use ({{open-weight}}). TradeAssist uses a relative with more than 4 billion. The largest open models have about a trillion, more than a thousand times as many as this one.
+Today we use [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B). It has about 600 million numbers learned during training, called {{parameter|parameters}}. You can download these numbers and run the model yourself ({{open-weight}}).
 
 To run today's cells, start Jupyter with the packages for the model:
 
@@ -52,14 +52,14 @@ To run today's cells, start Jupyter with the packages for the model:
 uv run --group days --group model jupyter lab
 ```
 
-The first cell downloads 1.5 GB, once.
+The first time you run the model cells, they download Qwen3-0.6B. Step 7 downloads a second model. If you only want to read the saved results, skip both downloads.
 """,
             """
 ## 场景
 
 你平时都是隔着聊天窗口用语言模型。窗口后面，其实就是一个装满数字的文件，和一个拿这些数字做计算的程序。今天把盖子打开看看。
 
-这个模型叫 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)，2025 年 4 月发布，大约有 6 亿个{{parameter|数字}}，谁都可以免费下载使用（{{open-weight|开放权重}}）。TradeAssist 用的是它的一个亲戚，有 40 多亿个数字；最大的开放模型大约有一万亿个，是今天这个的一千多倍。
+今天用的是 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)。它在训练中学到了大约 6 亿个数字，这些数字叫{{parameter|参数}}。你可以把模型学到的这些数下载到自己电脑上运行，这叫{{open-weight|开放权重}}。
 
 想自己跑今天的格子，启动 Jupyter 时把模型要的包也带上：
 
@@ -67,7 +67,7 @@ The first cell downloads 1.5 GB, once.
 uv run --group days --group model jupyter lab
 ```
 
-第一格会下载 1.5 GB，只下载一次。
+第一次运行加载模型的代码，会下载 Qwen3-0.6B。第 7 步还会下载另一个模型。只看保存好的结果，不用下载。
 """,
         ),
         code("""
@@ -105,14 +105,14 @@ print(tokenizer("Buy 10 shares of NVDA").input_ids)
 """),
         md(
             """
-Common words are one token, rarer names several, and every digit stands alone. (The odd signs in the Chinese line are one character cut into three pieces: a token does not have to be a whole character.) You pay for tokens, and how much a model can read is measured in tokens. Now you know what they look like.
+Look at the first row. “Buy” takes one token, “10” takes two and “NVDA” is split too. In the Chinese example, decoding one piece of “股” at a time produces the replacement character �. Together the pieces make a readable character. Other models may split the same text differently.
 
 ## Step 2 · It only ever answers one question
 
 *Which token comes next?* For each token in its list the model calculates a chance. That is all it does.
 """,
             """
-常见的词是一个 token，少见的名字要好几个，数字则是一位一个。（中文那行的怪符号，是一个“股”字被切成了三段：一个 token 不一定是一个完整的字。）计费按 token，模型一次能读多少也按 token 算。现在你知道它长什么样了。
+看第一行。“Buy”占一个 token，“10”拆成了“1”和“0”，“NVDA”也拆开了。中文那行把“股”拆成了三段。单独显示其中一段，拼不出完整的字，才会看到替代符号 �。换一个模型，同样的文字可能会有不同的切法。
 
 ## 第 2 步 · 它永远只回答一个问题
 
@@ -141,11 +141,11 @@ The four lines that do the work:
 | Line | What it does |
 |---|---|
 | `tokenizer(text, return_tensors="pt")` | the text becomes numbers, packed the way PyTorch wants them (`torch`, the library that does all the calculating) |
-| `model(**inputs).logits[0, -1]` | runs the model once. After each piece of the text it has a score for every token in its list; `[0, -1]` takes our only text and its last position |
-| `scores.softmax(dim=-1)` | turns the scores into chances. At the end of the day you write this one yourself |
+| `model(**inputs).logits[0, -1]` | The raw scores are called **logits**. Index 0 selects our one input and −1 selects its last position. We now have one score for each possible next token. |
+| `scores.softmax(dim=-1)` | **Softmax** turns these scores into probabilities that add up to 1. You'll write this calculation yourself below. |
 | `chances.topk(n)` | the n largest, and where they stand in the list |
 
-Now look at the last text. The model cannot know the future, and still it is ready with a dollar sign, and a number would follow without a blush. **No step stops and says “I do not know”.** When a model is unsure, the chances are often spread over more tokens, but one of them is written all the same. Many a wrong answer that sounds right begins here. That is why the product gives it tools and checks its figures ({{#did_it_make_that_up}}).
+In the last example the model is ready to write a dollar sign before a future gold price. It can predict how a price is usually written without knowing what gold will cost. **The probability of the next token tells us how well it fits the text. It cannot verify a fact.** That's why we check figures against sources on {{#did_it_make_that_up}}.
 
 ## Step 3 · Writing is guessing, again and again
 """,
@@ -155,11 +155,11 @@ Now look at the last text. The model cannot know the future, and still it is rea
 | 这一行 | 做什么 |
 |---|---|
 | `tokenizer(text, return_tensors="pt")` | 文字变成编号，装成 PyTorch 要的样子（`torch`，所有计算都由这个库来做） |
-| `model(**inputs).logits[0, -1]` | 把模型跑一遍。文字的每一小段后面，它都给表里的每个 token 打一个分；`[0, -1]` 取的是我们唯一这段文字的最后一个位置 |
-| `scores.softmax(dim=-1)` | 把分数变成可能性。今天最后，你会自己把这一步写出来 |
+| `model(**inputs).logits[0, -1]` | 模型给每个候选 token 打的原始分数叫 **logits**。`0` 选第一段输入，`-1` 选这段输入的最后一个位置。取出来的就是预测下一个 token 用的整组分数。 |
+| `scores.softmax(dim=-1)` | **Softmax** 把这一组分数换成概率，加起来等于 1。今天最后的练习会让你自己算一次。 |
 | `chances.topk(n)` | 最大的 n 个，以及它们在表里的位置 |
 
-再看最后那句话。未来的事它不可能知道，可它已经准备好写美元符号了，接下来就会脸不红心不跳地写出一个数。**没有哪一步会停下来说“我不知道”。**拿不准的时候，可能性往往会分散到更多的 token 上，可它照样会挑一个写出来。很多听着很对的错答案，就是这么来的。所以产品才要给它工具，还要核对它写的数（{{#did_it_make_that_up}}）。
+看最后一个例子。问未来的金价，模型已经准备写美元符号了。它知道价格通常怎么写，却不可能预知未来的金价。**下一个 token 的概率再高，也不能证明写出来的数字是真的。**所以{{#did_it_make_that_up}}还要拿资料来核对数字。
 
 ## 第 3 步 · 写作就是一遍又一遍地猜
 """,
@@ -175,10 +175,10 @@ print(write("A stock is"))
 """),
         md(
             """
-Always taking the most likely token is called {{temperature}} 0. On your own computer, the same text then gives the same answer every time. With a higher temperature the model rolls dice, and unlikely tokens get a turn as well:
+Always choosing the most likely token is called greedy decoding. Our function uses {{temperature}} 0 as shorthand for this and turns sampling off with `do_sample=False`. For positive temperatures it samples. Higher values give less likely tokens a better chance.
 """,
             """
-每次都选最可能的，这叫 {{temperature|温度}} 0：在你自己的电脑上，同样的输入每次都是同样的回答。温度调高，模型就开始掷骰子，不太可能的词也有机会：
+每步都选概率最高的 token，叫**贪心解码**。下面的函数用{{temperature|温度}} 0 表示这种做法。看 `if` 那一行，遇到 0 就用 `do_sample=False` 关闭随机抽样。温度大于 0 时才抽样，温度越高，原本概率较低的 token 越有机会被选中。
 """,
         ),
         code("""
@@ -265,12 +265,12 @@ print(f"{tokens} tokens, {seconds:.1f} «seconds|秒»")
 """),
         md(
             """
-(Eleven seconds for 21 tokens: that is the speed of two rented processor cores. More cores are faster, and a graphics card needs less than a second.)
+(The two CPU cores used for this recording took 11 seconds to generate 21 tokens.)
 
 There is no “tool call” inside a model. There is only this text. A few lines of ordinary code, the {{parser-tool-call|parser}}, have to recognise it and turn it into the dictionary your loop understands. If the parser expects another form, nothing happens, and the customer sees the raw text: that is the accident of {{#a_bad_day_at_the_provider}}.
 """,
             """
-（21 个 token 花了 11 秒：租来的两个处理器核，就是这个速度。核多会快一些；放到显卡上，不到一秒。）
+（这次录制用两个处理器核生成了 21 个 token，花了 11 秒。）
 
 模型内部并没有什么“工具调用”，只有这么一段文字。得靠几行普通代码，也就是{{parser-tool-call|解析器}}，把它认出来，变成你的循环看得懂的字典。要是解析器等的是另一种格式，就什么都不会发生，客户还会看到这段原文：{{#a_bad_day_at_the_provider}}的事故就是这么来的。
 """,
@@ -419,14 +419,14 @@ mark(first_texts)
 """),
         md(
             """
-Eleven of twelve, from a model that would fit on a phone. It can read “px SPY”, and “oder” does not bother it either. The one it misses is “Dump 23 META”: “dump” is slang for “sell”. Instead of an order, the customer would see a list of their holdings. No harm done this time. But remember what such a mistake looks like: no error, no warning, it simply does something else.
+The model chose the right action on eleven of twelve messages. It can read “px SPY”, and “oder” does not bother it either. The one it misses is “Dump 23 META”: “dump” is slang for “sell”. It asked for the customer's holdings when it should have drafted a sale. No harm done this time. But remember what such a mistake looks like: no error, no warning, it simply does something else.
 
 ## Step 7 · A newer model is out
 
 Now Sofia's question. [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) came out ten months later, from the same makers, and it is bigger. Switching really does take one line. So let it take the same exam.
 """,
             """
-十二道对了十一道，而这个模型小得能装进手机。“px SPY”它看得懂，“oder”这种错字也难不倒它。唯一没答对的是 “Dump 23 META”：dump 是行话，意思是“抛掉、卖出”。客户等来的不是订单，而是自己的持仓列表。这次没造成损失，可你要记住这种错长什么样：不报错，也没有警告，它只是去做了另外一件事。
+十二道题里，模型有十一道选对了下一步。“px SPY”它看得懂，“oder”这种错字也难不倒它。唯一没答对的是 “Dump 23 META”：dump 是行话，意思是“抛掉、卖出”。本来应该起草卖单，模型却请求查看持仓。这次没造成损失，可你要记住这种错长什么样：不报错，也没有警告，它只是去做了另外一件事。
 
 ## 第 7 步 · 出了个更新的模型
 
@@ -453,10 +453,10 @@ print(newer_texts[6])
 """),
         md(
             """
-The new model *does* ask for a tool, in **another form**. Our parser looks for `{"name": …}` and finds nothing. That is what happens when you exchange a model and forget the parser. The new form needs a new one:
+Look at the raw reply. The model did request a tool, but it used a different format. Our parser expects `{"name": …}`. Let's fix the parser and score the **same replies** again.
 """,
             """
-新模型明明**有**要用工具，只是写法**不一样**。我们的解析器找的是 `{"name": …}`，当然什么都找不到。换了模型却忘了换解析器，就会这样。新写法要配一个新的解析器：
+看原始回复。模型确实要调用工具，写法却和以前不同。旧解析器只认得 `{"name": …}` 这样的格式。先换解析器，再给**同一批回复**打一次分。
 """,
         ),
         code("""
@@ -471,7 +471,7 @@ mark(newer_texts, parser=read_newer_calls)                  # «the same texts, 
 """),
         md(
             """
-Four of twelve, and this time it really is the model. Read what it writes: “I cannot sell shares directly”, “Please provide your account number”. The tools are right there, and mostly it does not use them. Newer, bigger, from the same makers, and worse at *this* job.
+With the matching parser we can now see the tool calls. The new model gets four of twelve right with our prompt and settings. It sometimes writes “I cannot sell shares directly” or asks for an account number even though the tools are available.
 
 That does not make it a bad model. Its makers write that it is meant for prototypes and for training it further, and its relative with 4 billion numbers runs our product. It only shows what a name, a date and a size are worth before a model has taken *your* exam: nothing.
 
@@ -493,7 +493,7 @@ How we chose the model of our product, with seven candidates and 120 simulated c
 The instruction to the model is only one sentence long. Surely a clearer one helps? Here is a longer version. **Guess the result before you run it.**
 """,
             """
-十二道对四道，这回真的是模型的问题了。看看它写的：“我不能直接卖股票”“请提供你的账号”。工具就在手边，它多半不用。更新，更大，同一家公司出的，偏偏干不好**这份**活。
+换上匹配的解析器，工具调用能认出来了。在这套提示词和设置下，新模型十二道只答对四道。工具明明能用，它有时却说“我不能直接卖股票”，或是问客户要账号。
 
 这不说明它是个坏模型。厂家自己写了，它是拿来做原型、拿来再训练的；它那个 40 亿的亲戚，正在我们产品里干活。这只说明一件事：名字、日期、个头，在考过**你的**试之前，都不算数。
 
@@ -570,14 +570,14 @@ Did you guess right? Nobody can. That is why every change is a new version, and 
         *exercise(
             (
                 """
-Build the dice yourself; no model is needed. `chances(scores, temperature)` turns scores into chances:
+Write `chances(scores, temperature)` for a **positive** temperature. The zero case above skips sampling, so there is no division by zero. Here's how to turn scores into probabilities.
 
 1. divide every score by the temperature
 2. take `math.exp` of each
 3. divide each by the sum of all, so that they add up to 1
 """,
                 """
-骰子你自己来做，不需要模型。`chances(scores, temperature)` 把分数变成可能性：
+现在自己写 `chances(scores, temperature)`，把分数变成概率。这里只处理**大于 0 的温度**。上面遇到 0 时直接选最高分，不会拿 0 当除数。
 
 1. 每个分数先除以温度
 2. 各取 `math.exp`
@@ -657,8 +657,8 @@ def chances(scores, temperature):
         Card(
             ("Why do models make things up?", "模型为什么会编东西？"),
             (
-                "Because they always calculate a likely next token, also when they do not know. No step stops and says “I am not sure”. So give them sources and tools, and check.",
-                "因为不管知不知道，它总会算出一个“像样的”下一个 token，没有哪一步会停下来说“我拿不准”。所以要给它资料和工具，还要检查。",
+                "Choosing a likely next token can produce a convincing sentence even when the model has no evidence for it. Give it sources and tools, then verify the claims.",
+                "模型可以把一句话接得很自然，哪怕它手里没有支持这句话的证据。所以要给它资料和工具，还得核对它说的内容。",
             ),
         ),
     ],

@@ -10,6 +10,7 @@ import pytest
 from tradeassist.curate import (
     drafts,
     edit_kind,
+    first_attempt,
     first_turn_row,
     golden_row,
     overlap,
@@ -211,3 +212,30 @@ def test_a_refused_draft_is_none() -> None:
         ]
     }
     assert drafts(line) == []
+
+
+def test_the_first_attempt_ends_where_the_customer_writes_again() -> None:
+    """A draft that had to be asked for twice was no draft at first. Counted by the whole visit, the most frequent mistake of the week,
+    a needless question, would look like a success."""
+    wrong_first = _line("Sell half of my Apple.", 101, 50, says="No, I meant 50 shares.")
+    assert first_attempt(wrong_first) == {"draft": {"symbol": "AAPL", "side": "sell", "qty": 101}, "reply": ""}
+    messages = [
+        {"role": "user", "content": "Sell half of my Apple."},
+        {"role": "assistant", "content": "How many shares do you hold?"},
+        {"role": "user", "content": "Sell 50 shares of AAPL."},
+        {"role": "assistant", "content": "", "tool_calls": [_draft(50)]},
+        {"role": "tool", "name": "draft_order", "content": "{}\nAwaiting the user's confirmation."},
+    ]
+    assert first_attempt({"messages": messages}) == {"draft": None, "reply": "How many shares do you hold?"}
+
+
+def test_the_first_answer_is_not_the_promise_to_look_it_up() -> None:
+    messages = [
+        {"role": "user", "content": "How much is my Apple worth?"},
+        {"role": "assistant", "content": "Let me check.", "tool_calls": [{"name": "get_positions", "args": {}}]},
+        {"role": "tool", "name": "get_positions", "content": "[]"},
+        {"role": "assistant", "content": "It is worth $20,200."},
+        {"role": "user", "content": "How much is my Apple worth?"},
+        {"role": "assistant", "content": "As I said, $20,200."},
+    ]
+    assert first_attempt({"messages": messages}) == {"draft": None, "reply": "It is worth $20,200."}

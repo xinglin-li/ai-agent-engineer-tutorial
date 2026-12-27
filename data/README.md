@@ -1,8 +1,8 @@
 # Data for the experiments
 
-You do **not** need this folder for the 20 days: their small samples are in [`days/data/`](../days/data/README.md). It is for the [experiments](../notebooks/README.md), which work with whole data sets. Those are not in the repository. `scripts/download_data.py` fetches FinanceBench and FiQA into `data/raw/`, and with `--research` the three question sets for the research agent as well. `scripts/parse_filings.py` reads the PDFs, and `scripts/build_research_corpus.py` collects the company reports. The commands are under [Run one yourself](../notebooks/README.md#run-one-yourself).
+You do **not** need this folder for the 25 days: their small samples are in [`days/data/`](../days/data/README.md). It is for the [experiments](../notebooks/README.md), which work with whole data sets. Those are not in the repository. `scripts/download_data.py` fetches FinanceBench and FiQA into `data/raw/`, and with `--research` the three question sets for the research agent as well. `scripts/parse_filings.py` reads the PDFs, and `scripts/build_research_corpus.py` collects the company reports. The commands are under [Run one yourself](../notebooks/README.md#run-one-yourself).
 
-走完那 20 天**用不到**这个文件夹，它们的小样本在 [`days/data/`](../days/data/README.md)。这里是给[大实验](../notebooks/README.zh-CN.md)用的完整数据集，不放在仓库里，由上面几个脚本去下载，命令写在[自己跑一个](../notebooks/README.zh-CN.md#自己跑一个)。
+走完那 25 天**用不到**这个文件夹，它们的小样本在 [`days/data/`](../days/data/README.md)。这里是给[大实验](../notebooks/README.zh-CN.md)用的完整数据集，不放在仓库里，由上面几个脚本去下载，命令写在[自己跑一个](../notebooks/README.zh-CN.md#自己跑一个)。
 
 | Dataset | Used for | License | Source |
 |---|---|---|---|

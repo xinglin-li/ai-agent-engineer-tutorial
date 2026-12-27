@@ -59,7 +59,14 @@ def test_a_saved_day_is_what_its_source_says_and_ran_without_an_error(day: Any, 
 @pytest.mark.parametrize("day", DAYS, ids=lambda d: d.slug)
 def test_a_day_has_everything_a_day_needs(day: Any) -> None:
     text = "\n".join(c.text[0] for c in day.cells)
-    for part in ("## In a real company", "## Change one thing", "## Check yourself", "## Write it yourself", "stand-up", "Answers</summary>"):
+    for part in (
+        "## In a real company",
+        "## Change one thing",
+        "## Check yourself",
+        "## Write it yourself",
+        "stand-up",
+        "Answers</summary>",
+    ):
         assert part in text, part
     assert day.inbox
     assert 3 <= len(day.cards) <= 8
@@ -95,7 +102,10 @@ Path("left_behind.txt").write_text("x")"""
     nb = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(code)])
     kit.run(nb, day)
     assert nb.cells[0].outputs[0]["text"] == "from the day's folder and its data\n"
-    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.*")) == ["04_a_day/helper.txt", "data/sample.txt"]
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.*")) == [
+        "04_a_day/helper.txt",
+        "data/sample.txt",
+    ]
 
 
 def test_a_day_opened_on_colab_installs_what_the_days_need() -> None:
@@ -128,9 +138,15 @@ def test_source_code_that_a_day_prints_uses_only_python_explained_by_then() -> N
     explained: set[str] = set()
     for day in DAYS:
         explained |= {note.key for note in kit.new_patterns(day, DAYS)}
-        cells = [c for c in _saved(day, "en") if c["cell_type"] == "code" and re.search(r"excerpt\(|\.py\"\)", _text(c))]
+        cells = [
+            c for c in _saved(day, "en") if c["cell_type"] == "code" and re.search(r"excerpt\(|\.py\"\)", _text(c))
+        ]
         printed = "\n".join("".join(o.get("text", "")) for c in cells for o in c["outputs"])
-        missing = [n.key for n in python_notes.NOTES.values() if n.key not in explained and re.search(n.looks_like, printed, flags=re.M)]
+        missing = [
+            n.key
+            for n in python_notes.NOTES.values()
+            if n.key not in explained and re.search(n.looks_like, printed, flags=re.M)
+        ]
         assert not missing, f"{day.slug}: add these to python=[...]"
 
 
@@ -167,7 +183,12 @@ def test_a_pull_request_is_a_real_question_because_some_are_fine() -> None:
 @pytest.mark.parametrize("lang", LANGS)
 def test_the_lists_in_docs_are_up_to_date(lang: str) -> None:
     ending = "" if lang == "en" else ".zh-CN"
-    for name, text in (("glossary", kit.glossary_markdown(lang)), ("python", kit.python_markdown(lang)), ("must-know", kit.cards_markdown(DAYS, lang)), ("stories", kit.stories_markdown(DAYS, lang))):
+    for name, text in (
+        ("glossary", kit.glossary_markdown(lang)),
+        ("python", kit.python_markdown(lang)),
+        ("must-know", kit.cards_markdown(DAYS, lang)),
+        ("stories", kit.stories_markdown(DAYS, lang)),
+    ):
         assert (ROOT / "docs" / f"{name}{ending}.md").read_text(encoding="utf-8") == text, name
 
 
@@ -184,6 +205,23 @@ def test_the_readme_lists_every_day(lang: str) -> None:
 
 
 @pytest.mark.parametrize("lang", LANGS)
+def test_the_readme_counts_what_is_there(lang: str) -> None:
+    glossary = importlib.import_module("glossary")
+    readme = (ROOT / ("README.md" if lang == "en" else "README.zh-CN.md")).read_text(encoding="utf-8")
+    line = next(
+        x for x in readme.splitlines() if x.startswith("**") and ("cards to know by heart" in x or "张必背卡片" in x)
+    )
+    cards, runs = sum(len(d.cards) for d in DAYS), len(experiments.EXPERIMENTS)
+    assert [int(n) for n in re.findall(r"\d+", line)] == [len(DAYS), cards, len(glossary.TERMS), runs]
+    said = re.findall(
+        r"(\d+) (?:long ones|experiments|large experiments)" if lang == "en" else r"(\d+) 个(?:大实验|实验|，用租来)",
+        readme,
+    )
+    assert len(said) >= 3
+    assert set(said) == {str(runs)}
+
+
+@pytest.mark.parametrize("lang", LANGS)
 def test_the_readme_begins_with_a_button_that_opens_the_website(lang: str) -> None:
     readme = (ROOT / ("README.md" if lang == "en" else "README.zh-CN.md")).read_text(encoding="utf-8")
     top = readme.split("\n## ")[0]
@@ -193,14 +231,22 @@ def test_the_readme_begins_with_a_button_that_opens_the_website(lang: str) -> No
 
 def test_every_sample_file_is_described_with_the_days_that_use_it() -> None:
     readme = (ROOT / "days/data/README.md").read_text(encoding="utf-8")
-    rows = {name: row for row in readme.splitlines() for name in re.findall(r"`([\w.]+\.(?:json|jsonl|csv)(?:\.gz)?)`", row.split("|")[1] if row.startswith("|") else "")}
+    rows = {
+        name: row
+        for row in readme.splitlines()
+        for name in re.findall(
+            r"`([\w.]+\.(?:json|jsonl|csv|txt)(?:\.gz)?)`", row.split("|")[1] if row.startswith("|") else ""
+        )
+    }
     files = {p.name for p in (ROOT / "days/data").iterdir()} - {"README.md", "OpenMDW-1.1.txt"}
     assert files == set(rows)
     for day in DAYS:
         source = "\n".join(c.text[0] for c in day.cells if c.kind == "code")
         for name in files:
             if name in source:
-                assert str(day.number) in rows[name].split("|")[3].replace(",", " ").split(), f"{name}: day {day.number}"
+                assert str(day.number) in rows[name].split("|")[3].replace(",", " ").split(), (
+                    f"{name}: day {day.number}"
+                )
 
 
 @pytest.mark.parametrize("e", experiments.EXPERIMENTS, ids=lambda e: e.file)
@@ -220,7 +266,9 @@ def test_the_list_of_experiments_is_complete_and_up_to_date() -> None:
 
 def _markdown_files() -> list[tuple[Path, str]]:
     skip = {".venv", "node_modules", ".git"}
-    files = [(p, p.read_text(encoding="utf-8")) for p in ROOT.rglob("*.md") if not skip & set(p.relative_to(ROOT).parts)]
+    files = [
+        (p, p.read_text(encoding="utf-8")) for p in ROOT.rglob("*.md") if not skip & set(p.relative_to(ROOT).parts)
+    ]
     for p in [*(ROOT / "days").rglob("*.ipynb"), *(ROOT / "notebooks").glob("*.ipynb")]:
         if ".ipynb_checkpoints" not in p.parts:
             cells = json.loads(p.read_text(encoding="utf-8"))["cells"]
@@ -230,7 +278,11 @@ def _markdown_files() -> list[tuple[Path, str]]:
 
 def test_bold_text_is_bold_on_github() -> None:
     """`**…。**` followed at once by a Chinese character is not bold on GitHub: the stars are shown. A space repairs it."""
-    broken = [f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}" for path, text in _markdown_files() for m in kit.unmarked(text)]
+    broken = [
+        f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}"
+        for path, text in _markdown_files()
+        for m in kit.unmarked(text)
+    ]
     assert broken == []
 
 
@@ -242,14 +294,21 @@ def test_the_repair_of_bold_text_touches_nothing_else() -> None:
 
 
 def _anchors(text: str) -> set[str]:
-    heads = [re.sub(r"[^\w\- ]", "", re.sub(r"[`*]", "", h).strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text, flags=re.M)]
+    heads = [
+        re.sub(r"[^\w\- ]", "", re.sub(r"[`*]", "", h).strip().lower()).replace(" ", "-")
+        for h in re.findall(r"^#+ (.+)$", text, flags=re.M)
+    ]
     return {*heads, *re.findall(r'(?:id|name)="([^"]+)"', text)}
 
 
 def test_no_chinese_sentence_is_broken_over_two_lines() -> None:
     # Browsers show a line break between two Chinese characters as a gap in the sentence.
     gap = re.compile(r"[一-鿿，。；：！？、）”》]\n(?:> )?(?=[一-鿿（“《])")
-    broken = [f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}" for path, text in _markdown_files() for m in gap.finditer(text)]
+    broken = [
+        f"{path.relative_to(ROOT)}: {text[max(0, m.start() - 8) : m.end() + 8]!r}"
+        for path, text in _markdown_files()
+        for m in gap.finditer(text)
+    ]
     assert broken == []
 
 
@@ -301,15 +360,23 @@ def test_the_web_pages_also_work_from_a_folder_on_disk() -> None:
 
 def test_a_formula_is_shown_and_not_its_source() -> None:
     daypages = importlib.import_module("daypages")
-    shown = daypages.formulas("Together:\n\n$$\\sum_{\\text{all of them}} \\frac{31}{95} \\times p_e = 48\\%$$\n\nIt costs $5.")
+    shown = daypages.formulas(
+        "Together:\n\n$$\\sum_{\\text{all of them}} \\frac{31}{95} \\times p_e = 48\\%$$\n\nIt costs $5."
+    )
     small = daypages.formulas("$$(1 - x)$$")
     assert '<mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo>' in small
     assert "<munder><mo>∑</mo><mrow><mtext>all of them</mtext></mrow></munder>" in shown
-    assert "<mfrac><mrow><mn>31</mn></mrow><mrow><mn>95</mn></mrow></mfrac><mo>×</mo><msub><mi>p</mi><mrow><mi>e</mi></mrow></msub><mo>=</mo><mn>48</mn><mo>%</mo>" in shown
+    assert (
+        "<mfrac><mrow><mn>31</mn></mrow><mrow><mn>95</mn></mrow></mfrac><mo>×</mo><msub><mi>p</mi><mrow><mi>e</mi></mrow></msub><mo>=</mo><mn>48</mn><mo>%</mo>"
+        in shown
+    )
     assert shown.endswith("It costs $5.")
+    power = daypages.formulas("$$0.88^8 = 0.36$$")
+    assert "<msup><mn>0.88</mn><mrow><mn>8</mn></mrow></msup><mo>=</mo><mn>0.36</mn>" in power
     for page in kit.DAYS.rglob("*.html"):
         text = re.sub(r"<pre>.*?</pre>|<script>.*?</script>", "", page.read_text(encoding="utf-8"), flags=re.S)
         assert "$$" not in text, page.name
+        assert "<mo>^</mo>" not in text, page.name
         assert not re.search(r"\\(?:frac|text|sum|times)\b", text), page.name
 
 
@@ -333,7 +400,12 @@ def test_a_shared_link_shows_what_it_leads_to() -> None:
     """Chat programs and social networks read these lines and show a title, a sentence and a picture."""
     for path in (ROOT / "days").rglob("*.html"):
         head = path.read_text(encoding="utf-8").split("</head>")[0]
-        for needed in ('name="description" content="', 'property="og:title" content="', 'property="og:image" content="https://', '<link rel="icon"'):
+        for needed in (
+            'name="description" content="',
+            'property="og:title" content="',
+            'property="og:image" content="https://',
+            '<link rel="icon"',
+        ):
             assert needed in head, (path.relative_to(ROOT), needed)
     assert (ROOT / "docs/images/social.png").exists()
 
@@ -342,6 +414,10 @@ def test_every_link_of_the_web_pages_leads_somewhere() -> None:
     broken = []
     for path in (ROOT / "days").rglob("*.html"):
         page = re.sub(r"<script.*?</script>", "", path.read_text(encoding="utf-8"), flags=re.S)
-        links = {u.partition("#")[0].partition("?")[0] for u in re.findall(r'(?:href|src)="([^"]+)"', page) if not re.match(r"(https?|data|mailto):", u)}
+        links = {
+            u.partition("#")[0].partition("?")[0]
+            for u in re.findall(r'(?:href|src)="([^"]+)"', page)
+            if not re.match(r"(https?|data|mailto):", u)
+        }
         broken += [f"{path.relative_to(ROOT)}: {u}" for u in links if u and not (path.parent / u).resolve().exists()]
     assert broken == []

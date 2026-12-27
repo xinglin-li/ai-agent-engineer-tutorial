@@ -13,8 +13,8 @@ DAY = Day(
     asked=("Your RAG system gives poor answers. Where do you look first?", "RAG 的答案很差，你先查哪里？"),
     minutes=50,
     real=(
-        "Everything: a real annual report, real questions, and the real output of five programs",
-        "全是真的：真的年报、真的考题、五个程序真的输出",
+        "We use published financial statements, the original questions and the recorded output of five parsers",
+        "财报和考题来自公开资料，解析结果由五个程序实际运行得出",
     ),
     words=["knowledge-base", "filing", "rag", "pdf-parser", "chunk", "evidence", "financebench"],
     inbox=[
@@ -22,8 +22,8 @@ DAY = Day(
             "tom",
             "9:05",
             (
-                "A customer asked for Amazon's net *service* sales in 2017. Our assistant said 118,573 million. The report says 59,293. He sent me a screenshot. Is your model stupid?",
-                "有位客户问亚马逊 2017 年的服务收入（net service sales），助手说 118,573 百万，年报上写的是 59,293。他把截图发给我了。你们的模型是不是傻？",
+                "A customer asked about Amazon's net service sales in 2017. The assistant said 118,573. The report says 59,293. Both are in millions of dollars. Did the model mix up two rows?",
+                "有位客户问亚马逊 2017 年的服务收入。年报用百万美元作单位，服务收入那行写着 59,293，助手却答了 118,573。它是不是看串行了？",
             ),
         ),
         Message("mei", "9:12", ("Leave the model alone for now. First look at what we *give* it to read.", "先别动模型。先看看我们**喂给它**的是什么。")),
@@ -33,8 +33,8 @@ DAY = Day(
             """
 ## The situation
 
-Customers do not only trade. They also ask: “How much did 3M spend on new equipment in 2018?” The answer stands in a {{filing}}, an annual report of
-160 pages. A model cannot read all reports for every question, so the usual design is {{rag|search first, then answer}}.
+Customers also ask questions like “How much did 3M spend on new equipment in 2018?” The answer is in a 160-page {{filing|annual report}}.
+We search the reports for relevant passages, then give those passages to the model to write an answer. This is {{rag|retrieval-augmented generation (RAG)}}.
 
 Most teams start by improving the search. But a search cannot find a word that was lost when the PDF was read, and it cannot return a table in one
 piece if the table was cut in two. So the first question comes before any search:
@@ -52,7 +52,7 @@ PDF file  ──(1) parse──►  plain text  ──(2) cut──►  chunks  
             """
 ## 场景
 
-客户不只是来下单的，也会问：“3M 2018 年买新设备花了多少钱？”答案写在一份{{filing|财报}}里，年报有 160 页。不可能每个问题都让模型把所有年报读一遍，所以常见的做法是{{rag|先搜，再答}}。
+客户还会问“3M 2018 年买新设备花了多少钱？”答案在一份 160 页的{{filing|年报}}里。我们先从财报中找出相关段落，再把这些段落交给模型，让它据此生成回答。这叫{{rag|检索增强生成（RAG）}}。
 
 多数团队一上来就去改进搜索。可是读 PDF 的时候已经丢掉的字，再好的搜索也找不回来；一张表被切成了两半，搜索也没法完整地交还给你。所以在搜索之前，要先问一句：
 
@@ -86,11 +86,11 @@ Image("amazon_2017_page_38.jpg", width=720)
 """),
         md(
             """
-A PDF does not contain “a table”. It contains instructions like “print 118,573 at this position”. A {{pdf-parser|parser}} has to guess what belongs
-together. Here is the same table from two free programs:
+On the page you can see a row. A {{pdf-parser|parser}} may only have the words and their positions to go on.
+It must work out which numbers belong to each label. Compare two programs reading the same table.
 """,
             """
-PDF 里其实没有“表格”这种东西，只有“在这个位置印上 118,573”这样的指令。哪些字该放在一起，要靠{{pdf-parser|解析器}}来猜。下面是同一张表，两个免费程序读出来的样子：
+人一眼能看出哪些数属于同一行。{{pdf-parser|解析器}}拿到的却可能只有文字和它们在页面上的位置，得自己判断每组数字对应哪个项目。下面是两个免费程序读同一张表的结果。
 """,
         ),
         code("""
@@ -198,10 +198,10 @@ print(fixed[177].text[:300])
 """),
         md(
             """
-One of the test questions asks for AMD's *quick ratio*: could the company pay the bills of the coming year with what it has at hand? You need the balance sheet, the table of what a company owns and owes: three numbers from its top half, divided by one from the lower half. Where did they end up?
+One question asks for AMD's *quick ratio*. Add cash, short-term investments and receivables, then divide by current liabilities. The balance sheet lists all four amounts. Where did they end up after we cut the text?
 """,
             """
-有一道考题问 AMD 的**速动比率**：手头的钱，够不够付未来一年要付的账？要用到资产负债表，也就是列出公司有什么、欠什么的那张表：上半张的三个数，除以下半张的一个数。它们各落在哪一块？
+有一道题问 AMD 的**速动比率**，也就是容易变成现金的资产能覆盖多少短期债务。这道题要把现金及现金等价物、短期投资、应收账款相加，再除以流动负债。资产负债表里有这四个数，切完以后，它们各落在哪一块？
 """,
         ),
         code("""
@@ -221,10 +221,10 @@ for text in needed:
 """),
         md(
             """
-Three numbers in one chunk, the fourth in the next. Whichever of the two the search returns, this question cannot be answered. Cut by page instead:
+Three numbers in one chunk, the fourth in the next. Returning just one of those chunks would leave out part of the calculation. Try one chunk per page.
 """,
             """
-三个数在一块，第四个在下一块。不管搜索返回哪一块，这道题都答不出来。换成一页一块：
+三个数在一块，第四个在下一块。只取其中一块，算式就缺了数。要么把相邻两块都找回来，要么换个切法。试试一页一块。
 """,
         ),
         code("""
@@ -254,15 +254,15 @@ table(["«parser|解析器»", "«cut by|怎么切»", "«chunks|块数»", "«t
 """),
         md(
             """
-With the popular recipe, one question in three is lost before the search has even started. Cutting by page keeps everything, but nothing is free: the chunks are more than twice as long, so the
-model has to read more for each result, and long chunks are harder to find. {{^ways_to_search}} measures that trade.
+With fixed-length chunks, about a third of the questions need evidence that no single chunk contains. That evidence may still be available across several chunks.
+Keeping each page intact avoids these splits in our sample, but the chunks are more than twice as long. On {{#ways_to_search}} we'll measure how much extra reading time that costs.
 
 (Look at “paragraphs”: 92% with one parser, 100% with the other. `pdfplumber` leaves almost no blank lines, so nothing marks a paragraph, and the program falls back to whole pages. Two steps that look independent are not.)
 
 ## Step 4 · The code that cuts
 """,
             """
-用那种流行的切法，还没开始搜，三道题就丢了一道。一页一块全都保住了，可是没有白来的好处：每块长了一倍多，模型每看一条结果要多读很多字，而且长的块更难搜准。{{#ways_to_search}}会把这笔账算清楚。
+固定长度切块后，约三分之一的题要跨块找证据。原文还在，但只搜回其中一块就不够。在这批题上，一页一块能把每道题需要的证据放在一起，代价是每块的典型长度增加了一倍多。{{#ways_to_search}}会量一量模型要多花多少时间来读。
 
 （看“按段落”那两行：一个解析器是 92%，另一个是 100%。`pdfplumber` 几乎不留空行，没有东西标出段落在哪，程序只好退回到整页一块。看上去互不相干的两步，其实连在一起。）
 
@@ -279,7 +279,7 @@ print(excerpt(chunk_fixed, "while start < len(text)"))
 | `end = min(start + size, len(text))` | the window is 1,500 long, or shorter at the end of the report |
 | `page_at[start]`, `page_at[end - 1]` | a list that remembers the page of every character. The chunk keeps its pages, so an answer can say where it was found |
 | `if end == len(text): break` | stop at the end. Without this line the loop never finishes: the next window would begin 200 characters before the end, reach the end, step back by 200 once more, and so on for ever |
-| `start = end - overlap` | the next window begins 200 characters earlier, so a sentence on the border is whole in at least one chunk |
+| `start = end - overlap` | Repeat 200 characters at the start of the next chunk. That keeps a sentence of up to 200 characters intact in at least one chunk. Longer sentences can still be split. |
 
 ## In a real company
 
@@ -295,7 +295,7 @@ print(excerpt(chunk_fixed, "while start < len(text)"))
 | `end = min(start + size, len(text))` | 窗口长 1,500；到了末尾，剩多少算多少 |
 | `page_at[start]`、`page_at[end - 1]` | 一个列表，记着每个字符原来在第几页。块里带着页码，答案才说得出自己是从哪来的 |
 | `if end == len(text): break` | 到末尾就停。没有这一行，循环永远不会结束：下一个窗口从末尾往回 200 个字符开始，又走到末尾，再退 200，没完没了 |
-| `start = end - overlap` | 下一个窗口往回退 200 个字符，正好落在边界上的句子，至少在一块里是完整的 |
+| `start = end - overlap` | 下一块从前一块结束前 200 个字符开始。这样，不超过 200 个字符的句子至少有一处是完整的。更长的句子仍可能被切断。 |
 
 ## 真公司里是什么样
 
@@ -349,7 +349,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 <details><summary>Answers</summary>
 
 1. It counts words anywhere on the page. The first parser loses hardly any words. It loses which words belong together, and nothing in that number can show it.
-2. Take ten questions with poor answers and look at the text that was handed to the model. Is the answer in it, in one piece? If not, the fault is before the search.
+2. Take ten poor answers. Look for the evidence in the text given to the model. If it's missing, check whether it survived parsing and chunking. If the index contains an intact answer, investigate why search did not return it.
 3. A contract or a manual where one topic runs over several pages, or a web page without any pages at all.
 4. A row that fell apart looks odd, and you can notice it. A wrong digit looks exactly like a right one, and every later step trusts it. The only defence is to compare
    with a second source, for example with the figures the company files as data ({{xbrl}}).
@@ -371,7 +371,7 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
 <details><summary>答案</summary>
 
 1. 它数的是字在不在这一页上，不管在哪。第一个解析器几乎没有丢字，它丢的是“谁和谁是一起的”，这个数里看不出来。
-2. 挑十道答得差的题，看交给模型的那段文字：答案在不在里面？是不是完整的一块？不在，毛病就出在搜索之前。
+2. 挑十道答得差的题，先看交给模型的文字有没有完整证据。没有，就回知识库查。库里也没有，检查解析和切块。库里有，模型没拿到，再查搜索和结果筛选。
 3. 合同、说明书这种一个话题连着好几页的；还有网页，本来就没有“页”。
 4. 拆散的行看着别扭，能发现。错了一个数字，看上去和对的一模一样，后面每一步都会信它。唯一的办法是拿第二个来源去对，比如公司自己以数据形式提交的数（{{xbrl}}）。
 5. 那还有多少答案是完整的一块？AMD 速动比率要用的四个数，1,500 个字符一块时散在两块里，500 个一块照样散在两块里；而光是这一份年报，就从 317 块变成 1,374 块。好搜，可是答案只有半截，那就白搜了。
@@ -382,12 +382,12 @@ Without the overlap, about one sentence in twelve is cut in two. Saving them cos
         *exercise(
             (
                 """
-Now read a figure out of the page yourself. `figures_of("Fulfillment", text)` should find the line that begins with that word, and return the numbers behind it.
+Write `figures_of("Fulfillment", text)`. Find the row beginning with “Fulfillment” and return the three amounts as strings, keeping the commas. Return an empty list if no line starts with that label.
 
 Useful: `line.startswith(label)`, `line[len(label):]` (the line without the label) and `.split()`.
 """,
                 """
-现在你自己从页面里读一个数出来。`figures_of("Fulfillment", text)` 要找到以这个词开头的那一行，把后面的几个数交出来。
+请写出 `figures_of("Fulfillment", text)`。找到以“Fulfillment”开头的那一行，把后面的三个金额作为字符串放进列表，保留千位逗号。如果没有一行以这个词开头，就返回空列表。
 
 用得上的：`line.startswith(label)`、`line[len(label):]`（去掉名字以后剩下的部分）、`.split()`。
 """,
@@ -444,8 +444,8 @@ def figures_of(label, text):
         Card(
             ("Why are tables the hard part of a PDF?", "PDF 里为什么表格最难？"),
             (
-                "A PDF knows where the ink goes, not what belongs together. The simplest parser kept 99.7% of the words and only 64% of the table rows.",
-                "PDF 只知道墨水印在哪，不知道哪些东西是一行。最简单的解析器留住了 99.7% 的字，表格的行却只有 64% 还完整。",
+                "The parser may have to infer rows from positions. In this sample the simplest parser kept 99.7% of the text but only 64% of the rows intact.",
+                "解析器可能得靠文字的位置推断哪些内容属于同一行。这里最简单的解析器留住了 99.7% 的文字，表格却只有 64% 的行还完整。",
             ),
         ),
         Card(
@@ -458,8 +458,8 @@ def figures_of(label, text):
         Card(
             ("What is overlap between pieces for?", "块和块之间为什么要重叠？"),
             (
-                "The end of one piece is repeated at the start of the next, so a sentence on the border is whole at least once. It does not save a table.",
-                "把一块的结尾，在下一块开头再重复一遍，这样卡在边界上的句子至少有一处是完整的。表格它救不了。",
+                "Repeating the end of one chunk at the start of the next can keep a short sentence together. A long sentence or table can still cross the overlap.",
+                "把一块的结尾在下一块开头再放一遍，能保住跨过边界的短句。长句或表格超过重叠的范围，仍可能被切开。",
             ),
         ),
     ],

@@ -13,8 +13,9 @@ from typing import Any
 from langchain_core.messages import AIMessage
 
 from tradeassist.broker import demo_broker
-from tradeassist.graph import SYSTEM_PROMPT, build_graph
+from tradeassist.graph import build_graph
 from tradeassist.guards import draft_matches_words, reply_problems
+from tradeassist.instructions import SYSTEM_PROMPT
 from tradeassist.models import ScriptedChatModel
 from tradeassist.session import send, thread_key
 from tradeassist.tools import Context

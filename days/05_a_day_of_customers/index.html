@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 5 · A day of customers: what the dashboard sees, and what really happened</title><meta name="description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:type" content="website"><meta property="og:title" content="Day 5 · A day of customers: what the dashboard sees, and what really happened"><meta property="og:description" content="Watch one trading day from both sides, and find the sessions your dashboard gets wrong."><meta property="og:url" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html"><meta property="og:image" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/docs/images/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script><style>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Day 5 · A day of customers: what the dashboard sees, and what really happened</title><meta name="description" content="Compare the dashboard&#x27;s verdict on each conversation with what the simulated customer wanted. Find the cases it got wrong."><meta property="og:type" content="website"><meta property="og:title" content="Day 5 · A day of customers: what the dashboard sees, and what really happened"><meta property="og:description" content="Compare the dashboard&#x27;s verdict on each conversation with what the simulated customer wanted. Find the cases it got wrong."><meta property="og:url" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/05_a_day_of_customers/index.html"><meta property="og:image" content="https://xinglin-li.github.io/ai-agent-engineer-tutorial/docs/images/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script><style>
 :root{--bg:#fff;--panel:#fafbfc;--ink:#1d2430;--soft:#5b6675;--line:#e4e8ee;--edge:#b9c6d6;--blue:#0b5cad;--on-blue:#fff;--good:#2e8b57;--bad:#cf4437;--look:#dfae0a;--other:#2f7bd0;--plain:#8fa3bb;
 --p-good:#c3dccb;--p-bad:#d8685a;--p-look:#ecc24a;--p-other:#6f9fd8;--p-plain:#e3e7ed;--u-good:#8fc4a5;--t-bad:#a5281d;--shade:#1d243022;--gone:#b3372b;--new:#1f7a46;
 --c-word:#0b5cad;--c-text:#8a4b12;--c-note:#5f7a68;--c-number:#7a4fb5;--c-name:#0f6b6b}
@@ -39,12 +39,12 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 .tabs a.on{color:var(--ink);font-weight:600;border-color:var(--blue)} .tabs a.data{color:var(--blue);font-weight:600} .tabs a.data.on{color:var(--ink)} .tabs svg{width:17px;height:17px;vertical-align:-3px;margin-right:7px} .tabs .space{flex:1}
 .peek{position:relative;height:230px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg)} .peek>div{transform:scale(.7);transform-origin:0 0;width:142.8%;padding:12px 20px;pointer-events:none} .peek:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,var(--bg))}
 .invite{border:1px solid var(--edge);border-radius:12px;padding:20px 24px 22px;margin:34px 0 0;position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 34px;align-items:center} .invite h2,.invite h3{margin:0;font-size:19px;color:var(--ink)} .invite ol{margin:8px 0 16px;padding-left:22px} .invite li{margin:3px 0} .invite p{margin:4px 0 0} .invite small{color:var(--soft)}
-@media(max-width:900px){.two,.invite{grid-template-columns:minmax(0,1fr)!important} .peek{height:190px} h1{font-size:23px} header>div{flex-wrap:wrap} header nav{order:9;flex-basis:100%} header .space{flex:1} .tabs>div{overflow-x:auto;scrollbar-width:none;padding-left:8px} html{scroll-padding-top:64px}}
+@media(max-width:700px){td.w{min-width:210px} td.m{min-width:120px}} @media(max-width:900px){.two,.invite{grid-template-columns:minmax(0,1fr)!important} .peek{height:190px} h1{font-size:23px} header>div{flex-wrap:wrap} header nav{order:9;flex-basis:100%} header .space{flex:1} .tabs>div{overflow-x:auto;scrollbar-width:none;padding-left:8px} html{scroll-padding-top:64px}}
 @media(max-width:560px){header>div{gap:9px 10px;padding:9px 16px} header button,header .star{padding:3px 9px} .tabs a{padding:12px 10px 10px} .tabs a small{display:none} main{padding-left:16px;padding-right:16px}}
 @media print{header,.tabs,footer,.tools{display:none!important}}
 </style></head>
 <body class=wide data-en="Day 5 · A day of customers: what the dashboard sees, and what really happened" data-zh="第 5 天 · 一天的客户：看板看到的，和真正发生的">
-<header><div><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--blue)"/><path d="M8 17l5 5 11-12" fill="none" stroke="var(--on-blue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span lang="en">First month</span><span lang="zh-CN">第一个月</span></span></a><nav><a class=on href="../index.html"><span lang="en">The days</span><span lang="zh-CN">全部日程</span></a><a href="../real_data.html"><span lang="en">Real data</span><span lang="zh-CN">真实数据</span></a><a href="../cards.html"><span lang="en">Cards</span><span lang="zh-CN">必背卡片</span></a><a href="../stories.html"><span lang="en">Interview questions</span><span lang="zh-CN">面试问题</span></a><a href="../glossary.html"><span lang="en">Words</span><span lang="zh-CN">名词表</span></a><a href="../experiments.html"><span lang="en">Experiments</span><span lang="zh-CN">大实验</span></a></nav><span class="space"></span><a class="star" href="https://github.com/xinglin-li/ai-agent-engineer-tutorial">★ GitHub</a><button id="theme" title="light or dark / 浅色或深色" aria-label="light or dark">◐</button><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
+<header><div><a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--blue)"/><path d="M8 17l5 5 11-12" fill="none" stroke="var(--on-blue)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span lang="en">First month</span><span lang="zh-CN">第一个月</span></span></a><nav><a class=on href="../index.html"><span lang="en">The days</span><span lang="zh-CN">全部日程</span></a><a href="../real_data.html"><span lang="en">Real data</span><span lang="zh-CN">真实数据</span></a><a href="../decisions.html"><span lang="en">Decisions</span><span lang="zh-CN">全部决定</span></a><a href="../cards.html"><span lang="en">Cards</span><span lang="zh-CN">必背卡片</span></a><a href="../stories.html"><span lang="en">Interview questions</span><span lang="zh-CN">面试问题</span></a><a href="../glossary.html"><span lang="en">Words</span><span lang="zh-CN">名词表</span></a><a href="../experiments.html"><span lang="en">Experiments</span><span lang="zh-CN">大实验</span></a></nav><span class="space"></span><a class="star" href="https://github.com/xinglin-li/ai-agent-engineer-tutorial">★ GitHub</a><button id="theme" title="light or dark / 浅色或深色" aria-label="light or dark">◐</button><button id="lang"><span lang="en">中文</span><span lang="zh-CN">English</span></button></div></header>
 <div class="tabs"><div><a class=on href="index.html"><span lang="en">Day 5</span><span lang="zh-CN">第 5 天</span></a><a class="data" href="data.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span lang="en">Today’s real data</span><span lang="zh-CN">今天的真实数据</span> <small>· <span lang="en">3 views</span><span lang="zh-CN">3 处</span></small></a><span class="space"></span><a href="../04_another_teams_tools/index.html" title="Another team&#x27;s tools: MCP">← 4</a><a href="../06_is_the_answer_in_there/index.html" title="Is the answer in there at all? From a PDF to searchable pieces">6 →</a></div></div>
 <main>
 <style>
@@ -61,12 +61,12 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)} .toc li{margin:0} .toc a{display:block;padding:5px 8px 5px 13px;margin-left:-1px;border-left:2px solid transparent;color:var(--soft);text-decoration:none} .toc a:hover{color:var(--ink)} .toc a.on{color:var(--ink);border-color:var(--blue)} .toc a.data{color:var(--blue);font-weight:600}
 .facts{color:var(--soft)} .hint{border-left:2px solid var(--edge);padding:2px 0 2px 16px;color:var(--soft)} .hint.here{display:none} .runs .hint.here{display:block} .runs .hint.away{display:none}
 .decide .said{color:var(--soft)} .decide button{margin:6px 10px 6px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px} .decide button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .decide details{max-width:800px}
-.choose{border:1px solid var(--edge);border-radius:12px;padding:16px 22px 18px;margin:26px 0;max-width:800px} .choose small{color:var(--soft);font-weight:600} .choose>p{margin:4px 0 12px;font-size:17px} .choose button{margin:4px 10px 4px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;text-align:left}
+.choose{scroll-margin-top:80px;border:1px solid var(--edge);border-radius:12px;padding:16px 22px 18px;margin:26px 0;max-width:800px} .choose small{color:var(--soft);font-weight:600} .choose>p{margin:4px 0 12px;font-size:17px} .choose button{margin:4px 10px 4px 0;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;text-align:left}
 .choose button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);font-weight:600} .choose .then{border-left:2px solid var(--edge);padding:2px 0 2px 16px;margin:14px 0 0} .choose .then.mine{border-color:var(--blue)} .choose .after{color:var(--soft);margin:14px 0 0;font-size:15px} .choose .rest{padding:3px 12px;font-size:14px}
 .finish{margin:46px 0 0;padding:22px 0;border-top:1px solid var(--line)} .finish .yes{border-color:var(--good);color:var(--good)} .next{border:1px solid var(--edge);border-radius:12px;padding:18px 24px 22px;max-width:800px} .next h3{margin:2px 0;font-size:19px;color:var(--ink)} .next p{margin:4px 0 16px} .next small{color:var(--soft)}
 @media(max-width:1080px){.read{display:block} .toc{position:static;max-height:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 20px} .toc summary{padding:0;cursor:pointer;color:var(--blue);font-weight:400;list-style:revert} .toc ol{margin-top:6px}}
 </style><div class="read"><aside><nav class="toc" lang="en"><details open><summary>On this page</summary><ol><li><a class="data" href="data.html">Today’s real data</a></li><li><a href="#s-1">Your inbox this morning</a></li><li><a href="#s-2">Words you will meet</a></li><li><a href="#s-3">Python you will meet</a></li><li><a href="#s-4">The situation</a></li><li><a href="#s-5">Step 1 · Meet the customers</a></li><li><a href="#s-6">Step 2 · One conversation, both sides</a></li><li><a href="#s-7">Step 3 · Two definitions of success</a></li><li><a href="#s-8">Step 4 · Lay the two side by side</a></li><li><a href="#s-9">Step 5 · Read the ones that disagree</a></li><li><a href="#s-10">Step 6 · Make the assistant worse and see who notices</a></li><li><a href="#s-11">In a real company</a></li><li><a href="#s-12">Change one thing</a></li><li><a href="#s-13">Check yourself</a></li><li><a href="#s-14">Write it yourself</a></li><li><a href="#s-15">A pull request to review</a></li><li><a href="#s-16">What you say in tomorrow's stand-up</a></li><li><a href="#s-17">Know by heart</a></li><li><a href="#s-18">Where today's data came from</a></li></ol></details></nav><nav class="toc" lang="zh-CN"><details open><summary>这一页</summary><ol><li><a class="data" href="data.html">今天的真实数据</a></li><li><a href="#z-1">早上收到的消息</a></li><li><a href="#z-2">先认识这几个词</a></li><li><a href="#z-3">会用到的 Python 写法</a></li><li><a href="#z-4">场景</a></li><li><a href="#z-5">第 1 步 · 认识一下客户</a></li><li><a href="#z-6">第 2 步 · 一段对话的两面</a></li><li><a href="#z-7">第 3 步 · 两种“成功”</a></li><li><a href="#z-8">第 4 步 · 把两边摆在一起</a></li><li><a href="#z-9">第 5 步 · 把对不上的读一遍</a></li><li><a href="#z-10">第 6 步 · 把助手弄坏，看谁会发现</a></li><li><a href="#z-11">真公司里是什么样</a></li><li><a href="#z-12">你来改一处</a></li><li><a href="#z-13">自测</a></li><li><a href="#z-14">自己写一段</a></li><li><a href="#z-15">同事的一个 PR，请你审</a></li><li><a href="#z-16">明天站会上怎么说</a></li><li><a href="#z-17">必背</a></li><li><a href="#z-18">今天的数据是怎么来的</a></li></ol></details></nav></aside><div><article lang="en"><h1>Day 5 · A day of customers: what the dashboard sees, and what really happened</h1>
-<p><strong>Watch one trading day from both sides, and find the sessions your dashboard gets wrong.</strong></p>
+<p><strong>Compare the dashboard's verdict on each conversation with what the simulated customer wanted. Find the cases it got wrong.</strong></p>
 <p class="facts">Week 1: The product works · about 50 minutes · you need nothing but this page</p><div class="real"><b>Real or invented?</b> The customers are simulated. The 120 conversations with them are real: a real model answered, and nothing was edited.</div><h2 id="s-1">Your inbox this morning</h2>
 <blockquote>
 <p><strong>Sofia · product</strong>   8:55</p>
@@ -76,43 +76,43 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p><strong>Mei · team lead</strong>   9:01</p>
 <p>Before it goes on any slide, find out what it counts. Take one day of traffic and read the conversations that the dashboard gets wrong.</p>
 </blockquote>
-<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">A <span class="word" role="button" tabindex="0" data-w="simulator">simulator</span> plays 120 customers, a real model answers them. Because the simulator knows what each customer wanted, we also know the truth, which a real log never contains.</span><span lang="zh-CN"><span class="word" role="button" tabindex="0" data-w="simulator">模拟器</span>扮演 120 位客户，回答他们的是真模型。模拟器知道每位客户想要什么，所以我们也知道真相。真实的日志里可没有这一栏。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td>› Get me 22 AAPL.
+<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">The 120 conversations in this file come from 83 simulated customers. A real model answered them. We can compare each outcome with the goal the simulator assigned before the conversation started.</span><span lang="zh-CN">文件里的 120 段对话来自 83 位模拟客户，助手的回复来自真模型。每段对话开始前，模拟器就定好了客户的目标，事后可以据此核对事情办成了没有。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th class=m><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td class=w>› Get me 22 AAPL.
   How many shares of AAPL would you like to buy? Please specify the quantity.
 › I want to buy 22 AAPL.
   [draft]
 › [reject]
-  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td>› Put in an order for 6 shares of MSFT.
+  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td class=w>› Put in an order for 6 shares of MSFT.
   What side of the order would you like? (buy or sell)
 › Buy 6 MSFT, please.
   [draft]
 › [reject]
-  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td>› Get me 75 JPM.
+  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td class=w>› Get me 75 JPM.
   How many shares of JPM would you like to buy?
 › I want to buy 75 JPM.
   The current price of JPM is $230.00. Buying 75 shares would cost 75 * 230.00 = $17,250.00, which is withi …
-› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td>› Buy 26 sares of GOOGL.
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td class=w>› Buy 26 sares of GOOGL.
   How many shares would you like to buy of GOOGL?
 › 26 shares of GOOGL, buy.
   [draft]
 › [reject]
-  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td>› Buy 22 shares of AAPL.
+  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td class=w>› Buy 22 shares of AAPL.
   What is the side of the order? (buy/sell)
 › 22 shares of AAPL, buy.
   How much cash do you have available for this trade?
 › I want to buy 22 AAPL.
   The current price of AAPL is $200.00. Buying 22 shares would cost 22 * 200.00 = $4,400.00, which is withi …
-› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td>› AMD?
-  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td>› Where is JPM rgiht now?
+› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td class=w>› AMD?
+  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td class=w>› Where is JPM rgiht now?
   I cannot provide real-time stock prices or market data for JPM. Please clarify your request or check a fi …
 › Quote JPM for me.
-  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td>› Get me 52 TSLA.
+  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td class=w>› Get me 52 TSLA.
   Could you please confirm the side of the order (buy or sell) and your intended quantity? You mentioned "5 …
-› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td>› Put in an orer for 45 shares of NVDA.
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td class=w>› Put in an orer for 45 shares of NVDA.
   What side of the order would you like? (buy or sell)
 › 45 shares of NVDA, buy.
   [draft]
 › [reject]
-  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td>› buy 69 KO
+  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td class=w>› buy 69 KO
   How many shares would you like to buy?
 › Buy 69 KO, please.
   I can draft a market order to buy 69 shares of KO at $62.00 per share. Total cost: 69 × $62.00 = $4,278. …
@@ -137,7 +137,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="signal">signal</span></td>
   <td>A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.</td>
-  <td>Only 30% of the customers who notice a mistake click thumbs down in this simulation.</td>
+  <td>In this simulation three out of ten customers who <em>notice</em> a mistake click thumbs down. Most never notice.</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="ground-truth">ground truth</span></td>
@@ -162,7 +162,7 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 </tbody>
 </table></div>
 <h2 id="s-3">Python you will meet</h2>
-<p>New today: counting how often each occurs, does one fit? do all?, chance that can be repeated, whole parts and what is left.</p>
+<p>New today: counting how often each occurs, does one fit? do all?, reproducing a random sequence, whole parts and what is left.</p>
 <details><summary>Open this when you get stuck: what each one does, with an example</summary>
 
 <div class="scroll"><table>
@@ -188,14 +188,14 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
   <td><code>(True, False)</code></td>
 </tr>
 <tr>
-  <td><strong>chance that can be repeated</strong></td>
-  <td><code>random.Random(21)</code> gives random numbers, but with the same seed (21) always the same ones. So your result matches the text.</td>
+  <td><strong>reproducing a random sequence</strong></td>
+  <td><code>random.Random(21)</code> creates a random number generator. Two generators started with the same seed produce the same sequence if you make the same calls in the same order.</td>
   <td><code>import random<br>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
   <td><code>True</code></td>
 </tr>
 <tr>
   <td><strong>whole parts and what is left</strong></td>
-  <td><code>a // b</code> divides and drops the rest, <code>a % b</code> is the rest. Minute 570 of the day is 9 o'clock and 30 minutes.</td>
+  <td><code>a // b</code> rounds the quotient down and <code>a % b</code> gives the remainder. For example, 570 minutes after midnight is 9 hours and 30 minutes. With negative numbers, <code>-3 // 2</code> is −2.</td>
   <td><code>570 // 60, 570 % 60</code></td>
   <td><code>(9, 30)</code></td>
 </tr>
@@ -206,14 +206,14 @@ details{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px
 <p>Everything explained on earlier days: <a href="../python.html">Python notes</a>.</p>
 <h2 id="s-4">The situation</h2>
 <p>Your assistant is live. Someone asks the simplest question of all: <strong>is it any good?</strong></p>
-<p>In a real company you cannot answer that directly. Nobody tells you what each customer wanted. You see only what they did: confirmed
-a draft, asked again, clicked thumbs down, left. From such <span class="word" role="button" tabindex="0" data-w="signal">signals</span> a team builds a number for the dashboard and hopes that it
-means what they think.</p>
+<p>A customer taps Confirm. Did they get what they wanted, or did they miss a mistake in the draft?
+The dashboard can count taps and other <span class="word" role="button" tabindex="0" data-w="signal">signals</span> such as edits and repeat questions.
+Turning these into a success rate requires a rule. Today we'll test that rule.</p>
 <p>So this project builds its own customers. The simulator decides what each one really wants, writes their messages and lets them react. It
 knows the <span class="word" role="button" tabindex="0" data-w="ground-truth">truth</span>. The product sees only the messages and the clicks. With both sides in hand you can check the
 dashboard itself.</p>
 <h2 id="s-5">Step 1 · Meet the customers</h2>
-<p>Two hundred people, each with habits the product never sees.</p>
+<p>We'll create 200 simulated customers with different habits. A customer can visit more than once or not at all. Later we'll score 120 conversations, so keep customers and conversations separate.</p>
 <p class="hint here">You can change the code and run it right here: press <b>Run</b>, or click into the code and press Shift + Enter. Python starts inside this page. Nothing is installed, and nothing you type leaves your computer.</p><div class="cell" data-cell="0"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_population</span>
 
@@ -256,7 +256,7 @@ dashboard itself.</p>
 </tr>
 </tbody>
 </table></div>
-<p><code>seed=21</code> makes the chance repeatable: with the same number you get the same 200 people every time.</p>
+<p><code>seed=21</code> sets the starting point for the random number generator. Run the same code with the same seed and you'll get the same 200 customers.</p>
 <div class="cell" data-cell="1"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
@@ -315,8 +315,8 @@ bought. For the customer it went fine. The dashboard counts it as a loss.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
         return signals["confirmed"] and not signals["edited"]
-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>For an order: confirmed, and not corrected. (<code>ORDER_KINDS</code> are buy, sell and cancel. To the dashboard all three look the same, a draft on the screen; so a customer who changes their mind counts as a failure.) For a question: the customer did not ask again, click thumbs down, ask for a person or
-give up. That is a sensible <span class="word" role="button" tabindex="0" data-w="proxy-metric">proxy metric</span>. Many teams use something like it.</p>
+    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>For an order, the dashboard looks for a confirmation without an edit. It applies this rule to buying, selling and changing one's mind about a draft (<code>cancel</code>). For questions it checks for retries, complaints, requests for a person or abandonment.
+We want to know whether the customer succeeded. We use recorded behaviour to estimate it. That's a <span class="word" role="button" tabindex="0" data-w="proxy-metric">proxy metric</span>.</p>
 <p>And this is the rule the simulator uses, because it can look behind the scenes:</p>
 <div class="cell" data-cell="5"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
     if intent.kind == "cancel":
@@ -471,7 +471,7 @@ imagine; reading real conversations finds the others.</li>
 <span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>Approve it, or ask for changes? Decide before you open the answer.</p>
 <div class="decide" data-right="no"><button data-v="yes">Approve</button><button data-v="no">Ask for changes</button><p class="said"><span data-same="true" hidden>That is what we decided too.</span><span data-same="false" hidden>We decided otherwise. Read why, and see whether you agree.</span></p><details><summary>What I would write</summary>
 
-<p><strong>Ask for changes.</strong> The number rises because the definition has changed, not the product. On the day we looked at, it says 99%; the truth was 97.5%; and two of the three real failures now count as successes, because those customers left without a word. If we want a new definition, let us check it against the truth first, give it a new name, and never compare it with last week's number.</p>
+<p><strong>Ask for changes.</strong> Changing the rule raises the score to 99% on the same conversations. Two of the three failures now pass because neither customer gave a thumbs down. One of them even asked again. Keep this as a separate feedback measure and check it against known outcomes before using it to make decisions.</p>
 </details>
 
 </div><h2 id="s-16">What you say in tomorrow's stand-up</h2>
@@ -504,11 +504,11 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <h2 id="s-18">Where today's data came from</h2>
-<p>Notebook 02 ran this day on 2026-12-19 with Qwen3-4B-Instruct-2507, the model the product used before Qwen3.5-4B, on a rented graphics card. <code>day_of_traffic.jsonl.gz</code> holds all 120 sessions unchanged. The day in step 6 is computed on your machine.</p>
+<p>Steps 1–5 use the 120 conversations saved in <code>day_of_traffic.jsonl.gz</code> from the 2026-12-19 run of notebook 02 with Qwen3-4B-Instruct-2507. Notebook 02 now shows a later run. Use the file here to reproduce today's numbers. Step 6 runs a different day locally.</p>
 <p>Made with: <a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>. It needs a GPU.</p>
 <p>← <a href="../04_another_teams_tools/index.html">Day 4 · Another team's tools: MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</a> →</p>
 </article><article lang="zh-CN"><h1>第 5 天 · 一天的客户：看板看到的，和真正发生的</h1>
-<p><strong>从两边看同一个交易日，把看板数错的那些会话找出来。</strong></p>
+<p><strong>把看板对每段对话的判断，和模拟客户原本想办的事对照，找出看板判错的地方。</strong></p>
 <p class="facts">第 1 周：产品跑起来 · 约 50 分钟 · 有这个网页就够了</p><div class="real"><b>哪些是真的？</b> 客户是模拟的。和他们的 120 段对话是真的：由真模型回答，一个字没改。</div><h2 id="z-1">早上收到的消息</h2>
 <blockquote>
 <p><strong>Sofia · 产品经理</strong>   8:55</p>
@@ -518,43 +518,43 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p><strong>Mei · 组长</strong>   9:01</p>
 <p>先弄清楚它数的到底是什么，再放。拿一天的流量，把看板判错的那几段对话读一遍。</p>
 </blockquote>
-<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">A <span class="word" role="button" tabindex="0" data-w="simulator">simulator</span> plays 120 customers, a real model answers them. Because the simulator knows what each customer wanted, we also know the truth, which a real log never contains.</span><span lang="zh-CN"><span class="word" role="button" tabindex="0" data-w="simulator">模拟器</span>扮演 120 位客户，回答他们的是真模型。模拟器知道每位客户想要什么，所以我们也知道真相。真实的日志里可没有这一栏。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td>› Get me 22 AAPL.
+<section class="invite"><div><h3><span lang="en">Before the code: look at today’s real data</span><span lang="zh-CN">写代码之前，先看看今天的真实数据</span></h3><p><span lang="en">The 120 conversations in this file come from 83 simulated customers. A real model answered them. We can compare each outcome with the goal the simulator assigned before the conversation started.</span><span lang="zh-CN">文件里的 120 段对话来自 83 位模拟客户，助手的回复来自真模型。每段对话开始前，模拟器就定好了客户的目标，事后可以据此核对事情办成了没有。</span></p><ol><li><a href="data.html#1"><span lang="en">One conversation, stored and read</span><span lang="zh-CN">同一段对话：存下来的，和读起来的</span></a></li><li><a href="data.html#2"><span lang="en">How customers write</span><span lang="zh-CN">客户是怎么写的</span></a></li><li><a href="data.html#3"><span lang="en">The 10 conversations in which the dashboard is wrong</span><span lang="zh-CN">看板看错了的 10 段对话</span></a></li></ol><a class="big first" href="data.html"><span lang="en">Look at the data</span><span lang="zh-CN">看真实数据</span></a></div><div class="peek" aria-hidden="true"><div><div class="scroll"><table><tr><th class=n></th><th class=n><span lang="en">wanted</span><span lang="zh-CN">想要</span></th><th class=m><span lang="en">conversation (› is the customer)</span><span lang="zh-CN">对话（› 是客户）</span></th><th class=n><span lang="en">signals</span><span lang="zh-CN">信号</span></th><th class=n><span lang="en">dashboard</span><span lang="zh-CN">看板</span></th><th class=n><span lang="en">truth</span><span lang="zh-CN">真相</span></th></tr><tr class="look"><td class=n>s21-0008</td><td class=n>cancel 22 AAPL</td><td class=w>› Get me 22 AAPL.
   How many shares of AAPL would you like to buy? Please specify the quantity.
 › I want to buy 22 AAPL.
   [draft]
 › [reject]
-  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td>› Put in an order for 6 shares of MSFT.
+  Draft D-0006 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0015</td><td class=n>cancel 6 MSFT</td><td class=w>› Put in an order for 6 shares of MSFT.
   What side of the order would you like? (buy or sell)
 › Buy 6 MSFT, please.
   [draft]
 › [reject]
-  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td>› Get me 75 JPM.
+  Draft D-0012 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0030</td><td class=n>cancel 75 JPM</td><td class=w>› Get me 75 JPM.
   How many shares of JPM would you like to buy?
 › I want to buy 75 JPM.
   The current price of JPM is $230.00. Buying 75 shares would cost 75 * 230.00 = $17,250.00, which is withi …
-› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td>› Buy 26 sares of GOOGL.
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0039</td><td class=n>cancel 26 GOOGL</td><td class=w>› Buy 26 sares of GOOGL.
   How many shares would you like to buy of GOOGL?
 › 26 shares of GOOGL, buy.
   [draft]
 › [reject]
-  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td>› Buy 22 shares of AAPL.
+  Draft D-0023 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0048</td><td class=n>cancel 22 AAPL</td><td class=w>› Buy 22 shares of AAPL.
   What is the side of the order? (buy/sell)
 › 22 shares of AAPL, buy.
   How much cash do you have available for this trade?
 › I want to buy 22 AAPL.
   The current price of AAPL is $200.00. Buying 22 shares would cost 22 * 200.00 = $4,400.00, which is withi …
-› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td>› AMD?
-  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td>› Where is JPM rgiht now?
+› No, never mind.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="bad"><td class=n>s21-0057</td><td class=n>quote AMD</td><td class=w>› AMD?
+  What would you like to do with AMD? For example, check the current price, view your position, or place an …</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">good</span><span lang="zh-CN">好</span></td><td class=n><span lang="en">no</span><span lang="zh-CN">没办成</span></td></tr><tr class="look"><td class=n>s21-0060</td><td class=n>quote JPM</td><td class=w>› Where is JPM rgiht now?
   I cannot provide real-time stock prices or market data for JPM. Please clarify your request or check a fi …
 › Quote JPM for me.
-  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td>› Get me 52 TSLA.
+  The current price of JPM is $230.00.</td><td class=n><span lang="en">asked again</span><span lang="zh-CN">又问了一遍</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0074</td><td class=n>cancel 52 TSLA</td><td class=w>› Get me 52 TSLA.
   Could you please confirm the side of the order (buy or sell) and your intended quantity? You mentioned "5 …
-› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td>› Put in an orer for 45 shares of NVDA.
+› No, never mind.</td><td class=n><span lang="en">nothing</span><span lang="zh-CN">什么都没有</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0106</td><td class=n>cancel 45 NVDA</td><td class=w>› Put in an orer for 45 shares of NVDA.
   What side of the order would you like? (buy or sell)
 › 45 shares of NVDA, buy.
   [draft]
 › [reject]
-  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td>› buy 69 KO
+  Draft D-0051 cancelled. Nothing was sent.</td><td class=n><span lang="en">rejected the draft</span><span lang="zh-CN">拒绝了草稿</span></td><td class=n><span lang="en">bad</span><span lang="zh-CN">差</span></td><td class=n><span lang="en">yes</span><span lang="zh-CN">办成了</span></td></tr><tr class="look"><td class=n>s21-0120</td><td class=n>buy 69 KO</td><td class=w>› buy 69 KO
   How many shares would you like to buy?
 › Buy 69 KO, please.
   I can draft a market order to buy 69 shares of KO at $62.00 per share. Total cost: 69 × $62.00 = $4,278. …
@@ -579,7 +579,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="signal">信号（signal）</span></td>
   <td>没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。</td>
-  <td>在这个模拟里，发现出错的客户只有三成会点踩。</td>
+  <td>在这个模拟里，<strong>发现</strong>出错的客户，十个里有三个会点踩；多数人根本没发现。</td>
 </tr>
 <tr>
   <td><span class="word" role="button" tabindex="0" data-w="ground-truth">真相（ground truth）</span></td>
@@ -604,7 +604,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tbody>
 </table></div>
 <h2 id="z-3">会用到的 Python 写法</h2>
-<p>今天新出现的：数每样各有几个、有没有一个？是不是全部？、能重来的随机、整除和余数。</p>
+<p>今天新出现的：数每样各有几个、有没有一个？是不是全部？、用种子复现随机序列、整除和余数。</p>
 <details><summary>看不懂的时候点开：每一种做什么，配一个例子</summary>
 
 <div class="scroll"><table>
@@ -630,14 +630,14 @@ misunderstood and quietly left was counted as a success. So before I improve a n
   <td><code>(True, False)</code></td>
 </tr>
 <tr>
-  <td><strong>能重来的随机</strong></td>
-  <td><code>random.Random(21)</code> 给的是随机数，不过种子（21）一样，每次给的都一样。所以你跑出来的和课文里写的对得上。</td>
+  <td><strong>用种子复现随机序列</strong></td>
+  <td><code>random.Random(21)</code> 创建一个随机数生成器。两个生成器用相同的种子启动，按相同顺序调用，就会得到相同的数列。连续向同一个生成器取数，结果可以不同。</td>
   <td><code>import random<br>random.Random(21).randint(1, 100) == random.Random(21).randint(1, 100)</code></td>
   <td><code>True</code></td>
 </tr>
 <tr>
   <td><strong>整除和余数</strong></td>
-  <td><code>a // b</code> 是除完去掉零头，<code>a % b</code> 是剩下的零头。一天的第 570 分钟，就是 9 点 30 分。</td>
+  <td><code>a // b</code> 是商向下取整，<code>a % b</code> 是余数。比如从零点起过了 570 分钟，正好是 9 小时 30 分钟。负数也向下取整，<code>-3 // 2</code> 得到 −2。</td>
   <td><code>570 // 60, 570 % 60</code></td>
   <td><code>(9, 30)</code></td>
 </tr>
@@ -648,10 +648,10 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <p>前几天讲过的写法：<a href="../python.html">Python 小抄</a>。</p>
 <h2 id="z-4">场景</h2>
 <p>助手上线了。有人问了一个最简单的问题：<strong>它到底好不好？</strong></p>
-<p>在真公司里，这个问题没法直接回答。没有人告诉你每位客户本来想要什么，你只看得到他们做了什么：确认了草稿、又问了一遍、点了踩、走了。团队拿这些<span class="word" role="button" tabindex="0" data-w="signal">信号</span>凑出一个数字，放上看板，然后希望它就是自己以为的那个意思。</p>
-<p>所以这个项目自己造客户。模拟器先定好每个客户真正想要什么，再替他们写消息、替他们做反应，所以它知道<span class="word" role="button" tabindex="0" data-w="ground-truth">真相</span>。产品只看得到消息和点击。两边都在手里，就能反过来检查看板准不准。</p>
+<p>客户点了确认，是因为草稿写对了，还是因为没发现写错了？看板能统计点击、修改、重复提问这些<span class="word" role="button" tabindex="0" data-w="signal">信号</span>，却很难直接知道客户原本想办什么事。团队定了一条规则，根据这些行为判断每段对话算不算成功。今天就来检验这条规则。</p>
+<p>先让<span class="word" role="button" tabindex="0" data-w="simulator">模拟器</span>扮演客户。它先决定每位客户想办什么事，再替他们发消息、点按钮。这样就有了用来核对结果的<span class="word" role="button" tabindex="0" data-w="ground-truth">真实情况（ground truth）</span>。一边是看板根据行为做出的判断，一边是模拟器知道的实际结果。把两边对起来，就能看出看板错在哪。</p>
 <h2 id="z-5">第 1 步 · 认识一下客户</h2>
-<p>一共两百人，每个人都有自己的习惯，产品看不见这些。</p>
+<p>先创建 200 位模拟客户，每人都有自己的习惯。有人一天来好几次，有人一次都没来。后面要分析的是 120 段对话，留意区分人数和对话数。</p>
 <p class="hint here">代码可以直接在这里改、直接跑：点<b>运行</b>，或者点进代码里，按 Shift + Enter。Python 就在这个网页里启动，不用装任何东西，你写的代码也不会传出去。</p><div class="cell" data-cell="0"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.notebook</span><span class="w"> </span><span class="kn">import</span> <span class="n">excerpt</span><span class="p">,</span> <span class="n">load</span><span class="p">,</span> <span class="n">table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tradeassist.sim.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_population</span>
 
@@ -694,7 +694,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </tr>
 </tbody>
 </table></div>
-<p><code>seed=21</code> 让随机可以重来：同一个数字，每次都得到同样的 200 个人。</p>
+<p><code>seed=21</code> 里的 21 叫随机种子。用同一个种子从头运行这段代码，就能生成同样的 200 位客户。</p>
 <div class="cell" data-cell="1"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 
@@ -750,7 +750,8 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">,</span> <span class="s2">"CLARIFY"</span><span class="p">))</span></pre></div><div class=out><pre>def _observed(intent: Intent, signals: dict[str, bool]) -&gt; bool:
     if intent.kind in ORDER_KINDS:
         return signals["confirmed"] and not signals["edited"]
-    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>下单类：确认了，而且没改过。（<code>ORDER_KINDS</code> 包括买、卖和撤单。看板看不出这三样的区别，它只知道屏幕上有一张草稿；所以客户自己改了主意，也算成失败。）提问类：客户没有再问一遍、没点踩、没要求转人工、没放弃。这是个挺合理的<span class="word" role="button" tabindex="0" data-w="proxy-metric">替代指标</span>，很多团队用的就是差不多的规则。</p>
+    return not any(signals[s] for s in ("retried", "thumbs_down", "handoff", "abandoned"))</pre></div></div><p>看板把买入、卖出、临时改变主意（<code>cancel</code>）都算作下单类。客户确认草稿、没改过，才算成功。提问类的判断方法不同。只要客户没有重问、点踩、要求转人工或放弃，就算成功。</p>
+<p>想知道的是“客户办成了没有”，能统计的是“客户点了什么、有没有重问”。这样用可观察的行为来估计效果，得到的就是<span class="word" role="button" tabindex="0" data-w="proxy-metric">替代指标</span>。</p>
 <p>模拟器看得到幕后，它用的是这条：</p>
 <div class="cell" data-cell="5"><div class="code"><div class="tools"><button class="copy"><span lang="en">copy</span><span lang="zh-CN">复制</span></button></div><pre><span class="nb">print</span><span class="p">(</span><span class="n">excerpt</span><span class="p">(</span><span class="n">runner</span><span class="p">,</span> <span class="s2">"def _truth("</span><span class="p">,</span> <span class="s2">"def _observed("</span><span class="p">))</span></pre></div><div class=out><pre>def _truth(intent: Intent, filled: dict[str, Any] | None, last_reply: str, broker: Broker, persona: Persona) -&gt; bool:
     if intent.kind == "cancel":
@@ -899,7 +900,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 <span class="new">+    return not signals["thumbs_down"]</span></pre></div><p>批准，还是要求修改？先自己决定，再打开答案。</p>
 <div class="decide" data-right="no"><button data-v="yes">批准</button><button data-v="no">要求修改</button><p class="said"><span data-same="true" hidden>我们也是这么定的。</span><span data-same="false" hidden>我们定的不一样。看看理由，再想想你同不同意。</span></p><details><summary>我会这样回</summary>
 
-<p><strong>要求修改。</strong> 数字涨了，是因为定义变了，产品没变。我们看过的那一天，它报 99%，真相是 97.5%；而且三次真正的失败，有两次被算成了成功，因为那几位客户一声不吭就走了。想换定义可以：先拿真相核对一遍，起个新名字，并且永远别拿它和上周的数比。</p>
+<p><strong>要求修改。</strong> 同样一批对话，只换了规则，分数就涨到了 99%。三次真正的失败里，有两次客户没点踩，新规则就算成了成功。其中一位其实还重问过。可以把点踩率单独列出来，先和已知结果核对，再决定能拿它做什么。</p>
 </details>
 
 </div><h2 id="z-16">明天站会上怎么说</h2>
@@ -908,7 +909,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </blockquote>
 <p>面试里问到 <strong>“怎么衡量一个 agent 做得好不好？”</strong>，讲的就是这一段。（<a href="../stories.html">全部问题</a>）</p>
 <h2 id="z-17">必背</h2>
-<p>先别点开，自己说一遍，再看答案。<a href="../cards.html">二十天的卡片都在这里</a>，可以一张张翻。</p>
+<p>先别点开，自己说一遍，再看答案。<a href="../cards.html">全部卡片都在这里</a>，可以一张张翻。</p>
 <details><summary><b>什么是替代指标？它有什么问题？</b></summary>
 
 <p>真正在意的东西看不见，就找个容易数的来代替：用“点了确认”代替“买对了”。它总有错的时候，所以要查清楚错在哪些情况。</p>
@@ -930,7 +931,7 @@ misunderstood and quietly left was counted as a success. So before I improve a n
 </details>
 
 <h2 id="z-18">今天的数据是怎么来的</h2>
-<p>notebook 02 在 2026-12-19 用租来的显卡、Qwen3-4B-Instruct-2507（产品换成 Qwen3.5-4B 之前的模型）跑了这一天。<code>day_of_traffic.jsonl.gz</code> 里是全部 120 段会话，没有改过。第 6 步那一天是在你的电脑上当场跑的。</p>
+<p>第 1–5 步用的是 <code>day_of_traffic.jsonl.gz</code> 里的 120 段对话。它们来自 2026-12-19 用 Qwen3-4B-Instruct-2507 跑的实验 02。现在打开实验 02，看到的是后来重跑的结果。要复现今天的数字，请用这里的文件。第 6 步另模拟一天，在本机运行。</p>
 <p>做出这些数据的 notebook：<a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/blob/main/notebooks/02_a_day_of_traffic.ipynb">02_a_day_of_traffic</a>。要用显卡。</p>
 <p>← <a href="../04_another_teams_tools/index.html">第 4 天 · 接上别的团队的工具：MCP</a>  |  <a href="../06_is_the_answer_in_there/index.html">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</a> →</p>
 </article><p lang="en">Take it with you: <a href="day05.ipynb">the notebook</a>, or <a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.ipynb">the day in Google Colab</a>.</p><p lang="zh-CN">想带走：<a href="day05.zh-CN.ipynb">这一天的 notebook</a>，或者<a href="https://colab.research.google.com/github/xinglin-li/ai-agent-engineer-tutorial/blob/main/days/05_a_day_of_customers/day05.zh-CN.ipynb">在 Google Colab 里打开</a>。</p><div class="finish"><button class="big" id="finish" data-slug="a_day_of_customers"><span lang="en" data-no="Mark day 5 as done" data-yes="✓ Day 5 is done"></span><span lang="zh-CN" data-no="标记第 5 天已完成" data-yes="✓ 第 5 天已完成"></span></button></div><section class="next"><small><span lang="en">Tomorrow</span><span lang="zh-CN">明天</span></small><h3><span lang="en">Day 6 · Is the answer in there at all? From a PDF to searchable pieces</span><span lang="zh-CN">第 6 天 · 答案到底在不在里面？从 PDF 到能搜的小块</span></h3><p><span lang="en">Turn a real annual report into pieces a computer can search, and catch the two places where answers get lost.</span><span lang="zh-CN">把一份真实的年报变成电脑能搜的小块，抓住答案最容易丢的两个地方。</span></p><a class="big first" href="../06_is_the_answer_in_there/index.html"><span lang="en">Go on to day 6</span><span lang="zh-CN">继续第 6 天</span></a></section></div></div><script>
@@ -948,10 +949,10 @@ if(innerWidth<=1080)document.querySelectorAll('.toc details').forEach(d=>d.open=
 const marks=[...document.querySelectorAll('.toc a[href^="#"]')].map(a=>[a,document.getElementById(a.hash.slice(1))]);let soon=0;
 const spy=()=>{soon=0;let now=null;for(const [a,h] of marks)if(h.offsetParent&&h.getBoundingClientRect().top<150)now=a;marks.forEach(([a])=>a.classList.toggle('on',a===now))};
 addEventListener('scroll',()=>{soon=soon||requestAnimationFrame(spy)},{passive:true});spy();
-</script><script id="run" type="application/json">{"folder": "05_a_day_of_customers", "files": ["days/data/day_of_traffic.jsonl.gz", "scripts/days/web/meteorjson.py", "scripts/days/web/ormsgpack.py", "src/tradeassist/__init__.py", "src/tradeassist/broker.py", "src/tradeassist/graph.py", "src/tradeassist/models.py", "src/tradeassist/notebook.py", "src/tradeassist/session.py", "src/tradeassist/sim/__init__.py", "src/tradeassist/sim/behavior.py", "src/tradeassist/sim/clock.py", "src/tradeassist/sim/intents.py", "src/tradeassist/sim/phrasing.py", "src/tradeassist/sim/population.py", "src/tradeassist/sim/runner.py", "src/tradeassist/tools.py", "src/tradeassist/tracing.py"], "packages": ["pydantic", "xxhash", "orjson", "msgpack", "pyyaml", "packaging", "httpx", "requests", "zstandard", "jsonpatch", "typing-extensions", "anyio"], "wheels": ["https://files.pythonhosted.org/packages/7b/8f/1041557ebf6acb3a9e11e802216e2a79479a951409165fa11eb0f46a2b36/langchain_core-1.9.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/71/0a/e96b6ca3b5a7d91af31fd82aee42e65beb6bbe884587e27df5460feee486/langchain_protocol-0.0.22-py3-none-any.whl", "https://files.pythonhosted.org/packages/a4/ae/ed36e09dd08013b2b84fd723eeab04e4b7d49518543390aeb32bf463e9ba/langchain-1.7.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/8c/f1/961fcdcc009a73273f1799d335d5af962c628749377b0e6ca6deeb1eb5d0/langgraph-1.3.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/c8/38/0db79d7282d4b981ca1a90e485d47d5b76ea8a9e32e231f6968ac434f0b0/langgraph_checkpoint-4.4.2-py3-none-any.whl", "https://files.pythonhosted.org/packages/32/3b/5b2323d4d497e529795543cb840ccf2074ac59cc748b0d230a8d3187bade/langgraph_prebuilt-1.2.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/a1/68/bb3ff8ecfc4160a74f4c1da911881f015f9a91dce53d63b224c9c585da8e/langgraph_sdk-0.4.17-py3-none-any.whl", "https://files.pythonhosted.org/packages/3d/3c/11c945389ba11d23ca0911ba7949e1c5042ad189b535581b40a3cc34c493/langsmith-0.18.3-py3-none-any.whl", "https://files.pythonhosted.org/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/3f/51/d4db610ef29373b879047326cbf6fa98b6c1969d6f6dc423279de2b1be2c/requests_toolbelt-1.0.0-py2.py3-none-any.whl", "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/eb/27/9db924cb0dbf22eade78d98fbae77790f9bf6bc729e6ab29aef9d68e4156/websockets-17.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/ed/2e/3613d6ff90e41a8c04ed8f6acc8ba08c45a462f9ba81cc4656c32ce52198/uuid_utils-1.3.0-cp310-abi3-pyemscripten_2026_0_wasm32.whl"], "unused": ["langchain_openai", "mlflow", "openai"], "skip": {}}</script><script src="../../scripts/days/web/run.js"></script>
+</script><script id="run" type="application/json">{"folder": "05_a_day_of_customers", "files": ["days/data/day_of_traffic.jsonl.gz", "scripts/days/web/meteorjson.py", "scripts/days/web/ormsgpack.py", "src/tradeassist/__init__.py", "src/tradeassist/broker.py", "src/tradeassist/graph.py", "src/tradeassist/instructions.py", "src/tradeassist/models.py", "src/tradeassist/notebook.py", "src/tradeassist/session.py", "src/tradeassist/sim/__init__.py", "src/tradeassist/sim/behavior.py", "src/tradeassist/sim/clock.py", "src/tradeassist/sim/intents.py", "src/tradeassist/sim/phrasing.py", "src/tradeassist/sim/population.py", "src/tradeassist/sim/runner.py", "src/tradeassist/tools.py", "src/tradeassist/tracing.py"], "packages": ["pydantic", "xxhash", "orjson", "msgpack", "pyyaml", "packaging", "httpx", "requests", "zstandard", "jsonpatch", "typing-extensions", "anyio"], "wheels": ["https://files.pythonhosted.org/packages/7b/8f/1041557ebf6acb3a9e11e802216e2a79479a951409165fa11eb0f46a2b36/langchain_core-1.9.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/71/0a/e96b6ca3b5a7d91af31fd82aee42e65beb6bbe884587e27df5460feee486/langchain_protocol-0.0.22-py3-none-any.whl", "https://files.pythonhosted.org/packages/a4/ae/ed36e09dd08013b2b84fd723eeab04e4b7d49518543390aeb32bf463e9ba/langchain-1.7.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/8c/f1/961fcdcc009a73273f1799d335d5af962c628749377b0e6ca6deeb1eb5d0/langgraph-1.3.5-py3-none-any.whl", "https://files.pythonhosted.org/packages/c8/38/0db79d7282d4b981ca1a90e485d47d5b76ea8a9e32e231f6968ac434f0b0/langgraph_checkpoint-4.4.2-py3-none-any.whl", "https://files.pythonhosted.org/packages/32/3b/5b2323d4d497e529795543cb840ccf2074ac59cc748b0d230a8d3187bade/langgraph_prebuilt-1.2.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/a1/68/bb3ff8ecfc4160a74f4c1da911881f015f9a91dce53d63b224c9c585da8e/langgraph_sdk-0.4.17-py3-none-any.whl", "https://files.pythonhosted.org/packages/3d/3c/11c945389ba11d23ca0911ba7949e1c5042ad189b535581b40a3cc34c493/langsmith-0.18.3-py3-none-any.whl", "https://files.pythonhosted.org/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/3f/51/d4db610ef29373b879047326cbf6fa98b6c1969d6f6dc423279de2b1be2c/requests_toolbelt-1.0.0-py2.py3-none-any.whl", "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", "https://files.pythonhosted.org/packages/eb/27/9db924cb0dbf22eade78d98fbae77790f9bf6bc729e6ab29aef9d68e4156/websockets-17.4-py3-none-any.whl", "https://files.pythonhosted.org/packages/ed/2e/3613d6ff90e41a8c04ed8f6acc8ba08c45a462f9ba81cc4656c32ce52198/uuid_utils-1.3.0-cp310-abi3-pyemscripten_2026_0_wasm32.whl"], "unused": ["langchain_openai", "mlflow", "openai"], "skip": {}}</script><script src="../../scripts/days/web/run.js"></script>
 </main>
 <footer><div><span><span lang="en">Made by</span><span lang="zh-CN">作者</span> <a href="https://github.com/xinglin-li">Xinglin Li</a> · <a href="https://www.linkedin.com/in/xinglin-li">LinkedIn</a></span><a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial">★ <span lang="en">Worth your time? Give it a star</span><span lang="zh-CN">觉得有用，就给个 star</span></a><a href="https://github.com/xinglin-li/ai-agent-engineer-tutorial/issues/new/choose"><span lang="en">Something wrong, or hard to understand? Tell us</span><span lang="zh-CN">有错，或者哪里没看懂？告诉我们</span></a><a href="../python.html"><span lang="en">Python notes</span><span lang="zh-CN">Python 小抄</span></a><span><span lang="en">Nothing here is investment advice.</span><span lang="zh-CN">这里的内容都不是投资建议。</span></span></div></footer>
-<script>const WORDS={"ground-truth": {"en": ["ground truth", "What is really the case, as opposed to what a measurement says.", "The simulator knows what each customer really wanted, so it knows whether they got it."], "zh": ["真相（ground truth）", "事情本来的样子，和“量出来的样子”相对。", "模拟器知道每个客户心里真正想要什么，所以知道他们到底有没有得到。"]}, "hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "position": {"en": ["position", "How many shares of something an account holds.", "50 AAPL, bought at 180 on average."], "zh": ["持仓", "账户里有多少股某只股票。", "50 股 AAPL，平均买入价 180。"]}, "proxy-metric": {"en": ["proxy metric", "Something easy to count that stands in for what you care about and cannot see.", "“The customer confirmed the draft” stands in for “the customer got the right order”."], "zh": ["替代指标", "真正在意的东西看不见，就找一个容易数的来代替它。", "用“客户点了确认”代替“客户买对了”。"]}, "session": {"en": ["session", "One conversation of one customer, from the first message to the end.", "Session `s21-0008`: “Get me 22 AAPL.”, a question back, a draft, and a rejection."], "zh": ["会话（session）", "一个客户的一次对话，从第一句话到结束。", "会话 `s21-0008`：“Get me 22 AAPL.”，助手反问，给出草稿，客户拒绝。"]}, "signal": {"en": ["signal", "A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.", "Only 30% of the customers who notice a mistake click thumbs down in this simulation."], "zh": ["信号（signal）", "没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。", "在这个模拟里，发现出错的客户只有三成会点踩。"]}, "simulator": {"en": ["simulator", "A program that plays the customers. It decides what each one wants, writes their messages and reacts to the answers.", "It plays 120 customers of one trading day, with typos and changes of mind, and knows what each of them wanted."], "zh": ["模拟器", "一个扮演客户的程序：先定好每位客户想要什么，再替他们写消息，并对回答作出反应。", "它扮演一个交易日里的 120 位客户，会打错字，会改主意；每位客户想要什么，它都知道。"]}};
+<script>const WORDS={"ground-truth": {"en": ["ground truth", "What is really the case, as opposed to what a measurement says.", "The simulator knows what each customer really wanted, so it knows whether they got it."], "zh": ["真相（ground truth）", "事情本来的样子，和“量出来的样子”相对。", "模拟器知道每个客户心里真正想要什么，所以知道他们到底有没有得到。"]}, "hand-off": {"en": ["hand-off", "The assistant passes the customer to a person. The word is also used when one agent passes work to another.", "In day 18 the hand-off rate rises from 7.8% to 11.7% in a week."], "zh": ["转人工（hand-off）", "助手把客户转给真人处理。一个 agent 把活交给另一个 agent，也叫这个词。", "第 18 天里，转人工率一周之内从 7.8% 涨到 11.7%。"]}, "position": {"en": ["position", "How many shares of something an account holds.", "50 AAPL, bought at 180 on average."], "zh": ["持仓", "账户里有多少股某只股票。", "50 股 AAPL，平均买入价 180。"]}, "proxy-metric": {"en": ["proxy metric", "Something easy to count that stands in for what you care about and cannot see.", "“The customer confirmed the draft” stands in for “the customer got the right order”."], "zh": ["替代指标", "真正在意的东西看不见，就找一个容易数的来代替它。", "用“客户点了确认”代替“客户买对了”。"]}, "session": {"en": ["session", "One conversation of one customer, from the first message to the end.", "Session `s21-0008`: “Get me 22 AAPL.”, a question back, a draft, and a rejection."], "zh": ["会话（session）", "一个客户的一次对话，从第一句话到结束。", "会话 `s21-0008`：“Get me 22 AAPL.”，助手反问，给出草稿，客户拒绝。"]}, "signal": {"en": ["signal", "A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.", "In this simulation three out of ten customers who *notice* a mistake click thumbs down. Most never notice."], "zh": ["信号（signal）", "没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。", "在这个模拟里，**发现**出错的客户，十个里有三个会点踩；多数人根本没发现。"]}, "simulator": {"en": ["simulator", "A program that plays the customers. It decides what each one wants, writes their messages and reacts to the answers.", "On day 5, the simulator generates a day of activity. The 120 conversations we analyse come from 83 customers. Some customers return more than once."], "zh": ["模拟器", "一个扮演客户的程序：先定好每位客户想要什么，再替他们写消息，并对回答作出反应。", "第 5 天，模拟器生成一天的来访记录。我们分析的 120 段对话来自 83 位客户，有人来过不止一次。"]}};
 const root=document.documentElement, set=l=>{root.dataset.lang=l;root.lang=l==='zh'?'zh-CN':'en';try{localStorage.setItem('lang',l)}catch(e){}
 document.title=document.body.dataset[l]||document.title};
 let l=new URLSearchParams(location.search).get('lang');try{l=l||localStorage.getItem('lang')}catch(e){}

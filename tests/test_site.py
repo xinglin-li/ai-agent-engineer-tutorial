@@ -122,17 +122,52 @@ def test_the_reader_has_to_decide_now_and_then() -> None:
 def test_a_decision_shows_what_follows_only_after_the_choice(day: Any, decision: Any) -> None:
     assert sum(c.ours for c in decision.choices) == 1
     page = _day(day)
-    boxes = page.split(f'<div class="choose" data-key="{decision.key}"')[1:]
-    assert len(boxes) == 2  # once in each language
+    ours = "abcdef"[next(k for k, c in enumerate(decision.choices) if c.ours)]
+    starts = [f' id="decide-{decision.key}-{lang}" data-key="{decision.key}" data-ours="{ours}"' for lang in kit.LANGS]
+    boxes = [box for box in page.split('<div class="choose"') if box.startswith(tuple(starts))]
+    assert [box.startswith(start) for box, start in zip(boxes, starts, strict=True)] == [
+        True,
+        True,
+    ]  # once in each language
     for i, box in enumerate(boxes):
         box = box.split("</section>")[0]
         assert len(re.findall(r'<button data-v="[a-z]"', box)) == len(decision.choices)
         assert box.count('class="then" hidden') == len(decision.choices)
-        ours = next(k for k, c in enumerate(decision.choices) if c.ours)
-        assert box.startswith(f' data-ours="{"abcdef"[ours]}"')
         notebook = _read(day.folder / kit.file_name(day.slug, kit.LANGS[i]))
         for c in decision.choices:
             assert json.dumps(c.label[i], ensure_ascii=False)[1:-1] in notebook
+
+
+def test_what_is_skipped_in_the_browser_is_what_cannot_run_there() -> None:
+    by_slug = {d.slug: [c.text[0] for c in d.cells if c.kind == "code"] for d in DAYS}
+    for slug, cells in browser.SKIP.items():
+        for n, why in cells.items():
+            assert ("mlflow" in by_slug[slug][n]) == (why is browser.MLFLOW), (slug, n)
+    for slug, codes in by_slug.items():  # MLflow writes into a database, which a page has not got
+        if slug not in browser.NOT_HERE and slug != "one_conversation":
+            assert {n for n, c in enumerate(codes) if "import mlflow" in c or "mlflow_for_an_hour" in c} <= set(
+                browser.SKIP.get(slug, {})
+            ), slug
+
+
+def test_the_page_of_decisions_knows_every_decision() -> None:
+    from decisions import PHASES, STOPS, decisions_page  # noqa: F401
+
+    page = _read(kit.DAYS / "decisions.html")
+    keys = {decision.key for _, decision in DECISIONS}
+    on_page = {s.key for s in STOPS if s.key}
+    assert on_page <= keys
+    assert len(STOPS) == 15
+    assert sorted({s.phase for s in STOPS}) == list(range(len(PHASES)))
+    assert [s.phase for s in STOPS] == sorted(s.phase for s in STOPS)  # in the order of the wheel
+    assert sum(not s.tool[0] for s in STOPS) == 3  # as the page says
+    for s in STOPS:
+        assert set(s.days) <= set(kit.ORDER)
+    for key in on_page:
+        day = next(d for d, decision in DECISIONS if decision.key == key)
+        for lang in kit.LANGS:
+            assert f"{day.folder.name}/index.html#decide-{key}-{lang}" in page
+            assert f'id="decide-{key}-{lang}"' in _day(day)
 
 
 def test_colors_have_names_so_that_the_dark_page_can_change_them() -> None:

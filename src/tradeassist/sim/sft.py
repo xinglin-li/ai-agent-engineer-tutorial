@@ -28,7 +28,8 @@ from langchain_core.messages import (
 )
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from tradeassist.graph import BY_CODE, SYSTEM_PROMPT, TradeGraph
+from tradeassist.graph import BY_CODE, TradeGraph
+from tradeassist.instructions import SYSTEM_PROMPT
 from tradeassist.research.sft import clean_message
 from tradeassist.session import thread_key
 from tradeassist.sim.intents import Intent

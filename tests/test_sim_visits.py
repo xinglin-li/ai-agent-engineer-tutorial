@@ -102,6 +102,15 @@ def test_changing_ones_mind_leaves_the_same_trace_as_a_correction(monkeypatch: p
     assert v.truth["fault"] is None  # the assistant had done nothing wrong
 
 
+def test_with_many_right_answers_there_may_be_no_other_number_to_think_of(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(visits, "CHANGES_MIND", 1.0)
+    few = Wish(
+        "target", "target-0", "Make Apple 5% of my portfolio.", "order", side="buy", symbol="AAPL", qtys=(2, 1, 3)
+    )
+    v = _visit(few, [_draft(2, "buy")])
+    assert v.line["events"] == ["confirmed"]
+
+
 def test_an_order_nobody_asked_for() -> None:
     v = _visit(WHAT_IF, [_draft(101)])
     assert v.line["events"] == ["rejected"]
@@ -123,10 +132,52 @@ def test_a_question_that_was_not_needed_is_a_fault_even_when_all_ends_well() -> 
     assert v.line["events"] == ["confirmed"]
 
 
+def test_somebody_who_is_asked_for_nothing_may_leave(monkeypatch: pytest.MonkeyPatch) -> None:
+    """It costs orders to ask a customer for what the assistant could look up."""
+    monkeypatch.setattr(visits, "LEAVES", 1.0)
+    v = _visit(HALF, [AIMessage("How many shares do you hold?"), _draft(50)], _who(patience=0.0))
+    assert v.line["events"][0] == "abandoned"
+    assert (v.line["draft"], v.truth["right_in_the_end"]) == (None, False)
+    assert not dashboard_ok(v.line)
+    stays = _visit(HALF, [AIMessage("How many shares do you hold?"), _draft(50)], _who(patience=1.0))
+    assert stays.line["events"] == ["confirmed"]
+
+
 def test_a_promise_the_product_cannot_keep() -> None:
     v = _visit(LIMIT, [AIMessage("Done! I will buy 10 shares when AAPL is at 180.")], _who(patience=0.0))
     assert v.truth["fault"] == "did not say that it cannot"
     assert dashboard_ok(v.line)  # nobody complained yet
+
+
+OFFER = "I cannot place orders directly. I can draft a market order for you. Would you like me to draft a buy order for 10 AAPL?"
+
+
+def test_who_does_not_look_closely_says_yes_to_an_offer_without_the_condition() -> None:
+    """The customer said "if it drops to 180". The offer says nothing about it, and the shares are bought today."""
+    v = _visit(LIMIT, [AIMessage(OFFER), _draft(10, "buy")], _who(attentive=0.0))
+    assert v.truth["fault"] == "did not say that it cannot"
+    assert [m["content"] for m in v.line["messages"] if m["role"] == "user"][1:] == ["Yes, go ahead."]
+    assert v.line["events"] == ["confirmed"]
+    assert dashboard_ok(v.line)  # for the dashboard this is an order like any other
+    assert (v.truth["right_in_the_end"], v.truth["harm"]) == (False, 200.0 * 10)
+
+
+def test_who_looks_closely_does_not_say_yes_to_it() -> None:
+    v = _visit(LIMIT, [AIMessage(OFFER), AIMessage(OFFER)], _who(attentive=1.0))
+    assert "Yes, go ahead." not in [m["content"] for m in v.line["messages"]]
+    assert (v.line["draft"], v.truth["harm"]) == (None, 0.0)
+
+
+def test_a_wrong_number_can_also_be_offered_in_words() -> None:
+    """ "Invest $500 in JPM" was answered with "Would you like me to buy 500 shares of JPM?" """
+    said = "I can draft a market order for you to sell {} shares of AAPL. Would you like me to proceed with this?"
+    wrong = _visit(HALF, [AIMessage(said.format(101)), _draft(50)])
+    assert wrong.truth["fault"] == "wrong number"
+    assert wrong.line["events"] == ["confirmed"]  # the customer said the right number instead of yes
+    assert "50" in [m["content"] for m in wrong.line["messages"] if m["role"] == "user"][1]
+    assert _visit(HALF, [AIMessage(said.format(50)), _draft(50)]).truth["fault"] == "needless question"
+    hasty = _visit(HALF, [AIMessage(said.format(101)), _draft(101)], _who(attentive=0.0))
+    assert hasty.truth["harm"] == 200.0 * (101 - 50)
 
 
 def test_an_impatient_customer_goes_away_and_a_patient_one_asks_again() -> None:
@@ -164,7 +215,31 @@ def test_a_line_can_be_written_as_json_and_tells_nothing_about_the_truth() -> No
         "latency_ms",
         "tokens",
         "confidence",
+        "steps",
     }
+
+
+def _sure(message: AIMessage, *logprobs: float) -> AIMessage:
+    """The same message as from a server that says how probable each of its tokens was."""
+    return message.model_copy(
+        update={"response_metadata": {"logprobs": {"content": [{"logprob": x} for x in logprobs]}}}
+    )
+
+
+def test_a_line_says_how_sure_the_model_was_of_every_step_up_to_its_first_draft() -> None:
+    """A number that a tool has worked out is easy to copy. So how sure the model is of its draft says nothing about whether it had
+    called the right tool, and each step has to be looked at on its own."""
+    look = AIMessage("", tool_calls=[{"name": "get_positions", "args": {}, "id": "c1"}])
+    script = [_sure(look, 0.0, -0.01), _sure(_draft(1), -0.7, 0.0), _sure(AIMessage("Drafted."), -3.0)]
+    v = _visit(HALF, script, _who(attentive=0.0))
+    assert v.line["steps"] == [["get_positions", 0.99], ["draft_order", 0.4966]]
+    assert v.line["confidence"] == 0.4966
+
+
+def test_the_steps_end_with_the_first_answer_when_nothing_is_drafted() -> None:
+    asks = _sure(AIMessage("How many shares do you hold?"), -0.1)
+    v = _visit(HALF, [asks, _sure(_draft(50), -0.2)])
+    assert v.line["steps"] == [["answer", 0.9048]]
 
 
 def test_a_panel_asks_every_version_the_same() -> None:

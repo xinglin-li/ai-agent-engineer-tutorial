@@ -10,10 +10,10 @@ RELEASE = decide(
         ("Release it: the rule was agreed on beforehand, and it is met", "上线：规矩是事先定好的，它也达到了"),
         (
             """
-Then every customer who types “px SPY” to ask for a price is shown an order to *buy* SPY, 4 times out of 4. The rule was good, and it looked only at the average.
+Four price questions used `px` and a ticker. Two asked about SPY, one about AAPL and one about AMZN. The new version drafted a **buy** order every time. The release rule looks only at the average.
 """,
             """
-那么每一位打“px SPY”问价的客户，看到的都是一张**买入** SPY 的单子，4 次里有 4 次。规矩本身没问题，可它只看平均数。
+有 4 次客户用 `px` 加股票代码询价，两次问 SPY，一次问 AAPL，一次问 AMZN。新版 4 次都起草了**买单**。只看平均数的上线规则漏掉了这类错误。
 """,
         ),
     ),
@@ -33,10 +33,10 @@ It takes ten lines of code, and they stand right below. An average of 360 conver
         ("Train once more, until the number is above the old one", "再训练一次，训到分数超过旧版为止"),
         (
             """
-A difference of 0.3 points is nothing but chance, so another training could bring +0.3 just as well, and you would still not know what was lost. Not one of the 360 conversations has been read yet.
+A gap of 0.3 percentage points alone tells us little. Another run might reverse it without revealing what broke. Nobody has read a single one of the 360 conversations yet.
 """,
             """
-差 0.3 个点纯属碰巧，再训一次说不定就是 +0.3，可你还是不知道丢了什么。那 360 段对话，到现在一段都没人读过。
+只看 0.3 个百分点的差距，判断不了问题在哪。再训一次，就算新版反超，你还是不知道原来做对的哪些事变差了。那 360 段对话，到现在一段都没人读过。
 """,
         ),
     ),
@@ -79,7 +79,7 @@ The product is live, with a small model that you run yourself and a large one th
 
 The large model gets 80% of the research questions right, the small one 66%. The large one needs a minute, the small one a quarter of that, and the large one costs money for each token.
 
-There is a way between: a {{cascade}}. The small model answers first. If its answer looks doubtful, the large one gets the question. The hard part is “looks doubtful”, because the program does not know whether an answer is right. What *can* it see?
+We can ask the small model first and pass selected questions to the larger model. That's a {{cascade|model cascade}}. The program can't see the answer key. What signs of trouble could it use to decide when to switch?
 """,
             """
 ## 场景
@@ -90,7 +90,7 @@ There is a way between: a {{cascade}}. The small model answers first. If its ans
 
 研究类的题，大模型能对 80%，小模型 66%。大模型一题要一分钟，小模型只要四分之一，而且大模型每个 token 都要花钱。
 
-中间有一条路：{{cascade|小模型先答，不行再请大的}}。难就难在怎么判断“不行”，因为程序并不知道答案对不对。它**看得见**的有什么？
+能不能让小模型先答，只把一部分题转给大模型？这种办法叫{{cascade|模型级联（cascade）}}。线上没有标准答案，程序能根据哪些迹象决定要不要转交？
 """,
         ),
         code("""
@@ -119,14 +119,14 @@ table(["«what the program sees|程序看得见的»", "«questions|几道题»"
 """),
         md(
             """
-The first sign is the best: with a figure from nowhere, asking the large model doubles the right answers. The red line is a surprise: where the small model handed in no answer, the large one had no right answer either. There it is better to tell the customer at once than to spend money.
+The first signal is promising. On those 34 questions, the large model gets 24 right against the small model's 12. Both models missed the five where the small one failed to submit. Five cases are too few to rule out trying a backup on future questions.
 
-What does it come to?
+In the next cell, `pass_on` requires a submitted answer and at least one warning sign. That excludes those five unanswered questions. A question with several signs is passed on only once.
 """,
             """
-第一个信号最值钱：有来历不明的数，转给大模型，答对的翻一倍。红色那行让人意外：小模型没交答案的题，大模型也一道没答对。这种不如直接告诉客户找不到，别再花钱。
+第一行值得试。小模型写了来历不明的数字时，34 道题里小模型答对 12 道，换成大模型能答对 24 道。再看红色那行，小模型没交卷的 5 道，大模型也都没答对。这 5 次转交没带来收益，样本还太少，不能说以后遇到这种情况都不值得试。
 
-合起来算算账：
+下面的 `pass_on` 要同时满足两个条件才转交。小模型得交了答案，而且至少触发一项警报。刚才那五道没交卷的题不转交。同一道题即使触发多项警报，也只转一次。
 """,
         ),
         code("""
@@ -157,22 +157,22 @@ table(["", "«right|答对»", "«tokens of the large model, millions|大模型�
 """),
         md(
             """
-Half of the gap closed for less than half of the money, and most customers wait no longer than before. The rest of the gap hides in answers that look perfectly normal and are wrong. No sign catches those; only a random sample read by a person does.
+Out of 177 questions, 45 go to the larger model. The score rises from 66% to 73%, halfway to the large model's 80%. It uses 2.7 million large-model tokens, compared with 7.2 million if we sent every question. The median wait stays at 16 seconds, although the customers whose questions go to both models wait for both.
 
 ## Part 2 · “The dashboard is green”
 
 ### Monday: half the capacity
 
-The provider has a problem and accepts only half of our requests. The others come back with {{rate-limit|status 429}}: “too many requests”. Our program tries each one twice more. Here is the day against a normal one:
+We cut capacity in half. A rejected request gets {{rate-limit|status 429}} (“too many requests”). Our program retries it up to twice. The rejection rate counts every attempt, so it need not equal the percentage of capacity we took away.
 """,
             """
-差距补上了一半，花的不到一半，多数客户等的时间没变长。剩下的差距，藏在那些看着完全正常、其实错了的回答里。没有信号能发现它们，只能随机抽一些给人读。
+177 道里有 45 道转给了大模型。正确率从 66% 提到 73%，离全用大模型的 80% 还差 7 个百分点。大模型用量从 720 万个 token 降到 270 万个。等待时间的中位数仍是 16 秒，但被转交的客户得等两个模型先后答完。
 
 ## 第二部分 · “看板是绿的”
 
 ### 周一：只剩一半的容量
 
-厂商出了问题，只收我们一半的请求，另一半带着{{rate-limit|状态码 429}}退回来：“请求太多”。我们的程序每个再试两次。和平常的一天比一比：
+我们把服务容量减半。请求被拒时，会收到{{rate-limit|状态码 429}}，意思是“请求太多”。程序最多再试两次。表里每次重试都算一次请求，所以容量减半，实际被拒的比例不一定是 50%。
 """,
         ),
         code("""
@@ -196,12 +196,12 @@ table(head, rows, ["", "bad", "good"])
             """
 (62% on a normal day is poor. You will find out why in part 3; here only the difference matters.)
 
-Look at the last column of the red line. The conversations are **faster** on the bad day! Failing takes no time. Whoever has only a speed gauge on the wall sees the best day of the month, while every second customer is thrown out.
+The last column is the 95th percentile of conversation duration, **including failures**. It drops from 26 seconds to 13. Did the service improve? Of the 360 conversations, 186 ended early because the requests failed. Somebody who only watches the speed would call it the best day of the month.
 
 Two things to remember:
 
 - {{retry|Trying again}} does not help when capacity is missing. It adds requests to a queue that is already too long. It is right for a short hiccup, with growing pauses.
-- {{failover|Switching at once}} to a second provider: not one conversation broke off, and as many customers were served as on a normal day. It has to be prepared before the bad day.
+- When we switched to a backup endpoint ({{failover}}), no conversation broke off. Here both endpoints used the same server. This tests how we handle a refusal, not what happens if the whole server goes down.
 
 ### Thursday: everything returns 200
 
@@ -210,12 +210,12 @@ The model server gets an upgrade in the night. In the morning each request succe
             """
 （平常日子也只有 62%，低得可疑。原因到第三部分就清楚了，这里只看差别。）
 
-看红色那行的最后一列。出事那天，对话反而**更快**了！失败是不花时间的。墙上要是只挂着一个速度表，看到的是这个月最顺的一天，而每两位客户，就有一位聊到一半断了线。
+最后一列是对话耗时的第 95 百分位数（p95），**中断的对话也算在内**。它从 26 秒降到了 13 秒。看起来快了一倍，可 360 段对话里有 186 段是提前失败才结束的。墙上要是只挂着一个速度表，看到的会是这个月最顺的一天。
 
 两个教训：
 
 - 容量不够的时候，{{retry|重试}}没有用，只是往已经太长的队伍里再加人。它适合偶尔的抖动，而且间隔要越来越长。
-- {{failover|马上切换}}到第二家：对话一段都没断，办成事的客户和平时一样多。不过要在出事之前就准备好。
+- 被拒后{{failover|切换到备用入口}}，对话一段都没中断。注意这次两个入口背后是同一台服务器。我们验证了请求被拒后怎样切换，整台服务器宕机的情况还没有测过。
 
 ### 周四：全都返回 200
 
@@ -291,13 +291,13 @@ table(["", "«customers who got what they wanted|办成了事的客户»", "«dr
             """
 The second line is a disaster, and it is the 62% of part 2: those days ran with exactly this model. For 91 people who had only asked a question, it wrote a draft of an order. In all its training examples every answer had been a tool call. It had never seen somebody simply being answered. **Its own exam had covered only research, and it had passed.**
 
-So it was trained again, with product conversations mixed in, and the {{release-check}} now covers both jobs: at most 5 points worse than before, even at the bad end of the range in which the true change probably lies. Result: −0.3 points, range [−1.9, +1.4]. Passed.
+So we trained again with both kinds of examples. For orders, our {{release-check}} allows a drop of at most 5 percentage points. We compare the **lower end** of the interval with −5. The estimated change was −0.3 points, with an interval of [−1.9, +1.4]. The lower end, −1.9, clears the limit.
 
 """,
             """
 第二行是灾难，第二部分那个 62% 就是它：那几天跑的正是这个模型。91 个只是来问问题的人，看到的是一张订单草稿。训练用的例子里，每个回答都是工具调用，它从来没见过“客户问一句、答一句”是什么样。**它自己的考试只考了研究，它过了。**
 
-于是把产品里的对话混进去重新训练，{{release-check|上线检查}}也改成两样都考：真正的变化大概落在一个区间里，就算取最差的那头，也不能比以前差 5 个点以上。结果：−0.3 个点，区间 [−1.9, +1.4]。过了。
+于是我们把产品对话和研究例子混在一起重新训练，两类任务都要考。下单这边的{{release-check|上线检查}}允许成功率最多下降 5 个百分点。用新版减旧版，差值估计为 −0.3 个百分点，区间是 [−1.9, +1.4]。看下限，−1.9 高于 −5，这一项通过。
 """,
         ),
         RELEASE,
@@ -424,10 +424,10 @@ One right answer: 129 instead of 130. The three other signs had sent eleven more
         *exercise(
             (
                 """
-Write the switch that saved the bad Monday. `ask(question, first, backup)` asks the first provider. When that one raises `TooManyRequests`, it asks the backup at once. Every other error is a real fault and must not be hidden.
+Write the switch for such an outage yourself. `ask(question, first, backup)` asks the first provider. When that one raises `TooManyRequests`, it asks the backup at once. Every other error is a real fault and must not be hidden.
 """,
                 """
-周一那天靠什么救回来的，你自己写一个。`ask(question, first, backup)` 先问第一家厂商；对方抛出 `TooManyRequests`，就马上去问备用的。别的错误都是真的故障，不许藏起来。
+现在自己写一次故障时的切换逻辑。`ask(question, first, backup)` 先问第一家厂商；对方抛出 `TooManyRequests`，就马上去问备用的。别的错误都是真的故障，不许藏起来。
 """,
             ),
             """

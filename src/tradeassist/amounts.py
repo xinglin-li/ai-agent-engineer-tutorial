@@ -1,38 +1,119 @@
-"""Version 2 of the order tools: the model passes the amount on as the customer said it, and code does the arithmetic.
+"""Later versions of the order tools, and what the log of version 1 taught us about them.
 
-"Half", "all but ten" and "2,000 dollars' worth" need the holdings, the price and a division. Version 1 left that to the model, which
-had to look things up, calculate and round before it could fill in `qty`. Here it only has to understand the sentence.
+Version 1 looks things up and leaves every calculation to the model. In a week of customers who speak plainly it asked people how many
+shares they held, and it was wrong about most gains and losses, by a few dollars each time.
 
-Version 3 adds one more way to give an amount, `account_share`, for customers who say "bring Apple down to 10% of my portfolio".
+The first repair was the obvious one, `FOUR_WAYS`: the model passes an amount on as the customer said it (shares, a fraction, shares to
+keep, or dollars), and code does the arithmetic. The arithmetic was right from then on. But the assistant asked even more questions than
+before, and a small model now had four ways to fill in a form and sometimes took the wrong one: "Dump 40 NVDA" became `fraction=0.4`.
+Better instructions alone did more good (notebook 25).
 
-Two more things the log asked for: `estimate_order` answers "what would I get" without creating a draft, and `get_positions` comes
-with values and gains that code has worked out. The graph, the checks and the broker stay as they are.
+So version 2 keeps the simple form, a number of shares. Code calculates where the model had been wrong, in the gains. The instructions
+say what to look up instead of asking. And `checked` compares every draft with the customer's words before the customer sees it.
+Version 3 adds one tool with one job, for "bring Apple down to 10% of my portfolio", and two more figures that the model had still
+worked out in its head: the value of everything together, and the gain of a single share.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import math
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from langchain.tools import ToolRuntime, tool
-from langchain_core.messages import ToolMessage
-from langchain_core.tools import BaseTool, ToolException
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import BaseTool, StructuredTool, ToolException
 from langgraph.types import Command
 
+from tradeassist import tools as first
 from tradeassist.broker import Side
+from tradeassist.instructions import BY_HAND, MANNERS, PROMPT_2, PROMPT_3, PROMPT_FOUR_WAYS
 from tradeassist.tools import ONE_DRAFT_AT_A_TIME, Context, cancel_draft, drafts_requested, get_buying_power, get_quote
+from tradeassist.words import asked_for, check_draft, in_words
 
-PROMPT_2 = """You are TradeAssist, an assistant inside a brokerage app.
-You can look up the user's positions, quotes and buying power, estimate what an order would cost or bring, and draft market orders.
-You cannot place orders. A draft is sent only after the user confirms it, and the system reports the result.
-Never say that an order was placed or filled.
-Use numbers only from tool results.
-Pass an amount on the way the user said it: as shares, as a fraction of what they hold, as shares to keep, or in dollars. \
-The tool does the arithmetic.
-"What would I get" and "how much would it cost" are questions, not orders: estimate, answer, and draft nothing.
-There are only market orders. If the user names a price or a condition, say that you cannot wait for it and draft nothing.
-If a request is missing the symbol, the side or the amount, ask one short question instead of guessing."""
+# ---- Positions with what they are worth ------------------------------------------------------------------------------
+
+
+def _positions(ctx: Context) -> list[dict[str, Any]]:
+    rows = []
+    for p in ctx.broker.positions(ctx.account_id):
+        price = ctx.broker.quote(p.symbol)
+        gain = {
+            "gain": round((price - p.avg_cost) * p.qty, 2),
+            "gain_percent": round(100 * (price / p.avg_cost - 1), 2),
+        }
+        rows.append(
+            {
+                "symbol": p.symbol,
+                "qty": p.qty,
+                "avg_cost": p.avg_cost,
+                "price": price,
+                "value": round(price * p.qty, 2),
+                **gain,
+            }
+        )
+    return rows
+
+
+@tool
+def get_positions(runtime: ToolRuntime[Context]) -> str:
+    """List the user's positions: shares, average cost, price, value, and the gain or loss in dollars and percent."""
+    return json.dumps(_positions(runtime.context))
+
+
+TOOLS_2: list[BaseTool] = [get_positions, get_quote, get_buying_power, first.draft_order, cancel_draft]
+
+
+# ---- A share of the whole account ------------------------------------------------------------------------------------
+
+
+@tool
+def rebalance(symbol: str, percent: float, runtime: ToolRuntime[Context]) -> str:
+    """What to buy or sell so that a stock makes up this percent of the whole account, cash included. "Down to 10% of my portfolio"
+    is percent=10. Nothing is drafted: pass the side and the shares on to draft_order."""
+    ctx, symbol = runtime.context, symbol.upper()
+    try:
+        if not 0 <= percent <= 100:
+            raise ValueError("percent must be between 0 and 100")
+        price = ctx.broker.quote(symbol)
+        held = {p.symbol: p.qty for p in ctx.broker.positions(ctx.account_id)}
+        whole = ctx.broker.buying_power(ctx.account_id) + sum(n * ctx.broker.quote(s) for s, n in held.items())
+        now = held.get(symbol, 0) * price
+        missing = whole * percent / 100 - now
+        shares = math.floor(abs(missing) / price + 1e-9)
+        if shares < 1:
+            raise ValueError(
+                f"{symbol} is {now / whole:.1%} of the account already; one share more would miss the goal"
+            )
+    except ValueError as err:
+        raise ToolException(str(err)) from err
+    side: Side = "buy" if missing > 0 else "sell"
+    return json.dumps(
+        {
+            "symbol": symbol,
+            "side": side,
+            "shares": shares,
+            "price": price,
+            "account_value": round(whole, 2),
+            "percent_now": round(100 * now / whole, 1),
+        }
+    )
+
+
+@tool("get_positions")
+def positions_and_total(runtime: ToolRuntime[Context]) -> str:
+    """List the user's positions: shares, average cost, price, value, the gain or loss in dollars and percent, and for one share.
+    With the value of all of them together."""
+    rows = [{**p, "gain_per_share": round(p["price"] - p["avg_cost"], 2)} for p in _positions(runtime.context)]
+    return json.dumps({"positions": rows, "total_value": round(sum(p["value"] for p in rows), 2)})
+
+
+TOOLS_3: list[BaseTool] = [positions_and_total, *TOOLS_2[1:], rebalance]
+
+
+# ---- The repair that looked right: four ways to give an amount -------------------------------------------------------
 
 
 def shares_for(
@@ -88,30 +169,6 @@ def _work_out(ctx: Context, symbol: str, side: Side, **amount: Any) -> tuple[int
 
 
 @tool
-def get_positions(runtime: ToolRuntime[Context]) -> str:
-    """List the user's positions: shares, average cost, price, value, and the gain or loss in dollars and percent."""
-    ctx = runtime.context
-    rows = []
-    for p in ctx.broker.positions(ctx.account_id):
-        price = ctx.broker.quote(p.symbol)
-        gain = {
-            "gain": round((price - p.avg_cost) * p.qty, 2),
-            "gain_percent": round(100 * (price / p.avg_cost - 1), 2),
-        }
-        rows.append(
-            {
-                "symbol": p.symbol,
-                "qty": p.qty,
-                "avg_cost": p.avg_cost,
-                "price": price,
-                "value": round(price * p.qty, 2),
-                **gain,
-            }
-        )
-    return json.dumps(rows)
-
-
-@tool
 def draft_order(
     symbol: str,
     side: Side,
@@ -154,106 +211,57 @@ def estimate_order(
     )
 
 
-TOOLS_2: list[BaseTool] = [get_positions, get_quote, get_buying_power, estimate_order, draft_order, cancel_draft]
+FOUR_WAYS: list[BaseTool] = [get_positions, get_quote, get_buying_power, estimate_order, draft_order, cancel_draft]
 
 
-# ---- Version 3 -------------------------------------------------------------------------------------------------------
-
-PROMPT_3 = PROMPT_2.replace(
-    "as shares to keep, or in dollars.",
-    "as shares to keep, in dollars, or as the share of the whole account that the stock should have afterwards.",
-)
+# ---- The check between the model and the customer --------------------------------------------------------------------
 
 
-def _toward(ctx: Context, symbol: str, side: Side, account_share: float) -> tuple[int, int, float, str]:
-    """(shares, shares held, price, how it was worked out) to bring a stock to a share of the account's value, cash included."""
-    symbol = symbol.upper()
-    try:
-        if not 0 <= account_share <= 1:
-            raise ValueError("account_share must be between 0 and 1; 10% is 0.1")
-        price = ctx.broker.quote(symbol)
-        held = {p.symbol: p.qty for p in ctx.broker.positions(ctx.account_id)}
-        whole = ctx.broker.buying_power(ctx.account_id) + sum(n * ctx.broker.quote(s) for s, n in held.items())
-        now = held.get(symbol, 0) * price
-        missing = account_share * whole - now
-        right: Side = "buy" if missing > 0 else "sell"
-        if side != right:
-            raise ValueError(
-                f"{symbol} is {now / whole:.1%} of the account now, so {account_share:.1%} means to {right}"
-            )
-        n = math.floor(abs(missing) / price + 1e-9)
-        if n < 1:
-            raise ValueError(
-                f"{symbol} is {now / whole:.1%} of the account already; one share more or less would miss the goal"
-            )
-        return (
-            n,
-            held.get(symbol, 0),
-            price,
-            f" The account is worth {whole:,.2f}, and {symbol} was {now / whole:.1%} of it.",
-        )
-    except ValueError as err:
-        raise ToolException(str(err)) from err
+def checked(tools: Sequence[BaseTool], rules: int) -> list[BaseTool]:
+    """The same tools, but every draft is compared with the customer's last message before anybody sees it.
+
+    No instruction rules out that "44" becomes "all"; a comparison does. `rules` is the edition of the rules in words.py. What they
+    do not know passes, and what they misread is refused."""
+    out = []
+    for t in tools:
+        if t.name != "draft_order":
+            out.append(t)
+            continue
+        assert isinstance(t, StructuredTool)
+        plain = t.func
+        assert plain is not None
+
+        @functools.wraps(plain)
+        def compare(
+            *args: Any, runtime: ToolRuntime[Context], plain: Callable[..., Any] = plain, **kwargs: Any
+        ) -> Command[None]:
+            ctx = runtime.context
+            result: Command[None] = plain(*args, runtime=runtime, **kwargs)
+            assert isinstance(result.update, dict)
+            draft = result.update["draft"]
+            said = next((str(m.text) for m in reversed(runtime.state["messages"]) if isinstance(m, HumanMessage)), "")
+            state = ctx.broker.snapshot(ctx.account_id)
+            if check_draft(said, draft, state, rules) != "does not fit":
+                return result
+            ctx.broker.cancel_draft(ctx.account_id, draft["draft_id"])
+            ask = asked_for(said, rules)
+            assert ask is not None
+            wrong = f"{draft['side']} {draft['qty']} {draft['symbol']}"
+            raise ToolException(f"This would {wrong}. The user wants {in_words(ask, state)}. Nothing was drafted.")
+
+        out.append(t.model_copy(update={"func": compare}))
+    return out
 
 
-def _shares_3(
-    ctx: Context, symbol: str, side: Side, account_share: float | None, **amount: Any
-) -> tuple[int, int, float, str]:
-    if account_share is None:
-        return *_work_out(ctx, symbol, side, **amount), ""
-    if any(v is not None for v in amount.values()):
-        raise ToolException("give exactly one of shares, fraction, keep, dollars or account_share")
-    return _toward(ctx, symbol, side, account_share)
-
-
-@tool("draft_order")
-def draft_order_3(
-    symbol: str,
-    side: Side,
-    runtime: ToolRuntime[Context],
-    shares: int | None = None,
-    fraction: float | None = None,
-    keep: int | None = None,
-    dollars: float | None = None,
-    account_share: float | None = None,
-) -> Command[None]:
-    """Draft one market order for the user to review. It is not sent until the user confirms.
-
-    Give the amount the way the user said it, as exactly one of: shares ("10 shares"), fraction of the shares they hold ("half" is
-    0.5, "all" is 1), keep, the shares left after a sale ("all but 10"), dollars ("$2,000 worth"), or account_share, the share of the
-    whole account that the stock should have afterwards ("down to 10% of my portfolio" is 0.1). The tool does the arithmetic.
-    """
-    if drafts_requested(runtime) > 1:
-        raise ToolException(ONE_DRAFT_AT_A_TIME)
-    ctx = runtime.context
-    n, held, price, why = _shares_3(
-        ctx, symbol, side, account_share, shares=shares, fraction=fraction, keep=keep, dollars=dollars
-    )
-    draft = ctx.broker.create_draft(ctx.account_id, symbol, side, n)
-    basis = f"{n} shares at {price:,.2f}; the account holds {held}.{why}"
-    content = f"{json.dumps(draft.to_dict())}\n{basis}\nAwaiting the user's confirmation."
-    message = ToolMessage(content, tool_call_id=runtime.tool_call_id or "")
-    return Command(update={"draft": draft.to_dict(), "messages": [message]})
-
-
-@tool("estimate_order")
-def estimate_order_3(
-    symbol: str,
-    side: Side,
-    runtime: ToolRuntime[Context],
-    shares: int | None = None,
-    fraction: float | None = None,
-    keep: int | None = None,
-    dollars: float | None = None,
-    account_share: float | None = None,
-) -> str:
-    """What an order would cost or bring at the current price, without drafting it. The amount is given as in draft_order."""
-    n, _, price, _ = _shares_3(
-        runtime.context, symbol, side, account_share, shares=shares, fraction=fraction, keep=keep, dollars=dollars
-    )
-    return json.dumps(
-        {"symbol": symbol.upper(), "side": side, "shares": n, "price": price, "amount": round(n * price, 2)}
-    )
-
-
-TOOLS_3: list[BaseTool] = [get_positions, get_quote, get_buying_power, estimate_order_3, draft_order_3, cancel_draft]
+__all__ = [
+    "BY_HAND",
+    "FOUR_WAYS",
+    "MANNERS",
+    "PROMPT_2",
+    "PROMPT_3",
+    "PROMPT_FOUR_WAYS",
+    "TOOLS_2",
+    "TOOLS_3",
+    "checked",
+    "shares_for",
+]

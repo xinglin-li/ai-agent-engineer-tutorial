@@ -20,10 +20,8 @@ A tutorial about honest measuring should be honest about itself. “Done” mean
 | Judges that are examined before they judge | [days 12 and 13](../days/12_be_the_judge/day12.ipynb) |
 | Trained models: a small research model, the search, three small helpers. Each with the recipe it was made from | [the experiments](../notebooks/README.md), [model card](model-card-student.md) |
 | Cheaper serving: 4 bits, one server for two jobs, a second provider | [day 15](../days/15_a_smaller_cheaper_model/day15.ipynb), [day 19](../days/19_a_bad_day_at_the_provider/day19.ipynb) |
-
-## Being worked on
-
-- **Day 20, one agent or several.** The [experiment](../notebooks/23_one_agent_or_several.ipynb) is running; the day is written when its result is in.
+| Teams of agents on the same exam as the one agent: with a plan, with a supervisor, and with code that hands out the work | [day 20](../days/20_one_agent_or_several/day20.ipynb), [experiment 23](../notebooks/23_one_agent_or_several.ipynb) |
+| One turn of the wheel: a week of the log is read, becomes an exam, leads to repairs of the instructions, the tools and the model, and to a release that is watched for two weeks | [days 21 to 25](../days/21_sixty_out_of_five_thousand/day21.ipynb) |
 
 ## Open
 

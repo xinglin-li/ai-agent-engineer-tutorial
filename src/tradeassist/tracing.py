@@ -15,11 +15,13 @@ and on the tool spans that use a model, and a link to the deployment's applicati
 from __future__ import annotations
 
 import contextlib
+import json
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 import mlflow
-from mlflow.entities import Span
+from mlflow.entities import AssessmentSource, Span
 
 if TYPE_CHECKING:
     from tradeassist.registry import Deployment
@@ -89,6 +91,66 @@ def turn_span(
     """
     with task_span(name, inputs, tags={"tenant": ctx.tenant_id}, user=ctx.user_id, session_id=session_id) as record:
         yield record
+
+
+def _seen(message: dict[str, Any]) -> str:
+    """What the customer sees of a message in the log. A draft is a card on the screen, here one line in brackets."""
+    text = str(message["content"])
+    if message["role"] == "assistant":
+        return text
+    if message.get("name") == "draft_order" and text.startswith("{"):
+        draft = json.JSONDecoder().raw_decode(text)[0]
+        return f"[draft: {draft['side']} {draft['qty']} {draft['symbol']}]"
+    return ""
+
+
+def traces_from_log(line: dict[str, Any], *, clicks: bool = False) -> list[str]:
+    """Write one conversation of the log (sim/visits.py) into MLflow as if it had been traced, and return the ids of its traces.
+
+    One trace for every message of the customer with the tool calls inside; the conversation is the session. What the customer
+    clicked is kept as feedback on the last trace, and a judge that reads the conversation does not get to see that. With
+    `clicks` it also stands in the text, between the draft and what our code answered. The log knows only when the conversation
+    began, so the messages are put one minute apart.
+    """
+    pressed = next((b for e, b in (("confirmed", "Confirm"), ("rejected", "Reject")) if e in line["events"]), None)
+    turns: list[list[dict[str, Any]]] = []
+    for message in line["messages"]:
+        if message["role"] == "user":
+            turns.append([])
+        turns[-1].append(message)
+    began = int(datetime.fromisoformat(line["time"]).timestamp() * 1e9)
+    took = int(line["latency_ms"] * 1e6) // len(turns)
+    ids = []
+    for n, (asked, *rest) in enumerate(turns):
+        at = began + n * 60 * 10**9
+        turn = mlflow.start_span_no_context(
+            "turn",
+            span_type="AGENT",
+            inputs={"messages": [{"role": "user", "content": asked["content"]}]},
+            tags={"tenant": line["tenant"], "version": line["version"]},
+            metadata={"mlflow.trace.session": line["trace_id"], "mlflow.trace.user": line["user_id"]},
+            start_time_ns=at,
+        )
+        results = iter([m for m in rest if m["role"] == "tool"])
+        for call in [c for m in rest for c in m.get("tool_calls", ())]:
+            tool = mlflow.start_span_no_context(
+                call["name"], span_type="TOOL", parent_span=turn, inputs=call["args"], start_time_ns=at
+            )
+            tool.end(outputs=next(results, {}).get("content"), end_time_ns=at + took)
+        seen = [_seen(m) for m in rest]
+        if (
+            clicks and pressed and n == len(turns) - 1
+        ):  # before the last message nothing was clicked: the customer wrote on
+            seen.insert(
+                next(i for i, m in enumerate(rest) if m.get("by") == "code"), f"[the customer pressed {pressed}]"
+            )
+        turn.end(outputs="\n".join(filter(None, seen)), end_time_ns=at + took)
+        ids.append(turn.trace_id)
+    mlflow.flush_trace_async_logging()  # it writes in the background; an id that is returned here can be read
+    for event in line["events"]:
+        source = AssessmentSource(source_type="HUMAN", source_id=line["user_id"])
+        mlflow.log_feedback(trace_id=ids[-1], name=event, value=True, source=source)
+    return ids
 
 
 def span_tree(trace_id: str) -> list[str]:

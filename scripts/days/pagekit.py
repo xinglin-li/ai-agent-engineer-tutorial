@@ -61,7 +61,7 @@ dt{font-weight:600;margin-top:18px} dd{margin:2px 0 0;max-width:80ch} dd.ex{colo
 .tabs a.on{color:var(--ink);font-weight:600;border-color:var(--blue)} .tabs a.data{color:var(--blue);font-weight:600} .tabs a.data.on{color:var(--ink)} .tabs svg{width:17px;height:17px;vertical-align:-3px;margin-right:7px} .tabs .space{flex:1}
 .peek{position:relative;height:230px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--bg)} .peek>div{transform:scale(.7);transform-origin:0 0;width:142.8%;padding:12px 20px;pointer-events:none} .peek:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,var(--bg))}
 .invite{border:1px solid var(--edge);border-radius:12px;padding:20px 24px 22px;margin:34px 0 0;position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 34px;align-items:center} .invite h2,.invite h3{margin:0;font-size:19px;color:var(--ink)} .invite ol{margin:8px 0 16px;padding-left:22px} .invite li{margin:3px 0} .invite p{margin:4px 0 0} .invite small{color:var(--soft)}
-@media(max-width:900px){.two,.invite{grid-template-columns:minmax(0,1fr)!important} .peek{height:190px} h1{font-size:23px} header>div{flex-wrap:wrap} header nav{order:9;flex-basis:100%} header .space{flex:1} .tabs>div{overflow-x:auto;scrollbar-width:none;padding-left:8px} html{scroll-padding-top:64px}}
+@media(max-width:700px){td.w{min-width:210px} td.m{min-width:120px}} @media(max-width:900px){.two,.invite{grid-template-columns:minmax(0,1fr)!important} .peek{height:190px} h1{font-size:23px} header>div{flex-wrap:wrap} header nav{order:9;flex-basis:100%} header .space{flex:1} .tabs>div{overflow-x:auto;scrollbar-width:none;padding-left:8px} html{scroll-padding-top:64px}}
 @media(max-width:560px){header>div{gap:9px 10px;padding:9px 16px} header button,header .star{padding:3px 9px} .tabs a{padding:12px 10px 10px} .tabs a small{display:none} main{padding-left:16px;padding-right:16px}}
 @media print{header,.tabs,footer,.tools{display:none!important}}
 """
@@ -171,10 +171,13 @@ def table(head: Sequence[Any], rows: Sequence[tuple[str, Sequence[Any]]]) -> Htm
         parts = (re.findall(r"<span lang=[^>]*>(.*?)</span>(?=<span lang=|$)", v) if isinstance(v, Html) else []) or [str(v).replace("&nbsp;", " ")]
         seen = [re.sub(r"<[^>]+>", "", p) for p in parts]
         wide = max(sum(1 + (ord(c) > 0x2E7F) for c in s) for s in seen)  # a Chinese character is as wide as two letters
-        return f"<{tag}{' class=n' if wide <= 24 else ''}>{esc(v)}</{tag}>"
+        size = " class=n" if wide <= 24 else " class=w" if wide > 70 else " class=m"  # short, long, in between: long ones keep some width on a phone
+        return f"<{tag}{size}>{esc(v)}</{tag}>"
 
     top = "".join(cell(h, "th") for h in head)
     body = "".join(f'<tr class="{color}">{"".join(map(cell, cells))}</tr>' for color, cells in rows)
+    if not rows:
+        body = f'<tr><td colspan="{len(head)}">{bi("none", "一条也没有")}</td></tr>'
     return Html(f'<div class="scroll"><table><tr>{top}</tr>{body}</table></div>')
 
 
@@ -315,7 +318,7 @@ def readable(text: str, box: bool = True) -> Html:
 Section = tuple[Pair, Pair, Html]
 
 
-ABOUT = "A tutorial that simulates the job of an AI agent engineer: 20 workdays with real data, real code and real models. No graphics card, no API key."
+ABOUT = "A tutorial that simulates the job of an AI agent engineer: 25 workdays with real data, real code and real models. No graphics card, no API key."
 ICON = (
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E"
     "%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
@@ -332,6 +335,7 @@ def shared(path: Path, title: str, about: str) -> str:
 MENU: tuple[tuple[str, Pair], ...] = (
     ("index", ("The days", "全部日程")),
     ("real_data", ("Real data", "真实数据")),
+    ("decisions", ("Decisions", "全部决定")),
     ("cards", ("Cards", "必背卡片")),
     ("stories", ("Interview questions", "面试问题")),
     ("glossary", ("Words", "名词表")),

@@ -59,8 +59,8 @@ def readme(days: Sequence[Day], lang: str) -> str:
         )[i],
         INTRO[i] + "\n",
         (
-            "**You do not need any of this for the 20 days.** Read an experiment when you want to know where a number came from, or run one when you have a graphics card and an evening.\n",
-            "**走完那 20 天，完全用不到这里。**想知道某个数字是怎么来的，就来读一读；手边有显卡、又有一个晚上，就挑一个跑跑看。\n",
+            "**You do not need any of this for the 25 days.** Read an experiment when you want to know where a number came from, or run one when you have a graphics card and an evening.\n",
+            "**走完那 25 天，完全用不到这里。**想知道某个数字是怎么来的，就来读一读；手边有显卡、又有一个晚上，就挑一个跑跑看。\n",
         )[i],
     ]
     for name, group in GROUPS:

@@ -26,12 +26,22 @@ NOT_HERE: dict[str, Pair] = {
     "a_real_model": ("Today a real language model is loaded, and that is too much for a web page.", "今天要加载一个真的语言模型，网页里装不下。"),
     "another_teams_tools": ("Today the tool server is a second program, and a web page can only run one.", "今天的工具服务器是另一个程序，而网页里只能跑一个。"),
 }
-# Single cells that cannot run there, by their number among the code cells of the day.
+MLFLOW = (
+    "MLflow keeps its records in a database of its own, and that is too much for a web page. Run this one on your computer or in Colab.",
+    "MLflow 要用自己的数据库存记录，网页里装不下。这一格请在自己电脑上或 Colab 里跑。",
+)
+# Single cells that cannot run there, by their number among the code cells of the day, counted from 0.
 SKIP: dict[str, dict[int, Pair]] = {
     "the_process_dies": {
         6: ("This cell starts a second program and kills it. A web page cannot do that.", "这一格要启动另一个程序再把它杀掉，网页里做不到。"),
         7: ("This cell needs five threads at the same time. A web page has only one.", "这一格要五个线程同时跑，网页里只有一个。"),
     },
+    "one_agent_or_several": {
+        8: ("This cell needs several threads that wait at the same time. A web page has only one.", "这一格要几个线程同时等，网页里只有一个。"),
+    },
+    "what_would_have_been_right": {10: MLFLOW, 11: MLFLOW},
+    "repair_the_code_or_train": {8: MLFLOW},
+    "who_still_has_to_look": {2: MLFLOW},
 }
 # What a day needs beyond the standard library: names of packages that come with Pyodide, and names of wheels in uv.lock.
 FROM_PYODIDE = ("pydantic", "xxhash", "orjson", "msgpack", "pyyaml", "packaging", "httpx", "requests", "zstandard", "jsonpatch", "typing-extensions", "anyio")
@@ -49,6 +59,7 @@ LOAD: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "instructions_in_a_filing": ((*FROM_PYODIDE, "numpy"), FROM_PYPI),
     "the_process_dies": (FROM_PYODIDE, (*FROM_PYPI, "langgraph-checkpoint-sqlite")),
     "more_customers_want_a_person": (("pandas",), ()),
+    "who_still_has_to_look": (("numpy",), ()),
 }
 
 

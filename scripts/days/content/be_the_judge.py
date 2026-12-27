@@ -19,18 +19,22 @@ DAY = Day(
             "mei",
             "9:00",
             (
-                "Nobody has time to read 200 long answers, so a model graded them. It says 33% right for our small model and 87% for the large one. Before that goes into a decision I want to know how far we can trust it. Could you grade fifty of them yourself?",
-                "200 个长回答没人有空读，所以让一个模型来判。它说，我们的小模型对了 33%，大模型 87%。拿它做决定之前，我想知道能信几成。你能亲手判其中 50 条吗？",
+                "We ran two models on 100 questions each. Of the answers they submitted, the judge passed 33% for the small model and 87% for the large one. Could you check fifty answers before we use those scores?",
+                "两个模型各做了 100 道题。只看交上来的答案，评委给小模型的通过率是 33%，大模型是 87%。用这两个数做决定之前，你能亲手核对 50 条吗？",
             ),
         ),
-        Message("priya", "9:30", ("If a model checks a model, who checks the checker? I need that in writing.", "模型检查模型，那谁来检查检查的人？这一条我要书面的。")),
+        Message(
+            "priya",
+            "9:30",
+            ("If a model checks a model, how do we know the judge got it right? Put the evidence in the report.", "拿一个模型给另一个模型打分，怎么知道评委判得准不准？请把依据写进报告。"),
+        ),
     ],
     cells=[
         md(
             """
 ## The situation
 
-Two models answered 100 hard research questions. Reading 200 long answers takes days, so a third model did the grading: an {{llm-judge}}. It says that the small model got 33% right and the large one 87%.
+The two models each got the same 100 questions. The small model submitted 95 answers and the large one 75. We asked a third model to grade the 170 answers (an {{llm-judge}}). It passed 31 of 95 (33%) and 65 of 75 (87%). Count missing answers as failures and the scores on the full exam are 31% and 65%.
 
 (The small one is the trained model from {{#read_the_failures_first}}. There it had 117 of 177 right, but 93 of those 117 were questions that only ask for one reported figure. The 100 here are all of the hard kind.)
 
@@ -45,7 +49,7 @@ First a different question: how do you find mistakes quickly? Here are 612 runs 
             """
 ## 场景
 
-两个模型答了 100 道难的研究题。200 条长长的回答，读完要好几天，所以让第三个模型来判：一个{{llm-judge|模型评委}}。它说，小模型对了 33%，大模型对了 87%。
+两个模型各做同样的 100 道题，小模型交了 95 份答案，大模型交了 75 份。我们请第三个模型给这 170 份答案打分，这就是{{llm-judge|大模型评委}}。只看交卷的，评委判对了 31/95（33%）和 65/75（87%）。要是没交的也算错，整张卷子的得分就是 31% 和 65%。
 
 （这个小模型就是{{#read_the_failures_first}}训练过的那个。那时它 177 道对了 117 道，可这 117 道里有 93 道只是问一个现成的数；这里的 100 道全是难的那种。）
 
@@ -105,7 +109,7 @@ Open **[the page for labelling](https://xinglin-li.github.io/ai-agent-engineer-t
 - Write a few words when you choose “wrong”. You will need them.
 - At the end press “save labels.json”. The file goes to your Downloads, and the notebook finds it there. If your browser saves elsewhere, put it into the folder `days/12_be_the_judge`. In Google Colab, click the folder icon on the left and drop the file there.
 
-Fifty answers take about an hour. The first 20 are enough to continue; the ranges will just be wider.
+Allow about an hour for all fifty. You can pause after twenty. To estimate a model's score, you need at least one definite label among the answers the judge passed and one among those it failed. A browser tab cannot read your Downloads folder. Use the notebook to analyse your own file. The web example uses saved labels.
 
 Step 1 was about finding mistakes. This time we want to check the judge, so the fifty were drawn in another way. They are a {{stratified}}: about the same number from each of four groups, so that no group is missed.
 """,
@@ -123,7 +127,7 @@ Step 1 was about finding mistakes. This time we want to check the judge, so the 
 - 判“错”的时候写几个字，后面要用。
 - 标完点“保存 labels.json”。文件会存进“下载”文件夹，notebook 会去那里找。要是你的浏览器存到了别处，就把它放进 `days/12_be_the_judge` 文件夹。在 Google Colab 里，点左边的文件夹图标，把文件拖进去。
 
-50 条大约一小时。标完前 20 条就可以往下走，只是后面的区间会宽一些。
+全部标完约一小时，也可以先标二十条。想估算某个模型的分数，评委判对和判错的两组里，都得至少有一条你能明确判断。网页里的 Python 读不到电脑的下载目录。要分析自己的文件，请用笔记本。网页示范用的是现成的标签。
 
 第 1 步是为了找错。这一次是要查评委，所以这 50 条用的是另一种抽法，叫{{stratified|分层抽样}}：四堆里各抽差不多的数量，免得哪一堆漏掉。
 """,
@@ -179,12 +183,12 @@ else:
 """),
         md(
             """
-Until you have labelled, the notebook uses an {{answer-key}} as a stand-in. It is not a person, but it does not depend on the judge either, and it exists for 36 of the 50. Come back with your own labels and run the cells again: all numbers below will change.
+Until then, a rule compares the answer with the reference (the {{answer-key}}). It can label 36 of the 50. Use those labels to practise the calculation. The rule can miss a wrong conclusion, as we'll see in step 5.
 
 ## Step 3 · The judge against you
 """,
             """
-在你标完之前，notebook 先拿{{answer-key|答案键}}代替。它不是人，但和评委互不相干，50 条里有 36 条能用。等你标完，把下面几格重新运行一遍，数字全都会变。
+没有自己的文件时，先用程序把回答和参考答案比一遍，这套规则叫{{answer-key|答案键}}。50 条里它能判 36 条，够用来练习计算。不过它可能漏掉结论说反的情况，第 5 步就有一例。
 
 ## 第 3 步 · 评委和你对一对
 """,
@@ -200,25 +204,28 @@ print(table(["", "«judge: right|评委：对»", "«judge: wrong|评委：错»
 ]))
 
 n = len(used)
-agree = (both[True, True] + both[False, False]) / n
+if not n:
+    print("«No definite labels yet. Mark some answers right or wrong, then reload the file.|还没有明确的判断。请先标几条对或错，再重新读入文件。»")
+else:
+    agree = (both[True, True] + both[False, False]) / n
 
-# «Two people who only toss coins also agree now and then. Kappa takes that part away.|两个只会抛硬币的人，也有碰巧一致的时候。kappa 把这部分去掉。»
-you_say_right = sum(used.values()) / n
-judge_says_right = sum(items[i]["judge"] for i in used) / n
-by_luck = you_say_right * judge_says_right + (1 - you_say_right) * (1 - judge_says_right)
-kappa = (agree - by_luck) / (1 - by_luck)
-print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {kappa:.2f}")
+    # «Estimate chance agreement from how often each of you says “right”.|根据双方各自判对的比例，估算碰巧一致的概率。»
+    you_say_right = sum(used.values()) / n
+    judge_says_right = sum(items[i]["judge"] for i in used) / n
+    by_luck = you_say_right * judge_says_right + (1 - you_say_right) * (1 - judge_says_right)
+    kappa_text = "«undefined|无法计算»" if by_luck == 1 else f"{(agree - by_luck) / (1 - by_luck):.2f}"
+    print(f"\\n«agreement|一致率»: {agree:.0%}   kappa: {kappa_text}")
 """),
         md(
             """
-{{agreement-kappa}} takes out what would happen by luck. Two graders who both say “right” most of the time agree often without reading anything.
+In the worked example, the rule and the judge agree on 19 correct and 10 incorrect verdicts. That's 29 out of 36, about 81%. Even independent graders can agree often if both tend to say “right”. {{agreement-kappa|Cohen’s kappa}} adjusts for that baseline. Here it is 0.60.
 
-**Do not write this agreement into the report.** The sample was mixed on purpose, half passed and half failed, and real traffic is not. What can be carried over is agreement *within each group*:
+**Don't report 81% as agreement on all answers.** We deliberately sampled both passes and failures from each model. The next table shows how often the second grader said “right” within each group. For the groups the judge failed, those are disagreements.
 """,
             """
-{{agreement-kappa|kappa}} 把碰巧一致的部分扣掉了。两个判分的人，要是都习惯多说“对”，什么都不读也会经常一致。
+看示范结果。程序和评委都判对的有 19 条，都判错的有 10 条，合起来是 29/36，约 81%。假如双方都习惯判“对”，哪怕各判各的，也会经常碰巧一致。把这部分影响扣掉再比较，得到的就是{{agreement-kappa|科恩 κ 系数（Cohen’s kappa）}}，这里是 0.60。
 
-**别把这个一致率写进报告。** 这个样本是故意调成一半对、一半错的，真实的流量不是这样。能带走的，是**每一堆里面**的一致率：
+**不能把 81% 当成全部回答的一致率。** 抽样时，我们特意从两种模型各自的“判对”和“判错”两组里都抽了一批。下一张表按组列出复核时判“对”的比例。原先被评委判错的两组里，这个比例恰好反映了有多少分歧。
 """,
         ),
         code("""
@@ -242,7 +249,7 @@ Now the useful part. The judge has graded **all** answers, cheaply. You have gra
 
 $$\\text{share right} = \\sum_{\\text{verdict}} (\\text{share of answers with this verdict}) \\times (\\text{how often you call them right})$$
 
-For the small model, 31 of 95 answers were passed and 64 failed. If you call 9 of 9 passed ones right, and 2 of 9 failed ones:
+In the example the judge passed 31 of 95 answers from the small model and failed 64. The stand-in rule agrees on all 9 sampled passes and overturns 2 of the 9 sampled failures. Multiply each group's share of the 95 by the fraction the rule calls right, then add.
 
 $$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.33 + 0.15 = 48\\%$$
 
@@ -257,7 +264,7 @@ Two answers changed the result by 15 points, because they stand for a group of 6
 
 $$\\text{share right} = \\sum_{\\text{verdict}} (\\text{share of answers with this verdict}) \\times (\\text{how often you call them right})$$
 
-也就是：每一堆占多少，乘上这一堆里你判对的比例，再加起来。小模型的 95 条里，评委判对 31 条、判错 64 条。假如判对的 9 条你全认可，判错的 9 条里你平反了 2 条：
+拿小模型的 95 条回答举例。评委判对 31 条，判错 64 条。示范中，从判对的组里抽出的 9 条，程序也全判对。从判错的组里抽出的 9 条，程序认为有 2 条是对的。两组各占 95 条里的多少，就给这一组的复核正确率多大权重。把两项相加。
 
 $$\\frac{31}{95} \\times \\frac{9}{9} + \\frac{64}{95} \\times \\frac{2}{9} = 0.33 + 0.15 = 48\\%$$
 
@@ -269,6 +276,10 @@ import math
 
 result = {}                                                 # «model -> (corrected share, how far it may be off)|模型 -> （改正后的比例，可能差多少）»
 for model in ("small model", "large model"):
+    missing = [verdict_name[v] for v in (True, False) if not group(model, v)]
+    if missing:
+        print(model_name[model], "«still need labels for the following verdicts|还需要给以下判决补标签»", missing)
+        continue
     total = size[model, True] + size[model, False]
     value = variance = 0.0
     for verdict in (True, False):
@@ -286,22 +297,26 @@ for model in ("small model", "large model"):
 """),
         md(
             """
-The two lines with `variance` and `error` say how far the number may be off. When a share p is measured on n labels, `p * (1 - p) / n` is the square of the usual miss. Take the root, multiply it by 1.96, and in 95 of 100 cases the miss is smaller than that. You need not remember the formula, only what stands in it: the number of answers that *you* have read.
+The score uses the fraction you marked right in each group. To estimate uncertainty (`variance`), the code adds one imaginary right and one wrong to each group so that a handful of unanimous labels won't give zero uncertainty. This adjustment affects the range only. The 1.96 multiplier gives a rough 95% range. Small groups and missing labels limit how much we can trust it.
 
-A cheap grader for everything, a careful one for a few, and the careful one's findings used to correct the cheap one: statisticians have done this for a long time and call it a *stratified estimate*. In talk about AI you will hear a newer name for the wider idea, *prediction-powered inference*.
+With this calculation, if the group weights stay the same, extra machine verdicts alone won't reduce the uncertainty in your review. That takes more independent checks within the groups.
 
-**What goes into the report is the corrected number with its range.** The range depends on how many answers *you* read. The judge may grade ten thousand more; it will not get narrower.
+Estimating a rate in each group and combining them with their population weights is **stratified estimation**. A related idea in AI evaluation is *prediction-powered inference* (PPI). It uses a sample of trusted labels to estimate and correct errors in predictions made on a much larger set.
+
+Report the estimate, its uncertainty and where the labels came from. Scores based on the stand-in illustrate the calculation. They do not establish how often a human agrees with the judge.
 
 ## Step 5 · Read every disagreement
 
 They are the most valuable part of the whole exercise.
 """,
             """
-带 `variance` 和 `error` 的那两行，算的是这个数可能偏多远。用 n 条标签去量一个比例 p，通常会偏一点，偏的平方大约是 `p * (1 - p) / n`；开方，再乘 1.96，100 次里有 95 次偏不出这个范围。公式不用背，记住里面有什么就行：**你**读过的条数。
+分数用每组实际判对的比例。估计波动大小（`variance`，方差）时，代码在每组的分子加 1、分母加 2，相当于多算一对一错。这样即使几条标签恰好全对，也不会算出“毫无误差”。这一步只影响区间，不改分数。乘 1.96 得到的是粗略的 95% 区间。每组条数很少，或难判的题都被跳过时，要格外谨慎。
 
-便宜的判全部，仔细的判一小部分，再用仔细的那份去纠正便宜的那份：统计学里早就这么做了，叫**分层估计**。做 AI 评测的人说起这一类办法，常用一个新一点的名字：prediction-powered inference。
+按上面的公式，如果各组占比不变，只让评委多判一些回答，并不会让区间变窄。想让估计更精确，得在各组里独立复核更多回答。
 
-**写进报告的，是改正以后的数，带上区间。** 区间多宽，看**你**读了多少条。评委再多判一万条，它也不会变窄。
+分组估计正确率，再按各组的实际占比合起来，叫**分层估计**。AI 评测里还有个相关术语 *prediction-powered inference*（PPI，预测辅助推断）。它用一小批可靠的标签估计机器预测偏了多少，再用来校正大批预测得出的结果。
+
+汇报时写清估计值、误差范围和标签来源。拿程序代判的 36 条能演示算法，不能用来声称人工复核过了。
 
 ## 第 5 步 · 把每条不一致都读一遍
 
@@ -340,7 +355,7 @@ The third kind happens to everybody. It is no disgrace, it is the reason for wri
 
 ## Change one thing
 
-What if you had read twice as many? Pretend that every label counts double, and look at the range. By how much does it shrink?
+What if we collected twice as many independent labels in the same proportions? Estimate the effect below. Copying existing labels would add no information.
 """,
             """
 用替身标签的时候，看 **L14**。这条你在{{#did_it_make_that_up}}见过：“是的，Marriott 达到了目标”，其实只完成了 65%。答案键说“对”，因为它只找 65 这个数；评委读了那句话，说“错”。这一次评委是对的，看不见的是答案键。
@@ -365,13 +380,16 @@ What if you had read twice as many? Pretend that every label counts double, and 
 
 ## 你来改一处
 
-要是多读一倍呢？假装每条标签都算两条，看看区间。它会窄多少？
+如果按同样的比例，再独立标一批新回答，区间能窄多少？下面只估算这个变化。把原有标签复制一遍不会增加信息。
 """,
         ),
         code("""
-value, error = result["small model"]
-for times in (1, 2, 4):
-    print(f"«labels|标签» × {times}: ± {100 * error / math.sqrt(times):.0f} «points|个点»")
+if "small model" in result:
+    value, error = result["small model"]
+    for times in (1, 2, 4):
+        print(f"«labels|标签» × {times}: ± {100 * error / math.sqrt(times):.0f} «points|个点»")
+else:
+    print("«Finish both groups for the small model first.|先给小模型的两组都补上标签。»")
 """),
         md(
             """
@@ -514,8 +532,8 @@ def kappa(yours, judges):
      grade(answer)
 """,
         answer=(
-            "To know a share, it matters how many answers are read, and hardly how many there are. With 400 drawn *at random*, chance moves the result by about 5 points at most, up or down. Over a week that makes 2,800, and less than 2 points: enough to see whether we are getting better or worse. Two remarks. The word that counts is *random*; the first 400 of a day would only be the early birds. And the checks that are plain code cost nothing, so they go on reading every answer, because a rare disaster is seldom in a sample.",
-            "想知道一个比例，要紧的是读了多少条，一共有多少条几乎没关系。**随机**抽 400 条，运气最多让结果上下差 5 个点左右；一个星期攒到 2,800 条，就不到 2 个点了，够看出我们是在变好还是变差。两点提醒：要紧的是“随机”，要是只取每天最早的 400 条，评到的就全是早起的客户；另外，纯代码做的检查不花钱，还是每一条都要过，因为罕见的大祸多半抽不到。",
+            "Randomly sampling 400 answers gives a rough 95% margin of about five percentage points for one rate. For 2,800 independent answers it's about two points. Neither number guarantees we can detect a small change between weeks. Sample across the day and keep running cheap safety checks on every answer. Rare failures are easy to miss in a sample.",
+            "每天随机抽 400 条，估计一个比例时，95% 误差范围粗略算是上下 5 个百分点。一周 2,800 条如果相互独立，约为上下 2 个百分点。这两个数都不能保证看得出相邻两周的小变化。抽样得覆盖全天，不能只取最早的 400 条。低成本的安全检查还要每条都做，罕见问题很容易抽不到。",
         ),
         approve=True,
     ),

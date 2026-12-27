@@ -12,7 +12,7 @@ DAY = Day(
     topics="LoRA · quantization · prompt caching · GRPO",
     asked=("How do you make a model cheaper to train and to run?", "怎么让模型训练和运行都更便宜？"),
     minutes=55,
-    real=("Everything was measured on rented graphics cards", "全是在租来的显卡上量出来的"),
+    real=("The model runs were measured on rented GPUs. We estimate memory and costs using the assumptions in each cell", "模型运行数据来自租用的显卡。显存和费用的估算采用各代码格里列出的假设"),
     words=["parameter", "gpu", "fine-tuning", "lora", "adapter", "padding", "quantization", "qlora", "noise", "prefix-cache"],
     inbox=[
         Message(
@@ -43,7 +43,9 @@ Every saving has two sides: what it saves, and what it breaks. Suppliers tell yo
 
 ## Step 1 · Where does the memory go?
 
-A model is a very long list of numbers, its {{parameter|parameters}}. This one has 4.67 billion. Training needs far more memory than just holding them, because for each number *that is being trained* the computer keeps a gradient (which way to change it) and two running averages:
+A model stores numbers learned in training, its {{parameter|parameters}}. This one has 4.67 billion. At 16 bits per number, that's 2 bytes each. A GiB is 2³⁰ bytes.
+
+For the training estimate, allow 4 bytes each for a parameter, its **gradient** (how a small change would affect the training error) and two running averages used to choose the next update. That's 16 bytes for each parameter we train. These numbers don't include temporary calculations.
 """,
             """
 ## 场景
@@ -54,7 +56,9 @@ A model is a very long list of numbers, its {{parameter|parameters}}. This one h
 
 ## 第 1 步 · 显存花在哪？
 
-模型就是一长串数字，叫{{parameter|参数}}，这个模型有 46.7 亿个。光放着就占地方，训练要的多得多：每个**正在训练的**数字，电脑还要存一个梯度（该往哪边改）和两个滑动平均：
+模型在训练中学到的数字叫{{parameter|参数}}，这个模型有 46.7 亿个。按 16 位存放，一个参数占 2 字节。下面用 GiB 作单位，1 GiB 等于 2 的 30 次方个字节。
+
+训练时还需要知道，稍微改动某个参数，训练误差会怎样变。描述这种变化的量叫**梯度**。这里估算时，每个要训练的参数都存四项，分别是参数本身、梯度和用来决定下一次怎么调整的两个滑动平均值。每项按 4 字节算，共 16 字节。计算过程中的临时数据还没算进去。
 """,
         ),
         code("""
@@ -68,10 +72,10 @@ print(f"«training every number|每个数都训练»:       {training_all:5.1f} 
 """),
         md(
             """
-Impossible on one card. The way out is {{lora}}: leave the big tables alone and put two thin ones beside each. Take one table of this model, 8,192 rows and 2,560 columns:
+Those 69.6 GiB would exceed our example card's 40 GiB before we even process a conversation. We can freeze the original weights and train two small matrices alongside a selected weight matrix. That's {{lora}}. Take a matrix with 8,192 rows and 2,560 columns.
 """,
             """
-一块显卡装不下。出路是 {{lora}}：大表都不动，每张旁边放两张瘦长的小表，只训练小表。拿这个模型里的一张表来算，8,192 行、2,560 列：
+光是这 69.6 GiB，就超过了例子里那张显卡的 40 GiB，还没算处理对话时要用的空间。怎么办？原来的参数固定不动，选出要调整的几张表，在每张旁边加两张瘦长的小表，只训练小表。这叫 {{lora}}。拿一张 8,192 行、2,560 列的表算算。
 """,
         ),
         code("""
@@ -86,14 +90,14 @@ print(f"«training only the thin tables|只训练小表»: {lora * 16 / GIB:.1f}
 """),
         md(
             """
-So instead of 70 GiB it takes 8.7 for the model, which only has to be read now, and 0.9 for the thin tables. (Not every table gets thin ones; over the whole model, 1.3% of the numbers are trained.) The result is a small file, the {{adapter}}, that is laid over the unchanged model.
+Why are there two percentages? For the one matrix above, the two smaller matrices contain 1.6% as many parameters. Across the whole model the share is 1.3%, because we adapt only selected matrices. The frozen weights take 8.7 GiB, and the extra training state takes 0.9 GiB. We save the learned adjustments in a file called an {{adapter}}.
 
-Can the model that only sits there be stored more coarsely, in 4 bits instead of 16? That is {{qlora}}. Measured during training, in GiB:
+Representing each weight with fewer bits is called {{quantization}}. If we store the frozen weights in 4 bits and still train the small matrices, that's {{qlora}}. Here are the measured memory figures during training, in GiB.
 """,
             """
-这样一来，不用 70 GiB 了：模型本身只读不改，占 8.7 GiB，薄表另加 0.9 GiB。（不是每张大表都配薄表，整个模型算下来，训练的是 1.3% 的数字。）训练出来的是一个小文件，叫{{adapter|适配器}}，盖在没动过的模型上面用。
+为什么有两个百分比？单看上面这张大表，两张小表的参数量是它的 1.6%。整个模型只给部分大表加了小表，所以真正训练的参数约占 1.3%。固定不动的参数占 8.7 GiB，训练小表另需 0.9 GiB。把学到的调整单独存成小文件，就得到了{{adapter|适配器}}。
 
-那个只是放着不动的大模型，能不能存得粗一点，每个数用 4 位，不用 16 位？这就是 {{qlora}}。训练时量到的，单位 GiB：
+用更少的二进制位表示每个参数，叫{{quantization|量化}}。把固定不动的参数存成 4 位，继续训练两张小表，这个做法叫 {{qlora}}。下面看训练时实测的显存占用，单位是 GiB。
 """,
         ),
         code("""
@@ -107,14 +111,14 @@ table(["«the model is stored in|模型存成»", "«model|模型»", "«highest
 """),
         md(
             """
-The model shrank by 60%, the peak only by a third. Look at the last column: it did not move. “Everything else” is the half-finished arithmetic of one long conversation, and it does not care how the model is stored. **Before you save, find out what the largest part is.** Here, shorter conversations would save more.
+The model alone takes about 60% less space, while peak memory falls by about a third. Subtract model size from the peak. Both runs still need about 8.4 GiB for everything else, including intermediate calculations. **Before you save, find out what the largest part is.** Here, shorter conversations could save more than storing the model in fewer bits did. Try it and measure the peak again.
 
 ## Step 2 · Work that nobody needs
 
 The graphics card likes to work on several conversations at once, but they must have the same length. Short ones are filled up with nothing, called {{padding}}. The card calculates the nothing too. Our 1,111 conversations (nine that are too long are left out):
 """,
             """
-模型小了六成，峰值只小了三分之一。看最后一列：它没变。“其余的”是一段长对话算到一半的中间结果，和模型怎么存没关系。**省之前，先看最大的那块是什么。** 在这里，把对话变短，省得更多。
+只看模型，显存占用少了约六成。看训练峰值，却只降了约三分之一。用峰值减掉模型占用，两次都还需要约 8.4 GiB。这部分包括处理对话时的中间计算结果。**省之前，先看最大的那块是什么。** 想再省显存，可以试试缩短长对话，再量一次峰值。
 
 ## 第 2 步 · 谁也不需要的活
 
@@ -146,7 +150,7 @@ print(f"«eight at a time, sorted by length|8 段一批，先按长短排好»: 
 """),
         md(
             """
-A third of the bill, removed by the word `sorted`. This is the best kind of saving: every conversation is still learned from, and only the nothing is gone.
+With batches of eight, the share of token slots wasted on padding falls from 31.9% to 0.6%. We kept the same conversations. This counts padding, so it cannot tell us exactly how much faster training runs or how much money we save.
 
 (One caution: in strict order the model would see only short conversations at first. So training programs put conversations of similar length into groups and then shuffle the *groups*. That saves just as much.)
 
@@ -157,7 +161,7 @@ Now the finished model, answering customers. Stored in 4 bits it needs less memo
 **Read the second line first.** There nothing was changed: the same model, asked again.
 """,
             """
-账单的三分之一，被 `sorted` 这一个词省掉了。这是最好的一种省法：该学的对话一段没少，去掉的只是空白。
+每批八段，按长度排序以后，补齐用的空位从 31.9% 降到 0.6%，该学的对话一段没少。这里数的是空位。训练实际快了多少、账单省了多少，还得计时才知道。
 
 （提醒一句：要是真的从短到长一路排下去，模型一开始见到的就全是短对话。所以训练程序会先把长短差不多的凑成一组，再把**各组的先后**打乱，省下的一样多。）
 
@@ -194,22 +198,22 @@ table(head, rows, ["", "look", "", "good"])
 """),
         md(
             """
-Eleven answers flipped although nothing had changed. That is the {{noise}}, and it is the ruler for everything below it. The 4-bit version flipped 25, evenly in both directions. It uses 60% less memory, takes almost 40% less time, and no loss can be seen.
+On the repeat run, 11 of 640 answers switched between right and wrong. That gives us a sense of the {{noise}}. The 4-bit model used about 60% less memory and took almost 40% less time. What did we give up in accuracy?
 
 (The model takes 7.9 GiB here and 8.7 in step 1. The server leaves out the part that looks at pictures, because nobody sends any.)
 
-Be careful with the wording. “No loss can be seen” means that it is *at most about one point worse* (see the range), not that it is exactly equal.
+The 4-bit model gained 14 answers and lost 11. That's three more correct answers out of 640. The estimated interval runs from −1.1 to +2.0 percentage points. It includes zero, so a small loss and a small gain are both plausible.
 
-## Step 4 · A saving that is none
+## Step 4 · Why deleting old messages can cost more
 
 A long run carries every old tool result along, in every step. The idea suggests itself: throw the old ones away. Fewer tokens, less money. Four variants, 200 questions each:
 """,
             """
-什么都没改，也有 11 道题的对错变了。这就是{{noise|噪声}}，下面的数都要拿它当尺子。4 位的版本变了 25 道，变好变差差不多一半一半。显存少了六成，时间省了将近四成，看不出变差。
+同一个模型再跑一次，640 道题里有 11 道的对错变了。这让我们看到了结果本身有多大{{noise|波动}}。换成 4 位后，显存少了约六成，耗时少了近四成。正确率呢？
 
 （模型在这里占 7.9 GiB，第 1 步是 8.7。因为没有人发图片，服务器没有加载模型里看图的那一部分。）
 
-说法要小心。“看不出变差”的意思是**最多差一个点左右**（看区间），不是“一模一样”。
+4 位版有 14 道从错变对，11 道从对变错，640 道里净多对 3 道。估计的区间从 −1.1 到 +2.0 个百分点，包含零。小幅变差和小幅变好，都和这次结果相符。
 
 ## 第 4 步 · 有一种省法，其实没省
 
@@ -245,7 +249,7 @@ There are cases where trimming is needed: when a conversation no longer fits. Th
 
 ## Step 5 · Training needs questions of the right difficulty
 
-One more way to a better small model: let it practise, and reward right answers ({{rl}}). It learns from the *difference* between tries: four times the same reward teaches nothing. The model attempted 696 questions four times each:
+Another way to improve the small model is to reward correct attempts ({{rl}}). In this experiment the model tries each question four times. We compare rewards **within each question**. If all four are equal, this comparison gives no signal about which attempt to favour.
 """,
             """
 凡是裁剪的，都**更贵**，答对的还更少。两个原因：
@@ -257,7 +261,7 @@ One more way to a better small model: let it practise, and reward right answers 
 
 ## 第 5 步 · 练习要难度合适的题
 
-让小模型变好还有一条路：让它自己练，做对了给奖励（{{rl|强化学习}}）。它靠的是几次尝试之间的**差别**，四次得的奖励都一样，就什么也学不到。模型把 696 道题各做了四遍：
+还可以让模型自己练习，做对了给奖励，这叫{{rl|强化学习}}。这次实验有 696 道题，每题试四次。训练时把**同一道题**的四次奖励放在一起比，鼓励模型多用得分更高的做法。要是四次得分一样，这种比较就看不出该鼓励哪次。
 """,
         ),
         code("""
@@ -310,7 +314,7 @@ for at_once in (2, 8, 32):
 """),
         md(
             """
-The more conversations you put together, the more likely it is that a very long one is among them, and all the others are filled up to it. So the bigger the card, the more sorting is worth.
+The more conversations you put together, the more likely it is that a very long one is among them, and all the others are filled up to it. That's why grouping similar lengths saved more padding in the larger batches we tested.
 
 ## Check yourself
 
@@ -320,14 +324,14 @@ The more conversations you put together, the more likely it is that a very long 
 
 <details><summary>Answers</summary>
 
-1. Even the unchanged model flips 11 answers by itself. The 8-bit version flips 21, 8 for the better and 13 for the worse: more movement, but hardly in one direction, and the range includes zero. All we can say is “at most two points worse”.
+1. Even the unchanged model flips 11 answers by itself. The 8-bit version flips 21, 8 for the better and 13 for the worse: more movement, but hardly in one direction, and the range includes zero. The interval runs from −2.2 to +0.6 percentage points, so it is compatible with a small loss or a small gain.
 2. At the end. At the beginning it changes the first lines every day, and nothing behind it can come from the cache.
 3. The rest is the arithmetic of long conversations: use shorter ones, or cut long tool results before training.
 
 </details>
 """,
             """
-一批放得越多，越容易碰上特别长的一段，其他的全要补到和它一样长。所以显卡越大，排序越划算。
+一批放得越多，越容易碰上特别长的一段，其他的全要补到和它一样长。在这次测试里，每批放的对话越多，按长度分组能省掉的空位就越多。
 
 ## 自测
 
@@ -337,7 +341,7 @@ The more conversations you put together, the more likely it is that a very long 
 
 <details><summary>答案</summary>
 
-1. 什么都不改，自己就会变 11 道。8 位的版本变了 21 道：8 道变好、13 道变差。动得多一些，但算不上偏向哪一边，区间里有零。能说的只是“最多差两个点”。
+1. 什么都不改，自己就会变 11 道。8 位的版本变了 21 道：8 道变好、13 道变差。动得多一些，但算不上偏向哪一边，区间里有零。区间从 −2.2 到 +0.6 个百分点，小幅变差和小幅变好都有可能。
 2. 末尾。放在开头，每天第一行就变了，它后面的一点都用不上缓存。
 3. 剩下的是长对话的中间结果：用短一点的对话，或者训练前先把很长的工具结果截短。
 
@@ -347,10 +351,10 @@ The more conversations you put together, the more likely it is that a very long 
         *exercise(
             (
                 """
-What does one question cost? Providers charge per million tokens, at three prices: for what you send, for the part of it that comes from their cache, and for what the model writes. Write the function.
+Write `cost(sent, from_cache, written)`. Split the input tokens into cached and uncached parts. Charge each part once at its own rate and add the cost of the output tokens. `PRICE` gives dollars per million tokens, so convert the total to dollars.
 """,
                 """
-一道题到底花多少钱？厂商按每百万 token 收费，有三种价：你送进去的、其中命中缓存的那部分、模型写出来的。把这个函数写出来。
+写出 `cost(sent, from_cache, written)`。先把输入的 `sent` 个 token 分成命中缓存和没命中两部分，各按各的单价计费，再加上输出 `written` 个 token 的费用。`PRICE` 给的是每百万个 token 的美元价格，别忘了换算。
 """,
             ),
             """
@@ -403,8 +407,8 @@ def cost(sent, from_cache, written):
         Card(
             ("What is LoRA?", "什么是 LoRA？"),
             (
-                "The model stays frozen. Beside each large table two thin ones are trained, about 1% of the numbers. The result is a small file, the adapter.",
-                "模型本身不动，在每张大表旁边训练两张细长的小表，大约是 1% 的数。训练出来的是一个小文件，叫适配器。",
+                "Freeze the base model and train two small matrices for each weight matrix we choose to adapt. In our run we trained about 1.3% as many parameters as the base model has. We save the changes as an adapter.",
+                "固定基础模型的参数，只给选中的参数表各配两张小表，训练这两张小表。这次训练的参数量约为基础模型的 1.3%。学到的调整可以单独存成适配器。",
             ),
         ),
         Card(

@@ -38,5 +38,7 @@ def test_mlflow_does_not_greet_a_reader_with_a_note_for_coding_tools() -> None:
 def test_an_old_package_on_colab_does_not_look_like_a_problem_of_the_reader() -> None:
     env = {**os.environ, "PYTHONPATH": SRC, "PYTHONDONTWRITEBYTECODE": "1"}
     warn = "import warnings; warnings.warn(\"Pandas requires version '1.5.0' or newer of 'bottleneck' (version '1.4.2' currently installed).\")"
-    out = subprocess.run([sys.executable, "-B", "-c", f"import tradeassist; {warn}"], env=env, capture_output=True, text=True, check=True)
+    out = subprocess.run(
+        [sys.executable, "-B", "-c", f"import tradeassist; {warn}"], env=env, capture_output=True, text=True, check=True
+    )
     assert out.stderr == ""

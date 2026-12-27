@@ -66,10 +66,10 @@ _add(
     "product",
     "tool call",
     "工具调用（tool call）",
-    "One request from the model to run a tool, written in a fixed format that code can read.",
-    "模型提出的一次“请运行这个工具”，按固定格式写，代码才读得懂。",
-    '`draft_order({"symbol": "NVDA", "side": "buy", "qty": 10})`',
-    '`draft_order({"symbol": "NVDA", "side": "buy", "qty": 10})`',
+    "A request from the model that names a tool and supplies its arguments. The program decides whether to run it.",
+    "模型发给程序的请求，写明想用哪个工具、传什么参数。要不要执行，由程序决定。",
+    'Tool name `draft_order`, arguments `{"symbol": "NVDA", "side": "buy", "qty": 10}`.',
+    '工具名是 `draft_order`，参数是 `{"symbol": "NVDA", "side": "buy", "qty": 10}`。',
 )
 _add(
     "draft-order",
@@ -106,10 +106,10 @@ _add(
     "product",
     "LangGraph",
     "LangGraph",
-    "The open-source library this project uses to run such a graph, save its state after each step and pause it.",
-    "这个项目用的开源库：按流程图运行程序，每一步之后存档，还能中途停下来等人。",
-    "`build_graph(model)` in `src/tradeassist/graph.py` returns one.",
-    "`src/tradeassist/graph.py` 里的 `build_graph(model)` 返回的就是它。",
+    "An open-source Python library for running a graph of steps. It can save progress between steps and pause for input.",
+    "一个开源 Python 库。你写好每一步的函数，再告诉它这些步骤怎么连。它能保存进度，也能停下来等人确认。",
+    "In `src/tradeassist/graph.py` we use LangGraph to build the order workflow returned by `build_graph(model)`.",
+    "项目用 LangGraph 把查账户、写草稿、等确认等步骤连起来。`build_graph(model)` 返回的就是这套流程。",
 )
 _add(
     "interrupt",
@@ -126,8 +126,8 @@ _add(
     "product",
     "checkpoint",
     "存档（checkpoint）",
-    "A saved copy of a run's state after a step, so that another process can carry on from there.",
-    "每走完一步存下来的状态。换一个进程，也能从这里接着跑。",
+    "A record of what the program has done and what to do next. Save it somewhere that survives a restart if you want to recover after a crash.",
+    "程序记下已经做了什么、下一步该做什么。要想在程序崩溃后恢复，就得把进度存到重启后还能读到的地方。",
     "After a crash the checkpoint says: next step `execute`.",
     "崩溃以后，存档里写着：下一步是 `execute`。",
 )
@@ -186,8 +186,8 @@ _add(
     "product",
     "long-term memory",
     "长期记忆",
-    "Facts about a customer that are stored after a conversation and shown to the model in later ones.",
-    "对话结束以后存下来的、关于客户的事实，以后每次对话都拿给模型看。",
+    "Information saved from one conversation that the program can bring back in a later one.",
+    "程序把这次对话里的信息存下来，以后需要时再取出来给模型看。",
     "“Avoids TSLA (the user said so on 2026-09-05).”",
     "“不要推荐 TSLA（客户 2026-09-05 说的）。”",
 )
@@ -196,18 +196,18 @@ _add(
     "product",
     "MCP",
     "MCP",
-    "Model Context Protocol, a common way to offer tools to a model across programs or companies.",
-    "Model Context Protocol，一种通用的接法，让模型能用别的程序、别的公司提供的工具。",
-    "A tool goes through MCP only when another team or company runs it; the product's own tools are plain functions. On {{#another_teams_tools}}, another team's dividend tool comes in this way.",
-    "别的团队或公司提供的工具才走 MCP；产品自己的工具就是普通函数。{{#another_teams_tools}}，另一个团队的股息工具就是这样接进来的。",
+    "Model Context Protocol. A shared set of rules for an application to discover and use tools or data offered by another program.",
+    "模型上下文协议（Model Context Protocol）。它约定了一个程序怎样问另一个程序“你提供哪些工具和资料”，以及怎样使用它们。",
+    "On {{#another_teams_tools}}, the assistant lists the tools on another team's server, then asks it for a dividend. Both messages follow MCP.",
+    "{{#another_teams_tools}}，助手先向行情组的服务器索取工具清单，再请它查股息。这两次通信都按 MCP 的约定来。",
 )
 
 # ---- Models and how they run -------------------------------------------------------------------------------------------
 _add(
     "llm",
     "models",
-    "language model (LLM)",
-    "语言模型（LLM）",
+    "A large language model (LLM) reads text and predicts what could come next. The surrounding program supplies the conversation and any account information it may use.",
+    "大语言模型（large language model，LLM）读入文字，预测接下来可能出现的内容。客户之前说了什么、账户里有几股，都得由程序提供给它。",
     "A program that reads text and writes the text that should follow. It has no account access and no memory of its own.",
     "读一段文字，写出接下来的文字的程序。它自己不能碰账户，也没有记忆。",
     "This project uses Qwen3.5-4B, small enough for one ordinary GPU.",
@@ -238,20 +238,20 @@ _add(
     "models",
     "token",
     "token",
-    "The unit a model reads and writes, about three quarters of an English word. Cost and speed are counted in tokens.",
-    "模型读写的最小单位，大约是四分之三个英文单词。费用和速度都按它算。",
-    "“Buy 10 shares of NVDA” is a handful of tokens. A page of an annual report is about 1,000.",
-    "“Buy 10 shares of NVDA” 只有几个 token，年报的一页约 1,000 个。",
+    "A unit of text the model processes. A token can be a word, part of a word, a digit or even part of a character. How text is split depends on the model.",
+    "模型每次处理的一小段文字。一个 token 可能是一个词、词的一部分、一个数字，甚至只是一个汉字的一部分。不同模型的切法可能不同。",
+    "On {{#a_real_model}}, Qwen3-0.6B reads “Buy 10 shares of NVDA” as 8 tokens. The two digits in “10” count separately.",
+    "{{#a_real_model}}用的 Qwen3-0.6B 把“Buy 10 shares of NVDA”切成 8 个 token，其中“10”的两个数字各算一个。",
 )
 _add(
     "context-window",
     "models",
     "context window",
     "上下文窗口",
-    "The most tokens a model can take in at once. A run that needs more stops with an error.",
-    "模型一次最多能装下多少 token。超过了就报错，跑不下去。",
-    "Set to 32,768 tokens for research runs here.",
-    "这里跑研究题时设成 32,768 个 token。",
+    "The limit on how many tokens fit in a model call. The instructions, earlier messages and tool results take up space, and the reply needs room too.",
+    "一次调用能容纳的 token 总量有上限。指令、历史消息和工具结果都会占空间，还得给接下来要写的回答留位置。",
+    "On {{#one_agent_or_several}}, some runs hit the 131,072-token limit before the assistant could finish.",
+    "{{#one_agent_or_several}}，有些查询还没做完，对话就达到了 131,072 个 token 的上限。",
 )
 _add(
     "gpu",
@@ -261,7 +261,7 @@ _add(
     "The chip that large models run on. Its memory limits which models fit.",
     "跑大模型用的芯片。能装下多大的模型，看它的显存。",
     "The days need none. The experiments in `notebooks/` were run on rented ones (an L4 with 24 GB, an A100 with 40 GB).",
-    "那 20 天都不需要。`notebooks/` 里的大实验，是在租来的显卡上跑的（24 GB 的 L4，40 GB 的 A100）。",
+    "那 25 天都不需要。`notebooks/` 里的大实验，是在租来的显卡上跑的（24 GB 的 L4，40 GB 的 A100）。",
 )
 _add(
     "vllm",
@@ -288,10 +288,10 @@ _add(
     "models",
     "temperature",
     "温度（temperature）",
-    "How much chance goes into the model's choice of words. At 0 it always takes the most likely one.",
-    "模型选词时带多少随机。设成 0，就每次都选最可能的那个。",
-    "All measurements here use 0. On a busy server even that does not repeat exactly: it calculates for many customers together, the rounding differs a little, and about 2% of the answers change when you ask twice.",
-    "这里的测量都用 0。在繁忙的服务器上，连这样也不会完全重复：它把很多客户的请求放在一起算，舍入会差一点点，同样的问题问两遍，约 2% 的答案会变。",
+    "A setting that changes how randomly the model chooses its next token. In this tutorial 0 means taking the highest-scoring token at each step.",
+    "控制模型选择下一个 token 时有多随机。这里用 0 表示每步都选分数最高的那个。",
+    "Even with sampling off, a repeat run can differ. On {{#a_smaller_cheaper_model}}, 11 of 640 questions switched between right and wrong.",
+    "关掉随机抽样也不保证每次结果都一样。{{#a_smaller_cheaper_model}}把同样的 640 道题考了两遍，有 11 道的对错发生了变化。",
 )
 _add(
     "scripted-model",
@@ -318,10 +318,10 @@ _add(
     "models",
     "prompt cache",
     "提示词缓存",
-    "The server keeps the work it did on the beginning of a prompt. If the next prompt begins the same way, that part is nearly free.",
-    "服务器会留着提示词开头那段算过的结果。下一次开头一样，这一段就几乎不要钱。",
-    "Hosted models usually charge a cached token about a tenth of a new one.",
-    "托管的模型一般按新 token 的十分之一收费。",
+    "The server can reuse earlier calculations for a prompt that starts with exactly the same tokens. How much that saves depends on what changed and how the service charges.",
+    "两次请求开头的 token 完全相同时，服务器可以复用这一段的计算结果。省多少钱取决于能复用多少、服务怎么计费。",
+    "On {{#a_smaller_cheaper_model}}, the cost calculation prices a cached token at one tenth of the regular input price.",
+    "{{#a_smaller_cheaper_model}}算账时，假设命中缓存的 token 按普通输入价格的十分之一收费。",
 )
 _add(
     "teacher-student",
@@ -390,10 +390,10 @@ _add(
     "finding",
     "embedding",
     "向量（embedding）",
-    "A list of numbers that stands for the meaning of a text. Texts with similar meaning get similar numbers.",
-    "用一串数字表示一段文字的意思。意思相近的文字，数字也相近。",
-    "“capital expenditure” and “purchases of property, plant and equipment” end up close together.",
-    "“资本开支”和“购买厂房和设备”这两句，数字离得很近。",
+    "A list of numbers a model computes for a piece of text. We can compare these lists to look for similar meanings even when the wording changes.",
+    "模型把一段文字转换成一串数字，也就是向量。比较两个向量的距离，可以帮我们找到用词不同、意思相近的段落。",
+    "A question about “capital expenditure” can lead to a row called “purchases of property, plant and equipment”.",
+    "问的是“资本开支”，搜索也可能找到写着“购买厂房和设备”的那一行。",
 )
 _add(
     "reranker",
@@ -408,12 +408,12 @@ _add(
 _add(
     "rrf",
     "finding",
-    "rank fusion (RRF)",
-    "名次合并（RRF）",
-    "A way to merge two result lists by position only: each list gives 1/(60 + position) points.",
-    "把两份搜索结果合成一份，只看名次：排第几名，就给 1/(60 + 名次) 分。",
-    "It treats a weak search and a strong one as equals, which cost 11 points here.",
-    "它把差的那路和好的那路当成一样重，在这份数据上因此掉了 11 个点。",
+    "reciprocal rank fusion (RRF)",
+    "倒数排名融合（RRF）",
+    "Combine ranked lists by adding up the points a result gets in each list. Here a result at rank r gets 1/(60 + r) points. A missing result gets zero.",
+    "按名次合并几份搜索结果。同一条结果在每份列表里各得一份分数，再加起来。这里排第 r 名就得 1/(60 + r) 分，没上榜得 0 分。",
+    "On the forum questions, combining the lists gave 0.375 against 0.482 for search by meaning alone ({{#finding_the_right_page}}).",
+    "{{#finding_the_right_page}}的论坛题里，单用向量搜索得 0.482 分，合并后反而只有 0.375 分。",
 )
 _add(
     "metadata-filter",
@@ -448,22 +448,22 @@ _add(
 _add(
     "mrr",
     "finding",
-    "MRR",
-    "MRR（第一条对的排第几）",
-    "One divided by the position of the first right result, averaged over the questions.",
-    "第一条对的结果排第几名，取倒数，再对所有题求平均。",
-    "First right result at position 4: 0.25.",
-    "第一条对的排第 4 名：0.25。",
+    "mean reciprocal rank (MRR)",
+    "平均倒数排名（MRR）",
+    "For each question divide 1 by the rank of the first relevant result. Use 0 for a miss. MRR is the average of those scores.",
+    "每道题先看第一条相关结果排第几，用 1 除以这个名次。没找到记 0 分。把所有题的分数取平均，就得到 MRR。",
+    "If the first hit is fourth, that question contributes 1/4 = 0.25 to the list of scores.",
+    "第一条相关结果排第 4，这道题得 1/4 = 0.25 分。还要和其他题一起求平均。",
 )
 _add(
     "ndcg",
     "finding",
-    "nDCG@10",
-    "nDCG@10（整体排得好不好）",
-    "A score from 0 to 1 for a whole ranking: right results count, and count more near the top.",
-    "给整个排名打的分，0 到 1：对的结果都算分，越靠前算得越多。",
-    "Right results at positions 1 and 3 of three possible: 0.70.",
-    "一共 3 条对的，排在第 1 和第 3 名的有 2 条：0.70。",
+    "normalized discounted cumulative gain (nDCG@10)",
+    "归一化折损累计增益（nDCG@10）",
+    "Score the top ten results. Relevant results earn more near the top. Add the points and divide by the score for the best possible order.",
+    "只看前十名。相关结果有分，位置越靠后，给的分越少，这叫“折损”。把分数加起来，再除以理想排名能拿到的总分，这叫“归一化”。",
+    "On {{#finding_the_right_page}}, two of three relevant answers rank first and third. That earns 1.50 out of a possible 2.13, or 0.70.",
+    "{{#finding_the_right_page}}有 3 条相关答案，其中 2 条排在第 1 和第 3 名。实际得 1.50 分，理想排名得 2.13 分，相除约为 0.70。",
 )
 _add(
     "evidence",
@@ -490,10 +490,10 @@ _add(
     "finding",
     "as-of date",
     "截止日期（as-of date）",
-    "The day a question is asked for. Anything published later must not be used, or the answer cheats.",
-    "这个问题站在哪一天问。那天以后才公布的资料不能用，用了就是作弊。",
-    "Asked as of 2023-04-07, the annual report filed in 2024 does not exist.",
-    "以 2023-04-07 的身份提问，2024 年才交的年报就当它不存在。",
+    "The date up to which information must have been public for us to use it in an answer.",
+    "回答问题时，最晚能用哪一天已经公开的资料。",
+    "For a question as of April 7, 2023, a report first published in 2024 is off limits even if it describes 2022.",
+    "客户问的是截至 2023 年 4 月 7 日的情况。哪怕一份年报写的是 2022 年的事，只要到 2024 年才公布，就不能用。",
 )
 
 # ---- Checking answers --------------------------------------------------------------------------------------------------
@@ -512,10 +512,10 @@ _add(
     "checking",
     "grounding",
     "有来源（grounding）",
-    "Tying each statement in an answer to the text it came from.",
-    "答案里的每句话，都能指出它出自哪段文字。",
-    "For every number in an answer, look for it in what the tools returned.",
-    "答案里的每个数，都到工具返回的文字里去找一遍。",
+    "Checking that the supplied evidence supports the claims in an answer.",
+    "核对模型说的每个结论，看看给它的资料能不能支持这个说法。",
+    "A number may match a table exactly but belong to another year. Check the column heading as well as the number.",
+    "数字和表格对得上，年份却可能抄错。得连同列标题一起核对。",
 )
 _add(
     "llm-judge",
@@ -541,9 +541,9 @@ _add(
     "answer-key",
     "checking",
     "answer key",
-    "答案键",
-    "The final values that must appear in a right answer, listed so that code can check them. A key can be wrong as well.",
-    "一个对的回答里必须出现的最终数值，列成清单，好让代码来查。答案键自己也会错。",
+    "机器可核对的标准答案（answer key）",
+    "The values we expect in a correct answer, stored in a form a program can check. Matching the values alone may miss a wrong conclusion.",
+    "把标准答案中需要核对的数值列出来，方便程序自动打分。数值对得上，结论仍可能说反。",
     "`[15.34%]`. Of 100 keys that our own program had made, 4 were wrong ({{#read_the_failures_first}}).",
     "`[15.34%]`。我们自己的程序算出来的 100 个答案键，有 4 个是错的（{{#read_the_failures_first}}）。",
 )
@@ -554,8 +554,8 @@ _add(
     "标签（label）",
     "A judgement written down by a person: this answer is right, this one is wrong.",
     "人写下的判断：这条对，这条错。",
-    "Fifty labels are enough to find out which way a judge leans.",
-    "有 50 条，就能看出评委偏向哪一边。",
+    "On {{#be_the_judge}}, readers mark answers as right, wrong or hard to judge, then compare their labels with the model's verdicts.",
+    "{{#be_the_judge}}，你给回答标上“对”“错”或“说不准”，再跟模型评委的判断对照。",
 )
 _add(
     "judge-drift",
@@ -564,8 +564,8 @@ _add(
     "评委漂移",
     "The grades change although the answers did not, because the judge or its instructions were changed.",
     "回答没变，分数却变了，因为评委或者给评委的指令被改过。",
-    "A “cleaned up” prompt turned 14 wrong verdicts into right ones and 4 the other way.",
-    "一次“精简提示词”，让 14 条从错变成对，4 条从对变成错。",
+    "After we shortened the instructions, the judge changed 14 marks from “wrong” to “right” and 4 from “right” to “wrong”. The answers were unchanged.",
+    "回答一个字没变。缩短指令后，评委把 14 条从“错”改判成“对”，又把 4 条从“对”改判成“错”。",
 )
 _add(
     "human-review",
@@ -574,8 +574,8 @@ _add(
     "人工复核",
     "A person looks at a case before it goes out. People are few, so only the riskiest cases go to them.",
     "发出去以前先给人看一眼。人手有限，只能送最有风险的那些。",
-    "40 reviews an hour, 183 cases an hour above the line: the queue grows all day.",
-    "每小时能看 40 件，过线的有 183 件：队伍一整天都在变长。",
+    "On {{#instructions_in_a_filing}}, people can look at 40 cases an hour, and 183 an hour are above the line: the queue grows all day.",
+    "{{#instructions_in_a_filing}}里，每小时能看 40 件，过线的有 183 件：队伍一整天都在变长。",
 )
 _add(
     "step-limit",
@@ -604,10 +604,10 @@ _add(
     "safety",
     "guardrail",
     "护栏（guardrail）",
-    "A check outside the model that stops something harmful, whatever the model says.",
-    "模型外面的一道检查：不管模型说什么，有害的事都拦下来。",
-    "A drafted order must match a ticker and a number the customer typed.",
-    "起草的单子，必须和客户自己打的股票代码、数量对得上。",
+    "A check or restriction that limits what an assistant can do. Each check covers particular risks and can miss others.",
+    "限制助手行为的一道检查或规则。每道检查都有具体的目标，也有它查不到的地方。",
+    "On {{#instructions_in_a_filing}}, the check compares the ticker and quantity but misses a reversal from buy to sell.",
+    "{{#instructions_in_a_filing}}，草稿检查会核对股票代码和股数，但发现不了把买写成卖的错误。",
 )
 _add(
     "classifier",
@@ -634,10 +634,10 @@ _add(
     "safety",
     "threshold",
     "阈值（threshold）",
-    "The score above which something happens: block it, or send it to a person.",
-    "分数过了这条线就要做点什么：拦下，或者送给人看。",
-    "Review everything with more than a 1.5% chance of being bad.",
-    "有问题的可能超过 1.5% 的，都送去复核。",
+    "A cutoff that determines what happens next. A score on one side might trigger a review or block a message.",
+    "决定下一步怎么处理的一条分界线。比如风险分数超过这条线，就把请求交给人复核。",
+    "On {{#instructions_in_a_filing}}, the cost calculation suggests a 1.5% cutoff. The team has time to review only 40 cases per hour.",
+    "{{#instructions_in_a_filing}}按成本算出的复核门槛是 1.5%，但人手只够每小时看 40 件。",
 )
 _add(
     "least-privilege",
@@ -656,8 +656,8 @@ _add(
     "脱敏（redaction）",
     "Replacing personal data in stored records with a code that means nothing to a reader.",
     "把记录里的个人信息换成一个看不出含义的代号。",
-    "`ACCT-3015` becomes `<ACCOUNT:0f3a…>`, and always the same code, so records can still be matched.",
-    "`ACCT-3015` 变成 `<ACCOUNT:0f3a…>`，同一个账号每次都是同一个代号，所以记录还能对得上。",
+    "In the exported log `ACCT-3015` becomes `<ACCOUNT>`. Stored traces keep a code for it, `<ACCOUNT:0f3a…>`, always the same one, so that records can still be matched.",
+    "导出的日志里，`ACCT-3015` 变成 `<ACCOUNT>`。长期保存的 trace 里留一个代号 `<ACCOUNT:0f3a…>`，同一个账号每次都一样，记录还能对得上。",
 )
 _add(
     "poisoning",
@@ -698,28 +698,28 @@ _add(
     "模拟器",
     "A program that plays the customers. It decides what each one wants, writes their messages and reacts to the answers.",
     "一个扮演客户的程序：先定好每位客户想要什么，再替他们写消息，并对回答作出反应。",
-    "It plays 120 customers of one trading day, with typos and changes of mind, and knows what each of them wanted.",
-    "它扮演一个交易日里的 120 位客户，会打错字，会改主意；每位客户想要什么，它都知道。",
+    "On {{#a_day_of_customers}}, the simulator generates a day of activity. The 120 conversations we analyse come from 83 customers. Some customers return more than once.",
+    "{{#a_day_of_customers}}，模拟器生成一天的来访记录。我们分析的 120 段对话来自 83 位客户，有人来过不止一次。",
 )
 _add(
     "precision",
     "measuring",
     "precision",
     "精确率（precision）",
-    "Of everything a checker reports, the share that is really there. Low precision means many false alarms.",
-    "检查器报出来的东西里，真有问题的占多少。精确率低，就是误报多。",
-    "Of 100 passages the best small model calls invented, 85 are.",
-    "最好的那个小模型说 100 处是编的，其中 85 处真是。",
+    "Among the cases a check flagged, what fraction really had a problem?",
+    "被标成“有问题”的记录里，真的有问题的占多少？",
+    "On {{#did_it_make_that_up}}, 22 of 34 flagged answers were marked wrong. Precision was 22/34, about 65%.",
+    "{{#did_it_make_that_up}}，程序对 34 条回答报警，其中 22 条被判错。精确率是 22/34，约 65%。",
 )
 _add(
     "recall",
     "measuring",
     "recall",
     "召回率（recall）",
-    "Of everything that is really there, the share a checker finds. Low recall means much is missed.",
-    "真有问题的地方里，检查器找到了多少。召回率低，就是漏得多。",
-    "Of 100 passages that are really invented, the same model finds 80.",
-    "真正编出来的 100 处里，同一个模型找到了 80 处。",
+    "Of all the cases with a problem, what fraction did the check flag?",
+    "所有真有问题的记录里，程序找出来的占多少？",
+    "On {{#did_it_make_that_up}}, the same check flagged 22 of the 54 answers marked wrong. Recall was 22/54, about 41%.",
+    "{{#did_it_make_that_up}}，一共有 54 条回答被判错，同一项检查找出了其中 22 条。召回率是 22/54，约 41%。",
 )
 _add(
     "proxy-metric",
@@ -738,8 +738,8 @@ _add(
     "信号（signal）",
     "A trace the customer leaves without being asked: a retry, a thumbs down, an edit, closing the app.",
     "没问客户，客户自己留下的痕迹：重问一遍、点踩、改草稿、关掉 app。",
-    "Only 30% of the customers who notice a mistake click thumbs down in this simulation.",
-    "在这个模拟里，发现出错的客户只有三成会点踩。",
+    "In this simulation three out of ten customers who *notice* a mistake click thumbs down. Most never notice.",
+    "在这个模拟里，**发现**出错的客户，十个里有三个会点踩；多数人根本没发现。",
 )
 _add(
     "paired",
@@ -754,32 +754,32 @@ _add(
 _add(
     "confidence-interval",
     "measuring",
-    "95% interval",
-    "95% 区间",
-    "The range the true difference probably lies in. If it includes zero, “no difference” is still possible.",
-    "真正的差别大概落在哪一段。这一段里有零，就说明“其实没差别”也有可能。",
-    "+4.5 points [−1.1, +10.2]: probably better, not proven.",
-    "+4.5 个点 [−1.1, +10.2]：多半变好了，但还不能下结论。",
+    "95% confidence interval",
+    "95% 置信区间",
+    "A range estimated from a sample. If we repeated the study many times under the same conditions, about 95% of intervals made this way would contain the true value, provided the method's assumptions hold.",
+    "用样本估计出的一个范围。假如方法的前提成立，在相同条件下反复做实验，每次都这样算一个区间，长期来看约 95% 的区间会包含真实值。",
+    "On {{#read_the_failures_first}} the estimated gain was 4.5 percentage points. The interval ran from −1.1 to +10.2, so the data also fit a small loss.",
+    "{{#read_the_failures_first}}估计提高了 4.5 个百分点，但区间从 −1.1 到 +10.2 个百分点。结果也可能是小幅下降。",
 )
 _add(
     "bootstrap",
     "measuring",
     "bootstrap",
     "自助抽样（bootstrap）",
-    "Finding that range by redrawing: pick questions at random from your own list, with repeats, thousands of times, and see how much the average moves.",
-    "求区间的一种办法：从手里的题里随机抽，可以重复抽到，抽几千批，看平均值会晃多大。",
-    "2,000 redraws of the same 150 differences.",
-    "把同样的 150 个差，重抽 2,000 批。",
+    "Estimate how much a result might vary by drawing new samples from your data. After each draw put the item back, so it can be picked again. Recalculate the result for each sample.",
+    "从已有数据里反复抽样，估计结果会波动多大。每抽一条就放回去，下一次可能还会抽到它。每抽满一批，就重新算一次结果。",
+    "On {{#finding_the_right_page}}, each sample contains 150 paired differences. We draw 2,000 samples and compare their averages.",
+    "{{#finding_the_right_page}}从 150 道题的分数差里每次抽 150 个，算一个平均差。这样做 2,000 次，再看这些平均差分布在哪。",
 )
 _add(
     "standard-error",
     "measuring",
     "standard error",
     "标准误",
-    "How far an average would typically move if you collected the data again.",
-    "如果把数据重新收集一遍，平均值大概会晃多少。",
-    "The 95% interval is the average plus or minus about two of them.",
-    "平均值上下各加减约两个标准误，就是 95% 区间。",
+    "The standard deviation of an estimate across repeated samples. It describes how much the estimate varies from sample to sample.",
+    "如果反复抽样，每批都算一个估计值，这些估计值的标准差就叫标准误。它描述的是不同批次算出的结果相差多大。",
+    "With a large enough sample and a roughly bell-shaped distribution of estimates, a common 95% interval is the estimate plus or minus 1.96 standard errors.",
+    "样本够多、估计值的分布大致像钟形时，一种常见的 95% 置信区间算法是用估计值加减 1.96 个标准误。",
 )
 _add(
     "noise",
@@ -798,16 +798,16 @@ _add(
     "误报",
     "A test says “something changed” when nothing did.",
     "明明什么都没变，检验却说“变了”。",
-    "A 95% test should do this 5% of the time. Counting sessions instead of people, it did it 24% of the time.",
-    "95% 的检验，误报应该占 5%。按会话算而不按人算，误报就到了 24%。",
+    "On {{#is_the_new_version_better}}, both groups used the same version. Treating visits as independent led to false alarms in 23.9% of experiments. Grouping visits by customer brought that down to 5.8%.",
+    "{{#is_the_new_version_better}}，两组用的版本完全相同。把会话当成相互独立的样本，误报率为 23.9%。把同一客户的会话放在一起算，误报率降到 5.8%。",
 )
 _add(
     "dev-test",
     "measuring",
-    "development and test set",
+    "development set and test set",
     "开发集和测试集",
-    "Choose on one half of the questions, report on the other half, which the choice never saw.",
-    "在一半题上挑，用另一半没见过的题来报成绩。",
+    "Use the development set to choose between versions. Reserve different examples for the test set so you can measure the chosen version on cases you did not use to make the choice.",
+    "用开发集挑版本。另留一批题做测试集，等版本定下来再用，看看它遇到没参与挑选的题表现如何。",
     "A winner picked on 15 questions looked 7 points better than it was.",
     "只用 15 道题挑出来的冠军，分数虚高 7 个点。",
 )
@@ -816,8 +816,8 @@ _add(
     "measuring",
     "winner's curse",
     "赢家诅咒",
-    "The best of many tries is partly lucky, so its score drops when it meets new questions.",
-    "从很多次尝试里挑最好的，里面总有运气的成分，换一批题就会掉分。",
+    "When you try many options on the same sample, the winner may owe part of its lead to luck. Expect a smaller lead on fresh data.",
+    "用同一批题试很多种方案，冠军可能刚好碰上自己擅长的题。换一批题再比，领先幅度就可能缩水。",
     "The best of 520 set-ups, chosen on half of the questions: 1.4 points of its score were luck. Chosen on 15 questions: 7 points.",
     "从 520 种配置里挑冠军：拿一半的题来挑，分数里有 1.4 个点是运气；只拿 15 道题来挑，有 7 个点。",
 )
@@ -825,19 +825,19 @@ _add(
     "pareto",
     "measuring",
     "Pareto front",
-    "前沿（Pareto front）",
-    "The options that nothing else beats on every count at once. Everything off the front can be dropped.",
-    "没有别的选项能在每一方面都赢过它的那些选项。不在前沿上的，都可以不看。",
+    "帕累托前沿（Pareto front）",
+    "Keep an option if no other is at least as good on every measure and better on at least one.",
+    "比较速度和效果时，如果另一种配置两项都不差、至少一项更好，就淘汰当前配置。剩下的组成帕累托前沿。",
     "Of 520 set-ups, 16 are on the front between speed and evidence found.",
     "按“快”和“找得到”两方面看，520 种配置里只有 16 种在前沿上。",
 )
 _add(
     "agreement-kappa",
     "measuring",
-    "kappa",
-    "kappa（扣掉碰巧的一致率）",
-    "Agreement between two graders after taking out what would happen by luck: 0 is luck, 1 is perfect.",
-    "两个判分的人有多一致，先扣掉碰巧一致的部分：0 是全靠碰巧，1 是完全一致。",
+    "Cohen’s kappa",
+    "科恩 κ 系数（Cohen’s kappa）",
+    "A measure of agreement that accounts for how often each grader uses each label. A value of 0 means they agree as often as expected by chance. A negative value means they agree less often.",
+    "两个人都爱判“对”，碰巧判得一样的机会就大。κ 会把各自的判分习惯考虑进去。等于 0 表示跟碰巧一致的水平相当，小于 0 表示比这个水平还低。",
     "On {{#be_the_judge}} the judge and an answer key agree in 81% of cases, and the kappa is 0.60.",
     "{{#be_the_judge}}里，评委和答案键有 81% 判得一样，kappa 是 0.60。",
 )
@@ -848,58 +848,58 @@ _add(
     "分层抽样",
     "Drawing a fixed number from each group, so that small groups are not missed.",
     "每一堆各抽几条，免得小的那堆抽不到。",
-    "About 13 answers from each of four groups: called right or wrong by the judge, written by the small model or the large one.",
-    "分成四堆，每堆抽 13 条左右：评委判对的和判错的，小模型写的和大模型写的。",
+    "On {{#be_the_judge}}: about 13 answers from each of four groups, called right or wrong by the judge, written by the small model or the large one.",
+    "{{#be_the_judge}}里分成四堆，每堆抽 13 条左右：评委判对的和判错的，小模型写的和大模型写的。",
 )
 _add(
     "ab-test",
     "measuring",
     "A/B test",
     "A/B 实验",
-    "Customers are split at random; one half gets the new version, the other the old one, at the same time.",
-    "把客户随机分成两半，同一段时间里，一半用新版，一半用旧版。",
-    "2,000 users, about 15,800 sessions.",
-    "2,000 个用户，约 15,800 次会话。",
+    "Randomly assign customers to versions and compare results over the same period. The groups can be different sizes.",
+    "随机决定每位客户用哪个版本，再比较同一时期的结果。两组人数可以不同。",
+    "On {{#is_the_new_version_better}} each of 2,000 customers has a 50% chance of getting the new version. On {{#two_weeks_live}} the first rollout targets just 10%.",
+    "{{#is_the_new_version_better}}，2,000 位客户中每人都有一半的机会用到新版。{{#two_weeks_live}}刚开始只给约 10% 的客户用。",
 )
 _add(
     "srm",
     "measuring",
-    "sample ratio mismatch",
-    "分组比例不对（SRM）",
-    "The two halves of an experiment are not the size they should be. Something is broken; read no result.",
-    "实验的两半人数和该有的不一样。说明哪里坏了，什么结果都先别看。",
-    "9,512 against 10,071: the new version crashed before it could write its log.",
-    "9,512 对 10,071：新版还没来得及写日志就崩了。",
+    "sample ratio mismatch (SRM)",
+    "样本比例异常（SRM）",
+    "The groups differ from the planned proportions by more than random assignment would usually explain. Check how you split traffic and recorded visits before comparing outcomes.",
+    "实际分组比例偏离了计划，偏差大到随机分组时很少出现。先检查分流和日志有没有问题，再比较结果。",
+    "On {{#is_the_new_version_better}}: 9,512 against 10,071. The new version had crashed before it could write its log.",
+    "{{#is_the_new_version_better}}里，9,512 对 10,071：新版还没来得及写日志就崩了。",
 )
 _add(
     "cuped",
     "measuring",
     "CUPED",
     "CUPED",
-    "Using what you knew about each customer before the experiment to take out part of the noise.",
-    "用实验开始前就知道的情况，去掉一部分噪声。",
-    "With it, a real gain was found in 35% of the experiments instead of 30%: free, but no miracle.",
-    "用了它，真有提升的实验里，看得出来的从 30% 升到 35%：白送的，但不神奇。",
+    "Use measurements from before the experiment to adjust for differences the groups already had. This can make the effect of a change easier to see.",
+    "如果一组客户在实验开始前就更容易办成事，比较新旧版本时就要考虑这个差别。CUPED 利用实验前的记录，减少这类差别带来的波动。",
+    "On {{#is_the_new_version_better}}, the chance of detecting a real two-point gain rose from 30% to 35%. The adjustment helped little on {{#two_weeks_live}}.",
+    "{{#is_the_new_version_better}}，新版确实好两个百分点，实验能发现这点的概率从 30% 升到 35%。到了{{#two_weeks_live}}，同样的调整几乎没用。",
 )
 _add(
     "mix-rate",
     "measuring",
     "mix and rate",
     "占比和比率",
-    "Two reasons an overall percentage can move: different cases came in (mix), or the same cases went worse (rate).",
-    "总的百分比会变，有两种原因：来的人不一样了（占比），或者同一类人的结果变差了（比率）。",
+    "An overall rate changes when the types of requests arrive in different proportions (mix) or when the outcome within a type changes (rate).",
+    "以转人工为例。研究类请求占全部请求的比例叫占比。研究类请求里有多少转给了人工，算的是这一类的转人工率。两者都能影响总转人工率。",
     "Of a 3.9-point rise, 2.6 were mix and 1.3 were rate.",
     "涨的 3.9 个点里，2.6 个来自占比，1.3 个来自比率。",
 )
 _add(
     "percentile",
     "measuring",
-    "p50 and p95",
-    "p50 和 p95",
-    "Half of the cases are faster than p50; 95 of 100 are faster than p95. p95 shows what the unlucky ones get.",
-    "一半的请求比 p50 快；100 个里有 95 个比 p95 快。p95 看的是运气不好的人要等多久。",
-    "The trained model in our experiments: p50 4 seconds, p95 26 seconds. The usual customer was fine, the unlucky one had left.",
-    "实验里训练过的那个模型：p50 是 4 秒，p95 是 26 秒。一般的客户没感觉，运气不好的早走了。",
+    "median (p50) and 95th percentile (p95)",
+    "中位数（p50）和第 95 百分位数（p95）",
+    "Sort requests by duration. Around half finish within p50 and about 95% finish within p95. The latter shows how long a slow request can take.",
+    "把请求按耗时从短到长排。约一半在 p50 以内完成，约 95% 在 p95 以内完成。p95 能让你看到较慢的请求要等多久。",
+    "If p50 is 4 seconds and p95 is 26 seconds, about 5% of requests take longer than 26 seconds.",
+    "若 p50 为 4 秒、p95 为 26 秒，就有约 5% 的请求要等超过 26 秒。",
 )
 
 # ---- Training a model --------------------------------------------------------------------------------------------------
@@ -910,8 +910,8 @@ _add(
     "微调（fine-tuning）",
     "Training a finished model a little further on examples of your own task.",
     "拿自己任务的例子，把一个现成的模型再训练一点。",
-    "1,111 good research conversations, two passes, 80 minutes on one GPU.",
-    "1,111 段答对的研究对话，过两遍，一块显卡 80 分钟。",
+    "On {{#a_smaller_cheaper_model}}: 1,111 good research conversations, two passes, 80 minutes on one GPU.",
+    "{{#a_smaller_cheaper_model}}里：1,111 段答对的研究对话，过两遍，一块显卡 80 分钟。",
 )
 _add(
     "parameter",
@@ -926,10 +926,10 @@ _add(
 _add(
     "lora",
     "training",
-    "LoRA",
-    "LoRA",
-    "Leave the big model as it is and train two thin tables next to each of its large ones.",
-    "大模型本身不动，在它的每张大表旁边加两张瘦长的小表，只训练小表。",
+    "low-rank adaptation (LoRA)",
+    "低秩适配（LoRA）",
+    "Keep the model's original weights fixed. For selected matrices, learn a correction by multiplying two much smaller matrices. Only the small matrices change during training.",
+    "把模型原来的参数固定住。挑出一些参数表（矩阵），用两张小得多的表相乘来表示对大表的调整。训练时只改小表。",
     "1.3% of the numbers are trained; the rest are only read.",
     "只训练 1.3% 的数字，其余的只读不改。",
 )
@@ -938,8 +938,8 @@ _add(
     "training",
     "adapter",
     "适配器（adapter）",
-    "The small file of extra numbers that a cheap kind of training (LoRA) produces. It is laid over the unchanged model when it is needed.",
-    "一种省钱的训练（LoRA）得到的小文件，里面是一些额外的数字。要用的时候，盖在没改过的模型上面。",
+    "A set of extra parameters learned for a task. Loading a LoRA adapter lets the same base model use the adjustments for that task.",
+    "为了某项任务额外学到的一组参数。加载 LoRA 适配器时，基础模型就能用上针对这项任务学到的调整。",
     "Research requests use it, trading requests do not. One server serves both.",
     "研究的请求用它，下单的请求不用。一台服务器同时管两种。",
 )
@@ -948,8 +948,8 @@ _add(
     "training",
     "quantization",
     "量化（quantization）",
-    "Storing the model's numbers with fewer digits so that it needs less memory and runs faster.",
-    "把模型里的数字存得粗一点，占的显存就少，跑得也快。",
+    "Represent model weights with fewer bits per number to save memory. How much faster the model runs, if at all, depends on the hardware and software.",
+    "用更少的二进制位存每个参数，减少内存或显存占用。能不能加速，还要看硬件和运行模型的软件。",
     "16 bits: 7.9 GiB. 4 bits: 3.0 GiB, and no loss that could be seen on 640 questions.",
     "16 位要 7.9 GiB，4 位只要 3.0 GiB，640 道题上看不出变差。",
 )
@@ -966,12 +966,12 @@ _add(
 _add(
     "rl",
     "training",
-    "reinforcement learning (GRPO)",
-    "强化学习（GRPO）",
-    "The model tries the same task several times, each try gets a score, and it learns to do more of what scored better.",
-    "同一道题让模型做几遍，每遍打个分，让它以后多做得分高的那种做法。",
-    "Only tasks that sometimes work and sometimes fail teach anything: 16% of them here.",
-    "只有“有时对、有时错”的题才教得了东西，这里只占 16%。",
+    "reinforcement learning (RL) and GRPO",
+    "强化学习（RL）与组相对策略优化（GRPO）",
+    "In reinforcement learning, rewards help a model learn which actions to repeat. GRPO is one method. It compares the rewards of several attempts at the same task.",
+    "让模型尝试不同做法，根据得到的奖励调整以后怎么做，叫强化学习。GRPO 是其中一种方法，把同一道题的几次尝试放在一起比，看哪次奖励更高。",
+    "On {{#a_smaller_cheaper_model}}, 109 of 696 questions had both right and wrong attempts. For the rest, all four tries earned the same reward.",
+    "{{#a_smaller_cheaper_model}}，696 道题里有 109 道既有答对也有答错的尝试。其余题四次奖励都相同，靠这一组奖励分不出哪次更好。",
 )
 _add(
     "padding",
@@ -1010,8 +1010,8 @@ _add(
     "running",
     "trace",
     "运行记录（trace）",
-    "The full record of what the system did for one message: every model call and tool call, in order, with times.",
-    "系统为一句话做了哪些事的完整记录：每次模型调用、工具调用，按顺序，带时间。",
+    "A record of what the system did for a request. It links the model calls, tool calls and other steps so you can follow what happened and how long it took.",
+    "把一次请求引发的模型调用、工具调用等步骤串起来的记录。顺着它可以查到每一步做了什么、用了多久。",
     "“Buy 10 NVDA”: 1 model call, 1 tool call, a stop, then `execute`.",
     "“买 10 股 NVDA”：1 次模型调用，1 次工具调用，停下来，再跑 `execute`。",
 )
@@ -1019,7 +1019,7 @@ _add(
     "span",
     "running",
     "span",
-    "一段（span）",
+    "单步记录（span）",
     "One entry in a trace: a single step with a start and an end.",
     "运行记录里的一条：一个步骤，有开始、有结束。",
     "`draft_order [TOOL]`, 3 ms.",
@@ -1032,16 +1032,16 @@ _add(
     "MLflow",
     "An open-source program that stores traces and experiment results and shows them in the browser.",
     "一个开源程序，把运行记录和实验结果存起来，在浏览器里看。",
-    "{{^one_conversation}} writes its traces there.",
-    "{{#one_conversation}}的记录就写进它里面。",
+    "On {{#one_conversation}} you read a saved trace. On {{#what_would_have_been_right}} you use a local MLflow database to record evaluation results.",
+    "{{#one_conversation}}你读的是存好的运行记录。{{#what_would_have_been_right}}你会用本地 MLflow 数据库保存评估结果。",
 )
 _add(
     "idempotency-key",
     "running",
     "idempotency key",
     "防重复编号（幂等键）",
-    "A number sent with a request so that sending it twice has the effect of sending it once.",
-    "请求里带的一个编号。同一个编号发两遍，效果和发一遍一样。",
+    "A stable identifier for one intended action. If the receiver remembers it and recognises retries, sending the same request again has the same effect as sending it once.",
+    "给一次操作分配的固定编号。接收方记住这个编号和处理结果，重试时认出是同一次操作，就能避免重复执行。",
     "`chat-7:D-0001`: the broker has seen it and returns the first result again.",
     "`chat-7:D-0001`：券商见过这个编号，直接把上次的结果再给一遍。",
 )
@@ -1060,8 +1060,8 @@ _add(
     "running",
     "race condition",
     "竞态（race condition）",
-    "Two things happen at the same moment and both act on information that is about to be wrong.",
-    "两件事同时发生，都照着一个马上就要过时的信息去做。",
+    "When the result of concurrent operations depends on which one reads or changes shared data first.",
+    "多个操作同时进行，先后顺序会影响结果。比如两张订单都在扣钱前读了余额，都以为钱够用。",
     "Five sessions see 25,000 in cash and each spends 13,000.",
     "五个会话都看到现金有 25,000，各花了 13,000。",
 )
@@ -1100,8 +1100,8 @@ _add(
     "running",
     "shadow mode",
     "影子模式",
-    "The new version runs next to the old one on real traffic, but nobody sees its answers.",
-    "新版跟在旧版旁边，处理同样的真实请求，但它的回答不给任何人看。",
+    "Run a new version on copies of live requests. Keep its replies out of the customer's chat and prevent it from changing the customer's account.",
+    "把线上请求复制一份交给新版。客户仍然只看到旧版的回答，新版也不能改动真实账户。",
     "Finds crashes and wrong drafts. Cannot show how customers would react.",
     "能发现崩溃和错单，看不出客户会有什么反应。",
 )
@@ -1109,11 +1109,11 @@ _add(
     "canary",
     "running",
     "gradual rollout (canary)",
-    "逐步放量（canary）",
-    "Give the new version to 5% of customers, then to more, and stop when a safety number gets worse.",
-    "先给 5% 的客户用新版，再慢慢加；有一个安全指标变差就停。",
-    "Stop when wrong drafts are surely more than half a point worse.",
-    "错单比旧版多出半个百分点以上，而且有把握，就停。",
+    "灰度发布（canary）",
+    "Start with a small share of customers. Check for problems before expanding, and stop if a predefined safety limit is crossed.",
+    "先让一小部分客户用新版。检查没问题再扩大范围，触发事先定好的安全条件就暂停。",
+    "On {{#is_the_new_version_better}}: stop when wrong drafts are surely more than half a point worse.",
+    "{{#is_the_new_version_better}}里：错单比旧版多出半个百分点以上，而且有把握，就停。",
 )
 _add(
     "release-check",
@@ -1122,8 +1122,8 @@ _add(
     "上线检查",
     "The rule, written before the test, that a new version must pass to go live.",
     "新版要上线必须过的规则，在测试之前就写好。",
-    "Not more than 5 points worse, at the bad end of the interval (the range in which the true change probably lies).",
-    "真正的变化大概落在一个区间里；就算取最差的那头，也不能比旧版差 5 个点以上。",
+    "On {{#a_bad_day_at_the_provider}}: not more than 5 points worse, at the bad end of the interval (the range in which the true change probably lies).",
+    "{{#a_bad_day_at_the_provider}}里：真正的变化大概落在一个区间里；就算取最差的那头，也不能比旧版差 5 个点以上。",
 )
 _add(
     "rollback",
@@ -1132,8 +1132,8 @@ _add(
     "回滚（rollback）",
     "Going back to the previous version.",
     "退回到上一个版本。",
-    "It takes back what the new version broke, and everything good that came with it. Trouble with another cause stays.",
-    "新版弄坏的会恢复，新版带来的好处也一起没了。别的原因造成的毛病，还在。",
+    "Switching back may stop new errors caused by a release. It also removes its improvements and cannot undo trades already made.",
+    "退回旧版可能阻止新错误继续发生，也会撤掉新版带来的改进。已经成交的订单不会因此撤销。",
 )
 _add(
     "incident",
@@ -1172,8 +1172,8 @@ _add(
     "公平排队",
     "A waiting line that takes turns between customers, so one big customer cannot fill it.",
     "各家轮流来的排队方式，不会被一个大客户占满。",
-    "A burst of 100 requests: others wait 2.2 seconds instead of 61.",
-    "一家突然来了 100 个请求，别人只等 2.2 秒，不是 61 秒。",
+    "On {{#is_the_new_version_better}}, when one firm sends 100 requests at once, the other firm's p95 wait falls from 60.9 to 2.2 seconds with fair queueing.",
+    "{{#is_the_new_version_better}}，一家公司突然发来 100 个请求。采用公平排队后，另一家公司的等待时间按第 95 百分位数算，从 60.9 秒降到 2.2 秒。",
 )
 _add(
     "slice",
@@ -1210,18 +1210,18 @@ _add(
     "running",
     "supervisor",
     "主管（supervisor）",
-    "An agent that does not do the work itself. It hands out tasks to other agents, reads what comes back, and decides what comes next.",
-    "自己不干活的 agent：把任务派给别的 agent，看交回来的结果，再决定下一步。",
+    "An agent that assigns tasks to other agents and uses their results to decide what to do next.",
+    "负责分派任务的 agent。它能根据研究员交回来的结果，决定下一步还要查什么。",
     "Our supervisor has a tool named `task`. Each call starts a researcher with an empty conversation.",
     "我们的主管手里有个叫 `task` 的工具，每调用一次，就有一个研究员从空白对话开始干活。",
 )
 _add(
     "fan-out",
     "running",
-    "in parallel (fan-out)",
-    "并行（fan-out）",
-    "Several pieces of work are done at the same time, and then everybody waits for the last one.",
-    "几份活同时做，然后一起等最慢的那一份。",
+    "fan-out",
+    "任务分发（fan-out）",
+    "Split one request into several tasks that can run independently. They may run in parallel if there are enough workers.",
+    "把一个请求拆成几份可以独立处理的任务。人手或计算资源够用时，就能同时开工。",
     "Four lookups of 20, 25, 30 and 60 seconds take 135 seconds one after the other, and 60 in parallel.",
     "四次查询分别要 20、25、30、60 秒，一个接一个做要 135 秒，同时做要 60 秒。",
 )
@@ -1236,12 +1236,114 @@ _add(
     "三次分别答 14.2%、14.2%、9.8%，就取 14.2%。",
 )
 
+# ---- The wheel: from the log to the next version ---------------------------------------------------------------------
+_add(
+    "flywheel",
+    "running",
+    "data flywheel",
+    "数据飞轮",
+    "Use conversations to find failures, turn those into test cases, try a fix, check the results, release it and look at the next batch of conversations.",
+    "读客户对话，找出问题，做成考题。改完产品，用这些题检验效果。新版上线后，再看新对话里出现了什么问题。",
+    "Week five goes round once and a half: version 1 → version 2 → customers change → version 3.",
+    "第五周转了一圈半：第 1 版 → 第 2 版 → 客户变了 → 第 3 版。",
+)
+_add(
+    "curation",
+    "training",
+    "data curation",
+    "数据筛选与整理（data curation）",
+    "Deciding which records are kept, for what (reading, exam or training), and with which label. Cleaning comes before it.",
+    "决定哪些记录留下来、拿去做什么（读、出考题，还是训练）、贴什么标签。清洗是它前面的一步。",
+    "We chose 400 conversations for the exam. In each training group of 900, we kept 45 aside to check progress and trained on 855.",
+    "从日志里挑出 400 段对话做考题。每组训练样本选 900 条，留出 45 条检查学习效果，实际用 855 条训练。",
+)
+_add(
+    "near-duplicate",
+    "training",
+    "near-duplicate",
+    "近似重复",
+    "Two texts that differ only in small things, such as a name, a number or a typing error.",
+    "两段文字只差一点点，比如名字、数字，或者一个错别字。",
+    "“Sell half of my Apple” and “sell half of my TSLA”.",
+    "“Sell half of my Apple”和“sell half of my TSLA”。",
+)
+_add(
+    "contamination",
+    "training",
+    "contamination",
+    "数据污染（考题漏进了训练）",
+    "Training data includes exam questions or close variants. This can inflate scores and make it hard to tell how well the model handles new requests.",
+    "训练数据里混进了考题或相似问法。模型可能靠记住题目拿到高分，让人高估它处理新请求的能力。",
+    "With a random split, nearly every sentence of the exam also stood in the training pile.",
+    "随机切分的话，考题里的句子几乎全都在训练那堆里出现过。",
+)
+_add(
+    "replay",
+    "measuring",
+    "replay",
+    "重放",
+    "Give a version of the assistant the original request and the account state from that moment. Run it in an isolated test environment, called a sandbox, where it cannot place real orders.",
+    "拿当时的请求、账户和股价，让助手再处理一遍。运行环境与真实交易隔离，叫沙盒（sandbox），里面的操作不会真的下单。",
+    "“Sell half of my Apple”, with the 101 shares that the account held at that moment.",
+    "“把我的苹果卖一半”，账户里还是当时的 101 股。",
+)
+_add(
+    "prompt-registry",
+    "running",
+    "prompt registry",
+    "提示词登记处（prompt registry）",
+    "A store in which every wording of the instructions has a number that never changes, and a name such as `production` points to the one in use.",
+    "专门存提示词的地方：每一种写法有一个永远不变的编号，再用一个名字（比如 `production`）指向正在用的那一版。",
+    "Going back to the old instructions means pointing `production` at version 1 again.",
+    "想退回旧的提示词，把 `production` 重新指向第 1 版就行。",
+)
+_add(
+    "prompt-optimizer",
+    "running",
+    "prompt optimizer",
+    "自动改提示词（prompt optimizer）",
+    "A program that lets a second model read failed attempts and propose better instructions, tries them, and keeps what helps.",
+    "一种程序：让第二个模型读失败的例子，提出更好的提示词，试一试，有用的留下。",
+    "GEPA, called through MLflow, on 90 messages of our log: 99% of the exam right, against 94% with the text that we had written ourselves.",
+    "通过 MLflow 调用的 GEPA，用了我们日志里的 90 条消息：考题答对 99%，我们自己写的那份是 94%。",
+)
+_add(
+    "calibration",
+    "measuring",
+    "calibration",
+    "校准",
+    "Whether “99% sure” is right 99 times out of 100. If not, the numbers can be corrected with a table of what really happened.",
+    "说“有 99% 的把握”，是不是真的 100 次里对 99 次。不是的话，可以拿实际结果做一张对照表来改正。",
+    "In the lowest group, the minimum token probability averaged 39%. Of 633 drafts, 534 were correct (84%).",
+    "最低分组里，每次调用的最小 token 概率平均为 39%。这一组 633 张草稿里，534 张是对的（84%）。",
+)
+_add(
+    "drift",
+    "running",
+    "drift",
+    "漂移",
+    "The product has not changed, but the world around it has: other customers, other words, other questions.",
+    "产品没变，外面的世界变了：来了别的客户，用了别的说法，问了别的问题。",
+    "After an advertisement one customer in eight asks for “10% of my portfolio”.",
+    "一则广告之后，每八位客户就有一位说“占我总资产的 10%”。",
+)
+_add(
+    "sentinel",
+    "running",
+    "fixed questions (sentinels)",
+    "固定题（哨兵）",
+    "Ask the same questions daily. A falling score is a reason to check the system. If only live results fall, read the new requests first. The fixed set can miss changes too.",
+    "每天都问同一批题。分数掉了，先查系统。只有线上指标掉了，先看客户的新请求。固定题也有没覆盖到的情况。",
+    "On day 25 we run 134 questions from the exam each night.",
+    "第 25 天每晚重跑考卷里的 134 道题。",
+)
+
 # ---- Finance and filings -----------------------------------------------------------------------------------------------
 _add(
     "filing",
     "finance",
     "filing",
-    "财报（filing）",
+    "申报文件（filing）",
     "A document that a listed company must hand in to the authorities, open for everyone to read.",
     "上市公司必须交给监管机构的文件，谁都可以看。",
     "Annual report: 10-K. Quarterly report: 10-Q.",
@@ -1274,10 +1376,10 @@ _add(
     "finance",
     "buying power",
     "购买力",
-    "The cash an account can still spend.",
-    "账户里还能花的钱。",
-    "25,000 dollars, so 100 NVDA at 130 is possible and 500 is not.",
-    "25,000 美元：买得起 100 股 130 元的 NVDA，买不起 500 股。",
+    "In this simulator, the amount of cash available to buy shares.",
+    "在这个模拟券商里，指账户中还能用来买股票的现金金额。",
+    "With $25,000 available and NVDA at $130, the account can afford 100 shares but not 500.",
+    "账户有 25,000 美元可用，每股 NVDA 价格为 130 美元，买得起 100 股，买不起 500 股。",
 )
 _add(
     "fill",

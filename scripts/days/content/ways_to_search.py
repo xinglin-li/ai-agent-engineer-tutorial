@@ -19,8 +19,8 @@ DAY = Day(
             "jonas",
             "8:40",
             (
-                "I let all 520 search set-ups run overnight. The best one found the evidence for **100%** of the questions I picked it with! Shall I switch it on?",
-                "我让 520 种搜索配置跑了一整夜。最好的那个，我拿来挑它的那些题，**100%** 都找到了证据！要上线吗？",
+                "I tried 520 search configurations overnight. One found the evidence for **every question** I used to choose it. Can we ship it?",
+                "昨晚试了 520 种搜索配置。有一种特别厉害，用来挑配置的那批题，它**每道都找到了证据**。能上线吗？",
             ),
         ),
         Message(
@@ -129,15 +129,15 @@ Cutting by whole pages brings the most: 26 points for half a second. (Showing 12
 
 ## Step 2 · All at once
 
-What is “best”? The set-up with the highest score takes 5.8 seconds for each question. There is no single best, only trades between quality and time. What can be done is to throw away every set-up that is beaten **on both counts**: something else finds at
-least as much, in less time. What remains is called the {{pareto}}.
+The highest score costs 5.8 seconds per question. We can drop an option if another is at least as fast, finds at least as much evidence and does better on at least one of these measures.
+That leaves the {{pareto|Pareto front}}. Moving to a slower option on this list buys you a higher score.
 """,
             """
 改成整页一块，涨得最多：多花半秒，涨 26 个点。（一次给 12 段而不是 5 段，涨得一样多，时间再多一点。）多数人会先去加的大重排器，涨的只有它的一半，一道题花的时间却差不多是原来的八倍。（{{#finding_the_right_page}}里它只多花半秒，那是在一块贵好几倍的显卡上量的。）要是只有一天时间，花在“怎么切”上。
 
 ## 第 2 步 · 全部一起看
 
-什么叫“最好”？分数最高的那种，每道题要 5.8 秒。没有哪一种是绝对最好的，只有质量和时间之间的取舍。能做的是：把**两样都输**的配置全扔掉，也就是有别的配置比它找得多，还更快。剩下的叫{{pareto|前沿}}。
+得分最高的配置每题要 5.8 秒，值得吗？先排除一批肯定不用选的。假如另一种配置用时不更长、找到证据的比例不更低，而且至少一项更好，就淘汰当前配置。剩下的选择构成{{pareto|帕累托前沿（Pareto front）}}。
 """,
         ),
         code("""
@@ -178,25 +178,27 @@ table(head, rows, [""] * (len(rows) - 2) + ["look", "bad"])
             """
 520 set-ups shrink to 16. Read them from top to bottom: each line tells you what the next bit of time buys.
 
-Only half of the companies were used to choose (“found”), 81 of the 150 questions; that is why whole pages with 5 passages stand here with 85% and 72%, and not with 79% as in step 1. The last column shows the **other** half, which the choice never saw. Now compare the last two lines. The winner is perfect on our half. On the other companies it is no better than the line above it, which needs less than half the
-time and no reranker at all.
+We chose configurations using 81 questions about half the companies (the development set). The other companies provided 69 questions for the test set. Keeping them apart lets us check whether a configuration works on unfamiliar companies. That's the {{dev-test|development and test split}}. For five whole pages with no keyword search, we get 85% and 72% respectively. Step 1 reported 79% across both groups.
+Compare the last two rows. The winner got a perfect development score. On the test companies it does no better than the option just above it, which takes less than half the time and needs no reranker.
 
 ## Step 3 · How much of a top score is luck?
 
 The winner fell from 100% to 90%. When you pick the best of 520, you pick a set-up that is good *and* one that happened to suit your questions. The second part does not come back with new questions. This is the {{winners-curse}}.
 
-But careful. Maybe the other companies are simply harder? Look at set-ups that nobody picked, so luck plays no part:
+Could the other companies simply have harder questions? Compare the average drop for the other whole-page configurations. Their scores vary by sample too, but we didn't select them for scoring highest.
 """,
             """
 520 种缩到 16 种。从上往下读，每一行都在说：再多花一点时间，能换来什么。
 
-挑的时候只用了一半的公司（“找到”那一列），也就是 150 道题里的 81 道；所以同样是整页、给 5 段，这里写的是 85% 和 72%，不是第 1 步的 79%。最后一列是**另一半**，挑的时候没见过。比一比最后两行：冠军在我们这一半上是满分，到了别的公司，并不比上一行好，而上一行时间不到它的一半，连重排器都没用。
+我们按公司分成两组。一组有 81 道题，用来挑配置，叫开发集。另一组有 69 道题，挑选时先放在一边，叫测试集。这样分成{{dev-test|开发集和测试集}}，是想知道换一批公司以后效果怎么样。只按意思搜、给模型 5 个整页，开发集得 85%，测试集得 72%。第 1 步的 79% 是合起来算的。
+
+再比最后两行。冠军在开发集拿了满分，在测试集却没有超过上一行。上一行连重排器都没用，耗时还不到它的一半。
 
 ## 第 3 步 · 最高分里，有多少是运气？
 
 冠军从 100% 掉到 90%。从 520 个里挑最好的，挑中的既是“本来就好”的，也是“碰巧合这批题”的。后一半换了题就没了。这叫{{winners-curse|赢家诅咒}}。
 
-不过先别急着下结论：会不会是另一半公司的题本来就更难？看看那些没被挑中的配置，它们身上没有运气的成分：
+会不会是另一半公司的题本来就更难？看看其他整页配置平均掉了多少分。它们的成绩也会随抽到的题波动，但我们没有专挑其中得分最高的来比较。
 """,
         ),
         code("""
@@ -210,10 +212,10 @@ print(f"«{len(same_kind)} other whole-page set-ups, on average|其他 {len(same
 """),
         md(
             """
-They fell just as far. So most of the winner's drop is not luck; those companies are harder. To measure the luck itself, repeat the whole exercise many times: split the companies at random, pick the winner on one half, look at it on the other, and average.
+The other configurations dropped by a similar amount. The test companies may simply have harder questions. To see how much choosing a winner typically inflates its score, repeat the split many times, choose on one side and measure on the other.
 """,
             """
-它们掉得一样多。所以冠军掉的那些，大部分不是运气，是那些公司的题更难。要单独量出运气，就把整件事重复很多遍：随机把公司分成两半，在一半上挑冠军，到另一半上看它，再求平均。
+其他配置的分数也掉了差不多这么多，说明测试集那批公司可能确实更难。想知道挑冠军通常会让分数虚高多少，就把公司随机分成两组，在一组上挑冠军，到另一组上看成绩。重复多次，再算平均差。
 """,
         ),
         code("""
@@ -277,7 +279,7 @@ table(head, rows, ["", "", "good", "bad"])
             """
 This is the table to remember. (A few answers stand in two columns: asked for the companies Ulta Beauty bought in 2023, “none” is the right answer.)
 
-- From “whole pages” to “top score” the evidence goes up by 14 points. The right answers go up by less than one, and every question takes six times as long.
+- “Whole pages” here uses 10% keyword weight, so it finds evidence for 81% of questions. Step 1 used no keyword weight and got 79%. The top configuration reaches 95%, but gets just **one** more answer right (73 versus 72 out of 150) in nearly six times the time.
 - Even with the proof in front of it, the model gets only about half of the questions right. **The bottleneck is no longer the search. It is the reading.**
 - Look at the last columns from top to bottom. The more text the model gets, the less often it says “I did not find it”, and the more often it is wrong. More text makes it bolder, not better.
 
@@ -286,7 +288,7 @@ An example of the last point. The proof was in front of the model both times:
             """
 这是最值得记住的一张表。（有几个回答同时算在两列里：问 Ulta Beauty 在 2023 年收购了哪些公司，“没有”就是正确答案。）
 
-- 从“整页”到“冠军”，证据多找到 14 个点，答对的只多了不到 1 个点，每道题却慢了六倍。
+- 这里的“整页”给按词搜索分了 10% 的权重，能找到 81% 的证据。第 1 步只按意思搜，所以是 79%。冠军找到了 95%，但 150 道题里只多答对**一道**（73 道对 72 道），每题用时却接近六倍。
 - 证明就摆在眼前，模型也只有大约一半答对。**瓶颈已经不在搜索了，在阅读。**
 - 从上往下看后面几列：给的文字越多，它越少说“没找到”，答错的也越多。文字多了，它只是更敢说，并没有更准。
 
@@ -356,7 +358,7 @@ print(f"{choice['seconds']:.2f} s, «found on companies it never saw|在没见�
 """),
         md(
             """
-With 0.6 seconds you get 52% (three whole pages), with 1.0 it is 72% (five), and with 2.5 it is 91%: twelve whole pages, and no reranker at all. A bargain? Think of step 4 first: finding more evidence did not bring more right *answers*. Before you spend that second and a half, let the model answer the questions with it.
+With 0.6 seconds you get 52% (three whole pages), with 1.0 you get 72% (five) and with 2.5 you get 91% (twelve, no reranker). Would you pay for the extra time? In step 4, a big gain in evidence found meant just one extra correct answer. Test the answers before committing to a slower configuration.
 
 ## Check yourself
 
@@ -373,7 +375,7 @@ With 0.6 seconds you get 52% (three whole pages), with 1.0 it is 72% (five), and
 </details>
 """,
             """
-给 0.6 秒，能找到 52%（3 整页）；1.0 秒，72%（5 整页）；2.5 秒，91%：给模型 12 整页，连重排器都不用。划算吗？先想想第 4 步：证据找得更多，**答对的**并没有更多。所以多花这一秒半之前，先让模型拿着它真去答一遍题。
+每题限时 0.6 秒，给模型 3 个整页，52% 的题能找到证据。限时 1 秒，给 5 页，能找到 72%。限时 2.5 秒，不用重排器，给 12 页，能找到 91%。多等这 1.5 秒值吗？第 4 步里，证据多找到了不少，却只多答对一道题。先看实际回答，再决定要不要换。
 
 ## 自测
 
@@ -424,12 +426,12 @@ def beats(a, b):
 ## What you say in tomorrow's stand-up
 
 > I compared 520 set-ups on 150 questions, and looked at the trade between evidence found and time instead of one winner. The cheapest gain was cutting reports by page: from 53% to 79% for half a second more per question. The top score found 95%, but it took six times as long as the one we shipped, and when both answered all the questions they
-> were right equally often. I also measured the luck: chosen on half of the questions, the winner's score was 1.4 points too high; chosen on 15, it would have been seven.
+> differed by just one correct answer. I also measured the luck: chosen on half of the questions, the winner's score was 1.4 points too high; chosen on 15, it would have been seven.
 """,
             """
 ## 明天站会上怎么说
 
-> 我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，答对的一样多。
+> 我拿 150 道题比了 520 种配置，看的是“找到多少证据”和“花多少时间”之间的取舍，不是只看一个冠军。最划算的一步，是把财报改成整页一块：证据从 53% 到 79%，每道题只多花半秒。最高分的那种能找到 95%，可时间是我们上线那种的六倍，两种都真去答题，只差一道答对的题。
 > 我还量了运气的成分：拿一半的题来挑，冠军的分数虚高 1.4 个点；要是只拿 15 道题来挑，就是 7 个点。
 """,
         ),
@@ -445,8 +447,8 @@ def beats(a, b):
         Card(
             ("What is a Pareto front?", "什么是 Pareto 前沿？"),
             (
-                "The options that nobody beats in both things you care about, for example time and quality. Choose among those and forget the rest.",
-                "在你在意的两样东西上（比如时间和质量），没有谁能同时赢过的那些选项。只在它们里面挑，其他的不用看。",
+                "Keep a setup if no alternative is at least as good on both speed and quality and strictly better on one of them.",
+                "如果另一种配置速度和质量都不差，而且至少有一项更好，就淘汰当前配置。留下的配置组成帕累托前沿。",
             ),
         ),
         Card(
@@ -480,8 +482,8 @@ def beats(a, b):
         ),
     ),
     source=(
-        "FinanceBench's 150 questions (CC BY-NC 4.0), scored and answered on a graphics card on 2026-12-23. The answers were written by the untrained Qwen3.5-4B and judged by Gemma 4 31B.",
-        "FinanceBench 的 150 道题（CC BY-NC 4.0），2026-12-23 在显卡上打分、作答。回答由没训练过的 Qwen3.5-4B 写，Gemma 4 31B 来判。",
+        "FinanceBench's 150 questions (CC BY-NC 4.0), scored and answered on a graphics card on 2026-12-23. The answers were written by Qwen3.5-4B without further training on this task and judged by Gemma 4 31B.",
+        "FinanceBench 的 150 道题（CC BY-NC 4.0），2026-12-23 在显卡上打分、作答。回答由没有针对这项任务微调的 Qwen3.5-4B 写，Gemma 4 31B 来判。",
     ),
     notebooks=["16_rag_config_search"],
 )

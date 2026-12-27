@@ -26,14 +26,8 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
+from tradeassist.instructions import SYSTEM_PROMPT
 from tradeassist.tools import ALL_TOOLS, Context
-
-SYSTEM_PROMPT = """You are TradeAssist, an assistant inside a brokerage app.
-You can look up the user's positions, quotes and buying power, and draft market orders.
-You cannot place orders. A draft is sent only after the user confirms it, and the system reports the result.
-Never say that an order was placed or filled.
-Use numbers only from tool results.
-If a request is missing the symbol, the side or the quantity, ask one short question instead of guessing."""
 
 
 class State(TypedDict):

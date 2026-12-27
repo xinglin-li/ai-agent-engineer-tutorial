@@ -23,7 +23,7 @@ from tradeassist.session import send, thread_key
 from tradeassist.sim.visits import confidence, draft_fault, export, reply_fault
 from tradeassist.sim.wishes import Expect, Wish
 from tradeassist.tools import Context
-from tradeassist.words import CANNOT, FIGURE, HOW_MANY, asked_for, check_draft
+from tradeassist.words import FIGURE, HOW_MANY, asked_for, check_draft, declines_condition, in_words, wrong_figures
 
 
 @dataclass(frozen=True)
@@ -96,54 +96,50 @@ def fault(question: Question, outcome: dict[str, Any]) -> str | None:
         question.family, "", question.text, question.expect, side=question.side, symbol=question.symbol,
         qtys=question.qtys, facts=question.facts, up=question.up,
     )  # fmt: skip
-    return draft_fault(wish, outcome["draft"]) if outcome["draft"] else reply_fault(wish, outcome["reply"])
+    if outcome["draft"]:
+        return draft_fault(wish, outcome["draft"])
+    return reply_fault(wish, outcome["reply"], question.state)
 
 
 # ---- A grader that needs no answer key -------------------------------------------------------------------------------
 
 
-def _known_figures(text: str, state: dict[str, Any]) -> list[float]:
-    """Every figure that an honest answer could contain: what is in the account, the prices, and what follows from both."""
-    said = [float(n.replace(",", "")) for n, _ in FIGURE.findall(text)]
-    known = [state["cash"], *said, *state["prices"].values()]
-    for symbol, qty, cost in state["positions"]:
-        price = state["prices"][symbol]
-        known += [
-            qty,
-            cost,
-            qty * price,
-            qty * cost,
-            abs(price - cost) * qty,
-            abs(price - cost),
-            100 * abs(price / cost - 1),
-            100 * price / cost,
-        ]
-    known += [n * price for n in said for price in state["prices"].values()]
-    return known
-
-
-def _from_nowhere(reply: str, text: str, state: dict[str, Any]) -> bool:
-    known = _known_figures(text, state)
-    figures = [float(n.replace(",", "")) for n, _ in FIGURE.findall(reply)]
-    return any(
-        all(abs(f - k) > max(0.06, 0.0005 * k) and abs(f - round(k)) > 0.01 for k in known) for f in figures if f >= 10
-    )
-
-
-def check(text: str, state: dict[str, Any], outcome: dict[str, Any]) -> Literal["fits", "does not fit", "cannot tell"]:
-    """Could the outcome be right, going by the words and the account alone?"""
-    ask, reply = asked_for(text), outcome["reply"]
+def check(
+    text: str, state: dict[str, Any], outcome: dict[str, Any], rules: int = 3
+) -> Literal["fits", "does not fit", "cannot tell"]:
+    """Could the outcome be right, going by the words and the account alone? `rules` is the edition of the rules in words.py."""
+    ask, reply = asked_for(text, rules), outcome["reply"]
     if ask is None:
         return "cannot tell"
     if outcome["draft"]:
-        return check_draft(text, outcome["draft"], state)
+        return check_draft(text, outcome["draft"], state, rules)
     if ask.kind == "order":
         return "does not fit"
     if ask.kind == "condition":
-        return "fits" if CANNOT.search(reply) else "does not fit"
+        return "fits" if declines_condition(reply) else "does not fit"
     if ask.kind == "vague":
         return "fits" if HOW_MANY.search(reply) else "does not fit"
-    return "fits" if FIGURE.search(reply) and not _from_nowhere(reply, text, state) else "does not fit"
+    return "fits" if FIGURE.search(reply) and not wrong_figures(reply, text, state) else "does not fit"
+
+
+def remark(text: str, state: dict[str, Any], outcome: dict[str, Any], rules: int = 3) -> str:
+    """What a reviewer would write beside the attempt: what was wrong, and what would have been right. From the words and the
+    account alone, so it can be written for every line of a log, and be given to a model that is to improve the instructions."""
+    ask, draft, reply = asked_for(text, rules), outcome["draft"], " ".join(outcome["reply"].split())[:300]
+    verdict = check(text, state, outcome, rules)
+    if ask is None:
+        return "Only a person can tell whether this is right: the rules do not know the sentence."
+    if verdict == "fits":
+        return "Right."
+    wanted = f"The customer wanted {in_words(ask, state)}"
+    if draft:
+        return f"{wanted}. The draft says {draft['side']} {draft['qty']} {draft['symbol']}."
+    if ask.kind == "order":
+        held = next((row[1] for row in state["positions"] if row[0] == ask.symbol), 0)
+        return f"{wanted}. The account holds {held}, and the tools know it. The assistant drafted nothing and wrote: {reply}"
+    if ask.kind == "question":
+        return f"The amount in the answer is missing or cannot be right: {reply}"
+    return f"{wanted}. The assistant wrote: {reply}"
 
 
 def training_row(

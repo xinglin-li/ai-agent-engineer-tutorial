@@ -20,10 +20,8 @@
 | 大模型评委：先考它自己，再让它去评别人 | [第 12、13 天](../days/12_be_the_judge/day12.zh-CN.ipynb) |
 | 训练过的模型：会做研究的小模型、搜索模型、三个小帮手，每个都留着配方 | [大实验](../notebooks/README.zh-CN.md)、[模型说明](model-card-student.md) |
 | 省钱的跑法：4 位存储、一台服务器干两份活、备用厂商 | [第 15 天](../days/15_a_smaller_cheaper_model/day15.zh-CN.ipynb)、[第 19 天](../days/19_a_bad_day_at_the_provider/day19.zh-CN.ipynb) |
-
-## 正在做
-
-- **第 20 天，一个 agent 还是好几个。**[实验](../notebooks/23_one_agent_or_several.ipynb)正在跑，结果出来就写这一天。
+| agent 团队和单个 agent 考同一张卷子：先拆活的、有主管的，还有由代码派活的 | [第 20 天](../days/20_one_agent_or_several/day20.zh-CN.ipynb)、[实验 23](../notebooks/23_one_agent_or_several.ipynb) |
+| 飞轮转一圈：读一周的日志，做成考题，分别从提示词、工具、模型三处去修，再上线盯两个星期 | [第 21 到 25 天](../days/21_sixty_out_of_five_thousand/day21.zh-CN.ipynb) |
 
 ## 还没做
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tradeassist.research.datasets import ResearchTask
@@ -36,6 +36,7 @@ class PartsTask:
     task: ResearchTask
     truth: dict[str, str]  # part -> its figure as an answer would write it; a part is a ticker, or "growth" and "ratio"
     best: str | None = None  # the company with the highest figure, when the question compares companies
+    also: Mapping[str, Sequence[str]] = field(default_factory=dict)  # part -> further figures that are right too
 
 
 @dataclass(frozen=True)
@@ -73,9 +74,14 @@ def _revenue_tags(store: CorpusStore, ticker: str, as_of: date) -> tuple[str, ..
     return REVENUE
 
 
-def _readings(store: CorpusStore, ticker: str, tags: Sequence[str], end: date, as_of: date) -> list[list[Fact]]:
+def _readings(
+    store: CorpusStore, ticker: str, tags: Sequence[str], end: date, as_of: date, *, reports_first: bool = True
+) -> list[list[Fact]]:
     """The annual values under every tag that has one for the fiscal year ending on `end`, newest first."""
-    series = (store.series(ticker, tag, annual=True, as_of=as_of, first_reported=False, limit=4) for tag in tags)
+    series = (
+        store.series(ticker, tag, annual=True, as_of=as_of, first_reported=False, limit=4, reports_first=reports_first)
+        for tag in tags
+    )
     return [values for values in series if any(f.end == end for f in values)]
 
 
@@ -87,20 +93,46 @@ def _agreed(values: Sequence[float | None]) -> float | None:
     return known[0]
 
 
-def measures(store: CorpusStore, ticker: str, as_of: date, *, total: bool = True) -> dict[str, float]:
-    """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks, or files in two
-    versions, is left out. `total=False` takes the revenue of card companies and utilities from their contracts, which is
-    only a part of it: notebook 23 drew its questions that way before we noticed (see `with_truth`)."""
+def _latest_year(
+    store: CorpusStore, ticker: str, as_of: date, total: bool = True
+) -> tuple[date, list[list[Fact]]] | None:
+    """When the company's latest fiscal year ended, and its revenue (that year first) under every tag that has it."""
     tags = _revenue_tags(store, ticker, as_of) if total else REVENUE
     revenue = _annual(store, ticker, tags, as_of)
     if revenue is None:
-        return {}
+        return None
     end = revenue[1][0].end
-    revenues = [revenue[1], *(r for r in _readings(store, ticker, tags, end, as_of) if r[0].end == end)]
-    profits = [next(f.value for f in r if f.end == end) for r in _readings(store, ticker, NET_INCOME, end, as_of)]
+    return end, [revenue[1], *(r for r in _readings(store, ticker, tags, end, as_of) if r[0].end == end)]
+
+
+def margins(
+    store: CorpusStore, ticker: str, as_of: date, *, total: bool = True, reports_first: bool = True
+) -> list[float]:
+    """Every net margin that the filings allow for the latest fiscal year, in percent. Verizon files its profit with and
+    without the share of the other owners of its subsidiaries: that makes two, and both are right."""
+    latest = _latest_year(store, ticker, as_of, total)
+    if latest is None:
+        return []
+    end, revenues = latest
+    readings = _readings(store, ticker, NET_INCOME, end, as_of, reports_first=reports_first)
+    profits = [next(f.value for f in r if f.end == end) for r in readings]
+    return list(dict.fromkeys(p / r[0].value * 100 for p in profits for r in revenues if r[0].value))
+
+
+def measures(
+    store: CorpusStore, ticker: str, as_of: date, *, total: bool = True, reports_first: bool = True
+) -> dict[str, float]:
+    """The company's growth, net margin and current ratio for its latest fiscal year; a measure it lacks, or files in two
+    versions, is left out. `total=False` takes the revenue of card companies and utilities from their contracts, which is
+    only a part of it, and `reports_first=False` takes the profit from a proxy statement when that is the newest filing:
+    notebook 23 drew its questions that way before we noticed (see `with_truth`)."""
+    latest = _latest_year(store, ticker, as_of, total)
+    if latest is None:
+        return {}
+    end, revenues = latest
     found = {
         "growth": _agreed([_growth(r) for r in revenues]),
-        "margin": _agreed([p / r[0].value * 100 for p in profits for r in revenues if r[0].value]),
+        "margin": _agreed(margins(store, ticker, as_of, total=total, reports_first=reports_first)),
         "ratio": _current_ratio(store, ticker, end, as_of),
     }
     return {k: v for k, v in found.items() if v is not None}
@@ -169,11 +201,15 @@ def _wide(task_id: str, measure: str, values: dict[str, float], as_of: date) -> 
     return PartsTask(task, truth, max(values, key=lambda t: values[t]) if len(names) > 1 else None)
 
 
-def with_truth(item: PartsTask, figures: Mapping[str, Mapping[str, float]]) -> PartsTask:
-    """The same wide question with its truth taken from `figures`, the `measures` of every company as of its date."""
+def with_truth(
+    item: PartsTask, figures: Mapping[str, Mapping[str, float]], also: Mapping[str, Sequence[float]] | None = None
+) -> PartsTask:
+    """The same wide question with its truth taken from `figures`, the `measures` of every company as of its date. `also`
+    has every figure that counts as right for a company with more than one (see `margins`)."""
     measure = item.task.task_id.split(":")[1]
     values = {ticker: figures[ticker][measure] for ticker in item.task.tickers}
-    return _wide(item.task.task_id, measure, values, item.task.as_of)
+    others = {ticker: [_figure(measure, v) for v in more] for ticker, more in (also or {}).items()}
+    return replace(_wide(item.task.task_id, measure, values, item.task.as_of), also=others)
 
 
 def generate_steps(store: CorpusStore, tickers: Sequence[str], as_of: date, n: int, seed: int = 0) -> list[PartsTask]:
@@ -238,6 +274,6 @@ def _says(figure: str, text: str) -> bool:
 
 def grade_parts(item: PartsTask, answer: str) -> PartsGrade:
     beside = _beside(list(item.truth), answer) if len(item.task.tickers) > 1 else dict.fromkeys(item.truth, answer)
-    right = {part: _says(figure, beside[part]) for part, figure in item.truth.items()}
+    right = {p: any(_says(x, beside[p]) for x in (figure, *item.also.get(p, ()))) for p, figure in item.truth.items()}
     named = HIGHEST.findall(answer)
     return PartsGrade(right, None if item.best is None else bool(named) and named[-1] == item.best)

@@ -183,6 +183,19 @@ def chat(messages: Sequence[dict[str, Any]], prompt: str) -> list[dict[str, Any]
     return out
 
 
+def first_attempt(line: Line) -> dict[str, Any]:
+    """The first draft, or else the first answer in words, in the form of a replay: what the assistant made of the first message
+    alone. A draft that came only after the customer had written again does not count."""
+    turn = [line["messages"][0]]
+    for m in line["messages"][1:]:
+        if m["role"] == "user" or m.get("by") == "code":
+            break
+        turn.append(m)
+    found = drafts({"messages": turn})
+    said = [m["content"] for m in turn[1:] if m["role"] == "assistant" and m["content"] and not m.get("tool_calls")]
+    return {"draft": found[0][1] if found else None, "reply": said[-1] if said else ""}
+
+
 def _own_part(line: Line) -> list[dict[str, Any]] | None:
     """What the model did about the customer's first message, up to the first words that code wrote.
 
@@ -200,7 +213,7 @@ def _own_part(line: Line) -> list[dict[str, Any]] | None:
 def tools_and_prompt(prompt: str | None, tools: Sequence[Any] | None) -> tuple[str, list[dict[str, Any]]]:
     from langchain_core.utils.function_calling import convert_to_openai_tool
 
-    from tradeassist.graph import SYSTEM_PROMPT
+    from tradeassist.instructions import SYSTEM_PROMPT
     from tradeassist.tools import ALL_TOOLS
 
     return prompt or SYSTEM_PROMPT, [convert_to_openai_tool(t) for t in tools or ALL_TOOLS]

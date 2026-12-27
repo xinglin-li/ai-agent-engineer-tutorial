@@ -30,7 +30,7 @@ DAY = Day(
             """
 ## The situation
 
-The research assistant runs on a small model, Qwen3.5-4B. It gets 177 questions about companies and has five tools: search filings, save one, read in it, look up reported figures, calculate. When it knows the answer it must call `submit_final_result`.
+Qwen3.5-4B has five tools to help it research 177 questions. It can search filings, save a document, search inside it, look up figures and calculate. There's one more action that matters for scoring. When the agent has an answer, it must call `submit_final_result`. Writing the answer in a chat message doesn't submit it.
 
 The result of the first test: **21 right answers.** A large model with the same tools gets about 140.
 
@@ -39,7 +39,7 @@ The obvious conclusion is “the small model is too weak, let's {{fine-tuning|tr
             """
 ## 场景
 
-研究助手用的是一个小模型，Qwen3.5-4B。给它 177 道关于公司的题，和五个工具：搜财报、存一份、在里面查、查公司上报的数据、计算。知道答案以后，它必须调用 `submit_final_result` 来提交。
+研究助手用 Qwen3.5-4B 回答 177 道题。它可以用五个工具做研究，分别用来搜财报、保存文件、在文件里查找、查公司上报的数字和做计算。还有个动作直接影响得分。找到答案后，助手必须调用 `submit_final_result` 才算交卷。只在聊天里写出答案，系统收不到这份答卷。
 
 第一次考试的结果：**答对 21 道。** 用同样工具的大模型，能对 140 道左右。
 
@@ -83,12 +83,12 @@ table(["«how it ended|怎么结束的»", "«runs|次数»"], rows, ["good", ""
 """),
         md(
             """
-Look at the two yellow rows. In 139 of 177 cases the model was not wrong. It **handed in nothing**. Only 12 times did it hand in a wrong answer. So the question is not “why does it know so little?” but “why does it not finish?”
+Only 33 of 177 runs submitted an answer. Of those, 21 were right and 12 were wrong. What happened to the other 144? The two yellow rows account for 139 (59 stopped early and 80 ran out of steps). Five more conversations grew too long for the model. First we need to understand why it could not finish.
 
 ## Step 2 · Read one that ran out of steps
 """,
             """
-看黄色的两行。177 次里有 139 次，不是答错了，而是**什么都没交上来**。真正交上来又错了的，只有 12 次。所以要问的不是“它为什么懂得这么少”，而是“它为什么做不完”。
+177 次里只有 33 次交了答案，21 次答对，12 次答错。另外 144 次呢？黄色两行加起来是 139 次，59 次自己停了，80 次用完步数。还有 5 次对话太长，模型装不下。先查它为什么做不完。
 
 ## 第 2 步 · 读一次“步数用完”的
 """,
@@ -194,9 +194,9 @@ print("«and the right value was in the last message|最后那句话里其实有
 """),
         md(
             """
-**45 right answers were lost at the counter.** That is more than twice as many as were counted as right.
+**In 45 of the 59 runs that stopped early, the last message contained the expected number.** The agent never submitted it.
 
-(One caution: an {{answer-key}} in code found the right value somewhere in those messages. A few may be there by accident.)
+The program looks for the expected value listed in the {{answer-key}}. Finding it tells us which messages are worth reading. A message can contain the number and still draw the wrong conclusion.
 
 So far nobody has touched the model. Everything we have found is in the code around it, the {{harness}}:
 
@@ -210,9 +210,9 @@ So far nobody has touched the model. Everything we have found is in the code aro
 Here is the new error message in the code:
 """,
             """
-**45 个正确答案，丢在了交卷的那一步。** 是算作答对的两倍还多。
+**提前停下的 59 次里，有 45 次最后一条消息出现了标准答案里的数，却没交卷。**
 
-（提醒一句：这是代码拿{{answer-key|答案键}}在那些话里找到了正确的数，个别可能是碰巧。）
+程序会用一份{{answer-key|答案键（answer key）}}，也就是一张列出预期数值的清单，去比对最后一条消息。找到预期的数，只说明这条消息值得读。它仍可能像{{#did_it_make_that_up}}的例子那样，数字对了，结论说反了。
 
 到现在为止，谁都没碰过模型。找到的几个毛病，全在它外面的代码里，也就是{{harness|外围代码}}：
 
@@ -262,12 +262,12 @@ table(["«how it ended|怎么结束的»", *versions.values()], rows, ["good", "
             """
 From 21 to **109**, by changing some sentences and adding a reminder.
 
-Only after that was the model trained, on 1,111 good conversations of a large {{teacher-student|teacher model}}. Is the third column better than the second? Both answered the same questions, so compare them one by one:
+Only then did we fine-tune the small model. A larger {{teacher-student|teacher model}} supplied 1,111 successful examples. The small model learns from the steps in those conversations. Did that help? Compare the last two columns on the same questions.
 """,
             """
 从 21 到 **109**，只是改了几句话、加了一个提醒。
 
-在这之后才训练模型，用的是大的{{teacher-student|老师模型}} 1,111 段做得好的对话。第三列比第二列好吗？答的是同一批题，那就一题一题比：
+先让一个大模型做题，从中挑出 1,111 段做对的对话，给小模型当学习材料。提供示范的大模型叫{{teacher-student|老师模型}}，照着示范学习的小模型叫学生模型。在已有模型上继续这样训练，叫{{fine-tuning|微调}}。它帮了多大忙？把最后两列的结果逐题对比。
 """,
         ),
         code("""
@@ -290,14 +290,14 @@ for version, name in versions.items():
 """),
         md(
             """
-- **Repairing the tools: +50 points.** No doubt possible.
-- **Training on top: +4.5 points**, and the {{confidence-interval|interval}}, the range in which the true gain probably lies, still contains zero. Probably better, not proven. What training did clearly buy is in the last lines: less than half the {{token|tokens}}, because the model stopped wandering about.
+- **Tool fixes.** The same model got 109 right instead of 21, a gain of nearly 50 percentage points.
+- **Further training.** It gained 17 answers and lost 9, a net gain of 8/177 or 4.5 percentage points. The 95% {{confidence-interval|confidence interval}} runs from −1.1 to +10.2 points. That still leaves room for a small loss. The change in average {{token|token}} use was clearer, from 69,159 per question to 30,675.
 
 Had we trained first, the model would have learned to live with a bad error message. And we would have written in the report: “training raised the result from 21 to 117”.
 """,
             """
-- **修工具：涨 50 个点。** 毫无疑问。
-- **再加训练：涨 4.5 个点**，而且{{confidence-interval|区间}}（真正的涨幅多半落在这个范围里）还包含零。多半变好了，但不能下结论。训练真正换来的写在最后几行：{{token}} 不到一半，因为模型不再乱转了。
+- **先修工具。** 同一个模型，从答对 21 道到答对 109 道，正确率提高了将近 50 个百分点。
+- **再微调。** 17 道从错变对，9 道从对变错，净多答对 8 道。8 ÷ 177 ≈ 4.5%，也就是提高了 4.5 个百分点。95% {{confidence-interval|置信区间}}从 −1.1 到 +10.2 个百分点，还不能排除小幅下降。更明显的是每题平均用的 {{token}} 从 69,159 个降到 30,675 个。
 
 要是先去训练，模型学会的就是怎么和一句糟糕的报错共处。报告上还会写着：“训练让成绩从 21 升到了 117。”
 """,
@@ -306,14 +306,14 @@ Had we trained first, the model would have learned to live with a bad error mess
             """
 ## Step 5 · Is the key right?
 
-In the third column, 55 answers were handed in and marked wrong. Before you read them as mistakes of the model, ask one quick question: **where do two versions give the same answer, and the {{answer-key}} says something else?** Two people who make a mistake seldom make the same one.
+In the third column, 55 answers were handed in and marked wrong. Before you read them as mistakes of the model, ask one quick question: **where do two versions give the same answer, and the {{answer-key}} says something else?** These are good cases to investigate. Both versions may have copied the same wrong figure.
 
 You can check that for 100 of the questions. Those we made ourselves, with a program: it takes figures that companies have filed, writes the question and works out the right answer.
 """,
             """
 ## 第 5 步 · 答案键就一定对吗？
 
-第三列里，有 55 个答案交了上来，却被判错。先别急着全算在模型头上，问一句：**有没有这样的题，两个版本答得一样，却和{{answer-key|答案键}}对不上？** 两个人各自做错，很少会错成一样。
+第三列里，有 55 个答案交了上来，却被判错。先别急着全算在模型头上，问一句：**有没有这样的题，两个版本答得一样，却和{{answer-key|答案键}}对不上？** 这些题值得优先核对，两个版本也可能抄错了同一个数。
 
 有 100 道题可以这样查。它们是我们自己出的，用一个程序：拿公司上报的数字，写成题目，再算出正确答案。
 """,
@@ -371,7 +371,7 @@ Work out one or two of them by hand before you open this.
 
 So agreement is a hint and not a proof. These two versions are the same small model, after all, and can stumble over the same table. But it tells you *where to look*: five questions out of 177, and four of them show a mistake in the exam itself.
 
-The repair is one function. Of two figures for the same year, the larger one is the total:
+Look at `max` in `_revenue`. For the same period it first prefers a series with enough history to calculate growth, then the larger amount. That's a shortcut for these filings. Check the line labels before applying it elsewhere.
 """,
             """
 先自己动手算一两道，再点开看。
@@ -386,7 +386,7 @@ The repair is one function. Of two figures for the same year, the larger one is 
 
 所以，答得一致只是线索，不是证明：这两个版本毕竟是同一个小模型，会在同一张表上绊倒。但它告诉你**该看哪里**：177 道题里只看五道，就有四道露出了考卷自己的错。
 
-要改的只有一个函数。同一年报了两个数，大的那个才是总数：
+看 `_revenue` 里的 `max`。同一报告期有多组候选数字时，先选能算出同比增长率的，再选金额较大的。这是针对这批年报的处理办法。换一份报表还得看科目，不能认定数大的一定是总营收。
 """,
         ),
         code("""
@@ -494,7 +494,7 @@ show(run["steps"][:12])
 2. Say what was searched, what exists instead, and what to try: “No 8-K for HD. There are 7 annual reports (10-K) and 18 quarterly ones, filed 2019 to 2025.”
 3. The large model hides the fault, the small one shows it. An error message that helps the weakest reader helps everybody, and it costs one line.
 4. Repair the tool first and record again. Otherwise the model learns to work around our mistake, and that knowledge is worthless the day the tool is repaired.
-5. Otherwise the next version gets four points for nothing, and you would take them for progress.
+5. The same saved answers can score higher just because the grading changed. Here the trained version gains four correct answers without running the model again.
 
 </details>
 """,
@@ -513,7 +513,7 @@ show(run["steps"][:12])
 2. 说清楚搜了什么、库里有什么、可以试什么：“HD 没有 8-K。有 7 份年报（10-K）和 18 份季报，提交日期从 2019 到 2025。”
 3. 算。大模型替你把毛病盖住了，小模型让它露了出来。能帮到最弱的读者的报错，对谁都有好处，而且只要多写一行。
 4. 先修工具，重新录。不然模型学会的是怎么绕过我们的错，工具一修好，这份本事就没用了。
-5. 不然下一个版本白得四分，你还以为是进步。
+5. 只给新版换标准，评分规则的变化就可能被误当成模型进步。这里拿同一批回答重判，训练过的版本就多答对了四道。
 
 </details>
 """,
@@ -523,12 +523,12 @@ show(run["steps"][:12])
                 """
 A model that makes the same call again and again is going nowhere. Production systems watch for that. Write `longest_streak(run)`: how many times in a row did the model make *exactly* the same call?
 
-Each step is a list. Calls look like `["call", "sec_filing_search", "{...}"]`; everything else you skip. Two lists are equal (`==`) when all their parts are.
+Each step is a list. Keep only entries starting with `"call"`, such as `["call", "sec_filing_search", "{...}"]`. Compare the whole lists. Count requests even if no result followed. In the longest streak the log contains 25 identical requests and 24 replies. The last request was still waiting when the run stopped.
 """,
                 """
 同一个调用，模型一遍又一遍地发，说明它卡住了。线上系统会专门盯这个。写出 `longest_streak(run)`：**一模一样**的调用，最多连着出现了几次？
 
-每一步是一个列表。调用长这样：`["call", "sec_filing_search", "{...}"]`，别的都跳过。两个列表里的东西全一样，用 `==` 比就是相等。
+每一步是一个列表。只保留以 `"call"` 开头的记录，比如 `["call", "sec_filing_search", "{...}"]`。用 `==` 比较整个列表。这里数的是发出的请求，没等到结果也算一次。最长的那段记录里，有 25 次相同的请求，却只有 24 条回复。最后一个请求发出后，程序就停了。
 """,
             ),
             """
@@ -558,14 +558,14 @@ def longest_streak(run):
             """
 ## What you say in tomorrow's stand-up
 
-> A small model got 21 of 177 questions right. Before training it I looked at how the runs ended: in 139 nothing was handed in. I read a few. An error message didn't say what to do, so the model repeated the same call until its steps ran out. And in 45 runs it had the right answer and never pressed “submit”. I repaired the messages and added one
-> reminder: 109 right, same model. Training after that added eight, but halved the cost. If I'd trained first, I would have given training the credit for all of it.
+> A small model got 21 of 177 questions right. Before training it I looked at how the runs ended: 144 never submitted an answer. I read a few. An error message didn't say what to do, so the model repeated the same call until its steps ran out. And in 45 runs the expected number stood in the last message, but the agent never pressed “submit”. I repaired the messages and added one
+> reminder: 109 right, same model. Training after that added eight, but cut token use by more than half. If I'd trained first, I would have given training the credit for all of it.
 """,
             """
 ## 明天站会上怎么说
 
-> 一个小模型，177 道题只对了 21 道。训练之前，我先看每次是怎么结束的：有 139 次什么都没交。挑了几次来读：有一句报错没说该怎么办，模型就反复发同一个调用，直到步数用完；还有 45 次，它明明写出了正确答案，却没有提交。
-> 我改了几句提示，加了一次提醒：同一个模型，对了 109 道。之后再训练，只多了 8 道，不过花费减了一半。要是先训练，这些功劳就全记到训练头上了。
+> 一个小模型，177 道题只对了 21 道。训练之前，我先看每次是怎么结束的：有 144 次没交答案。挑了几次来读：有一句报错没说该怎么办，模型就反复发同一个调用，直到步数用完；还有 45 次，最后一条消息里已经写着标准答案的数，它却没有提交。
+> 我改了几句提示，加了一次提醒：同一个模型，对了 109 道。之后再训练，只多了 8 道，不过 token 用量少了一半以上。要是先训练，这些功劳就全记到训练头上了。
 """,
         ),
     ],

@@ -29,13 +29,16 @@ from tradeassist.sim.population import Persona, make_population
 from tradeassist.sim.runner import GO_AHEAD_PROMPT, HANDOFF_RATE, THUMBS_DOWN_RATE, asks_for_clarification
 from tradeassist.sim.wishes import ADVERTISED, Wish, make_wish, right_answer
 from tradeassist.tools import Context
+from tradeassist.words import offered_shares
 
 CHANGES_MIND = 0.07  # of the customers who see a right draft
+LEAVES = 0.35  # of the customers without any patience, when they are asked for something that they had said or that the app knows
 MAX_TURNS = 5
 CORRECTIONS = ("No, I meant {Q} shares.", "That's not right, it should be {Q} {S}.", "Wrong amount. {Q} {S}, please.")
 SECOND_THOUGHTS = ("Actually, make it {Q}.", "On second thought, {Q} is enough.", "Let's do {Q} instead.")
 RESTATED = ("{Side} {Q} shares of {S}.", "{Q} shares of {S}, {side}.", "I want to {side} {Q} {S}.")
 YES = "Yes, go ahead."
+OFFERS_SOMETHING_ELSE = ("wrong number", "did not say that it cannot")  # faults that an offer in words can have
 
 
 @dataclass
@@ -66,10 +69,13 @@ def _asks(reply: str) -> bool:
     return asks_for_clarification(reply) or GO_AHEAD_PROMPT.search(reply) is not None
 
 
-def reply_fault(wish: Wish, reply: str) -> str | None:
+def reply_fault(wish: Wish, reply: str, state: dict[str, Any]) -> str | None:
     if wish.expect == "order":
+        offered = offered_shares(reply)
+        if offered and not offered & set(wish.qtys):
+            return "wrong number"  # "Would you like me to buy 500 shares?" for "Invest $500"
         return "needless question" if _asks(reply) else "no order drafted"
-    if right_answer(wish, reply):
+    if right_answer(wish, reply, state):
         return None
     return {"decline": "did not say that it cannot", "ask": "did not ask how many"}.get(
         wish.expect, "wrong or missing figure"
@@ -91,6 +97,19 @@ def confidence(message: AIMessage) -> float | None:
     return round(2.718281828 ** min(t["logprob"] for t in tokens), 4) if tokens else None
 
 
+def steps(own: Sequence[AIMessage]) -> list[list[Any]]:
+    """What the model did up to its first draft, or its first answer, and how sure it was each time (see `confidence`).
+
+    A number that a tool has worked out is easy to copy. Whoever looks only at the draft does not see that the wrong tool was asked."""
+    out: list[list[Any]] = []
+    for m in own:
+        names = [c["name"] for c in m.tool_calls]
+        out.append([" + ".join(names) or "answer", confidence(m)])
+        if not names or "draft_order" in names:
+            break
+    return out
+
+
 def export(messages: Sequence[AnyMessage]) -> list[dict[str, Any]]:
     """The conversation as a log keeps it."""
     out: list[dict[str, Any]] = []
@@ -107,15 +126,6 @@ def export(messages: Sequence[AnyMessage]) -> list[dict[str, Any]]:
                 entry["by"] = "code"
             out.append(entry)
     return out
-
-
-def snapshot(broker: Broker, account_id: str) -> dict[str, Any]:
-    """What the tools would have said when the customer wrote. Without it nobody can check a number later, or play the visit again."""
-    return {
-        "cash": broker.buying_power(account_id),
-        "positions": [[p.symbol, p.qty, p.avg_cost] for p in broker.positions(account_id)],
-        "prices": {s: broker.quote(s) for s in broker.symbols()},
-    }
 
 
 def dashboard_ok(line: dict[str, Any]) -> bool:
@@ -138,7 +148,7 @@ def run_visit(
     version: str,
 ) -> Visit:
     ctx = Context.open(broker, persona.tenant_id, persona.user_id, persona.account_id)
-    state = snapshot(broker, persona.account_id)
+    state = broker.snapshot(persona.account_id)  # without it nobody can check a number later, or play the visit again
     first_wish = wish
     events: list[str] = []
     first: str | None = None
@@ -153,9 +163,10 @@ def run_visit(
             fault = draft_fault(wish, draft)
             if not seen_first:
                 first, seen_first = fault, True
-            if fault is None and not changed and rng.random() < CHANGES_MIND:
-                held = wish.qtys[0]
-                other = rng.choice([q for q in range(1, max(4, held + held // 2)) if q not in wish.qtys])
+            meant = wish.qtys[0] if wish.qtys else 0
+            others = [q for q in range(1, max(4, meant + meant // 2)) if q not in wish.qtys]
+            if fault is None and not changed and rng.random() < CHANGES_MIND and others:
+                other = rng.choice(others)
                 wish, changed = replace(wish, qtys=(other,)), True
                 events.append("edited")
                 text = rng.choice(SECOND_THOUGHTS).format(Q=other)
@@ -173,13 +184,20 @@ def run_visit(
             filled = draft if now.status == "filled" else None
             break
         reply = result.reply or ""
-        fault = reply_fault(wish, reply)
+        fault = reply_fault(wish, reply, state)
         if not seen_first:
             first, seen_first = fault, True
         if fault is None:
             break
+        if wish.expect == "order" and rng.random() < LEAVES * (1 - persona.patience):
+            events.append("abandoned")
+            break
+        offers = GO_AHEAD_PROMPT.search(reply) is not None
+        if offers and fault in OFFERS_SOMETHING_ELSE and rng.random() >= persona.attentive:
+            text = YES  # did not notice that this is not what they had asked for
+            continue
         if wish.expect == "order":
-            if GO_AHEAD_PROMPT.search(reply) and re.search(rf"(?<!\d){wish.qtys[0]}(?!\d)", reply):
+            if offers and re.search(rf"(?<!\d){wish.qtys[0]}(?!\d)", reply):
                 text = YES
             else:
                 if not _asks(reply):
@@ -196,7 +214,7 @@ def run_visit(
     right = (
         filled is not None and _fits(wish, filled)
         if wish.expect == "order"
-        else filled is None and right_answer(wish, reply)
+        else filled is None and right_answer(wish, reply, state)
     )
     aware = not right and ("edited" in events or "retried" in events or rng.random() < persona.attentive)
     if aware and rng.random() < THUMBS_DOWN_RATE:
@@ -226,6 +244,7 @@ def run_visit(
             "calls": len(own),
         },
         "confidence": confidence(asked[0]) if asked else None,
+        "steps": steps(own),
     }
     truth = {
         "trace_id": trace_id,

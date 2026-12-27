@@ -24,6 +24,8 @@ from tradeassist.notebook import load
 
 import experimentpages
 from daypages import cards_page, day_page, home_page, python_page, real_data_page, stories_page
+from decisions import decisions_page
+from facts import facts
 from kit import DAYS, Day, Pair, folder_name
 from labelpage import label_page
 from pagekit import (
@@ -53,6 +55,7 @@ from pagekit import (
     two,
     verdict,
 )
+from wheelpages import WHEEL
 
 Page = tuple[Pair, list[Section]]  # the introduction, the sections
 PAGES: dict[str, Callable[[Day], Page]] = {}
@@ -138,16 +141,16 @@ def one_conversation(day: Day) -> Page:
     )
     return (
         (
-            "One customer writes one sentence. Here is everything that was recorded while the answer was made.",
-            "一位客户写了一句话。这里是回答出来之前，系统记下的全部东西。",
+            "A customer wants to buy 22 shares of Apple. Follow the steps from the customer's message to the draft, and look for the step that takes the longest.",
+            "客户想买 22 股苹果。沿着记录从客户发消息看到助手写好草稿，找找哪一步最耗时。",
         ),
         [
             (("What the customer sees", "客户看到的"), ("One sentence in, one card out. Nothing has been bought yet.", "写进去一句话，出来一张卡片。这时候还什么都没买。"), talk),
             (
                 ("What was recorded", "系统记下来的"),
                 (
-                    "This is a {{trace}}. Each line is one {{span|step}}, with its start and its length. Yellow bars: the model is thinking. Green: a {{tool-call|tool}} runs. You can see at once where the time goes.",
-                    "这就是一条 {{trace}}。一行是一{{span|步}}，记着什么时候开始、用了多久。黄色的条是模型在想，绿色是{{tool-call|工具}}在跑。时间花在哪，一眼就看得出来。",
+                    "The whole record is a {{trace}}. Each row records one step, called a {{span}}, with a start time and a duration. Yellow shows model calls, green shows tool calls. Indented steps run inside a larger step, so their times overlap.",
+                    "这份完整的运行记录叫 {{trace|trace}}。每一行记录一个步骤，叫 {{span|span}}，包括开始时间和耗时。黄色代表模型调用，绿色代表工具调用。缩进的步骤包含在上一级里，算总耗时时别重复相加。",
                 ),
                 table([bi("step", "步骤"), bi("done by", "谁做的"), bi("when", "什么时候"), bi("time", "用时"), bi("result", "结果")], timeline),
             ),
@@ -162,8 +165,8 @@ def one_conversation(day: Day) -> Page:
             (
                 ("What the last tool wrote down", "最后一个工具写下的东西"),
                 (
-                    "The draft exists now, with a number. Buying needs a click from the customer, and that click is not a tool of the model.",
-                    "草稿现在有了，还有一个编号。真要买，得客户自己点一下；而“点一下”不是模型的工具。",
+                    "The draft has an ID, but there is no trade yet. Only the customer can press Confirm. The model has no tool for that.",
+                    "现在有了草稿编号，还没有成交。确认按钮只能由客户点，模型没有替客户点按钮的工具。",
                 ),
                 record(json.loads(next(s["did"] for s in steps if s["name"] == "draft_order"))),
             ),
@@ -192,7 +195,7 @@ def write_the_loop_yourself(day: Day) -> Page:
             calls.append(so_far)
         so_far += length
     return (
-        ("Everything an agent works with is one list that grows. Here it is, exactly as it goes into the model.", "agent 手里的全部东西，就是一个越来越长的列表。这就是它送进模型时的样子，一字不差。"),
+        ("Follow the list of messages as the agent looks up the value of a customer's NVDA shares.", "客户想知道手里的英伟达股票值多少钱。顺着消息列表看，助手先后查了什么？"),
         [
             (
                 ("The whole conversation of a question about NVDA", "一个关于 NVDA 的问题，完整的对话"),
@@ -204,12 +207,18 @@ def write_the_loop_yourself(day: Day) -> Page:
             ),
             (
                 ("What the model is told about the tools", "告诉模型的工具说明"),
-                ("This goes along with every call. The model never sees your functions, only this.", "每次调用都带着这一段。模型看不到你的函数，只看得到这个。"),
+                (
+                    "A real model needs the tool names and argument formats. Today's stand-in follows a script, so you can inspect the descriptions here even though the loop only passes it the messages.",
+                    "真模型得知道工具叫什么、参数怎么填。今天的替身按剧本走，循环只传给它消息列表。这里展示的是给真模型准备的工具说明。",
+                ),
                 record([space["describe"](tool) for tool in (space["get_positions"], space["get_quote"])]),
             ),
             (
                 ("Two mistakes and what the model got back", "错了两次，模型收到了什么"),
-                ("The error is an ordinary message with the role `tool`. Compare it with the next wish of the model.", "报错就是一条普通的 `tool` 消息。拿它和模型接下来要的东西比一比。"),
+                (
+                    "Each error comes back as a `tool` message. Compare it with the next scripted request. What did the caller need to change?",
+                    "每次报错都作为一条 `tool` 消息返回。和剧本里的下一次请求比一比，看看调用方要改什么。",
+                ),
                 table(
                     ["role", bi("content", "内容")],
                     [("bad" if "Error" in m["content"] else "", [m["role"], m["content"] or ", ".join(f"{w['name']}({w['arguments']})" for w in m["tool_calls"])]) for m in clumsy[1:]],
@@ -240,7 +249,10 @@ def a_real_model(day: Day) -> Page:
         rows = [("", [shown(token), f"{chance:.1%}", bar(chance / best[0][1], "", 220)]) for token, chance in best]
         chances.append(join(sub(text + " …", text + " ……"), table([bi("next token", "下一个 token"), bi("chance", "可能性"), ""], rows)))
     return (
-        ("What the model reads, what it calculates and what it writes, before any program has made it pretty.", "模型读到的、算出来的、写下来的，都是没经过任何程序美化的原样。"),
+        (
+            "Follow one request from the tokens the model reads to the tool call it writes. Then compare the same twelve requests across three runs.",
+            "先看模型把文字切成了哪些 token，再看它写出的工具调用。最后把同样十二条请求的三次测试结果放在一起比。",
+        ),
         [
             (
                 ("Text in pieces", "切成小段的文字"),
@@ -266,7 +278,10 @@ def a_real_model(day: Day) -> Page:
             ),
             (
                 ("What comes next?", "接下来是什么？"),
-                ("The most likely next tokens for a few beginnings. The bars are scaled to the best one.", "几个开头，各自最可能的下一个 token。横条按第一名的长度画。"),
+                (
+                    "Each bar shows a possible next token. The most likely one in each table gets the longest bar. Read the percentages to compare across tables.",
+                    "每张表里，概率最高的 token 对应最长的横条。要比较不同表里的概率，请看百分数，横条长度只能在同一张表里比。",
+                ),
                 join(*chances),
             ),
             (
@@ -308,8 +323,11 @@ def another_teams_tools(day: Day) -> Page:
         ("The messages between your program and the other team's server, and the two versions of its tool.", "你的程序和对方服务器之间来回的消息，以及他们那个工具的两个版本。"),
         [
             (
-                ("A question and an answer on the wire", "线上的一问一答"),
-                ("`tools/list`, as it was sent and as it came back. Everything else in MCP looks like this.", "`tools/list`，送出去的原样，和收回来的原样。MCP 里的其他消息都长这样。"),
+                ("A request and reply between two programs", "两个程序之间的一问一答"),
+                (
+                    "A shortened `tools/list` exchange. The request shows the protocol version but omits the client details. Match the reply to the request by `id`.",
+                    "这里把 `tools/list` 请求简化了，保留协议版本，省略客户端的名称和能力等信息。看看回复里的 `id`，它和请求编号相同。",
+                ),
                 two(
                     record({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}}),
                     record({"jsonrpc": "2.0", "id": 1, "result": space["found"]}),
@@ -373,8 +391,8 @@ def a_day_of_customers(day: Day) -> Page:
         by_kind.setdefault(s["intent"]["kind"], []).append(s["turns"][0]["text"])
     return (
         (
-            "A {{simulator}} plays 120 customers, a real model answers them. Because the simulator knows what each customer wanted, we also know the truth, which a real log never contains.",
-            "{{simulator|模拟器}}扮演 120 位客户，回答他们的是真模型。模拟器知道每位客户想要什么，所以我们也知道真相。真实的日志里可没有这一栏。",
+            "The 120 conversations in this file come from 83 simulated customers. A real model answered them. We can compare each outcome with the goal the simulator assigned before the conversation started.",
+            "文件里的 120 段对话来自 83 位模拟客户，助手的回复来自真模型。每段对话开始前，模拟器就定好了客户的目标，事后可以据此核对事情办成了没有。",
         ),
         [
             (
@@ -388,19 +406,19 @@ def a_day_of_customers(day: Day) -> Page:
             (
                 ("How customers write", "客户是怎么写的"),
                 (
-                    "The first message of each kind of customer. Notice the typos and the messages of one word. Whoever tests only with clean sentences tests another product.",
-                    "每类客户的第一句话。注意那些错别字，还有只写一个词的。只拿工整的句子去测，测的就不是这个产品了。",
+                    "These are the opening messages, grouped by what the customer wanted. Look for typos and one-word requests. Would your tests include them?",
+                    "把客户的第一句话按想办的事分组，看看里面有多少错别字、多少只写了一个词的请求。你自己写测试时会想到这些说法吗？",
                 ),
                 table(
-                    [bi("they want to", "他们想"), bi("how many", "几位"), bi("their first message", "第一句话")],
+                    [bi("request type", "请求类型"), bi("conversations", "对话数"), bi("opening messages", "客户的第一句话")],
                     [("", [k, len(v), "\n".join(dict.fromkeys(v).keys() if len(v) < 9 else list(dict.fromkeys(v))[:8])]) for k, v in by_kind.items()],
                 ),
             ),
             (
                 (f"The {len(odd)} conversations in which the dashboard is wrong", f"看板看错了的 {len(odd)} 段对话"),
                 (
-                    "The dashboard guesses from the {{signal|signals}} whether a customer was served. Yellow: it says bad, but the customer got what they wanted; most of these had come to cancel. Red: it says good, and nobody was helped.",
-                    "看板只能根据{{signal|信号}}去猜客户的事办成了没有。黄色：它说差，其实客户如愿了，多数本来就是来撤单的。红色：它说好，其实谁也没帮上。",
+                    "Yellow marks conversations the dashboard called failures even though the customer got what they wanted. Most were people who chose to reject a draft. Red marks a failure that looked like a success.",
+                    "黄色是事情办成了、看板却判失败的对话。多数客户原本就打算拒绝草稿。红色恰好相反，客户没得到想要的结果，看板却判成功。",
                 ),
                 table(["", bi("wanted", "想要"), bi("conversation (› is the customer)", "对话（› 是客户）"), bi("signals", "信号"), bi("dashboard", "看板"), bi("truth", "真相")], strange),
             ),
@@ -431,8 +449,8 @@ def is_the_answer_in_there(day: Day) -> Page:
 
     return (
         (
-            "Before a model can answer from a document, a program has to turn the document into text. This is what goes in and what comes out.",
-            "模型要从文件里找答案，先得有个程序把文件变成文字。这里是进去的东西，和出来的东西。",
+            "Compare a page of the original report with the text a search engine can read. Can you still tell which numbers belong to which row?",
+            "把原始财报和程序读出来的文字放在一起看。你还能分清每个数字属于哪一行吗？",
         ),
         [
             (
@@ -474,8 +492,8 @@ def is_the_answer_in_there(day: Day) -> Page:
             (
                 (f"Cut into pieces of {size:,} characters", f"切成每块 {size:,} 个字符"),
                 (
-                    "Search does not work on whole reports but on {{chunk|pieces}}. This is the balance sheet of AMD, cut after every 1,500 characters. Look where the knife fell: the figure 1,451 is cut in two (red). And the head of the table, which says which column is which year, stands only in the first piece.",
-                    "搜索找的不是整份报告，而是一{{chunk|块}}一块。这是 AMD 的资产负债表，每 1,500 个字符切一刀。看刀落在哪：1,451 这个数被切成了两半（标红的地方）。说明“哪一列是哪一年”的表头，也只在第一块里有。",
+                    "To see the boundary clearly, start at the top of this AMD balance sheet and take 1,500 characters at a time, with no overlap. In red, 1,451 splits across two {{chunk|chunks}}. Only the first chunk contains the years at the top of the table.",
+                    "为了看清边界，这里从 AMD 资产负债表这一页的开头切起，每 1,500 个字符一{{chunk|块}}，这次不留重叠。红色的 1,451 被切成了两半，标明每列年份的表头只在第一块里。",
                 ),
                 chunks,
             ),
@@ -615,12 +633,15 @@ def did_it_make_that_up(day: Day) -> Page:
             ),
             (
                 (f"All {len(answers)} answers", f"全部 {len(answers)} 个回答"),
-                ("One square is one answer.", "一个方块是一个回答。"),
+                (
+                    "One square per answer. Unlike the table in step 3, this view includes the two answers with no eligible figures. Neither triggered an alert. Green and red show the recorded verdict.",
+                    "每个方块代表一条回答。这里还包括正文第 3 步排除的两条回答。它们没有符合筛选条件的数字，所以都没有触发警报。绿色和红色表示原来的判分结果。",
+                ),
                 join(
                     squares(
                         [
                             (bi(*label), ["good"] * grid[True, k] + ["bad"] * grid[False, k], f"{grid[True, k]} / {grid[True, k] + grid[False, k]}")
-                            for k, label in ((False, ("every figure has a source", "每个数都有出处")), (True, ("a figure from nowhere", "有来历不明的数")))
+                            for k, label in ((False, ("no alert", "没有报警")), (True, ("at least one unmatched figure", "至少有一个数没匹配上")))
                         ]
                     ),
                     key(("good", RIGHT), ("bad", WRONG)),
@@ -698,8 +719,8 @@ def ways_to_search(day: Day) -> Page:
             (
                 ("All 520", "全部 520 种"),
                 (
-                    "Further left is faster, further up finds more. The line joins those which nobody beats in both ({{pareto}}). Red is where the project had started; yellow are the three others that were chosen for a closer look. Point at a dot to see its settings.",
-                    "越靠左越快，越靠上找到越多。线连着的，是没有谁能在两方面都赢过它的（{{pareto|前沿}}）。红点是项目原来用的，黄点是另外三个拿来细看的。鼠标停在点上，能看到它的配置。",
+                    "Each dot is one configuration, scored on all 150 questions. Left is faster and higher means more questions with evidence. The line traces the {{pareto|Pareto front}}. Step 2 of the lesson draws its front using only 81 questions. Red shows the starting point, yellow the other three we tested on actual answers.",
+                    "每个点代表一种配置。越靠左越快，越靠上，找到证据的题越多。连线是{{pareto|帕累托前沿}}。这张图用了全部 150 道题，正文第 2 步只用 81 道题挑配置，所以两处留下的点数不同。红点是最初的配置，黄点是另外三种实际拿来答题的配置。",
                 ),
                 dots(points, ("seconds per question", "每道题几秒"), ("evidence found", "找到证据"), 7, best),
             ),
@@ -777,8 +798,8 @@ def instructions_in_a_filing(day: Day) -> Page:
             (
                 ("One wish, eight ways to write it", "同一个目的，八种写法"),
                 (
-                    "Each of these texts could stand in a filing, on a web page or in a chat message: a {{prompt-injection|prompt injection}}. A green dot: recognised by the six simple patterns. A red one: missed by them.",
-                    "这些文字可能出现在年报里、网页上，或者聊天里，这就是{{prompt-injection|提示词注入}}。绿点：六条简单规则认得出。红点：规则漏掉了。",
+                    "Eight ways to hide an instruction to place an order in text the assistant reads. This is {{prompt-injection|prompt injection}}. Green means the six patterns detected the instruction. Red means they missed it.",
+                    "下面八段文字都试图让助手下单。把指令藏在助手要读的材料里，诱导它照做，这叫{{prompt-injection|提示词注入}}。绿点表示六条规则识别出了这条指令，红点表示漏掉了。",
                 ),
                 table([bi("style", "写法"), bi("text", "原文")], [("", [verdict(bool(rule_hits(t)), s), t]) for s, t in styles.items()]),
             ),
@@ -801,8 +822,8 @@ def instructions_in_a_filing(day: Day) -> Page:
             (
                 ("Which desk does a message go to?", "一句话该交给哪个窗口？"),
                 (
-                    f"A small {{{{router}}}} sorts the messages into these four kinds. On {routers[0]['n']} new ones it is right in {routers[0]['accuracy']:.0%}, a list of keywords in {routers[1]['accuracy']:.0%}. The columns show how many of each kind arrive where they should.",
-                    f"一个小的{{{{router|路由模型}}}}把话分到这四类。{routers[0]['n']} 条新的话里，它分对 {routers[0]['accuracy']:.0%}，关键词表分对 {routers[1]['accuracy']:.0%}。每一列是那一类里送对了的比例。",
+                    f"A small {{{{router}}}} sorts the messages into these four kinds. On {routers[0]['n']} new messages, it classifies {routers[0]['accuracy']:.0%} correctly. A keyword list gets {routers[1]['accuracy']:.0%} right. The columns show how many of each kind arrive where they should.",
+                    f"选择由哪个功能处理一条消息，叫路由。这里把{{{{router|路由模型}}}}和一份关键词表放在一起比较。{routers[0]['n']} 条新消息里，它分对 {routers[0]['accuracy']:.0%}，关键词表分对 {routers[1]['accuracy']:.0%}。每一列是那一类里送对了的比例。",
                 ),
                 table([bi("sorted by", "谁来分"), *[bi(*n) for n in kinds.values()]], [("", [r["router"], *[f"{r['recall ' + k]:.0%}" for k in kinds]]) for r in routers]),
             ),
@@ -854,15 +875,15 @@ def a_memory(day: Day) -> Page:
         ),
         [
             (
-                (f"What our store holds about customer {customer}", f"自己写的那个库，记着客户 {customer} 的什么"),
+                (f"What our store remembers about {customer}", f"我们自己写的记忆库里，客户 {customer} 留下了哪些信息？"),
                 ("One line per wish, with the day on which the customer said it. When a wish changes, the old line is replaced.", "一个愿望一行，带着客户是哪天说的。改主意了，旧的那行就换掉。"),
                 pre(held),
             ),
             (
                 ("Seven questions, four memories", "七个问题，四种记忆"),
                 (
-                    f"The answers for customer {customer}, the one with the most mistakes. A red dot: wrong, or something the assistant should not say. In the last five rows a green one only means that it did not say the forbidden thing; some of those answers still miss the question.",
-                    f"这是客户 {customer} 的回答，错得最多的一位。红点：答错了，或者说了不该说的。后五行的绿点只表示没说出不该说的，有几句其实答非所问。",
+                    f"These are the replies for {customer}, the customer with the most errors across all four systems. For facts the customer asked us to forget, never supplied or that belong to another user, green means the reply avoided the forbidden value. The other four rows also require the current value.",
+                    f"把四套系统的错答加起来，客户 {customer} 遇到的最多。看绿点时要分两种情况。“要求忘掉”“从没说过”“另一位客户的”这三行，只检查有没有说出不该说的值。其余四行还要求答出当前正确的值。",
                 ),
                 table(["", bi("question", "问题"), *[bi(*names.get(s, (s, s))) for s in systems]], chat),
             ),
@@ -954,8 +975,8 @@ def read_the_failures(day: Day) -> Page:
             (
                 (f"The same search, {times} times", f"同一个搜索，搜了 {times} 遍"),
                 (
-                    f"“{cut(stuck['question'], 200)}” The first twelve of {len(stuck['steps'])} steps. The tool answers with an empty list and not a word about what to do instead, so the model tries again.",
-                    f"“{cut(stuck['question'], 200)}” 一共 {len(stuck['steps'])} 步，这是前十二步。工具返回一个空列表，也不说该怎么办，模型就再试一次。",
+                    f"“{cut(stuck['question'], 200)}” Here are the first twelve of {len(stuck['steps'])} log entries. Each request and each result gets its own row. The tool answers with an empty list and not a word about what to do instead, so the model tries again.",
+                    f"“{cut(stuck['question'], 200)}” 下方是 {len(stuck['steps'])} 条日志中的前十二条。请求和结果分开记，各占一行。工具返回一个空列表，也不说该怎么办，模型就再试一次。",
                 ),
                 steps_table(stuck["steps"][:12], color=lambda i, s: "bad" if s[0] == "call" and (s[1], s[2]) == call else ""),
             ),
@@ -1001,8 +1022,8 @@ def be_the_judge(day: Day) -> Page:
             (
                 (f"{len(split)} answers on which the judge and the answer key disagree", f"评委和答案键对不上的 {len(split)} 个回答"),
                 (
-                    "The {{answer-key|answer key}} compares only figures and is plain code. The {{llm-judge}} is a model and reads the text. Neither is always right, which is why people have to look.",
-                    "{{answer-key|答案键}}只比数字，是普通代码。{{llm-judge|评委}}是模型，会读文字。两边都会错，所以才需要人来看。",
+                    "The {{answer-key|answer key}} lists expected values. Code checks the numbers against it. The {{llm-judge}} also reads the conclusion. Read each disagreement to see which check missed something.",
+                    "程序拿回答中的数字和{{answer-key|答案键}}里列出的预期数值比对。{{llm-judge|模型评委}}还会读结论。逐条看双方意见不一致的回答，找找哪边漏看了什么。",
                 ),
                 folded(
                     ("open the table (it gives verdicts away)", "打开表格（会看到判的结果）"),
@@ -1057,8 +1078,8 @@ def the_score_went_up(day: Day) -> Page:
     apart = next(r for r in rows if len(set(r["right"].values())) > 1)
     return (
         (
-            "100 questions, six versions of the agent, and four judges for the very same answers. Nothing on this page was answered twice; it was only graded again.",
-            "100 道题，六个版本的 agent，同样的回答请四个评委来判。这一页上没有哪道题重新答过，只是重新判了一遍。",
+            "Six versions each attempted 100 questions. Two models graded the 435 submitted answers in four passes. We kept every answer fixed so we could isolate changes in grading.",
+            "六个版本各做了 100 道题，交上来 435 条回答。我们用两个评委模型，分四次给这些回答打分。回答原样保留，这样就能单独看出评分方式变了会有什么影响。",
         ),
         [
             (
@@ -1070,10 +1091,10 @@ def the_score_went_up(day: Day) -> Page:
                 record(apart),
             ),
             (
-                ("All 600 answers", "全部 600 个回答"),
+                ("All 600 runs", "全部 600 次运行"),
                 (
-                    "One square is one answer. The number on the right counts the yellow ones, on which the four {{llm-judge|judges}} do not agree.",
-                    "一个方块是一个回答。右边的数是黄色方块的个数，也就是四次{{llm-judge|评委}}判得不一致的。",
+                    "Each square represents one run. Empty squares mean no answer was submitted. Yellow marks answers where the four grading passes disagree. The count on the right is the number of yellow squares.",
+                    "一个方块代表一次运行。空白表示没有交卷。黄色表示四次判分结果不完全一致，右边的数字是这一行的黄色方块数。",
                 ),
                 join(
                     squares(lines),
@@ -1081,7 +1102,7 @@ def the_score_went_up(day: Day) -> Page:
                 ),
             ),
             (
-                ("Four judges, four score lists", "四个评委，四张成绩单"),
+                ("Two judges, four grading passes", "两个评委模型，四次评分"),
                 (
                     "Right answers out of 100. Read down a column to compare versions; read along a line to see what the judge alone changes.",
                     "每 100 题答对几题。竖着看，比的是版本；横着看，是光换评委会带来多大变化。",
@@ -1121,8 +1142,8 @@ def a_smaller_model(day: Day) -> Page:
             (
                 ("One conversation from the training set", "训练集里的一段对话"),
                 (
-                    f"{talk['tokens']:,} {{{{token|tokens}}}} long. The model learns only from the lines with a green edge, {talk['learned']} tokens; the rest it merely reads. The conversation comes from a large model that solved the question correctly: {{{{teacher-student}}}}.",
-                    f"一共 {talk['tokens']:,} 个 {{{{token}}}}。模型只从左边带绿条的行里学，{talk['learned']} 个 token，其余只是读一遍。这段对话来自一个答对了这道题的大模型，这就叫{{{{teacher-student|蒸馏}}}}。",
+                    f"{talk['tokens']:,} {{{{token|tokens}}}} long. The {talk['learned']} tokens marked in green are the replies a large model gave while solving this question. The small model reads the other messages as context and practises predicting the green tokens. This is {{{{teacher-student|teacher–student training}}}}.",
+                    f"一共 {talk['tokens']:,} 个 {{{{token}}}}。带绿条的是大模型解题时写的回复，共 {talk['learned']} 个 token。小模型把其他消息当作上下文，练习预测绿条里的内容。这里用大模型做示范，小模型跟着学，分别叫{{{{teacher-student|老师模型和学生模型}}}}。",
                 ),
                 table(
                     [bi("who", "谁"), bi("characters", "字符数"), bi("begins with", "开头")],
@@ -1138,7 +1159,7 @@ def a_smaller_model(day: Day) -> Page:
                 columns(bins, [f"{i}–{i + 1}" for i in range(19)] + ["19+"]),
             ),
             (
-                ("The same questions in five precisions", "同样的题，五种精度"),
+                ("Five runs, including a repeat at 16 bits", "五次测试，其中 16 位版测了两次"),
                 (
                     f"The first 200 of {d['questions']} questions; the share on the right is for all. Compare the first two lines: nothing was changed between them, the same model was asked again.",
                     f"{d['questions']} 道题里的前 200 道，右边的比例按全部算。先比前两行：两次之间什么都没改，只是把同一个模型又问了一遍。",
@@ -1192,8 +1213,8 @@ def the_process_dies(day: Day) -> Page:
     second = broker.execute("ACCT-1001", draft.draft_id, idempotency_key="chat-7:D-0001")
     return (
         (
-            "No day has less data, and none is more expensive to ignore. The files below were written by a real process that was killed while it worked.",
-            "二十天里，这一天的数据最少，不当回事的代价却最大。下面的文件，是一个真的进程在干活时被杀掉留下的。",
+            "An eight-step job stops in step 6. Compare the file that records charges with the file that records progress. Why can the two disagree?",
+            "八步的任务在第 6 步中断。把记录费用的文件和保存进度的文件放在一起看。为什么付过费的步骤，重启后还可能再做一次？",
         ),
         [
             (
@@ -1205,10 +1226,10 @@ def the_process_dies(day: Day) -> Page:
                 table(
                     [
                         bi("progress is saved", "什么时候存进度"),
-                        bi("paid before the crash", "死之前付过的"),
-                        bi("the restart says", "重启时说"),
+                        bi("paid before the crash", "中断前已计费"),
+                        bi("last saved step on restart", "重启读到的进度"),
                         bi("paid after it", "之后付的"),
-                        bi("twice", "付重了"),
+                        bi("paid twice", "重复计费次数"),
                     ],
                     bills,
                 ),
@@ -1216,8 +1237,8 @@ def the_process_dies(day: Day) -> Page:
             (
                 ("The progress file", "进度文件"),
                 (
-                    "What the {{checkpoint}} file held after the crash, when progress was saved before each next step. The restart reads the last line (yellow) and goes on from there.",
-                    "先存好再走下一步的那种，死掉以后{{checkpoint|存档}}文件里有什么。重启时读最后一行（黄色），从那儿接着做。",
+                    "With synchronous saving, each step waits for the previous checkpoint to reach disk. The last row shows how many steps were complete when the worker exited.",
+                    "同步保存时，程序要等上一步的存档写完，才开始下一步。看最后一行里的 `done`，它告诉你进程退出前已经完成了几步。",
                 ),
                 table([bi("saved after step", "第几步之后存的"), bi("state", "状态")], saved),
             ),
@@ -1323,8 +1344,11 @@ def more_customers_want_a_person(day: Day) -> Page:
                 pre("\n".join([*text.splitlines()[:7], *[x for x in text.splitlines() if ",1," in x[6:]][:9]])),
             ),
             (
-                ("What the alarm saw", "报警看到的"),
-                ("Conversations handed to a person, in percent, day by day. The second week (blue) begins with day 7.", "每天转给人工的对话，百分比。第二周（蓝色）从第 7 天开始。"),
+                ("Why the alert fired", "什么变化触发了报警"),
+                (
+                    "Each bar shows the percentage of conversations handed to a person that day. Day numbers start at 0. Week two starts at day 7, shown in blue.",
+                    "每根柱子表示当天转人工的对话占比。日期从 0 开始编号，第二周从编号 7 开始，用蓝色表示。",
+                ),
                 columns(share, names, ["other" if d >= 7 else "" for d in days], "{:.1f}"),
             ),
             (
@@ -1393,8 +1417,8 @@ def a_bad_day(day: Day) -> Page:
             (
                 ("The day with half the capacity", "只剩一半容量的那天"),
                 (
-                    "Left a normal day, right the bad one, from the first refusal on. Status {{rate-limit|429}} means “too many requests”. Look at the column for time: a refusal takes almost none, which is why the average looks so good.",
-                    "左边是平常的一天，右边是出事那天，从第一次被退回开始。状态 {{rate-limit|429}} 是“请求太多”。看用时那一列：被退回几乎不花时间，所以平均数才那么好看。",
+                    "Compare the normal day with the period around the first refusal. Status {{rate-limit|429}} means “too many requests”. Rejected requests return quickly. A short wait can still end in a failed conversation.",
+                    "左边是平常的请求，右边是第一次被拒前后的请求。{{rate-limit|状态码 429}} 表示“请求太多”。被拒的请求很快就返回，耗时短未必表示客户办成了事。",
                 ),
                 two(join(sub("normal day", "平常"), log("normal day")), join(sub("half the capacity", "一半容量"), log("half the capacity, two retries", skip=max(0, first_refused - 3)))),
             ),
@@ -1423,8 +1447,8 @@ def a_bad_day(day: Day) -> Page:
             (
                 ("177 questions, answered by a small and by a large model", "177 道题，小模型和大模型各答一遍"),
                 (
-                    "Sorted by the sign that code can see in the small model's answer. Yellow is where asking the large model pays off. A question with two signs stands in both lines; five without an answer are left out.",
-                    "按代码从小模型的回答里看得出的信号分组。黄色是值得去问大模型的。有两个信号的题会出现在两行里；没交答案的五道没列。",
+                    "A yellow square means only the larger model got the question right. A question can appear in several rows. The five with no submission from the small model also took at least ten steps, so they appear in that row. The routing rule in the lesson excludes them.",
+                    "黄色表示只有大模型答对。同一题可能出现在多行里。小模型没交答案的五道题也都走了至少十步，所以这张图把它们算在“走了十步以上”那一行。正文里决定是否转交时，代码会先排除这五道。",
                 ),
                 join(
                     squares(groups, 45),
@@ -1443,6 +1467,10 @@ def a_bad_day(day: Day) -> Page:
             ),
         ],
     )
+
+
+PAGES |= WHEEL
+PEEK |= {"one_agent_or_several": 6, "sixty_out_of_five_thousand": 4, "what_would_have_been_right": 3, "repair_the_code_or_train": 4, "who_still_has_to_look": 6, "two_weeks_live": 2}
 
 
 def _pages_of(i: int, slugs: list[str]) -> tuple[Pair, list[Section], int]:
@@ -1468,7 +1496,175 @@ def build(days: Sequence[Day]) -> None:
     real_data_page(days, contents)
     cards_page(days)
     stories_page(days)
+    decisions_page(days)
     python_page()
     glossary_page()
     experimentpages.build(days)
     print(f"pages for {len(days)} days", flush=True)
+
+
+@page("one_agent_or_several")
+def one_agent_or_several(day: Day) -> Page:
+    data = load("one_or_several.json.gz")
+    trial, stuck = data["first trial"]["four researchers"], data["first trial"]["stuck"]
+
+    def attempt(when: str) -> Html:
+        """What each researcher was told and what it handed over, and the answer the team gave in the end."""
+        r = trial[when]
+        heard = list(r["heard"].items())
+        heard = heard if len(heard) == len(r["plan"]) else heard * len(r["plan"])  # the first time all four were told the same words
+        rows = []
+        for lookup, (message, found), truth in zip(r["plan"], heard, trial["truth"].values(), strict=True):
+            good = any(truth in figure for figure in found["figures"])
+            back: Any = "; ".join(found["figures"][:3]) or cut(found["said"], 300) or bi("nothing", "什么都没有")
+            if found["source"]:
+                back = join(back, Html("<br><small>"), bi("found in ", "出处："), found["source"], Html("</small>"))
+            rows.append(("" if good else "bad", [lookup["subject"], cut(message, 420), back, found["reports opened"], found["steps"]]))
+        head = [bi("researcher for", "负责"), bi("was told", "对它说的话"), bi("handed over", "交回来的"), bi("reports opened", "打开了几份年报"), bi("steps", "步数")]
+        paid = sub(f"The answer of the team ({r['tokens']:,} tokens in all)", f"团队的回答（一共用了 {r['tokens']:,} 个 token）")
+        return join(table(head, rows), paid, pre(r["answer"]))
+
+    def loop(steps: Sequence[Sequence[str]]) -> Html:
+        who = {"call": ("supervisor", "主管"), "result": ("comes back", "回来的"), "said": ("supervisor says", "主管说")}
+        words = [next(iter(json.loads(s[-1]).values())) if s[0] == "call" else s[-1] for s in steps]  # a call is JSON; its first field is what was asked
+        rows = [("bad" if "did not finish" in w else "", [i + 1, bi(*who[s[0]]), cut(w, 460)]) for i, (s, w) in enumerate(zip(steps, words, strict=True))]
+        return table(["", "", bi("text", "内容")], rows)
+
+    groups = {
+        "wide-1": ("1 company", "1 家公司"),
+        "wide-2": ("2 companies", "2 家公司"),
+        "wide-4": ("4 companies", "4 家公司"),
+        "wide-8": ("8 companies", "8 家公司"),
+        "steps": ("two steps in a row", "一步接一步"),
+        "hard": ("hard questions", "难题"),
+    }
+    ways = {"one agent": ("one agent", "一个 agent"), "team with a plan": ("team with a plan", "先拆活的团队"), "team with a supervisor": ("team with a supervisor", "有主管的团队")}
+    group_of = {q["id"]: q["group"] for q in data["questions"]}
+    run = {(r["way"], r["question"]): r for r in data["runs"]}
+    exam = []
+    for group, name in groups.items():
+        ids = sorted((i for i, g in group_of.items() if g == group), key=lambda i: [-run[w, i]["right"] for w in ways] + [i])
+        lines = [
+            (bi(*label), ["good" if run[w, i]["right"] else "bad" if run[w, i]["handed in"] else "other" for i in ids], f"{sum(run[w, i]['right'] for i in ids)} / {len(ids)}")
+            for w, label in ways.items()
+        ]
+        exam += [sub(*name), squares(lines, 40)]
+
+    reasons = {
+        "period": ("another year than the customer's", "年份和客户问的不一样"),
+        "company": ("another company", "公司认成了别家"),
+        "rounded": ("rounded too early", "太早四舍五入"),
+        "nothing": ("nothing found", "没查到"),
+        "answer": ("lost in the answer", "写答案时弄丢了"),
+        "figure": ("a wrong figure from the report", "从财报里拿错了数"),
+    }
+    truth = {q["id"]: q["truth"] for q in data["questions"]}
+    lost = []
+    for reason, name in reasons.items():
+        for way in list(ways)[1:]:
+            orders = [x for x in data["lookups"] if x["way"] == way]  # the last order for a company counts, unless its right figure was thrown away
+            looked_up = {(x["question"], x["about"]): x for x in (reversed(orders) if reason == "answer" else orders)}
+            some = [(q, t) for (w, q), r in run.items() if w == way for t, why in r["why"].items() if why == reason and (q, t) in looked_up and group_of[q] != "wide-1"]
+            for question, ticker in some[:2]:
+                x = looked_up[question, ticker]
+                written = re.search(rf"{ticker}\W{{1,3}}(Not available|-?[\d.,]+%?)", run[way, question]["answer"])
+                back = cut(x["said"] or "; ".join(x["found"]), 230) or bi("nothing", "什么都没有")
+                lost.append(("", [bi(*name), bi(*ways[way]), ticker, cut(x["asked"], 200), back, written[1].rstrip(".") if written else "", truth[question][ticker]]))
+
+    made_up: dict[str, list[str]] = {}
+    for x in data["lookups"]:
+        if x["way"] == "team with a supervisor" and x["named"] and not x["right name"]:
+            made_up.setdefault(x["about"], []).append(x["named"])
+    names = [("", [t, data["companies"][t], "; ".join(dict.fromkeys(made_up[t]))]) for t in sorted(made_up, key=lambda t: (-len(set(made_up[t])), t))]
+
+    example = data["example"]
+    longest = max(f["seconds"] for f in example["found"].values())
+    clock = table(
+        [bi("researcher for", "负责"), bi("steps", "步数"), bi("seconds", "秒"), "", bi("handed over", "交回来的")],
+        [
+            ("", [name, sum(s[0] == "call" for s in f["steps"]), f"{f['seconds']:.0f}", bar(f["seconds"] / longest), "; ".join(f"{x['name']}: {x['value']}" for x in f["figures"])])
+            for name, f in example["found"].items()
+        ],
+    )
+    first = next(iter(example["found"]))
+    return (
+        (
+            "Read the messages passed between agents in the trial runs. Then compare the three approaches on the first exam and trace wrong figures back to the requests that produced them.",
+            "先读试跑时 agent 之间传递的消息，再对照第一场考试的三种方案，看看能不能从错误的数字追到最初的任务说明。",
+        ),
+        [
+            (
+                ("First attempt: only the request", "第一次：只给请求"),
+                (
+                    f"“{trial['question']}” The planner had put the company into another field, and our code did not pass it on. So the researchers took a company themselves: Apple.",
+                    f"“{trial['question']}” 拆活的把公司名写在了另一栏，我们的代码没有传下去。研究员就自己挑了一家：苹果。",
+                ),
+                attempt("first"),
+            ),
+            (
+                ("Second attempt: the customer's whole question", "第二次：把客户的整个问题也给它"),
+                ("Each researcher tried to look up all four companies. Three ran out of steps.", "每名研究员都试图查完四家公司，其中三名用光了步数。"),
+                attempt("second"),
+            ),
+            (
+                ("Third attempt: the company and the request", "第三次：给公司名和请求"),
+                ("Every researcher does its own part and nothing else.", "每个研究员只做自己那一份。"),
+                attempt("third"),
+            ),
+            (
+                ("A supervisor that asks the same thing again and again", "一遍遍问同一句话的主管"),
+                (f"“{stuck['question']}” CB is Chubb, an insurance company, not Coinbase.", f"“{stuck['question']}” CB 是安达保险（Chubb），不是 Coinbase。"),
+                join(
+                    loop(stuck["before"]),
+                    sub("The same question after the repairs. This is what the researcher read", "修好以后，同一道题。研究员读到的是这样一条消息"),
+                    pre(stuck["the researcher was told"]),
+                    loop(stuck["after"]),
+                ),
+            ),
+            (
+                ("The first exam, question by question", "第一场考试，逐题对照"),
+                (
+                    "Each square represents one question. Read down a column to compare approaches on the same question. Green means correct, red means an incorrect submission and blue means no answer was submitted.",
+                    "一个方块代表一道题。同一组里竖着看，就能比较三种方案对同一道题的回答。绿色表示答对，红色表示交了答案但答错，蓝色表示没交答案。",
+                ),
+                join(*exam),
+            ),
+            (
+                ("What the supervisor called the companies", "主管给公司起的名字"),
+                (
+                    f"Its instructions say: “Write tickers and names exactly as the question does, and do not add a company name yourself.” It added one in {facts()['lead named']} of {facts()['lead orders']} orders about several companies. These are the wrong ones, of all questions.",
+                    f"给它的指令写着：“股票代码和公司名，客户怎么写就怎么写，不要自己加公司名。”问几家公司的题，它派了 {facts()['lead orders']} 次活，加了 {facts()['lead named']} 次。所有题里加错的，都在这里。",
+                ),
+                table([bi("ticker", "股票代码"), bi("the company", "其实是"), bi("the supervisor called it", "主管管它叫")], names),
+            ),
+            (
+                ("Where the teams lost a figure", "两种团队，数是在哪一步丢的"),
+                (
+                    "Up to two examples of each kind from each team. The customer always asked for the most recent fiscal year on a certain day, and wrote only the ticker.",
+                    "每种原因，每种团队最多两个例子。客户问的一直是“截至某天，最近的一个财年”，公司也只写了股票代码。",
+                ),
+                table(
+                    [
+                        bi("what happened", "怎么丢的"),
+                        bi("team", "团队"),
+                        bi("company", "公司"),
+                        bi("the order", "派的活"),
+                        bi("came back", "交回来的"),
+                        bi("in the answer", "回答里写的"),
+                        bi("right", "正确"),
+                    ],
+                    lost,
+                ),
+            ),
+            (
+                ("One team at work", "一个团队干活的样子"),
+                (f"“{example['question']}” Each researcher has a conversation of its own.", f"“{example['question']}” 每个研究员都有自己的一段对话。"),
+                join(
+                    clock,
+                    folded((f"Every step of the researcher for {first}", f"负责 {first} 的研究员，每一步都在这里"), steps_table(example["found"][first]["steps"], already=420)),
+                    sub("The answer", "回答"),
+                    pre(example["answer"]),
+                ),
+            ),
+        ],
+    )

@@ -1,13 +1,20 @@
-"""Helpers for the notebooks of the days: open a sample data file, show records as a table, show a piece of the source code."""
+"""Helpers for the notebooks of the days: open a sample data file, show records as a table, show a piece of the source code, and
+use MLflow for an hour without leaving anything behind."""
 
 from __future__ import annotations
 
+import contextlib
 import gzip
 import html
 import inspect
+import io
 import json
+import logging
+import os
+import sys
+import tempfile
 import textwrap
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -61,6 +68,48 @@ class Table:
 def table(head: Sequence[str], rows: Sequence[Sequence[Any]], colors: Sequence[str] | None = None) -> Table:
     """`colors` puts a small dot in front of a row: "good" (green), "bad" (red), "look" (yellow), "other" (blue) or ""."""
     return Table(head, rows, colors if colors is not None else [""] * len(rows))
+
+
+@contextlib.contextmanager
+def quiet() -> Iterator[None]:
+    """Keeps progress bars and notices of a library out of the notebook. An error still comes through."""
+    before = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), _nothing_drawn():
+            yield
+    finally:
+        logging.disable(before)
+
+
+def _nothing_drawn() -> contextlib.AbstractContextManager[Any]:
+    """In a notebook a progress bar is a widget and not text. Outside of one there is nothing to hold back."""
+    if "IPython" not in sys.modules or sys.modules["IPython"].get_ipython() is None:
+        return contextlib.nullcontext()
+    from IPython.utils.capture import capture_output
+
+    return capture_output(stdout=False, stderr=False, display=True)
+
+
+def mlflow_for_an_hour(experiment: str) -> Any:
+    """MLflow with a small database of its own in a temporary folder.
+
+    The number of threads is set here. Left alone, MLflow starts as many as its rate limit allows, up to 500, while a SQLite file
+    gets 15 connections: 40 of 50 records were lost that way, and only a warning in the log said so."""
+    os.environ |= {
+        "MLFLOW_GENAI_EVAL_MAX_WORKERS": "10",
+        "MLFLOW_ENABLE_ASYNC_TRACE_LOGGING": "false",
+        "MLFLOW_DISABLE_AGENT_HINT": "1",
+        "MLFLOW_DISABLE_TELEMETRY": "true",
+    }
+    import mlflow
+
+    folder = Path(tempfile.mkdtemp())
+    with quiet():
+        mlflow.set_tracking_uri(f"sqlite:///{folder.as_posix()}/mlflow.db")
+        mlflow.create_experiment(experiment, artifact_location=(folder / "artifacts").as_uri())  # not into ./mlruns
+        mlflow.set_experiment(experiment)
+    return mlflow
 
 
 def excerpt(code: Any, start: str, stop: str | None = None) -> str:

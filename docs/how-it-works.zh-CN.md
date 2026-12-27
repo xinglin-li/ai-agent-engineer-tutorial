@@ -70,6 +70,12 @@ flowchart LR
 | 进来的、出去的，都查一遍 | [`guards.py`](../src/tradeassist/guards.py) | 16 |
 | 有规矩的长期记忆 | [`memory.py`](../src/tradeassist/memory.py) | 10 |
 | 第一家厂商拒绝时，换第二家 | [`sim/gateway.py`](../src/tradeassist/sim/gateway.py) | 19（[实验 20](../notebooks/20_student_in_product.ipynb)） |
+| agent 团队：先拆活的、有主管的、由代码拆题的 | [`research/team.py`](../src/tradeassist/research/team.py) | 20 |
+| 从日志到能学的数据：读、清洗、找重复、挑选 | [`curate.py`](../src/tradeassist/curate.py) | 21、22、23 |
+| 拿老问题让新版本再答一遍，并判对错 | [`replay.py`](../src/tradeassist/replay.py) | 22、23 |
+| 每个版本的提示词和工具，以及每次改动的理由 | [`instructions.py`](../src/tradeassist/instructions.py)、[`amounts.py`](../src/tradeassist/amounts.py) | 23 |
+| 用规则读懂客户要什么，还有模型后面那道检查 | [`words.py`](../src/tradeassist/words.py) | 22、24、25 |
+| 新版给谁用，有没有帮助，有没有什么变了 | [`release.py`](../src/tradeassist/release.py) | 25 |
 | 哪个模型是用什么做出来的；机器没了也不丢的训练 | [`registry.py`](../src/tradeassist/registry.py)、[`checkpoints.py`](../src/tradeassist/checkpoints.py) | [大实验](../notebooks/README.zh-CN.md) |
 
 ## 它不是什么

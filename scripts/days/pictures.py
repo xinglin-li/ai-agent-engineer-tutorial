@@ -199,10 +199,10 @@ h1{font-size:58px;line-height:1.12;margin:0 0 18px;letter-spacing:-.5px}h2{font-
 .row{display:flex;gap:34px;font-size:21px;color:#5b6675}.row b{display:block;font-size:34px;color:#0b5cad}
 .m{border:1.5px solid #dbe2ea;border-radius:5px 18px 18px 18px;padding:16px 20px;margin:0 0 18px;font-size:21px;line-height:1.42}.m small{display:block;color:#5b6675;font-size:17px;margin-bottom:4px}.m:nth-child(2){margin-left:28px}</style>
 <div><h1>Your first month as an AI&nbsp;agent engineer</h1><h2>当 AI Agent 工程师的第一个月</h2><p>A tutorial that simulates the job: real data, real code, real models. No graphics card, no API key.</p>
-<div class="row"><span><b>20</b>workdays</span><span><b>CARDS</b>cards to know by heart</span><span><b>EXPERIMENTS</b>experiments</span></div></div>
+<div class="row"><span><b>25</b>workdays</span><span><b>CARDS</b>cards to know by heart</span><span><b>EXPERIMENTS</b>experiments</span></div></div>
 <div><div class="m"><small>Tom · customer support</small>A customer bought 10 shares last night. This morning there are <b>20</b> in the account.</div>
 <div class="m"><small>Sofia · product</small>Our agent gets <b>21 of 177</b> questions right. The supplier says: buy the bigger model.</div>
-<div class="m"><small>Mei · team lead</small>Nobody touches anything until we know what it is. You have the log.</div></div>"""
+<div class="m"><small>Priya · compliance</small>Nobody was ever sued for an average. Show me what got <b>worse</b>.</div></div>"""
 
 
 def social(browser: Browser, site: str, lang: str) -> None:

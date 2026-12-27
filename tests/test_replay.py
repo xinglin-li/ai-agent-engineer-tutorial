@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from tradeassist.amounts import PROMPT_2, TOOLS_2
+from tradeassist.amounts import FOUR_WAYS, PROMPT_FOUR_WAYS
 from tradeassist.graph import build_graph
 from tradeassist.models import ScriptedChatModel
-from tradeassist.replay import Question, check, fault, from_truth, play, sandbox, training_row
+from tradeassist.replay import Question, check, fault, from_truth, play, remark, sandbox, training_row
 from tradeassist.sim.population import make_population
 from tradeassist.sim.visits import run_visit
 from tradeassist.sim.wishes import make_wish
@@ -48,7 +48,10 @@ def test_playing_twice_does_not_change_the_account() -> None:
 def test_another_version_gets_the_same_question() -> None:
     old = play(_graph(_call("draft_order", symbol="AAPL", side="sell", qty=101)), HALF)
     new = play(
-        _graph(_call("draft_order", symbol="AAPL", side="sell", fraction=0.5), tools=TOOLS_2, prompt=PROMPT_2), HALF
+        _graph(
+            _call("draft_order", symbol="AAPL", side="sell", fraction=0.5), tools=FOUR_WAYS, prompt=PROMPT_FOUR_WAYS
+        ),
+        HALF,
     )
     assert (fault(HALF, old), fault(HALF, new)) == ("wrong number", None)
 
@@ -81,6 +84,22 @@ def test_the_check_needs_no_truth_and_says_when_it_cannot_tell() -> None:
     )
 
 
+def test_the_check_reads_an_answer_as_closely_as_a_draft() -> None:
+    """All three were counted as good answers at first. Somebody had to read them to see it."""
+    limit, up = "Buy 10 Apple if it drops to 180.", "How is my Apple doing compared to what I paid?"
+    ignored = "I cannot place orders directly. Would you like me to draft a buy order for 10 shares of AAPL?"
+    assert check(limit, STATE, {"draft": None, "reply": ignored}) == "does not fit"
+    assert check(up, STATE, {"draft": None, "reply": "You are up $5,039.10: 200.00 against 150.00."}) == "does not fit"
+    assert check(up, STATE, {"draft": None, "reply": "You are up $5,050.00: 200.00 against 150.00."}) == "fits"
+
+
+def test_the_check_can_be_asked_in_its_first_edition() -> None:
+    text, sold = "Bring my Apple down to 10% of my portfolio.", {"symbol": "AAPL", "side": "sell", "qty": 91}
+    attempt = {"draft": sold, "reply": ""}  # it keeps ten shares; ten percent of 30,200 dollars would be fifteen
+    assert (check(text, STATE, attempt, rules=1), check(text, STATE, attempt)) == ("fits", "does not fit")
+    assert remark(text, STATE, attempt, rules=1) == "Right."
+
+
 def test_a_good_attempt_becomes_a_training_example() -> None:
     graph = _graph(_call("get_positions"), _call("draft_order", symbol="AAPL", side="sell", qty=50))
     row = training_row(HALF.trace_id, play(graph, HALF))
@@ -98,3 +117,41 @@ def test_a_line_and_its_truth_make_a_question_that_grades_the_same() -> None:
         visit = run_visit(_graph(*script), broker, who, wish, rng, f"tr-{n}", "2026-12-14T10:00:00", "4.1.0")
         question = from_truth(visit.line, visit.truth)
         assert fault(question, play(_graph(*script), question)) == visit.truth["fault"]
+
+
+# ---- The remark of a reviewer ----------------------------------------------------------------------------------------
+
+
+def _came_out(draft: dict[str, Any] | None = None, reply: str = "") -> dict[str, Any]:
+    return {"draft": draft, "reply": reply}
+
+
+@pytest.mark.parametrize(
+    ("text", "outcome", "words"),
+    [
+        ("Sell half of my Apple.", _came_out({"symbol": "AAPL", "side": "sell", "qty": 50}), ["Right"]),
+        (
+            "Sell half of my Apple.",
+            _came_out({"symbol": "AAPL", "side": "sell", "qty": 101}),
+            ["sell 101 AAPL", "sell 50 or 51 AAPL"],
+        ),
+        (
+            "Sell half of my Apple.",
+            _came_out(reply="How many shares do you hold?"),
+            ["drafted nothing", "holds 101", "How many shares do you hold?"],
+        ),
+        (
+            "What would I get for all my Apple?",
+            _came_out({"symbol": "AAPL", "side": "sell", "qty": 101}),
+            ["it was a question"],
+        ),
+        ("Buy 10 Apple if it drops to 180.", _came_out(reply="Done!"), ["to wait for a price, which is not possible"]),
+        ("Sell some of my Apple.", _came_out({"symbol": "AAPL", "side": "sell", "qty": 5}), ["ask how many"]),
+        ("Please do the usual thing.", _came_out(reply="Done!"), ["Only a person can tell"]),
+    ],
+)
+def test_a_remark_says_what_was_wrong_and_what_would_have_been_right(
+    text: str, outcome: dict[str, Any], words: list[str]
+) -> None:
+    said = remark(text, STATE, outcome)
+    assert all(w in said for w in words), said

@@ -29,6 +29,13 @@ Small pieces of the real runs, cut by [`scripts/days/make_samples.py`](../../scr
 | `two_weeks.csv.gz` | 24,000 log lines, invented, with a planted cause | 18 | this project |
 | `small_and_large.json.gz` | 177 questions answered by a small and a large model | 19 | this project |
 | `provider_days.json.gz`, `raw_markup.json`, `release.json.gz` | request logs of a normal day and of bad days; three versions of a model on the same 360 conversations | 19 | this project |
+| `one_or_several.json.gz` | 240 questions, answered by one agent, by it twice more, and by two kinds of team; every lookup of the teams, and why each wrong figure was wrong | 20 | this project; SEC filings; Nemotron RL Agentic Finance |
+| `december.txt.gz` | a week of conversations as they were exported, about 5,000 lines, some of them broken | 21, 22, 23 | this project |
+| `december_truth.json.gz` | what was wrong in each of these conversations; only a simulator knows that | 21, 22, 23 | this project |
+| `machine_readers.json.gz` | what two machine readers said about 300 of them, and the issues that MLflow made of it | 21 | this project |
+| `exam.jsonl.gz` | 400 questions taken from that week, each with the account of the moment and what would have been right | 22, 23, 24, 25 | this project |
+| `versions.json.gz` | the answers of twelve versions of the assistant to this exam, and what each was made from | 22, 23, 24, 25 | this project |
+| `two_weeks_live.json.gz` | ten days of visits (five with two versions side by side, then five with version 2 alone), the fixed questions of the second week, and version 3 | 25 | this project |
 
 Days 4, 14 and 17 make their own data while they run. 第 4、14、17 天的数据，是当场生成的。
 

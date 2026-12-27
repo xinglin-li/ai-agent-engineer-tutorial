@@ -6,8 +6,8 @@ DAY = Day(
     slug="the_process_dies",
     title=("The process dies in the middle of an order", "下单下到一半，程序死了"),
     goal=(
-        "Kill the program at the worst possible moment, start it again, and count how often the customer has bought.",
-        "在最糟的时刻把程序弄死，再启动，数一数客户到底买了几次。",
+        "Interrupt an order after the broker fills it. Restart the workflow and check how many shares the customer owns.",
+        "在券商成交后中断下单流程，恢复后查一查客户到底买了多少股。",
     ),
     topics="durable execution · idempotency · race conditions",
     asked=("How do you make sure that an order is never executed twice?", "怎么保证一张单绝不会成交两次？"),
@@ -77,12 +77,12 @@ print(broker.shares, "«shares|股»,", broker.cash, "«in cash|现金»")
             """
 Twenty shares instead of ten. “Just do not send it twice” is no solution: after a crash the program cannot know whether the first one arrived.
 
-The solution is on the other side. Each request carries a number, an {{idempotency-key}}. The broker remembers what it answered to each number, and gives the same answer again:
+Give each order an identifier and reuse it on every attempt. The broker stores the result under that identifier. When it sees it again, it returns the saved result without trading again. The identifier is an {{idempotency-key|idempotency key}}.
 """,
             """
 想买 10 股，买成了 20 股。“那就别发两次”不是办法：崩溃以后，程序没法知道第一次到底送到了没有。
 
-办法在券商那一边。每个请求都带一个编号，叫{{idempotency-key|防重复编号}}。券商记住每个编号的回答，再见到同一个，就把上次的回答再给一遍：
+给这笔订单分配一个固定编号，每次重试都带上它。券商按编号保存处理结果，再看到相同编号就直接返回上次的结果，避免重复成交。这样的编号叫{{idempotency-key|幂等键（idempotency key）}}。
 """,
         ),
         code("""
@@ -107,14 +107,14 @@ Everything depends on where the number comes from. It has to belong to **this on
 
 ## Step 2 · The same with the real product
 
-Alice confirms an order. The broker buys, and then the program dies, before it can write anything down. The progress is kept in a file, as it would be in a database.
+We simulate a failure just after the broker buys. The broker stays in memory, but we rebuild the assistant's workflow from a SQLite database stored in `progress.db`. Look for two separate records. The broker knows whether the order went through. The assistant's {{checkpoint}} says which step to run next.
 """,
             """
 关键全在这个编号从哪来。它必须属于**客户的这一次决定**：对话编号加草稿编号。这样崩溃十次，它也不变。要是每次尝试都现编一个，比如用当前时间，就等于没有。
 
 ## 第 2 步 · 换成真的产品
 
-Alice 确认了一张单。券商买了，然后程序死了，什么都没来得及记。进度存在一个文件里，真实情况下是数据库。
+这次先模拟一次中断。券商刚买完，程序就抛出异常。模拟券商还在内存里，助手的流程则要从 `progress.db` 这个 SQLite 数据库文件里恢复。注意看两份不同的记录。券商记着订单有没有成交，助手的{{checkpoint|存档}}记着接下来该跑哪一步。
 """,
         ),
         code("""
@@ -222,12 +222,12 @@ print(excerpt(Path("worker.py"), "def step(", "me = "))
 """),
         md(
             """
-One step that goes round eight times; the progress goes into a file. Each step also writes a line into `paid.txt`: that is the bill. And in step 6 the process is simply gone, without a word.
+A separate process runs the same function eight times. Each line in `paid.txt` represents one charge. The worker exits during step 6, just before writing that step's charge. No real money is spent.
 
 There are three moments at which such a job can save. Each is now started, killed for real, and started again:
 """,
             """
-只有一步，转八圈，进度存在一个文件里。每一步还往 `paid.txt` 里写一行，那就是账单。跑到第 6 步，进程说没就没，一句话都不留。
+这次真的启动一个单独的进程，让它连续运行八次同一个函数。每做完一次，就在 `paid.txt` 里写一行，代表一次计费，不会真的扣钱。进程在第 6 步写入账单之前退出。
 
 这样的任务，有三种时候可以存进度。下面每一种都启动一次、真的杀掉、再重新启动：
 """,
@@ -254,7 +254,7 @@ table(["«when progress is saved|什么时候存进度»", "«after the restart|
 """),
         md(
             """
-“sync” costs a few milliseconds per step and loses nothing. “async” is a gamble: its line can look different each time you run the cell.
+With `sync` (synchronous saving), step 5 is safely on disk before step 6 starts. With `async` (asynchronous saving), step 6 can start while earlier progress is still being written. That's why the number of repeated steps may change on each run.
 
 And yet, saving after every step does **not** replace the number from step 1. Between “the broker has bought” and “the program has written it down” there is always a gap. Saving makes it narrow. Only the number makes it harmless.
 
@@ -263,7 +263,7 @@ And yet, saving after every step does **not** replace the number from step 1. Be
 Another classic. One account with 25,000 dollars, open on five devices, and each buys for 13,000 at once. Version one looks at the balance first and then sends the order:
 """,
             """
-“sync” 每步多花几毫秒，一点都不丢。“async” 是碰运气：每次运行这一格，那一行都可能不一样。
+`sync` 是同步保存。第 5 步的进度写完，才开始第 6 步。`async` 是异步保存。之前的进度可能还在写，第 6 步就已经开始了。所以用 `async` 时，重跑这格，重复计费的步数可能会变。
 
 不过，每步都存档，也**不能**代替第 1 步的编号。“券商已经买了”和“程序记下来了”之间，总有一条缝。存档只能把缝变窄，编号才能让它无害。
 
@@ -335,7 +335,7 @@ print(excerpt(Broker.execute, "def execute", "elif reasons"))
 
 ## Change one thing
 
-Use `sync` in `worker.py`, but let the process die in step 1 instead of 6: open the file in this folder and change `number == 6`. What is in the file after the crash? Predict it, then run the cell of step 3 again.
+This part needs a local notebook. In `worker.py` change `number == 6` to `number == 1`, then rerun the three modes in step 3. Does crashing at the start leave anything to pay for twice? Restore the original condition when you're done.
 
 <details><summary>What you will see</summary>
 
@@ -368,7 +368,7 @@ All three lines look the same: “starting after step 0”, 8 steps paid, none o
 
 ## 你来改一处
 
-在 `worker.py` 里，用 `sync`，但让进程死在第 1 步，不是第 6 步：打开这个文件夹里的这个文件，改 `number == 6` 那一处。崩溃以后文件里有什么？先猜，再把第 3 步那一格重新运行。
+这一步请用本地笔记本。打开同目录的 `worker.py`，把 `number == 6` 改成 `number == 1`。先猜猜刚开始就退出，有没有哪一步会重复计费，再重新运行第 3 步比较三种模式的代码格。试完记得改回原来的条件。
 
 <details><summary>会看到什么</summary>
 
@@ -441,13 +441,13 @@ def with_retries(call, tries=3):
             """
 ## What you say in tomorrow's stand-up
 
-> The worst moment for a crash is right after the broker has bought and before we have written it down. After the restart that step runs again. So each order carries a number made from the conversation and the draft, and the broker answers a number it knows with its first answer. I tested it by killing the program at exactly that point: the step ran twice, the customer bought once and got the right message. With a new number on each try the money was right
+> The worst moment for a crash is right after the broker has bought and before we have written it down. After the restart that step runs again. So each order carries a number made from the conversation and the draft, and the broker answers a number it knows with its first answer. I simulated a failure at exactly that point: the step ran twice, the customer bought once and got the right message. With a new number on each try the money was right
 > too, but she was told that nothing had been bought, and she would have bought again.
 """,
             """
 ## 明天站会上怎么说
 
-> 崩溃最糟的时刻，是券商已经买了、我们还没记下来的那一瞬间。重启以后这一步会再跑一遍。所以每张单都带一个编号，由对话和草稿拼成；券商见过的编号，就把第一次的回答再给一遍。我专门在那个点把程序弄死来试：这一步跑了两次，客户只买了一次，看到的话也对。
+> 崩溃最糟的时刻，是券商已经买了、我们还没记下来的那一瞬间。重启以后这一步会再跑一遍。所以每张单都带一个编号，由对话和草稿拼成；券商见过的编号，就把第一次的回答再给一遍。我在那个时刻模拟了一次中断：这一步跑了两次，客户只买了一次，看到的话也对。
 > 要是每次换个新编号，钱也没错，可是会告诉她“没买成”，她就会再买一遍。
 """,
         ),
@@ -463,8 +463,8 @@ def with_retries(call, tries=3):
         Card(
             ("Where must the key come from?", "这个编号必须从哪来？"),
             (
-                "From the decision: this conversation, this draft. Never from the attempt, such as the time or a random number.",
-                "来自这次决定：这段对话、这张草稿。绝不能来自这次尝试，比如当前时间或者随机数。",
+                "Create the key once for the customer's decision, then save it for retries. Here we use the conversation ID and draft ID. Generating a new random ID on every attempt would defeat the check.",
+                "客户作出一次决定，就生成一个编号并保存，重试时沿用。这里用对话编号和草稿编号组合。每次重试都重新生成随机编号，券商就认不出是同一张单了。",
             ),
         ),
         Card(

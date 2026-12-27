@@ -37,11 +37,11 @@ DAY = Day(
             """
 ## The situation
 
-Yesterday you followed one message through the finished product. Much of it happened inside a library. Today there is no library: only functions, lists, dictionaries and a `for`.
+Yesterday LangGraph kept track of the messages and decided when to run a tool. Today you'll write that loop yourself with a list, a dictionary of functions and a `for` loop.
 
 ## Step 1 · What goes into a model, and what comes out
 
-For your program, a {{llm|language model}} is a function: a list of messages goes in, one message comes out. (Usually it runs on somebody else's computer, and you reach it through an *API*, an address on the internet made for programs.) Between two calls it remembers nothing.
+Treat the {{llm|language model}} as a function. Give it a list of messages and get one message back. If it runs on another computer, an *API* tells your program how to send that list and what the reply will look like. In this loop, the model sees only the messages you send on each call.
 
 ```text
 messages  ──►  model  ──►  one new message:  either a text,  or “please run this tool”
@@ -59,11 +59,11 @@ Every message is a dictionary with a `role`:
             """
 ## 场景
 
-昨天你跟着一句话走完了整个产品，其中很多事发生在一个现成的库里。今天没有库：只有函数、列表、字典，和一个 `for`。
+昨天，LangGraph 替你保存消息、安排工具调用。今天自己写这个循环。用一个列表存消息，用一个字典按名字查函数，再用 `for` 控制最多走几步。
 
-## 第 1 步 · 模型吃进去什么，吐出来什么
+## 第 1 步 · 传给模型什么，它会返回什么？
 
-对你的程序来说，{{llm|语言模型}}就是一个函数：进去一串消息，出来一条消息。（它通常跑在别人的电脑上，要通过 *API* 去用，也就是一个专门给程序访问的网址。）两次调用之间，它什么都不记得。
+先把{{llm|语言模型}}当成一个函数。你传入一个消息列表，它返回一条新消息。如果模型跑在另一台电脑上，两个程序得约定好请求怎么发、回复怎么读。这套约定叫 *API*（应用程序编程接口）。在今天的循环里，模型每次只能看到这次传给它的消息。
 
 ```text
 一串消息  ──►  模型  ──►  一条新消息：要么是一段话，要么是“请帮我运行这个工具”
@@ -100,12 +100,12 @@ print(json.dumps(wants_a_tool, indent=2))
 """),
         md(
             """
-The model has not looked anything up. It has *written a wish*. Whether something happens is up to your code.
+Look inside `tool_calls`. The model has asked for a quote. The request names `get_quote` and supplies its arguments as JSON, a text format programs use to exchange data. The price is still missing. The model has not looked anything up. It has *written a wish*. Whether something happens is up to your code.
 
 ## Step 2 · Tools are functions with a description
 """,
             """
-注意，模型什么都没查，它只是**写下了一个愿望**。要不要做、怎么做，由你的代码说了算。
+看 `tool_calls` 里面的内容。模型想查股价，写下了函数名 `get_quote` 和参数。参数用 JSON 表示，这是一种程序之间传递数据的文本格式。消息里还没有股价：模型什么都没查，它只是**写下了一个愿望**。要不要做、怎么做，由你的代码说了算。
 
 ## 第 2 步 · 工具就是带说明的函数
 """,
@@ -126,10 +126,10 @@ TOOLS = {"get_positions": get_positions, "get_quote": get_quote}
 """),
         md(
             """
-The model cannot see your Python. It only gets a description of each tool, in a form called JSON Schema: a dictionary that says which fields there are and what kind of value each takes. Frameworks build it from the function itself. So can you:
+What should go in `arguments`? For `get_quote` the model needs to know that the field is called `symbol` and takes a string. A **JSON Schema** describes those rules. We'll use Python to build the tool description, including that schema, from the function.
 """,
             """
-模型看不到你的 Python 代码，它只收到每个工具的一段说明，格式叫 JSON Schema：一个字典，写明有哪些字段、每个字段填什么类型的值。框架会从函数自动生成这段说明，你也可以：
+`arguments` 里该填什么？查股价时，模型得知道参数叫 `symbol`，值要填字符串。用来描述这些要求的格式叫 **JSON Schema**。下面从 Python 函数生成工具说明，里面就包括这份参数格式说明。
 """,
         ),
         code("""
@@ -193,12 +193,12 @@ print(model(messages))
             """
 ## Step 4 · The loop
 
-Here it is, the thing the whole industry is talking about:
+Follow `messages` through one iteration. If the model asks for a tool, append both the request and the result. On the next pass, the model sees both. This is the **agent loop**.
 """,
             """
 ## 第 4 步 · 循环
 
-整个行业天天在谈的那个东西，其实就是下面这几行：
+盯着 `messages` 看一轮。模型要查东西，程序就把模型的请求和工具的结果都加进列表。下一轮，模型能看到这两条新消息。这就是 **agent 循环**。
 """,
         ),
         code("""
@@ -299,14 +299,14 @@ show(messages)
 """),
         md(
             """
-Two mistakes, two helpful errors, and the customer never noticed. On {{#read_the_failures_first}} you will see the opposite: an error message that did not help, and a model that ran against it 22 times.
+The stand-in follows a script. It would try `symbol="NVDA"` on the third attempt even if the errors said nothing. The point is to check what feedback a real model would get. On {{#read_the_failures_first}}, a real model ran into the same unhelpful error 22 times.
 
 ## Step 6 · A loop that never ends
 
 Now Jonas's question. This stand-in asks for the same thing for ever:
 """,
             """
-错了两次，两条有用的报错，客户根本没察觉。{{#read_the_failures_first}}你会看到反面：一条帮不上忙的报错，模型在上面撞了 22 次。
+替身按剧本走。即使报错一个字也没说，它第三次照样会试 `symbol="NVDA"`。我们在这里检查的是，换成真模型，它能从报错里得到哪些线索。到{{#read_the_failures_first}}，你会看到真模型在同一条没给线索的报错上反复试了 22 次。
 
 ## 第 6 步 · 停不下来的循环
 
@@ -346,14 +346,14 @@ table(["«call|第几次调用»", "«characters sent|送出的字符»", "«sen
 """),
         md(
             """
-Four calls, and one and a half times the conversation has been sent and paid for. With twenty equally long steps it would be about ten times. The cost of an agent grows with the *square* of its steps. That is why {{#a_smaller_cheaper_model}} cares so much about a cache for the beginning of a prompt.
+We sent 18,629 characters across four calls for a conversation of 11,959 characters. Suppose the input grows by one equal part per call and we resend it all. Twenty calls send 1 + 2 + … + 20 = 210 parts. The total input grows roughly with the *square* of the number of steps. The bill also depends on token prices and discounts for cached text ({{#a_smaller_cheaper_model}}).
 
 ## Step 7 · Stop before the money
 
 One thing is missing. Your loop runs every tool that is asked for. For looking things up, fine. For buying shares, never. So buying is not a tool. There is only a draft, and a draft ends the loop:
 """,
             """
-才四次调用，送出去、付了钱的内容已经是整段对话的一倍半。要是走二十步，每步差不多长，那就是十倍左右。agent 的花费，跟步数的**平方**一起涨。所以{{#a_smaller_cheaper_model}}才那么在意提示词开头的缓存。
+对话一共 11,959 个字符，调用四次，累计送出 18,629 个字符。假设每次输入都多一段，每段一样长，而且每次都从头发送。调用二十次，就要发 1 + 2 + … + 20 = 210 段。这样算，累计输入量大致随步数的**平方**增长。账单还得看 token 单价，以及重复的部分有没有缓存折扣（{{#a_smaller_cheaper_model}}）。
 
 ## 第 7 步 · 在花钱之前停住
 
@@ -521,8 +521,8 @@ def goes_in_circles(messages):
         Card(
             ("What does a model remember from the last call?", "上一次调用的内容，模型记得多少？"),
             (
-                "Nothing. Your loop sends the whole conversation each time. So the tokens sent grow with the square of the number of steps.",
-                "一点都不记得。每次都是你的循环把整段对话重新送过去，所以送出的 token 跟步数的平方一起涨。",
+                "In this loop the model only sees the messages we send again. If the history grows by equal amounts and we resend it all, total input grows roughly quadratically.",
+                "这个循环里，模型只能看到我们重新发给它的消息。假如历史记录每步增加同样多，每次又全部重发，累计输入量就大致随步数的平方增长。",
             ),
         ),
         Card(
@@ -535,8 +535,8 @@ def goes_in_circles(messages):
         Card(
             ("The model calls a tool with wrong arguments. What do you do?", "模型用错误的参数调用工具，怎么办？"),
             (
-                "Return the error to the model as the tool's result, with a hint how to do it right. Crash only for faults in your own code.",
-                "把报错当成工具结果还给模型，顺便告诉它怎样才对。只有你自己代码的毛病，才该让程序崩。",
+                "Return a clear tool result that names the bad argument and shows how to fix it. Handle unexpected service or program errors separately so the team can diagnose them.",
+                "把参数错在哪、该怎么填写进工具结果，让模型有机会改正。服务故障和程序自身的异常要另行记录和处理，方便排查。",
             ),
         ),
         Card(
@@ -567,8 +567,8 @@ def goes_in_circles(messages):
 +        return "Error."
 """,
         answer=(
-            "Two things. The model can only correct itself when the message says what was wrong; after “Error.” it tries the same again. And `except Exception` swallows *our* mistakes as well: if the price service is down, we never hear of it, and the customer is told that there is no such stock. Keep the three messages, and let every other error reach the log.",
-            "两个问题。模型要能自己改正，报错得说清楚错在哪；只回一句“Error.”，它会原样再试一遍。还有，`except Exception` 会把**我们自己的**错也一起吞掉：报价服务挂了，我们毫不知情，客户却被告知没有这只股票。三条提示都留着，别的错误照样要进日志。",
+            "This hides two different problems behind the same “Error.” If the model used the wrong argument, it needs the correct name. If the quote service is down, we need a log entry so we can investigate. Keep the specific messages for expected errors and let unexpected failures reach our error handler.",
+            "这段改动把两种问题都变成了一句“Error.”。模型填错参数，需要知道正确的参数名。报价服务出了故障，我们得能从日志里查到原因。请保留针对已知错误的具体提示，把意外故障交给上层代码记录和处理。",
         ),
     ),
     source=(

@@ -70,6 +70,12 @@ This is the most important table of the project. **The model has no tool that bu
 | checks on what goes in and out | [`guards.py`](../src/tradeassist/guards.py) | 16 |
 | long-term memory with rules | [`memory.py`](../src/tradeassist/memory.py) | 10 |
 | a second provider when the first one refuses | [`sim/gateway.py`](../src/tradeassist/sim/gateway.py) | 19 ([experiment 20](../notebooks/20_student_in_product.ipynb)) |
+| teams of agents: with a plan, with a supervisor, split by code | [`research/team.py`](../src/tradeassist/research/team.py) | 20 |
+| from the log to data one can learn from: read, clean, find doubles, choose | [`curate.py`](../src/tradeassist/curate.py) | 21, 22, 23 |
+| playing an old question again with a new version, and marking it | [`replay.py`](../src/tradeassist/replay.py) | 22, 23 |
+| the instructions and the tools of every version, with the reasons for each change | [`instructions.py`](../src/tradeassist/instructions.py), [`amounts.py`](../src/tradeassist/amounts.py) | 23 |
+| rules that read what a customer asked for, and the check behind the model | [`words.py`](../src/tradeassist/words.py) | 22, 24, 25 |
+| who gets the new version, whether it helps, and whether something has changed | [`release.py`](../src/tradeassist/release.py) | 25 |
 | which model was made from what, and training that survives a lost machine | [`registry.py`](../src/tradeassist/registry.py), [`checkpoints.py`](../src/tradeassist/checkpoints.py) | [the experiments](../notebooks/README.md) |
 
 ## What this is not

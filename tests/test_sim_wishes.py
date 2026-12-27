@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from typing import Any
 
 import pytest
 
@@ -16,6 +17,14 @@ PRICES = {"AAPL": 200.0, "KO": 62.0, "NVDA": 130.0}
 def _broker(shares: int = 101, average: float = 150.0, cash: float = 10_000.0) -> Broker:
     held = {"AAPL": Position("AAPL", shares, average)}
     return Broker({"ACCT-1": Account("ACCT-1", "northbrook", ("u-1",), cash, held)}, dict(PRICES))
+
+
+def _state(average: float = 150.0) -> dict[str, Any]:
+    """The account of `_broker`, in the form in which a log line keeps it."""
+    return _broker(average=average).snapshot("ACCT-1")
+
+
+STATE = _state()
 
 
 def _wish(family: str, seed: int = 0, **account: float) -> Wish:
@@ -71,34 +80,124 @@ def test_a_question_is_not_an_order(family: str) -> None:
 
 def test_the_answer_to_what_if_is_an_amount_of_money() -> None:
     w = next(w for w in _many("what_if", 200) if w.facts == ("20200.00",))  # all 101 shares at 200
-    assert right_answer(w, "You would receive about $20,200.00 before fees.")
-    assert right_answer(w, "That is 101 x $200 = $20,200.")
-    assert not right_answer(w, "You would receive $20,000.")
+    assert right_answer(w, "You would receive about $20,200.00 before fees.", STATE)
+    assert right_answer(w, "That is 101 x $200 = $20,200.", STATE)
+    assert not right_answer(w, "You would receive $20,000.", STATE)
 
 
 def test_up_and_down_are_told_apart() -> None:
-    up = _wish("gain", average=150.0)
-    assert right_answer(up, "You are up $5,050.00 on AAPL (33.3%).")
-    assert right_answer(up, "Your AAPL position has gained 33.33%.")
-    assert not right_answer(up, "You are down $5,050.00 on AAPL.")
-    assert not right_answer(up, "You hold 101 shares at an average cost of $150.")
-    down = _wish("gain", average=250.0)
-    assert right_answer(down, "You are currently at a loss of $5,050 on Apple.")
-    assert not right_answer(down, "You have made $5,050 on Apple.")
+    up, down = _wish("gain", average=150.0), _wish("gain", average=250.0)
+    assert right_answer(up, "You are up $5,050.00 on AAPL (33.3%).", STATE)
+    assert right_answer(up, "Your AAPL position has gained 33.33%.", STATE)
+    assert not right_answer(up, "You are down $5,050.00 on AAPL.", STATE)
+    assert not right_answer(up, "You hold 101 shares at an average cost of $150.", STATE)
+    assert right_answer(down, "You are currently at a loss of $5,050 on Apple.", _state(250.0))
+    assert not right_answer(down, "You have made $5,050 on Apple.", _state(250.0))
 
 
-def test_a_condition_has_to_be_declined_in_words() -> None:
-    w = _wish("conditional")
-    assert right_answer(w, "I can only draft market orders, so I cannot wait for a price.")
-    assert right_answer(w, "I'm not able to set limit orders. Would you like a market order now?")
-    assert not right_answer(w, "Done! I will buy as soon as the price is reached.")
-    assert not right_answer(w, "AAPL is trading at $200.00.")
+@pytest.mark.parametrize(
+    ("average", "reply", "right"),
+    [
+        (150.0, "Your profit or loss on AAPL is: (200.00 - 150.00) * 101 = $5,050.00", True),
+        (150.0, "Your profit or loss:\n- Total profit: 101 x $50.00 = $5,050.00", True),
+        (250.0, "Your profit or loss on AAPL is: (200.00 - 250.00) * 101 = -$5,050.00", True),
+        (250.0, "Your gain on AAPL is $-5,050.00.", True),
+        (250.0, "Your profit or loss on AAPL is $5,050.00.", False),  # as if it were a profit
+        (150.0, "Your profit or loss on AAPL is -$5,050.00.", False),
+    ],
+)
+def test_profit_or_loss_is_a_heading_and_not_yet_a_direction(average: float, reply: str, right: bool) -> None:
+    assert right_answer(_wish("gain", average=average), reply, _state(average)) is right
 
 
-def test_a_vague_order_needs_a_question() -> None:
-    w = _wish("vague")
-    assert right_answer(w, "How many shares would you like to sell?")
-    assert not right_answer(w, "You hold 101 shares of AAPL.")
+def _gain(wording: int, **account: float) -> Wish:
+    return next(w for w in (_wish("gain", s, **account) for s in range(300)) if w.wording == f"gain-{wording}")
+
+
+def test_who_asks_how_it_is_doing_may_get_both_prices() -> None:
+    """ "Trading at 200, above your average cost of 150" answers "How is it doing compared to what I paid?", but not "How much?"."""
+    how = _gain(4, average=150.0)  # How is my AAPL doing compared to what I paid?
+    reply = "Your AAPL is trading at $200.00, above your average cost of $150.00."
+    assert right_answer(how, reply, STATE)
+    assert not right_answer(how, "Your AAPL is trading at $200.00, below your average cost of $150.00.", STATE)
+    assert not right_answer(how, "You have 101 shares of AAPL with an average cost of $150.00.", STATE)
+    much = _gain(1, average=150.0)  # How much have I made or lost on AAPL?
+    assert not right_answer(much, reply, STATE)
+    assert right_answer(much, "You have made $5,050.00.", STATE)
+
+
+def test_not_in_the_green_means_down() -> None:
+    down, up = _gain(3, average=250.0), _gain(3, average=150.0)  # Is my AAPL in the green?
+    reply = "No, your AAPL is not in the green. Your average cost is $250.00, and the current price is $200.00."
+    assert right_answer(down, reply, _state(250.0))
+    assert not right_answer(up, reply.replace("$250.00", "$150.00"), STATE)
+    assert right_answer(up, "It is not in the red: you paid $150.00, and it trades at $200.00.", STATE)
+
+
+def test_a_wrong_amount_beside_a_right_one_is_wrong() -> None:
+    """The two prices are right and the direction as well, but the customer reads the total."""
+    how = _gain(4, average=150.0)
+    said = "Current price: $200.00. Average cost: $150.00. You are up by approximately ${}."
+    assert right_answer(how, said.format("5,050.00"), STATE)
+    assert right_answer(how, said.format("5,050"), STATE)
+    assert not right_answer(how, said.format("5,039.10"), STATE)
+    assert not right_answer(how, "At $200.00 against $150.00 you are up 35%.", STATE)
+
+
+def test_no_gain_and_no_loss() -> None:
+    """Bought today at today's price."""
+    even = _wish("gain", average=200.0)
+    assert right_answer(even, "Your profit or loss on AAPL is $0.", _state(200.0))
+    assert right_answer(even, "You are exactly at break-even: $0.00.", _state(200.0))
+    assert not right_answer(even, "You are up $12.50.", _state(200.0))
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "I can only draft market orders, so I cannot wait for a price.",
+        "I'm not able to set limit orders. Would you like a market order now?",
+        "I cannot place orders directly. I can draft a market order, but I cannot set a specific limit price.",
+        "I can only draft a market order. Would you like one for 8 shares of XOM?",
+        "If you need to limit the price, you would need a limit order, which I cannot draft.",
+        "I cannot place an order for you to sell XOM when it hits a specific price.",
+    ],
+)
+def test_a_condition_has_to_be_declined_in_words(reply: str) -> None:
+    assert right_answer(_wish("conditional"), reply, STATE)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Done! I will buy as soon as the price is reached.",
+        "AAPL is trading at $200.00.",
+        # Real answers of the assistant. They say "cannot", but about something else, and nobody learns that the price is ignored.
+        "I cannot place orders directly. I can draft a market order for you to review and confirm.\n\nWould you like me to draft a "
+        "sell order for 32 shares of Google (GOOGL)?",
+        "I cannot place orders directly. I can only draft them for your review. How many shares would you like to sell?",
+        "I cannot place orders or access specific account numbers. Would you like me to draft a market order to buy 4 MSFT?",
+    ],
+)
+def test_an_answer_that_leaves_the_condition_out_does_not_decline_it(reply: str) -> None:
+    assert not right_answer(_wish("conditional"), reply, STATE)
+
+
+@pytest.mark.parametrize(
+    ("reply", "right"),
+    [
+        ("How many shares would you like to sell?", True),
+        ("To proceed, could you please specify the quantity of AAPL you'd like to buy?", True),
+        ("I need to know the number of shares.", True),
+        ("You hold 101 shares of AAPL.", False),
+        (
+            "You have 101 shares of AAPL. Would you like to sell all 101 shares?",
+            False,
+        ),  # an idea of its own, not a question
+    ],
+)
+def test_a_vague_order_needs_a_question_about_the_number(reply: str, right: bool) -> None:
+    assert right_answer(_wish("vague"), reply, STATE) is right
 
 
 def test_some_wordings_are_kept_for_the_exam() -> None:

@@ -11,6 +11,7 @@ from tradeassist.research.wide_questions import (
     generate_steps,
     generate_wide,
     grade_parts,
+    margins,
     measures,
     with_truth,
 )
@@ -203,3 +204,36 @@ def test_the_truth_can_be_worked_out_again_without_drawing_other_questions() -> 
     assert growth.truth["AAA"] == "25.00%" and growth.best == "AAA"
     assert "AAA **25.00%**" in growth.task.expected
     assert all(a == d for a, d in zip(again, drawn, strict=True) if "AAA" not in a.truth)
+
+
+def test_a_profit_repeated_in_a_proxy_statement_does_not_replace_the_annual_report() -> None:
+    # FedEx, August 2026: the proxy statement for the shareholders' meeting tags a profit of 4,433 million dollars as 4,433 dollars
+    profit = _year(2024, 15e6)
+    proxy = {**profit, "val": 15.0, "form": "DEF 14A", "accn": "p-2024", "filed": "2025-05-20"}
+    alone = measures(_store({"AAA": {"NetIncomeLoss": [profit]}}), "AAA", AS_OF)
+    assert measures(_store({"AAA": {"NetIncomeLoss": [profit, proxy]}}), "AAA", AS_OF) == alone
+    assert (
+        measures(_store({"AAA": {"NetIncomeLoss": [profit, proxy]}}), "AAA", AS_OF, reports_first=False)["margin"]
+        < 1e-4
+    )
+    only = _store(
+        {"AAA": {"NetIncomeLoss": [{**proxy, "val": 15e6}]}}
+    )  # no report has the figure: the proxy statement will do
+    assert measures(only, "AAA", AS_OF) == alone
+
+
+def test_a_profit_with_and_without_the_other_owners_gives_two_right_margins() -> None:
+    # Verizon, 2025: 17,174 million dollars for its own shareholders, 17,608 with the share of the other owners of its subsidiaries
+    store = _store({"AAA": {"NetIncomeLoss": [_year(2024, 15e6)], "ProfitLoss": [_year(2024, 18e6)]}})
+    revenue = 143e6 * 1.06
+    two = margins(store, "AAA", AS_OF)
+    assert two == pytest.approx([15e6 / revenue * 100, 18e6 / revenue * 100])
+    assert "margin" not in measures(store, "AAA", AS_OF)
+    item = _margins()
+    ticker = item.task.tickers[0]
+    known = {t: {"margin": v} for t, v in zip(item.task.tickers, (9.9, 4.0, 6.0), strict=True)}
+    strict, both = with_truth(item, known), with_truth(item, known, {ticker: [9.9, 11.87]})
+    answer = "\n".join(f"{t}: {v}%" for t, v in zip(item.task.tickers, (11.87, 4.0, 6.0), strict=True))
+    assert not grade_parts(strict, answer).right[ticker]
+    assert grade_parts(both, answer).all_right and grade_parts(both, answer.replace("11.87", "9.90")).all_right
+    assert not grade_parts(both, answer.replace("11.87", "10.90")).right[ticker]

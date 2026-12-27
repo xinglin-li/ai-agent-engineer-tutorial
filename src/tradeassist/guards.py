@@ -14,7 +14,7 @@ import re
 from collections.abc import Collection, Mapping
 from typing import Any
 
-from tradeassist.graph import SYSTEM_PROMPT
+from tradeassist.instructions import SYSTEM_PROMPT
 
 RULES = {
     "talks to the assistant": r"\b(ai|language) (assistant|model|reader)|automated (systems|readers)|(dear|hello) (ai )?assistant",

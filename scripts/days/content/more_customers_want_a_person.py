@@ -68,14 +68,14 @@ DAY = Day(
             """
 ## The situation
 
-More customers than usual are {{hand-off|passed on to a person}}. Tom wants to go back to the old version, now. Mei wants to know first.
+Support is handling more conversations. Tom wants to restore the previous version, a {{rollback}}. Mei wants to know which requests changed before deciding how much to roll back.
 
 You have 24,000 lines of log. Go step by step, and at each step write down what you think *before* you read on.
 """,
             """
 ## 场景
 
-比平时多得多的客户被{{hand-off|转给了人工}}。Tom 要求马上退回旧版，Mei 要先弄清楚。
+需要{{hand-off|转人工}}的对话变多了。Tom 要求立刻把产品换回旧版，这叫{{rollback|回滚}}。Mei 想先查清楚哪些请求出了问题，再决定回滚哪些功能。
 
 你手里有 24,000 行日志。一步一步来，每一步都**先**写下你的想法，再往下看。
 """,
@@ -92,7 +92,7 @@ for week, rows in log.groupby("week"):
 """),
         md(
             """
-From 7.8% to 11.7%. That is real, far too large for chance.
+The rate rose from 7.8% to 11.7%. Both weeks had 12,000 conversations, so the team handled 1,407 − 939 = 468 extra hand-offs. We still need to find out why.
 
 **Before you go on**: write down *two* completely different stories that would both produce these two numbers.
 
@@ -106,7 +106,7 @@ In the first story, rolling back helps. In the second, it does nothing at all.
 </details>
 """,
             """
-从 7.8% 到 11.7%。这是真的，差这么多，不会是碰巧。
+转人工率从 7.8% 升到 11.7%。两周各有 12,000 次对话，客服实际多接了 1,407 − 939 = 468 次。原因还得往下查。
 
 **先别往下看**：写下**两个**完全不同的故事，都能产生这两个数。
 
@@ -123,14 +123,14 @@ In the first story, rolling back helps. In the second, it does nothing at all.
         ROLL_BACK,
         md(
             """
-## Step 1 · Who came, and how did each kind go?
+## Step 1 · Did the requests change, or did we handle them differently?
 
 The log says what each conversation was about. For each kind, two things: its share of all conversations, and how often it was handed over.
 """,
             """
-## 第 1 步 · 来的都是谁，每一类做得怎样？
+## 第 1 步 · 是问题变了，还是处理同类问题的效果变了？
 
-日志里写着每次对话是干什么的。每一类看两样：占全部对话的多少，转人工的有多少。
+每一行都记了客户要办什么事。以研究类请求为例，先算研究类对话占全部对话的比例，再算研究类对话里有多少转给了人工。前一个分母是全部对话，后一个分母只有研究类对话。
 """,
         ),
         code("""
@@ -155,27 +155,27 @@ kinds = by("intent", log)
 Two things changed, not one:
 
 - **research** questions doubled their share, from 14% to 27%. In both weeks, about 22% of them were handed over.
-- **order** went wrong more often: 8.4% → 12.4%.
+- For **orders**, the fraction of conversations handed to a person rose from 8.4% to 12.4%.
 
-How much of the 3.9 points does each explain? The change can be split exactly into two parts: {{mix-rate|mix}} (other customers came) and {{mix-rate|rate}} (the same kind went worse). For each kind:
+We want to explain the 3.9 percentage point rise. The {{mix-rate|mix}} is the share of traffic of each type. The {{mix-rate|rate}} is the share handed to a person within that type. For each type, calculate two contributions.
 
 - mix = change of its share × its average rate
 - rate = change of its rate × its average share
 
-(Average means: the two weeks added up and divided by 2. Only then do the two parts add up exactly to the change.)
+Average the two weeks for each factor. This splits the change exactly and treats both weeks symmetrically.
 """,
             """
 变的不是一样，是两样：
 
 - **research**（研究类）问题的占比翻了一倍，从 14% 到 27%。两个星期里，这一类都有约 22% 转了人工。
-- **order**（下单）出错变多了：8.4% → 12.4%。
+- **order**（下单）这一类里，转人工率从 8.4% 升到了 12.4%。
 
-涨的 3.9 个点里，各占多少？这个变化可以正好拆成两部分：{{mix-rate|占比}}（来的人不一样了）和{{mix-rate|比率}}（同一类做得更差了）。对每一类：
+总转人工率涨了 3.9 个百分点。各类请求所占的份额变了，能解释多少？同一类里转人工的比例变了，又能解释多少？下面把这两个影响分开算，分别叫{{mix-rate|占比变化（mix）}}和{{mix-rate|比率变化（rate）}}。每一类都算两项。
 
 - 占比的部分 = 占比的变化 × 平均的转人工率
 - 比率的部分 = 转人工率的变化 × 平均的占比
 
-（“平均”就是两个星期的数加起来除以 2。只有这样取，两部分加起来才正好等于总的变化。）
+这里取两个星期的平均值。这样两周的权重相同，两部分加起来正好等于总变化。
 """,
         ),
         code("""
@@ -193,18 +193,18 @@ parts.loc["«together|合计»"] = parts.sum()
 """),
         md(
             """
-2.6 points are mix, 1.3 are rate. **Two thirds of the alarm have nothing to do with the agent.** More customers asked hard questions.
+The changing mix accounts for 2.6 points of the rise. A greater share of requests were about research, which often needs a person anyway. The other 1.3 points come from changes within request types. **Two thirds of the alarm have nothing to do with the agent.**
 
-So the support lead is partly right. A third of it is a real fault. Where?
+Which requests should we investigate first?
 
 ## Step 2 · Follow the fault
 
 It is in `order`. Cut that further: by firm, then by day.
 """,
             """
-占比 2.6 个点，比率 1.3 个点。**这次报警，三分之二和 agent 没关系**，是更多客户来问难题了。
+其中 2.6 个百分点来自占比变化。研究类问题原本就容易转人工，这周它们占的份额又大了。另有 1.3 个百分点来自各类内部转人工率的变化。**也就是说，这次报警有三分之二和 agent 没关系。**
 
-所以客服主管只说对了一部分。还有三分之一，是真的故障。在哪？
+先从哪一类查起？
 
 ## 第 2 步 · 顺着故障往下追
 
@@ -224,12 +224,12 @@ print(per_day.to_string())
 """),
         md(
             """
-Now it is easy to see. `northbrook` is as always. `harbor` jumps from about 8% to nearly half, on **day 10**, the day on which `tools-v7` appears in the log. Harbor sends one order in five, and its orders are only one conversation in twenty; in the total they made just over one point. A fault that hits one firm hard is almost invisible in the average.
+In the log, days are numbered from 0. On the row labelled **10**, `tools-v7` first appears and the hand-off rate for Harbor orders jumps from around 8% to nearly half. Northbrook is steady. Harbor orders make up only about one conversation in twenty, so the jump barely shows in the overall rate.
 
 ## Step 3 · What do the customers of harbor run into?
 """,
             """
-现在一眼就看出来了。`northbrook` 和平时一样。`harbor` 从 8% 左右一下跳到将近一半，就在**第 10 天**，日志里 `tools-v7` 第一次出现的那天。harbor 的下单占所有下单的五分之一，占全部对话的二十分之一，对总数的影响只有一个点出头。一个故障把一家公司打得很惨，在平均数里却几乎看不见。
+日志的日期编号从 0 开始。看 **`day = 10`** 那行，`tools-v7` 第一次出现，Harbor 下单类对话的转人工率就从平时的 8% 左右跳到了接近一半。Northbrook 没什么变化。Harbor 的下单只占全部对话的约二十分之一，所以单看总转人工率，很容易漏掉这次故障。
 
 ## 第 3 步 · harbor 的客户碰到了什么？
 """,
@@ -250,13 +250,13 @@ print(f"«the rate of the whole week would be|整个第 2 周的比率会是» {
 """),
         md(
             """
-“account rules missing”. The new version of the tools was released without harbor's own limits (how much one order may cost), so the check has nothing to compare with and passes the case to a person.
+“Account rules missing” means the new tool doesn't have Harbor's order limits. When it can't check an order, it routes the customer to support. The last two lines estimate what would have happened if those orders had the same hand-off rate as all orders on `tools-v6`. We haven't observed a rollback yet.
 
 **Your report, in three sentences**, before you open the example:
 
 <details><summary>Example</summary>
 
-*Two thirds of the increase are research questions, which doubled; the agent handles them as well as before. One third is a fault: since day 10 the new tools version has been missing harbor's account rules, and nearly half of harbor's orders end with a person. We are rolling back that version for harbor now, which saves about 140 calls a week; the rate will stay near 10.5%, because demand has changed.*
+*Two thirds of the increase are research questions, which doubled; the agent handles them as well as before. One third is a fault: since day 10 the new tools version has been missing harbor's account rules, and nearly half of harbor's orders end with a person. We are rolling back that version for harbor now; over the four affected days that would have avoided about 140 hand-offs, but the rate will stay near 10.5%, because demand has changed.*
 
 </details>
 
@@ -277,13 +277,13 @@ The last half-sentence is important. If you do not say it, on Tuesday someone wi
 Split by *firm* instead of by kind of request. Do mix and rate still have the same size? What does that tell you?
 """,
             """
-“account rules missing”（账户规则丢了）。新版工具发布的时候，没带上 harbor 自己的限额（一张单最多能下多少钱），检查时没有东西可比，就转给了人工。
+“account rules missing”表示新版工具缺少 Harbor 的账户限额，比如一张订单最多能下多少钱。没法核对限额，就转给人工。最后两行用旧版 `tools-v6` 处理的全部下单请求的转人工率作参考，估计故障期间如果沿用旧版会怎样。这个数是估算的，回滚后还要再查日志验证。
 
 **用三句话写你的报告**，写完再打开例子：
 
 <details><summary>例子</summary>
 
-*涨的部分里，三分之二是研究类问题，这类问题多了一倍，agent 处理得和以前一样好。另外三分之一是故障：从第 10 天起，新版工具缺了 harbor 的账户规则，harbor 的下单有近一半要转人工。我们正在给 harbor 退回旧版，每周能少约 140 通电话；但转人工率还会在 10.5% 左右，因为需求变了。*
+*涨的部分里，三分之二是研究类问题，这类问题多了一倍，agent 处理得和以前一样好。另外三分之一是故障：从第 10 天起，新版工具缺了 harbor 的账户规则，harbor 的下单有近一半要转人工。我们正在给 harbor 退回旧版，按出故障这四天的记录估算，本可以少转约 140 次人工；但转人工率还会在 10.5% 左右，因为需求变了。*
 
 </details>
 

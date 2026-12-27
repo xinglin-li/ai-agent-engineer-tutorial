@@ -27,9 +27,9 @@ DAY = Day(
             """
 ## The situation
 
-A new version has passed every test in the laboratory. Real customers behave differently, so it is tried on them: half get the new version, half keep the old one, chosen at random. That is an {{ab-test}}. After two weeks you compare.
+How would you test a release with customers? Assign each customer at random to the old or new version and compare the two groups over the same two weeks. That's an {{ab-test}}.
 
-It sounds simple. The trouble is that experiments *always* show a difference, because chance does. Today's traffic is invented, with a known truth. So we can ask a question that is impossible in real life: **how often does our method see an effect when there is none?**
+We'll simulate the customers so we can start with two identical versions. Chance alone can give the groups different success rates. **How often would our analysis mistake that for a real improvement or decline?**
 
 ## Step 1 · The data
 
@@ -38,9 +38,9 @@ It sounds simple. The trouble is that experiments *always* show a difference, be
             """
 ## 场景
 
-新版本在实验室里什么考试都过了。可真实的客户不一样，所以拿到他们身上试：随机挑一半人用新版，另一半照旧。这叫 {{ab-test}}。两周以后来比。
+想知道新版对客户有没有帮助，可以随机决定每位客户用旧版还是新版。两组同时用两周，再比结果。这叫 {{ab-test}}。
 
-听着简单。麻烦在于，实验**永远**会显示出差别，因为碰巧也会有差别。今天用的是编出来的流量，真相已知，所以可以问一个现实里没法问的问题：**根本没有效果的时候，我们的方法有多少次会“看到”效果？**
+今天用模拟客户做实验。先让两组用完全相同的版本，两组的成功率也可能碰巧不同。**我们的分析方法会有多少次把这种波动误判成产品变好或变差？**
 
 ## 第 1 步 · 数据
 
@@ -80,14 +80,14 @@ Note the yellow customers. A few people come fifty times or more, most come a fe
 
 ## Step 2 · The most common mistake
 
-In the log, each *session* is one line. So it is natural to count lines: “15,830 observations!” But fifty sessions of the same person are not fifty independent opinions. Here both ways of calculating, on an experiment in which **nothing was changed**:
+We recorded 15,830 sessions, but frequent visitors contributed many of them. Which version a customer sees is decided once, and their visits tend to be similar. Both calculations below use all sessions. Watch how the estimated uncertainty (the {{standard-error}}) changes when we keep each customer's visits together.
 """,
             """
 注意黄色的几位。有少数人来了五十次以上，多数人只来几次。
 
 ## 第 2 步 · 最常犯的错
 
-日志里，一行是一次**会话**。很自然就会去数行数：“我们有 15,830 个样本！”可同一个人的五十次会话，不是五十个独立的意见。下面两种算法都算一遍，用的是一个**什么都没改**的实验：
+15,830 次会话里，有些来自同一位客户。这个人每次用的都是同一版，办事顺不顺也可能相似。下面两种算法都用全部会话。区别在于估算波动时，有没有把同一位客户的记录放在一起。代码里的 `error` 就是这种波动的估计，叫{{standard-error|标准误}}。
 """,
         ),
         code("""
@@ -118,10 +118,10 @@ for name, method in methods.items():
 """),
         md(
             """
-The difference is the same. The *range* is not: the first is much too narrow, so chance looks like an effect. How often? Repeat the experiment without any change 1,000 times, and count how often each method shouts “found something!”:
+Both methods estimate the same difference in success per session. In this run **both intervals include zero**. The first is narrower because it treats every visit as independent. Does that lead to false alarms? Repeat the no-change experiment 1,000 times.
 """,
             """
-算出来的差一样，**区间**不一样：第一种窄得多，碰巧就被看成了效果。会有多少次？把这个“什么都没改”的实验重复 1,000 遍，数一数两种算法各有多少次喊“有发现！”：
+两种算法算的都是每次会话的成功率差。这一次，**两个区间都包含零**。第一种把每次会话当成独立样本，区间窄得多。这样会不会误报？把两个版本完全相同的实验重复 1,000 遍，看看有多少次区间不包含零。
 """,
         ),
         code("""
@@ -139,18 +139,18 @@ for name, count in alarms.items():
 """),
         md(
             """
-A 95% method may be wrong in 5% of cases. Counting customers keeps that promise. Counting sessions breaks it: **one in four worthless changes would be celebrated.** The rule: *what you toss the coin for, you count.*
+With no true difference, we'd expect a 95% interval to exclude zero about 5% of the time. Keeping each customer's visits together gave 5.8% false alarms. Treating visits as independent gave 23.9%. We still count every session in the success rate. We group them by customer when estimating uncertainty. To remember it: **whatever you tossed the coin for, you group by when you work out the range.**
 
 ## Step 3 · Look at the split before you look at the result
 
-Half and half was planned. This is what came out, for two experiments:
+Here are customer counts from two separate experiments, both planned as a 50/50 split. The last number estimates how often random assignment alone would produce a gap at least this large.
 """,
             """
-95% 的方法，允许 5% 的时候出错。按客户算守住了这个承诺，按会话算没守住：**每四个毫无用处的改动，就有一个会被拿去庆祝。** 规矩是：**抛硬币抛的是什么，就数什么。**
+两个版本实际一样好，算 95% 置信区间时，通常预期约 5% 的区间会把零排除在外。按客户分组算，误报率是 5.8%。把会话当作相互独立，误报率就到了 23.9%。算成功率时，每次会话都算。估计这个数会波动多大时，同一位客户的会话要放在一起。记住一句话：**抛硬币分的是什么，算误差就按什么归组。**
 
 ## 第 3 步 · 看结果之前，先看人数
 
-本来计划一半一半。下面是两个实验真正分出来的：
+下面是另外两次实验的分组人数，计划都是各占一半。最后一个数估计的是，如果真的随机分组，出现这么大甚至更大人数差距的概率是多少。
 """,
         ),
         code("""
@@ -166,14 +166,14 @@ B is a {{srm}}. A fair coin does that about once in 15,000 experiments. In this 
 
 ## Step 4 · Use what you knew before
 
-Some customers always succeed, some seldom. That spread has nothing to do with the new version, but it blurs the comparison. We knew it before the experiment, so it can be taken out. This is {{cuped}}:
+The question changes slightly. We now calculate a success rate for each customer (`good / sessions`) and give each person equal weight. A frequent visitor no longer counts more. Some customers usually succeed and others struggle. We can use their pre-test results to remove some of that variation ({{cuped}}).
 """,
             """
 B 就是{{srm|分组比例不对}}。公平的硬币，大约 15,000 次实验才会碰上一次这么偏。在这个故事里，新版在一些客户那里**还没来得及写日志就崩了**。这些人没进数据，剩下的看起来棒极了。这种实验，再漂亮的数也不能用。
 
 ## 第 4 步 · 把早就知道的用上
 
-有的客户总是成功，有的很少成功。这种差异和新版没关系，却把比较弄模糊了。实验之前我们就知道，所以可以把它去掉。这叫 {{cuped}}：
+这里换一个问题。先算每位客户自己的成功率（`good / sessions`），再给每人相同的权重，常来的客户不再占更大的分量。有的人一直比较顺利，有的人常遇到问题。用实验开始前的成绩扣掉这部分差异，就更容易看出新版的影响。这种方法叫 {{cuped}}。
 """,
         ),
         code("""
@@ -202,15 +202,17 @@ A little better, for free. But notice the size of both numbers: with 2,000 custo
 
 ## Step 5 · Not everybody at once
 
-What if the new version is dangerous? Then you do not begin with half of the customers. First it runs in the {{shadow|shadow}}: it sees real messages, nobody sees its answers. Then 5% of the customers, then 50%. And there is a rule written down *beforehand*: stop when wrong orders are surely more than
-half a point more frequent than before.
+We can first run the new version on copies of real requests without sending its replies or placing orders. That's {{shadow|shadow mode}}. Then let 5% of customers use it, followed by 50% (a {{canary|canary rollout}}). For the exercise we simulate equal numbers of orders per version at each stage.
+We compare the new error rate minus the old one. Stop if the **lower end** of the interval exceeds 0.5 percentage points. If even the upper end is below that limit, the release passes this check.
 """,
             """
 好了一点，而且白送。可是看看这两个数有多小：只有 2,000 位客户的话，真的好 2 个点，三次实验里有两次**看不出来**。“没看到效果”，常常只是“问的人太少”。
 
 ## 第 5 步 · 别一下子给所有人
 
-万一新版有危险呢？那就不能一上来给一半客户。先在{{shadow|影子}}里跑：它看得到真实的消息，但没人看得到它的回答。然后给 5% 的客户，再到 50%。还要**事先**写好一条规则：错单比原来多出半个百分点以上，而且有把握，就停。
+先把请求复制一份给新版处理，不给客户看新版回复，也不让新版真的下单，这叫{{shadow|影子模式}}。再让 5% 的客户试用新版，之后扩大到 50%，这叫{{canary|灰度发布}}。下面代码里的百分比表示发布阶段。为了方便比较，每个阶段给两版模拟的订单数相同。
+
+用新版错单率减旧版错单率。差值区间的**下限**超过 0.5 个百分点，就停。如果连上限都低于这条线，就通过这项检查。区间跨过这条线，还得继续观察。
 """,
         ),
         code("""
@@ -238,7 +240,7 @@ stages("«version B, in truth 1.5 points worse|B 版，其实差 1.5 个点»", 
 """),
         md(
             """
-Version B is caught in the shadow, before a single customer meets it. Now look at version A at 5%: the range lies entirely above zero, so it *seems* to be worse, by chance. Whoever stops at “significantly worse” throws away good versions, especially when looking every day. The rule asks instead: is it worse **by an amount that matters**?
+Version B crosses the stop line in shadow mode. At 5% the interval for version A is +0.08 to +1.12 percentage points. It excludes zero but straddles 0.5. We can't yet tell whether the increase exceeds the limit we set. The simulation lets us see something we would not know in production. A and the old version actually have identical error rates.
 
 ## Step 6 · One customer blocks the line
 
@@ -247,7 +249,7 @@ Not all trouble comes from the model. Four requests can be answered at a time. T
 There are two ways to run the waiting line. The simple one: whoever came first is next. The fair one: whenever a place is free, look at which of the waiting firms has had the *least of our time so far*, and take a request of theirs. (A firm that comes back after a break starts level with the others. If being idle earned credit, it could push everybody aside.)
 """,
             """
-B 版在影子阶段就被抓住了，没有一位客户碰到它。再看 A 版在 5% 的时候：整个区间都在零以上，**看上去**变差了，其实是碰巧。谁要是按“显著变差就停”，就会扔掉好的版本，天天看的话更容易扔。这条规则问的是：差的**程度要不要紧**？
+B 版在影子阶段就触发了停止条件。再看 A 版放到 5% 时，区间是 +0.08 到 +1.12 个百分点。虽然整个区间都大于零，却跨过了 0.5 这条线。现在还判断不了错单率的增幅是否超过我们定的门槛。因为是模拟，我们才知道 A 版和旧版的真实错单率其实相同。
 
 ## 第 6 步 · 一位客户把队伍堵死了
 
@@ -302,14 +304,14 @@ table(["«95 of 100 wait less than (seconds)|100 个里有 95 个，等不到这
 """),
         md(
             """
-“First come, first served” sounds fair, and lets one customer push everybody else's wait from two seconds to a minute. With a {{fair-queue}} the small customers hardly notice, and harbor's big batch, which nobody is sitting in front of, takes half a minute longer.
+Read the 95th percentile (p95). With first come, first served, 95% of Northbrook requests wait at most 60.9 seconds. With a {{fair-queue}} that falls to 2.2 seconds. The trade-off is at Harbor, where the same measure rises from 65.4 to 96.1 seconds.
 
 ## In a real company
 
 | Here | In production |
 |---|---|
 | the truth is known | it is not. Try your method on data where nothing was changed (an “A/A test”) before you trust it |
-| one number is compared | one main number, chosen beforehand, and a few safety numbers. With twenty numbers one will look “significant” by chance |
+| one number is compared | one main number, chosen beforehand, and a few safety numbers. The more numbers you test, the more chances you have to mistake noise for a real change |
 | two weeks pass in a second | patience. Whoever looks daily and stops at the first good day finds effects that are not there |
 
 ## Change one thing
@@ -317,15 +319,15 @@ table(["«95 of 100 wait less than (seconds)|100 个里有 95 个，等不到这
 How many customers would be needed to find the two points reliably? Set `people` to 4,000, as below, and then to 8,000.
 """,
             """
-“先来先服务”听着公平，却让一位客户把所有人的等待从两秒拖到一分钟。换成{{fair-queue|公平排队}}，小客户几乎没感觉；harbor 那一大批本来就没人坐在屏幕前等，多花半分钟。
+表里是等待时间的第 95 百分位数（p95）。先来先服务时，Northbrook 的请求有 95% 等待不超过 60.9 秒。改成{{fair-queue|公平排队}}，这个数降到 2.2 秒。代价是 Harbor 的同一项指标从 65.4 秒升到 96.1 秒。
 
 ## 真公司里是什么样
 
 | 这里 | 生产环境 |
 |---|---|
 | 真相已知 | 不知道。先拿“什么都没改”的数据试一遍你的方法（叫 A/A 实验），再去信它 |
-| 只比一个数 | 事先定好一个主要的数，再加几个安全的数。要是看二十个数，总有一个会碰巧“显著” |
-| 两周的事一秒跑完 | 要有耐心。天天看、哪天好看就停，一定会“发现”不存在的效果 |
+| 只比一个数 | 事先定好一个主要的数，再加几个安全的数。同时检查的指标越多，越容易有一个碰巧显得“有变化” |
+| 两周的事一秒跑完 | 要有耐心。天天看、哪天好看就停，更容易误报 |
 
 ## 你来改一处
 
@@ -407,13 +409,13 @@ def split_is_fair(a, b):
             """
 ## What you say in tomorrow's stand-up
 
-> I give each customer a version at random, and then I count customers, not sessions. In a simulation where nothing had changed, counting sessions raised a false alarm in 24% of experiments instead of 5%. Before I read a result I check whether the split is right, because a version that crashes loses exactly the customers who would complain. I start in the shadow, then 5%, then half, with a stopping rule written down beforehand: stop if it is worse by
+> I assigned versions randomly by customer. I counted all sessions in the success rate and grouped them by customer to estimate uncertainty. In a simulation where nothing had changed, counting sessions raised a false alarm in 24% of experiments instead of 5%. Before I read a result I check whether the split is right, because a version that crashes loses exactly the customers who would complain. I start in the shadow, then 5%, then half, with a stopping rule written down beforehand: stop if it is worse by
 > an amount that matters.
 """,
             """
 ## 明天站会上怎么说
 
-> 我给每位客户随机分一个版本，然后按客户来数，不按会话。在一个什么都没改的模拟里，按会话数，24% 的实验会误报，本来应该是 5%。看结果之前，我先看分组人数对不对，因为会崩的版本，丢掉的正是会抱怨的那些客户。上线先进影子，再给 5%，再给一半，停不停的规则事先写好：差到要紧的程度，就停。
+> 我按客户随机分配版本，算成功率时用全部会话，估计误差时把同一个人的会话放在一起。在一个什么都没改的模拟里，按会话数，24% 的实验会误报，本来应该是 5%。看结果之前，我先看分组人数对不对，因为会崩的版本，丢掉的正是会抱怨的那些客户。上线先进影子，再给 5%，再给一半，停不停的规则事先写好：差到要紧的程度，就停。
 """,
         ),
     ],
@@ -421,15 +423,15 @@ def split_is_fair(a, b):
         Card(
             ("What do you count in an A/B test?", "A/B 实验里，数什么？"),
             (
-                "What the coin was tossed for. If customers were assigned, count customers, not conversations. Counting conversations gave false alarms in 24% of experiments without any effect.",
-                "抛硬币抛的是什么，就数什么。按客户分的组，就数客户，不数对话。按对话数来算，毫无效果的实验里，也有 24% 会误报。",
+                "Be explicit about the rate. For success per visit, count all visits. If you assigned versions by customer, keep each customer's visits together when estimating uncertainty. Treating them as independent gave 24% false alarms here.",
+                "先说清要比什么。比每次会话的成功率，就把每次会话都算进去。按客户分组做实验，估计误差时也要按客户分组。这里把会话当成相互独立，误报率就到了 24%。",
             ),
         ),
         Card(
             ("What is a sample ratio mismatch?", "什么是分组比例不对（SRM）？"),
             (
-                "Planned half and half, came out 9,512 to 10,071. Chance does that once in 15,000 times, so data is missing somewhere. Do not read the result.",
-                "本来一半一半，出来却是 9,512 对 10,071。碰巧这样的机会是一万五千分之一，说明有数据丢了。结果先别看。",
+                "We planned equal groups and saw 9,512 versus 10,071. A split that uneven is rare by chance. Pause and check assignment, crashes and missing logs before trusting the results.",
+                "计划各一半，实际是 9,512 对 10,071。随机分组很少出现这么大的偏差。先暂停比较，排查分流、程序崩溃和日志缺失。",
             ),
         ),
         Card(
@@ -440,10 +442,10 @@ def split_is_fair(a, b):
             ),
         ),
         Card(
-            ("Shadow and canary?", "影子和金丝雀是什么？"),
+            ("Shadow and canary?", "影子模式和灰度发布是什么？"),
             (
                 "**Shadow**: the new version sees real traffic, nobody sees its answers. **Canary**: 5% of the customers, then more. The rule for stopping is written down beforehand.",
-                "**影子**：新版看得到真实流量，没人看得到它的回答。**金丝雀**：先给 5% 的客户，再慢慢加。什么情况下停，事先写好。",
+                "**影子模式**：新版看得到真实流量，没人看得到它的回答。**灰度发布**：先给 5% 的客户，再慢慢加。什么情况下停，事先写好。",
             ),
         ),
         Card(

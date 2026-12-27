@@ -4,6 +4,9 @@
 - `ask_planned`: the model writes a plan of independent lookups, code hands every lookup to its own researcher at the same
   time, each researcher returns fields (figure, value, period, source), and the model writes the answer from those. A plan
   with a single lookup is a question that does not split, and goes to the research agent as it was asked.
+- `ask_by_company`: code splits the question, one researcher per company the user named, and nobody writes a plan. Each one
+  reads the user's own sentence with only its company in it. It came last, after reading what the plans had done to the exam's
+  questions: asked for "the most recent fiscal year as of April 7, 2025", they asked for "2024".
 - `ask_supervisor`: the model decides at every turn what to hand out, through the `task` tool of deepagents. A researcher is
   the research agent itself and answers in words.
 
@@ -366,6 +369,24 @@ def ask_planned(team: Team, ctx: ResearchContext, question: str) -> TeamResult:
     plan = [a.model_dump() for a in state["plan"]]
     used = _used(ctx, [*lead, *(x.run for x in lookups)])
     return TeamResult(lead[-1].final or lead[-1].text, lead[-1].error, used, lead, lookups, plan)
+
+
+def for_one_company(question: str, mine: str, asked: Sequence[str]) -> str:
+    """The user's own words with the list of companies cut down to one. A question without a list stays as it is."""
+    one = "(?:" + "|".join(re.escape(t) for t in sorted(asked, key=len, reverse=True)) + ")"
+    return re.sub(rf"(?<![A-Za-z]){one}(?:(?:,\s*(?:and|or)?|\s+(?:and|or))\s*{one})+(?![A-Za-z])", mine, question)
+
+
+def ask_by_company(team: Team, ctx: ResearchContext, question: str) -> TeamResult:
+    companies = _named(ctx, question)
+    if len(companies) < 2:
+        return ask_single(team, ctx, question)
+    asks = [Ask(subject=t, request=for_one_company(question, t, companies)) for t in companies]
+    with ThreadPoolExecutor(len(asks)) as pool:
+        lookups = list(pool.map(lambda a: look_up(team, ctx, a.request, question, a.subject), asks))
+    lead = write_answer(team, ctx, question, lookups)
+    used = _used(ctx, [lead, *(x.run for x in lookups)])
+    return TeamResult(lead.final or lead.text, lead.error, used, [lead], lookups, [a.model_dump() for a in asks])
 
 
 class _LeadState(AgentState[Any]):

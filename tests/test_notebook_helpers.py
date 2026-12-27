@@ -2,11 +2,14 @@
 
 import gzip
 import json
+import logging
+import os
+import sys
 from pathlib import Path
 
 import pytest
 
-from tradeassist.notebook import conversation, excerpt, load, table
+from tradeassist.notebook import conversation, excerpt, load, mlflow_for_an_hour, quiet, table
 
 
 @pytest.fixture
@@ -58,7 +61,9 @@ def test_excerpt_shows_the_part_of_a_file_between_two_markers() -> None:
 
 def test_excerpt_also_reads_a_file_that_is_not_a_module(tmp_path: Path) -> None:
     script = tmp_path / "worker.py"
-    script.write_text("import os\n\ndef main():\n    def step():\n        return 1\n\n    run(step)\n", encoding="utf-8")
+    script.write_text(
+        "import os\n\ndef main():\n    def step():\n        return 1\n\n    run(step)\n", encoding="utf-8"
+    )
     assert excerpt(script, "def step", "run(") == "def step():\n    return 1"
 
 
@@ -89,3 +94,60 @@ def test_conversation_shows_who_wrote_every_message() -> None:
     assert rows[3][1].startswith("Order O-0001: bought 10 NVDA")
     zh = conversation(graph, alice, "chat", names=("客户", "模型", "工具", "代码"))
     assert [row[0] for row in zh.rows] == ["客户", "模型", "工具", "代码"]
+
+
+def test_quiet_keeps_a_library_silent_but_not_its_mistakes(capsys: pytest.CaptureFixture[str]) -> None:
+    with quiet():
+        print("a progress bar")
+        print("a notice", file=sys.stderr)
+        logging.getLogger("mlflow").error("something in the log")
+    said = capsys.readouterr()
+    assert (said.out, said.err) == ("", "")
+    print("after")
+    assert capsys.readouterr().out == "after\n"
+    with pytest.raises(ValueError, match="this one matters"), quiet():
+        raise ValueError("this one matters")
+
+
+def test_quiet_also_hides_the_progress_bars_that_a_notebook_draws() -> None:
+    """In a notebook a bar is no text but a widget, which does not go through stdout."""
+    from IPython.core.interactiveshell import InteractiveShell
+    from IPython.display import display
+    from IPython.utils.capture import capture_output
+
+    InteractiveShell.instance()
+    try:
+        with capture_output() as seen:
+            with quiet():
+                display({"text/plain": "Evaluating:   0%"}, raw=True)
+            display({"text/plain": "after"}, raw=True)
+    finally:
+        InteractiveShell.clear_instance()
+    assert [o.data["text/plain"] for o in seen.outputs] == ["after"]
+
+
+def test_mlflow_for_an_hour_keeps_every_question_and_leaves_no_folder_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Left alone, MLflow starts more threads than a SQLite file has connections: 40 of 50 records were lost, with a warning only."""
+    from mlflow.genai.scorers import scorer
+
+    monkeypatch.chdir(tmp_path)
+
+    @scorer  # type: ignore[untyped-decorator, unused-ignore]
+    def right(outputs: dict[str, str]) -> bool:
+        return outputs["said"] == "yes"
+
+    with quiet():
+        mlflow = mlflow_for_an_hour("a test")
+        runs = []
+        for k in (2, 3):
+            data = [{"inputs": {"n": n}, "outputs": {"said": "yes" if n % k else "no"}} for n in range(60)]
+            runs.append(mlflow.genai.evaluate(data=data, scorers=[right]).run_id)
+        result = mlflow.genai.compare_evaluations(baseline_run_id=runs[0], candidate_run_id=runs[1])
+        with mlflow.start_run():
+            mlflow.log_text("a file", "kept.txt")
+    assert int(result.summary()["n_paired"].iloc[0]) == 60
+    connections = 15  # that SQLAlchemy opens to a SQLite file
+    assert int(os.environ["MLFLOW_GENAI_EVAL_MAX_WORKERS"]) <= connections
+    assert list(tmp_path.iterdir()) == []

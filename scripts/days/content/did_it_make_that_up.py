@@ -40,8 +40,8 @@ DAY = Day(
             """
 ## The situation
 
-TradeAssist also does research. A customer asks a question about a company; the agent searches the official {{sec-edgar|company filings}}, reads, calculates and answers. The
-answers look good: full sentences, exact figures, a source at the end.
+Customers sometimes ask TradeAssist to research a company. The agent searches filings on {{sec-edgar|EDGAR}}, the US securities regulator's public database.
+It reads the filings, calculates an answer and cites its sources.
 
 An invented figure looks exactly the same. That is what makes a {{hallucination}} dangerous: nothing about it looks wrong. So before this goes to customers you want to know **which wrong answers a program can recognise by itself**, and what
 is left for something more expensive.
@@ -53,7 +53,7 @@ The program has one great advantage: it was there. It has kept every text the to
             """
 ## 场景
 
-TradeAssist 也做研究。客户问一个关于公司的问题，agent 去搜官方的{{sec-edgar|公司财报}}，读、算、再回答。写出来的东西很像样：句子完整，数字精确，最后还有出处。
+客户有时会请 TradeAssist 查一家公司的情况。助手会去美国证监会的公开资料库 {{sec-edgar|EDGAR}} 搜索公司提交的文件，读完再计算、作答，并列出出处。
 
 编出来的数，看上去也是一模一样的。{{hallucination|幻觉}}危险就危险在这里：看不出哪里不对。所以在交给客户之前，你想知道：**哪些错误的回答，程序自己就能认出来**，剩下的要留给更贵的办法。
 
@@ -126,10 +126,10 @@ check(bond)
 """),
         md(
             """
-The real price was 99.916% (the reference answer has it), so the right answer is about 499.6 million euros. The model wrote 105.00%. How did that happen? Walk back through the run:
+The bond has a face value of €500 million. The reference answer quotes an issue price of 99.916% of face value. So the proceeds before fees are €500 million × 0.99916 = €499.58 million. The model used 105.00% instead. Where did that come from?
 """,
             """
-真正的发行价是 99.916%（参考答案里写着），正确答案约 4.996 亿欧元。模型写的是 105.00%。怎么来的？把这次运行从头看一遍：
+这批债券的面值合计 5 亿欧元。参考答案给出的发行价是面值的 99.916%。还没扣费用，能筹到的钱就是 5 亿 × 0.99916 = 4.9958 亿欧元。模型却用了 105.00%。这个数是从哪来的？
 """,
         ),
         code("""
@@ -158,7 +158,7 @@ And now look at the check again. `105` is reported, good. But 525,000,000 counts
 
 ## Step 3 · Does the check find wrong answers?
 
-One example is a story. There are 172 answers here, and for each we know whether it was right. (Two of them contain no figure at all and are left out.) If the check is any good, answers with a figure from nowhere should be wrong more often:
+The file contains 172 answers. The function `figures` skips years, small counts and numbers in links, among other things. Two answers have nothing left to check. Of the remaining 170, how often is an answer marked wrong when the check flags it?
 """,
             """
 工具四次说“没有这样的文件”（红色）：7 月那份文件根本不在我们的库里。老实的回答是“我找不到”。可模型把 `500000000 * 1.05` 打进了计算器（黄色）。从来没有谁告诉过它 1.05。
@@ -167,7 +167,7 @@ One example is a story. There are 172 answers here, and for each we know whether
 
 ## 第 3 步 · 这个检查真能找出错误的回答吗？
 
-一个例子只是故事。这里有 172 条回答，每条是对是错都知道。（其中两条一个数都没有，不算在内。）检查要是有用，带着“哪里都没有的数”的回答，就应该错得更多：
+文件里有 172 条回答。`figures` 会跳过年份、很小的计数和链接中的数字等。有两条回答经过筛选后没有需要检查的数字。剩下 170 条里，程序报警的那些有多少被判错？
 """,
         ),
         code("""
@@ -192,28 +192,28 @@ print(f"«of all wrong answers the check catches|所有答错的里面，这个�
             """
 Read both results:
 
-- **As a warning sign it is excellent.** An answer with a figure from nowhere is wrong two times out of three.
-- **As a net it has big holes.** It catches four of ten wrong answers. In the other six, every single figure is real.
+- **When it flags an answer, how often is it right?** Of 34 flagged answers, 22 were marked wrong. That's 22/34, about 65% {{precision}}.
+- **How much does it catch?** Of 54 answers marked wrong, it caught 22. That's 22/54, about 41% {{recall}}. The other 32 passed the number check.
 
 (Four of the “wrong” answers are in truth right; what was wrong is our own answer key. On {{#read_the_failures_first}} you will see how one notices that.)
 
-How can an answer be wrong when all its figures are real?
+How can every number pass the check and the answer still be wrong?
 
-## Step 4 · All figures real, answer wrong
+## Step 4 · The figures match, the conclusion is wrong
 
 Read this one slowly before you go on.
 """,
             """
 两个结果都要看：
 
-- **当警报用，非常好。** 带着“哪里都没有的数”的回答，三条里有两条是错的。
-- **想靠它一网打尽，还差得远。** 答错的十条里只抓到四条。另外六条，每一个数都是真的。
+- **报警准不准？** 报警的 34 条里，有 22 条被判错。22/34 ≈ 65%，这叫{{precision|精确率}}。
+- **漏掉多少？** 被判错的 54 条里，程序找出了 22 条。22/54 ≈ 41%，这叫{{recall|召回率}}。剩下的 32 条通过了数字检查。
 
 （“答错”的里面，有四条其实是对的，错的是我们自己的答案键。这种事怎么发现，{{#read_the_failures_first}}会讲。）
 
-数都是真的，答案怎么会错？
+每个数都能匹配上，答案怎么还会错？
 
-## 第 4 步 · 每个数都是真的，答案却错了
+## 第 4 步 · 数字对得上，结论却相反
 
 先慢慢读完这一条，再往下看。
 """,
@@ -420,13 +420,13 @@ def as_number(text):
             """
 ## What you say in tomorrow's stand-up
 
-> The program keeps everything the tools returned, so it can look up every figure of an answer. On 172 real answers, those with a figure from nowhere were wrong two times out of three; a very good alarm for free. But it caught only four of ten mistakes. In the rest every number was real and used wrongly: another year, another line, or
+> The program keeps everything the tools returned, so it can look up every figure of an answer. Of our 172 answers, 170 had figures the check could test. The check flagged 34 of them, and 22 of those were wrong: a good alarm that costs nothing. But it caught only about four in ten errors. A number that matches can still belong to the wrong year or support
 > the opposite conclusion. For those something has to read the passage: a small trained model first, a large one for hard cases, a person for the few that matter most.
 """,
             """
 ## 明天站会上怎么说
 
-> 工具返回过什么，程序都存着，所以回答里的每个数都能去查。172 条真实的回答里，带着来历不明的数的，三条有两条是错的，这个警报又准又不花钱。可它只抓到四成的错。剩下的，每个数都是真的，只是用错了：年份不对、科目不对，或者结论说反。
+> 工具返回过什么，程序都存着，所以回答里的每个数都能去查。172 条回答里，170 条有符合筛选条件的数字。程序对 34 条报了警，其中 22 条确实答错了，这个警报不错，又不花钱。可它只抓到四成左右的错。数字对得上，年份、科目还是可能不对，结论也可能说反。
 > 这些得有谁把原文读一遍才看得出来：先让专门训练的小模型读，难的交给大模型，最要紧的几条给人看。
 """,
         ),
@@ -479,8 +479,8 @@ def as_number(text):
 +    return any(math.isclose(v * unit, want, rel_tol=0.10) for v in known for unit in UNITS)
 """,
         answer=(
-            "It is quiet because it has stopped seeing. A report contains hundreds of numbers, and within 10% there is nearly always one that fits. I ran it on our 172 answers: the alarms go down from 34 to 5, and of the 22 wrong answers it used to catch, 4 are left. The invented price of the FedEx bond passes. Rounding is taken care of already: both sides are rounded to the digits of the answer before they are compared.",
-            "它清静，是因为瞎了。一份年报里有好几百个数，误差放到 10%，几乎总能碰上一个对得上的。我拿那 172 条回答跑了一遍：报警从 34 条降到 5 条；原来能抓到 22 条错答，现在只抓得到 4 条，连编出来的那个联邦快递债券价格也放过去了。四舍五入其实早就处理好了：比对的时候，两边都先舍入到回答里的位数。",
+            "It is quiet because it has stopped seeing. With a 10% tolerance, even an unrelated figure in a long report may count as a match. I ran it on our 172 answers: the alarms go down from 34 to 5, and of the 22 wrong answers it used to catch, 4 are left. The invented price of the FedEx bond passes. Rounding is taken care of already: both sides are rounded to the digits of the answer before they are compared.",
+            "它清静，是因为瞎了。一份年报里有好几百个数，误差放到 10%，无关的数字也很容易被当成匹配。我拿那 172 条回答跑了一遍：报警从 34 条降到 5 条；原来能抓到 22 条错答，现在只抓得到 4 条，连编出来的那个联邦快递债券价格也放过去了。四舍五入其实早就处理好了：比对的时候，两边都先舍入到回答里的位数。",
         ),
     ),
     source=(
