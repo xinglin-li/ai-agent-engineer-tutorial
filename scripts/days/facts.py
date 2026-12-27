@@ -9,6 +9,7 @@ import gzip
 import json
 from collections import Counter
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -366,6 +367,13 @@ def _versions() -> dict[str, str]:
     out |= {"stopped wrong": str(tried["refused"]["wrong drafts"]), "put right": str(tried["refused"]["wrong drafts put right"]), "stopped right": str(tried["refused"]["right drafts"])}
     out["plain orders"] = str(sum(r[1] == "order" for r in tried["panel"]["as it is"]))
     out |= {f"replays {what}": str(n) for what, n in tried["replays"].items()}
+    three = tried["three runs"]  # the rule of notebook 25, section 9, and the order of the four piles
+    piles = ("log as it is", "dashboard", "curated", "curated and replayed")
+    for worse, better in pairwise(piles):
+        for exam_or_customers in (0, 1):
+            assert max(r[exam_or_customers] for r in three[worse]) < min(r[exam_or_customers] for r in three[better]), "day 23: all three runs above all three"
+    out |= {f"{name} customers, run {k}": f"{r[1] / 12:.1f}%" for name in piles for k, r in enumerate(three[name], 1)}
+    out |= {f"{name} exam, run {k}": f"{r[0] / 4:.1f}%" for name in piles for k, r in enumerate(three[name], 1)}
     drafts = [r for r in tried["panel"]["version 2"] if r[10] and r[7] is not None and (r[3] is None or r[3] in DRAFT)]
     doubt = [r for r in drafts if r[10] == "cannot tell" and r[7] < 0.6]  # day 24: neither the check nor the model is content
     wrong, missed = sum(r[3] is not None for r in drafts), sum(r[3] is not None for r in drafts if r not in doubt)

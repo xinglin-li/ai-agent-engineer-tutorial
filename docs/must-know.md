@@ -2,7 +2,7 @@
 
 English · [中文](must-know.zh-CN.md)
 
-133 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. [As flip cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html).
+134 things an AI agent engineer should be able to say without looking them up. Each belongs to the day on which you see it happen. [As flip cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html).
 
 ## Week 1 · The product works
 
@@ -527,6 +527,10 @@ After reading it. It writes rules for the mistakes it was shown, says nothing ab
 **Which conversations may a model learn from?**
 
 Checked ones, some of every kind, without what code wrote, without changes of mind, without anything close to the exam. And what the model never got right is not in the log: let it try again until a check passes.
+
+**You trained once, and the new model is 3 points better. Is it better?**
+
+We don't know yet. Draw the data and train again with other random numbers, a few times, and use the same exam. Our three random groups lay 5 points apart. Write down first what would convince you, and show every run.
 
 **Is a customer's edit a correction?**
 

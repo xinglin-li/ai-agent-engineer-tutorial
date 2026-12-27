@@ -1297,6 +1297,11 @@ def repair_or_train(data: Path) -> None:
         piles[name] = {"counted": results["choices"][name], "examples": [_short(r) for r in rows[:: max(1, len(rows) // 8)][:8]]}
     shown = ("examples", "steps", "minutes", "learned_tokens", "loss", "loss on examples kept aside")
     learned = {name: {k: log[k] for k in shown if k in log} for name, log in results["training"].items()}
+    three: dict[str, list[list[int]]] = {name: [] for name in trained}  # section 9: every pile drawn and trained three times; [of 400 questions, of 1,200 customers]
+    for run in json.loads((runs / "25-again.json").read_text(encoding="utf-8"))["runs"]:
+        three[run["examples"]].append([round(run["400 questions"] * 4), round(run["new customers"] * 12)])
+    for name in trained:
+        assert three[name][0] == [sum(answers[name][i][0] is None for i in questions), sum(row[3] is None for row in panel[name])], name
     write(
         "versions.json.gz",
         {
@@ -1304,6 +1309,7 @@ def repair_or_train(data: Path) -> None:
             "panel": panel,
             "piles": piles,
             "training": learned,
+            "three runs": three,
             "replays": results["replays"],
             "written": results["written"],
             "sent back": sent_back[:6],

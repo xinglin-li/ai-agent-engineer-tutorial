@@ -18,7 +18,7 @@
 
 一路上会碰到：agent 循环、工具调用、LangGraph、MCP、RAG、长期记忆、评估和 LLM 评委、A/B 实验、LoRA 和 4 位模型、提示词注入和护栏、崩溃恢复、多 agent 团队，还有数据飞轮：怎么把一周的线上日志，变成考题、修复，和一个更好的模型。每一样，都在你用得着它的那天才登场。
 
-**25 个工作日 · 133 张必背卡片 · 135 个名词的大白话解释 · 26 个大实验，结果全在**
+**25 个工作日 · 134 张必背卡片 · 135 个名词的大白话解释 · 26 个大实验，结果全在**
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 

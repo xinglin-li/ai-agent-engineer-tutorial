@@ -421,7 +421,35 @@ table(["«learned from|从哪些学»", "«examples|几个例子»", "«teach th
             """
 Each group starts with 900 examples. The training script sets 45 aside to check progress and learns from 855. The table describes the full groups of 900. Just changing how we chose them made a difference of 24 points on the same exam.
 
-- **At random: nothing at all.** The assistant had written these conversations itself, and copying your own work teaches you nothing but your own mistakes. With the 1,200 new customers it even did a little worse than before: {{=log as it is customers}} right at once instead of {{=as it is customers}}.
+**Or was that luck?** Nine hundred random conversations can be an unlucky draw, and a training starts from random numbers, too. So Jonas did it all twice more. He drew every group again by the same rules, trained again, and sent the new copies to the same exams. What would convince us was written down *before* he started: with new attempts, the worst of three runs has to beat the best of the three random ones, on the exam and with the new customers.
+""",
+            """
+每组挑了 900 条，表里统计的是这 900 条。训练脚本留出 45 条检查学习效果，剩下 855 条才用来更新模型。只换挑例子的方法，同一张考卷上的成绩就相差 24 个百分点。
+
+**会不会只是碰巧？** 随机挑的 900 段，可能刚好手气不好；训练本身也是从随机数开始的。所以 Jonas 又从头做了两轮：按同样的规则重新挑例子，重新训练，再考同样的题。怎样才算数，开工**之前**就写好了：考卷和新客户两边，“再加上重新试出来的”三轮里最差的一轮，都要胜过“随机挑”三轮里最好的一轮。
+""",
+        ),
+        code("""
+def three(right_answers, of):
+    return " · ".join(f"{n / of:.1%}" for n in right_answers)
+
+rows = []
+for name, label in piles.items():
+    exams, customers = zip(*tried["three runs"][name])          # «how many were right, in each of the three runs|三轮各答对多少»
+    rows.append([label, three(exams, 400), three(customers, 1200)])
+
+worst = [min(n) for n in zip(*tried["three runs"]["curated and replayed"])]       # «the exam, the new customers|考卷、新客户»
+best = [max(n) for n in zip(*tried["three runs"]["log as it is"])]
+print("«does the rule hold?|规则成立吗？»", all(w > b for w, b in zip(worst, best)))
+table(["«learned from|从哪些学»", "«400 questions, three runs|400 道题，三轮»", "«1,200 new customers, three runs|1,200 位新客户，三轮»"], rows)
+"""),
+        md(
+            """
+The rule holds, and every run puts the four groups in the same order. Now look along the first row: the same recipe, followed three times, and the exam scores lie 5 points apart. **Had we trained each copy only once, a lead of 3 points would have told us nothing.** Repeat the training, and show every run, not only the best one.
+
+So what did the copies learn?
+
+- **At random: next to nothing.** The assistant had written these conversations itself, and copying your own work teaches you mostly your own mistakes. With the 1,200 new customers, two of the three copies did worse than the assistant without any training ({{=as it is customers}} right at once), and one did a little better.
 - **The successes of the dashboard** already help a good deal: most of the needless questions are gone.
 - **The best pile is not the cleanest one.** More of its examples are wrong than in the pile above it. But look at the orders in dollars, “put $2,000 into Nvidia”. The model had hardly ever got one right, so there was next to nothing to learn from. **What nobody has done right yet does not stand in any log.** Somebody has to try until it works, and that is what the new attempts are: {{=replays tried}} failed conversations, tried again in a sandbox up to eight times, {{=replays solved}} of them solved in the end.
 
@@ -431,9 +459,11 @@ Three things had to stay out, and none of them is obvious:
 - **Edits, unless they were corrections.** Customers change drafts because they were wrong, or because they think again:
 """,
             """
-每组挑了 900 条，表里统计的是这 900 条。训练脚本留出 45 条检查学习效果，剩下 855 条才用来更新模型。只换挑例子的方法，同一张考卷上的成绩就相差 24 个百分点。
+规则成立，而且每一轮里，四组的名次都一样。再横着看第一行：同样的做法做三遍，考卷成绩就能相差 5 个百分点。**要是每组只训练一次，领先 3 个百分点什么也说明不了。** 所以要多做几轮，每一轮的成绩都摆出来，别只挑最好的那次。
 
-- **随机挑：等于白练。** 这些对话本来就是它自己写的，照抄自己，学到的只有自己的毛病。接待那 1,200 位新客户时，甚至比原来还差一点：第一次就答对的从 {{=as it is customers}} 掉到 {{=log as it is customers}}。
+那它们到底学到了什么？
+
+- **随机挑：差不多等于白练。** 这些对话本来就是它自己写的，照抄自己，学到的多半是自己的毛病。接待那 1,200 位新客户，没训练的助手第一次就答对 {{=as it is customers}}；这三轮里，两轮还不如它，一轮稍好一点。
 - **看板算作成功的**，已经很有用：多余的问题少了一大半。
 - **效果最好的那一堆，并不是最干净的。** 它里面教错的，比上面那一堆还多。可你看“用美元说数量”的那一列，比如“买 2,000 美元的英伟达”：模型以前几乎从没答对过，所以几乎没有例子可学。**谁都没做对过的事，日志里是找不到的。** 得有人去试，试到做对为止。“重新试出来的”就是这么来的：{{=replays tried}} 段失败的对话，放进沙盒里各重试最多八次，最后做对了 {{=replays solved}} 段。
 
@@ -635,12 +665,12 @@ def meaning(asked, first, last):
             """
 ## What you say in tomorrow's stand-up
 
-> We tried three repairs on the same 400 questions. Giving the arithmetic to code reduced quantity errors but barely moved the overall score: the assistant asked even more questions, and with four ways to fill in a number it sometimes took the wrong one, so “dump 40” became forty percent. Rewriting the instructions helped most, because two sentences of our own prompt had told the assistant to ask. An optimizer then wrote a better text than we had, {{=prompt by machine exam}} against {{=prompt exam}}. I read it before we used it and corrected five places. Training on our log only helped when we chose the examples: random samples barely helped, with checked examples and the failures tried again it reached {{=curated and replayed exam}}. Version 2 has the corrected instructions, a simple tool, code for the gains, and a check that compares every draft with what the customer wrote. It went from {{=v1 exam}} to {{=v2 exam}}, with no training at all.
+> We tried three repairs on the same 400 questions. Giving the arithmetic to code reduced quantity errors but barely moved the overall score: the assistant asked even more questions, and with four ways to fill in a number it sometimes took the wrong one, so “dump 40” became forty percent. Rewriting the instructions helped most, because two sentences of our own prompt had told the assistant to ask. An optimizer then wrote a better text than we had, {{=prompt by machine exam}} against {{=prompt exam}}. I read it before we used it and corrected five places. Training on our log only helped when we chose the examples: random samples barely helped, with checked examples and the failures tried again it reached {{=curated and replayed exam}}. Two more rounds with other random numbers gave almost the same scores. Version 2 has the corrected instructions, a simple tool, code for the gains, and a check that compares every draft with what the customer wrote. It went from {{=v1 exam}} to {{=v2 exam}}, with no training at all.
 """,
             """
 ## 明天站会上怎么说
 
-> 三种修法，都用同样的 400 道题考过了。让代码来算，写错股数的题少了，总分却只涨了一点：助手问得更多了，而且填数量有四种办法，它有时候会填错格，“卖 40 股”就成了“卖四成”。改提示词帮助最大，因为助手老是多问一句，正是我们自己提示词里的两句话教的。后来用工具自动改，写得比我们还好，{{=prompt by machine exam}} 对 {{=prompt exam}}；上线之前我读了一遍，改了五处。拿日志来训练，关键在挑例子：随机挑帮助很小；挑核对过的，再把失败的重新试出来，能到 {{=curated and replayed exam}}。第 2 版用的是改过的提示词、简单的工具，盈亏交给代码算，还有一道检查，把每张草稿和客户写的话对一遍。从 {{=v1 exam}} 升到 {{=v2 exam}}，完全没有训练。
+> 三种修法，都用同样的 400 道题考过了。让代码来算，写错股数的题少了，总分却只涨了一点：助手问得更多了，而且填数量有四种办法，它有时候会填错格，“卖 40 股”就成了“卖四成”。改提示词帮助最大，因为助手老是多问一句，正是我们自己提示词里的两句话教的。后来用工具自动改，写得比我们还好，{{=prompt by machine exam}} 对 {{=prompt exam}}；上线之前我读了一遍，改了五处。拿日志来训练，关键在挑例子：随机挑帮助很小；挑核对过的，再把失败的重新试出来，能到 {{=curated and replayed exam}}。换了随机数又做两轮，成绩几乎一样。第 2 版用的是改过的提示词、简单的工具，盈亏交给代码算，还有一道检查，把每张草稿和客户写的话对一遍。从 {{=v1 exam}} 升到 {{=v2 exam}}，完全没有训练。
 """,
         ),
     ],
@@ -681,6 +711,13 @@ def meaning(asked, first, last):
             ),
         ),
         Card(
+            ("You trained once, and the new model is 3 points better. Is it better?", "只训练了一次，新模型高了 3 个百分点，算进步吗？"),
+            (
+                "We don't know yet. Draw the data and train again with other random numbers, a few times, and use the same exam. Our three random groups lay 5 points apart. Write down first what would convince you, and show every run.",
+                "还不知道。换随机数，重新挑数据、重新训练，多做几轮，考同一张卷子。我们随机挑的那三轮，成绩就相差 5 个百分点。怎样才算数要事先写好，每一轮的成绩都要摆出来。",
+            ),
+        ),
+        Card(
             ("Is a customer's edit a correction?", "客户改了草稿，就是在纠错吗？"),
             (
                 "Compare both drafts with the original request. If only the revised one matches, count a correction. If only the first matches, the customer changed their mind. If we cannot read the request or neither matches, ask a person.",
@@ -711,8 +748,8 @@ def meaning(asked, first, last):
         ),
     ),
     source=(
-        "Twelve versions of the product, built, trained and examined in experiment 25 with Qwen3.5-4B on a rented graphics card. `versions.json.gz` holds every answer of every version: what was wrong, the draft, the reply, the time and the tokens. A person's five corrections of the machine's text stand in `src/tradeassist/instructions.py`.",
-        "产品的十二个版本，都在实验 25 里用 Qwen3.5-4B、租来的显卡做出来、训练、考过。`versions.json.gz` 里是每个版本的每个回答：错在哪、草稿、回复、用时和 token。机器写的提示词改了哪五处，见 `src/tradeassist/instructions.py`。",
+        "Twelve versions of the product, built, trained and examined in experiment 25 with Qwen3.5-4B on a rented graphics card. `versions.json.gz` holds every answer of every version: what was wrong, the draft, the reply, the time and the tokens. The four trained versions were drawn, trained and examined three times; the file has the scores of all three rounds. A person's five corrections of the machine's text stand in `src/tradeassist/instructions.py`.",
+        "产品的十二个版本，都在实验 25 里用 Qwen3.5-4B、租来的显卡做出来、训练、考过。`versions.json.gz` 里是每个版本的每个回答：错在哪、草稿、回复、用时和 token。训练的四个版本从挑例子开始做了三轮，三轮的成绩也在里面。机器写的提示词改了哪五处，见 `src/tradeassist/instructions.py`。",
     ),
     notebooks=["25_repair_or_train"],
 )

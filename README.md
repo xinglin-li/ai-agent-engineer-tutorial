@@ -18,7 +18,7 @@ The customers and their accounts are simulated. You can read the results on a ph
 
 You will meet: the agent loop, tool calling, LangGraph, MCP, RAG, long-term memory, evaluation and LLM judges, A/B tests, LoRA and 4-bit models, prompt injection and guardrails, crash recovery, teams of agents, and the data flywheel: how a week of production logs becomes an exam, a repair and a better model. Each of them on the day you need it.
 
-**25 workdays · 133 cards to know by heart · 135 words explained · 26 experiments with all their results**
+**25 workdays · 134 cards to know by heart · 135 words explained · 26 experiments with all their results**
 
 [![tests](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml/badge.svg)](https://github.com/xinglin-li/ai-agent-engineer-tutorial/actions/workflows/tests.yml) [![code: MIT](https://img.shields.io/badge/code-MIT-2f7bd0)](LICENSE) ![no graphics card needed](https://img.shields.io/badge/graphics_card-not_needed-2e8b57) ![English and Chinese](https://img.shields.io/badge/English-%E4%B8%AD%E6%96%87-5b6675)
 
