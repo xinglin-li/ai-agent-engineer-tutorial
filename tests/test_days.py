@@ -213,6 +213,7 @@ def test_the_readme_counts_what_is_there(lang: str) -> None:
     )
     cards, runs = sum(len(d.cards) for d in DAYS), len(experiments.EXPERIMENTS)
     assert [int(n) for n in re.findall(r"\d+", line)] == [len(DAYS), cards, len(glossary.TERMS), runs]
+    assert re.findall(r"(\d+) (?:things you should|件张口)", readme) == [str(cards)]
     said = re.findall(
         r"(\d+) (?:long ones|experiments|large experiments)" if lang == "en" else r"(\d+) 个(?:大实验|实验|，用租来)",
         readme,

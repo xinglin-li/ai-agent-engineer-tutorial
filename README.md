@@ -44,7 +44,7 @@ Nobody had wanted either of them, and the check had been built to prevent exactl
 | **[The real data](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/real_data.html)** | A conversation as the log stores it, a page of an annual report and what five programs made of it, every step of a wrong answer. Each day has a page that lays its data out. |
 | **[The 15 decisions](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/decisions.html)** | Which conversations do I read? Repair the code or train the model? Who gets the new version first? The questions that come back in every product with an AI in it, drawn as a wheel. Each leads to the day on which you decide it, on real numbers. |
 | **[Code that runs in the page](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html)** | Change it, press *Run*, see what happens. Python starts inside your browser; nothing is installed, and nothing you type leaves your computer. |
-| **[The cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html)** | 133 things you should be able to say without looking them up. Turn them over one by one. |
+| **[The cards](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html)** | 134 things you should be able to say without looking them up. Turn them over one by one. |
 | **[The interview questions](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html)** | One for each day, and the story that answers it. |
 | **[The experiments](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html)** | 26 long ones. See the code, how each comparison was set up and the recorded results. |
 

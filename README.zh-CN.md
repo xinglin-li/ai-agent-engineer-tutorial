@@ -44,7 +44,7 @@
 | **[真实数据](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/real_data.html?lang=zh)** | 一次对话在日志里长什么样，一页年报被五个程序读成了什么，一个错误答案的每一步。每天都有一页，把当天的数据摊开来给你看。 |
 | **[15 个决定](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/decisions.html?lang=zh)** | 先读哪些对话？改代码还是训练模型？新版先给谁用？凡是带 AI 的产品，都会一圈圈地碰到这些问题，我们把它们画成了一个轮子。点哪一个，就去到你亲手拿真实数字定它的那一天。 |
 | **[网页里就能跑的代码](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/01_one_conversation/index.html?lang=zh)** | 改一改，点“运行”，看看会怎样。Python 就在你的浏览器里启动，不用装东西，你写的代码也不会传出去。 |
-| **[必背卡片](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html?lang=zh)** | 133 件张口就该说得出来的事，一张张翻。 |
+| **[必背卡片](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/cards.html?lang=zh)** | 134 件张口就该说得出来的事，一张张翻。 |
 | **[面试问题](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/stories.html?lang=zh)** | 每天一个，配上能回答它的故事。 |
 | **[大实验](https://xinglin-li.github.io/ai-agent-engineer-tutorial/days/experiments.html?lang=zh)** | 26 个。可以查看实验代码、比较方法和运行记录。 |
 
